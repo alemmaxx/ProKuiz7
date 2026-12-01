@@ -37,6 +37,11 @@ button{font-family:inherit;cursor:pointer;border:0}
 .navb{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
 .nb{width:56px;height:56px;border-radius:16px;background:#fff;box-shadow:var(--sh);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:22px;line-height:1;color:var(--ink)}
 .nb span{font-size:10.5px;font-weight:700;margin-top:3px}
+/* lobi ringkas: tiada kotak Sekolah Pintar; hanya butang Kedai di tepi kanan */
+#lobbyTop .brand{display:none}#lobbyTop>div:first-child{order:3}
+.navb{margin-top:0}.navb .nb:not([data-nav="kedai"]){display:none!important}
+.navb .nb[data-nav="kedai"]{width:72px;height:80px;font-size:30px;border-radius:20px}
+.nbc{display:block;margin-top:4px;background:#17213a;color:#fff;border-radius:99px;padding:2px 7px;font-size:11px;font-weight:700;white-space:nowrap}
 .nb.on{background:#22c55e;color:#fff}
 #sheet{position:fixed;left:0;right:0;bottom:0;z-index:6;background:rgba(23,33,58,.94);color:#fff;border-radius:26px 26px 0 0;padding:14px 14px calc(14px + env(safe-area-inset-bottom));max-height:54vh;overflow:auto;box-shadow:0 -10px 30px rgba(0,0,0,.25);transition:transform .25s}
 #sheet.min{transform:translateY(calc(100% - 58px))}
@@ -163,7 +168,7 @@ button{font-family:inherit;cursor:pointer;border:0}
     <div class="navb">
       <button class="nb on" data-nav="lobi">🏠<span id="t_lobi">Lobi</span></button>
       <button class="nb" data-nav="pemain">👕<span id="t_pemain">Pemain</span></button>
-      <button class="nb" data-nav="kedai">🛒<span id="t_kedai">Kedai</span></button>
+      <button class="nb" data-nav="kedai">🛒<span id="t_kedai">Kedai</span><small class="nbc" id="coinK">🪙 0</small></button>
       <button class="nb" data-nav="laporan">📊<span id="t_lap">Laporan</span></button>
       <button class="nb" data-nav="guru">🧑‍🏫<span id="t_guru">Guru</span></button>
       <button class="nb" data-nav="anak">👥<span id="t_anak">Anak</span></button>
@@ -420,7 +425,7 @@ function starsOf(sk,w){return SV.stars[sk+'_'+w+'_'+SV.lvl]||0}
 function subjStars(sk){let n=0;for(let w=0;w<6;w++)n+=starsOf(sk,w);return n}
 function renderSheet(){
   const s=$('sheet'),v=sheetView,lvN=D.LEVELS[SV.lvl][EN?1:0];
-  $('lvlName').textContent=lvN;$('coinL').textContent=$('coinB').textContent='🪙 '+SV.coins;
+  $('lvlName').textContent=lvN;$('coinL').textContent=$('coinB').textContent=$('coinK').textContent='🪙 '+SV.coins;
   if(v.k==='home'){
     s.innerHTML=`<div class="grab" data-a="tog"></div><div class="sh-h"><h2>${b('Hai','Hi')}, ${esc(SV.name||b('kawan','friend'))}! 👋</h2><button class="ib" data-a="name">✏️</button></div>
     <p class="sh-p">${b('Belajar sambil menjelajah. Jawab soalan, masuk kedai & kumpul syiling!','Learn while you explore. Answer questions, visit shops & collect coins!')}</p>
