@@ -134,6 +134,9 @@ button{font-family:inherit;cursor:pointer;border:0}
 .money.note{background:linear-gradient(135deg,#bbf7d0,#86efac);border:2px solid #4ade80}.money.coin{background:radial-gradient(#fde68a,#f59e0b);border-radius:99px;color:#78350f;border:2px solid #d97706}
 .money.sm{font-size:12px;padding:4px 7px;display:inline-block}
 .bankrow{display:flex;gap:8px;margin:4px 0 6px}.bankrow>div{flex:1;background:#eff6ff;border-radius:14px;padding:8px 10px}.bankrow small{display:block;color:#5b6b8c;font-weight:600}.bankrow b{font-size:22px}
+.qp{white-space:pre-line}
+.pass{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}.stamp{border:3px dashed #cbd5e1;border-radius:16px;padding:8px 4px;text-align:center;color:#94a3b8}.stamp .em{font-size:34px;display:block}.stamp b{display:block;font-size:13px}.stamp small{font-size:15px}.stamp.on{border:3px solid #16a34a;background:#f0fdf4;color:#166534;transform:rotate(-3deg)}
+#advPass{flex:none}
 .chip2{display:inline-block;background:#eef2f8;border-radius:99px;padding:4px 10px;margin:3px 4px 3px 0;font-size:13px;font-weight:600}
 .scale{background:#f1f5f9;border-radius:14px;padding:8px;text-align:center;font-size:26px;margin:6px 0}.scale b{font-size:28px}
 .slots{display:flex;justify-content:center;gap:5px;margin:8px 0}.slots span{width:38px;height:44px;border-bottom:4px solid #94a3b8;font-size:28px;font-weight:700;text-align:center;color:#16a34a}.slots span.on{border-color:#16a34a}
@@ -175,7 +178,7 @@ button{font-family:inherit;cursor:pointer;border:0}
   <button id="go" class="hide">TERUSKAN ▶</button>
 </div>
 <div id="advUI" class="hide">
-  <div id="advTop"><button class="xb" id="advX">✕</button><span class="pill w" id="advZone">🗺️</span><span style="flex:1"></span><button class="pill" id="advMis" style="border:0">🎯 0/3</button><span class="pill" id="advCoin">🪙 0</span></div>
+  <div id="advTop"><button class="xb" id="advX">✕</button><span class="pill w" id="advZone">🗺️</span><span style="flex:1"></span><button class="pill hide" id="advPass" style="border:0">🛂</button><button class="pill" id="advMis" style="border:0">🎯 0/3</button><span class="pill" id="advCoin">🪙 0</span></div>
   <canvas id="advMap" width="260" height="260"></canvas>
   <div id="advZoom"><button id="zIn" aria-label="Zoom masuk">＋</button><button id="zOut" aria-label="Zoom keluar">－</button></div>
   <div id="joy"><i id="joyK"></i></div>
@@ -524,7 +527,7 @@ function paneReport(){const tot=SUBJ.map(s=>{const st=SV.stat[s.k]||{n:0,ok:0,t:
   ${tot.map(x=>`<div class="rep"><b>${x.s.e} ${x.s.n[EN?1:0]}</b> <span class="muted">· ${x.st.ok}/${x.st.n} ${b('betul','correct')} · ⭐ ${subjStars(x.s.k)}/18</span><div class="bar"><i style="width:${x.p}%;background:${x.s.c}"></i></div></div>`).join('')}
   <div class="lab">🏙️ ${b('Pekan ProKuiz','ProKuiz Town')}</div>
   <div class="rep" style="padding:10px 12px">${['runcit','roti','pasar','kbuku','dataran','bank'].map(k=>{const P=POIS.find(x=>x[0]===k);return `<span class="chip2">${P[3]} ${EN?P[2]:P[1]}: <b>${(SV.act||{})[k]||0}</b></span>`}).join('')}
-   <div class="muted" style="margin-top:6px">❗ ${b('Soalan di pekan','Town questions')}: ${Object.values(SV.adv||{}).reduce((a,c)=>a+c,0)} · 🏦 ${b('Simpanan','Savings')}: ${(SV.bank||{}).b||0} 🪙 · 📒 ${b('Pelekat','Stickers')}: ${Object.keys(SV.stk||{}).length} · 🎯 ${b('Hari misi lengkap','Full mission days')}: ${SV.misDays||0}</div></div>
+   <div class="muted" style="margin-top:6px">❗ ${b('Soalan di pekan','Town questions')}: ${Object.values(SV.adv||{}).reduce((a,c)=>a+c,0)} · 🏦 ${b('Simpanan','Savings')}: ${(SV.bank||{}).b||0} 🪙 · 📒 ${b('Pelekat','Stickers')}: ${Object.keys(SV.stk||{}).length} · 🎯 ${b('Hari misi lengkap','Full mission days')}: ${SV.misDays||0} · 🛂 ${b('Pasport Zoo','Zoo passport')}: ${Object.keys((SV.zoo||{}).st||{}).length}/6${(SV.zoo||{}).badge?' 🏅':''}</div></div>
   <div class="lab">${b('Perlu diulang kaji','Needs revision')}</div>
   ${SV.wrong.length?SV.wrong.slice(-8).reverse().map(w=>`<div class="rep" style="margin-top:6px;padding:9px 12px"><b>${(SUBJ.find(s=>s.k===w.sk)||{e:''}).e}</b> <span class="${/[؀-ۿ]/.test(w.x)?'jw':''}" style="font-size:15px">${esc(w.x)}</span></div>`).join(''):`<p class="muted">${b('Tiada lagi. Hebat! 🎉','Nothing yet. Great! 🎉')}</p>`}`)}
 function paneTeacher(){pane(`<h2>🧑‍🏫 ${b('Guru & ibu bapa','Teacher & parents')}<button class="x">✕</button></h2>
@@ -735,7 +738,7 @@ const CQ={fire:[['Nombor kecemasan di Malaysia ialah…','999','111','123','☎�
   safe:[['Kita melintas jalan di…','lintasan zebra','tengah selekoh','belakang bas','🚸'],['Lampu isyarat merah bermaksud…','berhenti','jalan','laju','🚦'],['Lampu isyarat hijau bermaksud…','boleh jalan','berhenti','undur','🟢'],['Semasa menunggang basikal kita memakai…','topi keledar','topi koboi','cermin mata hitam','🚲'],['Jika sesat, minta tolong daripada…','polis atau guru','orang tidak dikenali','sesiapa dalam kereta','👮'],['Dalam kereta, kita mesti memakai…','tali pinggang keledar','kasut sukan','jam tangan','🚗']],
   health:[['Kita mencuci tangan sebelum…','makan','tidur siang','menonton TV','🧼'],['Doktor mengukur suhu badan dengan…','termometer','pembaris','gunting','🌡️'],['Makanan seimbang ada sayur dan…','buah-buahan','gula-gula sahaja','air bergas','🥗'],['Kita patut tidur awal supaya…','badan sihat','cepat lapar','mengantuk di sekolah','😴'],['Bila batuk, tutup mulut dengan…','siku atau tisu','tangan kawan','buku','🤧'],['Minum air kosong baik untuk…','kesihatan badan','merosakkan gigi','membuat gemuk','💧']]};
 const shufA=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-function poiQuestion(P){for(let g=0;g<12;g++){const t=pick(P[8]);
+function poiQuestion(P){if(String(P[8][0]).startsWith('z:'))return zooQuestion(+P[8][0].slice(2));for(let g=0;g<12;g++){const t=pick(P[8]);
     if(t.startsWith('c:')){const x=pick(CQ[t.slice(2)]),o=shufA([x[1],x[2],x[3]]);return {kind:'pick',p:[x[0],x[0]],show:{e:x[4]},opts:o.map(v=>({t:v})),a:o.indexOf(x[1]),sk:'sn',exp:x[0].replace(/\s*…\s*/,' '+x[1]+' ').trim()}}
     const [sk,w]=t.split(':'),q=G.make(sk,+w,SV.lvl,1,EN)[0];if(q&&q.kind==='pick')return q}return null}
 let ADV=null;
@@ -788,8 +791,8 @@ function buildAdv(){
   ADV={cols:[],pois:[],gates:[],bots:[],t:0,zone:'',near:null,asking:false,ride:false,mmT:0,cool:{}};
   try{ADV.cool=JSON.parse(sessionStorage.getItem('pk_advcool')||'{}')}catch(e){}
   for(const P of POIS)ADV.pois.push(buildPoi(P,rr));
-  for(const g of GATES){const G2=new THREE.Group();G2.position.set(g[4],0,g[5]);world.add(G2);box(1.2,9,1.2,'#7c3aed',-6,4.5,0,G2);box(1.2,9,1.2,'#7c3aed',6,4.5,0,G2);box(14,1.6,1.4,'#a855f7',0,9.6,0,G2);
-    const l=label(g[1]+' '+(EN?g[3]:g[2])+' 🔒',{h:1.6,bg:'#7c3aed'});l.position.set(0,12,0);G2.add(l);ADV.gates.push({g,x:g[4],z:g[5]})}
+  for(const g of GATES){const G2=new THREE.Group();G2.position.set(g[4],0,g[5]);world.add(G2);const gc=g[0]==='zoo'?['#15803d','#22c55e']:['#7c3aed','#a855f7'];box(1.2,9,1.2,gc[0],-6,4.5,0,G2);box(1.2,9,1.2,gc[0],6,4.5,0,G2);box(14,1.6,1.4,gc[1],0,9.6,0,G2);
+    const l=label(g[1]+' '+(EN?g[3]:g[2])+(g[0]==='zoo'?' 🎟️':' 🔒'),{h:1.6,bg:g[0]==='zoo'?'#16a34a':'#7c3aed'});l.position.set(0,12,0);G2.add(l);ADV.gates.push({g,x:g[4],z:g[5]})}
   /* pokok di luar kawasan */
   const TP=[];const onRoad=(x,z)=>ROADS.some(v=>Math.abs(x-v)<10||Math.abs(z-v)<10);
   for(let i=0;i<2600;i++){const x=(rr()-.5)*620,z=(rr()-.5)*620;if(onRoad(x,z))continue;if(ZONES.some(Z=>Math.hypot(x-Z.x,z-Z.z)<Z.r+4))continue;if(GATES.some(g=>Math.hypot(x-g[4],z-g[5])<14))continue;TP.push([x,z,.8+rr()*.7])}
@@ -839,8 +842,8 @@ function buildPoi(P,rr){const [id,nm,en,e,x,z,kind,col]=P,g=new THREE.Group();g.
   const mk=INSIDE[id]?label('🚪',{h:2.4,bg:'#22c55e'}):label('❗',{h:2.4,bg:'#facc15',fg:'#17213a'});mk.position.set(0,h+5,0);g.add(mk);
   if(r)ADV.cols.push({x,z,r:r*1.6});
   return {P,id,g,mk,x,z,h,r:r*1.6}}
-const poiActive=o=>(ADV.cool[o.id]||0)<Date.now();
-function advHud(){$('advCoin').textContent='🪙 '+SV.coins;const own=VEH.filter(v=>SV.own[v[0]]);const vb=$('advVeh');vb.classList.toggle('hide',!own.length);if(own.length){const v=SV.look.veh&&SV.own[SV.look.veh]?SV.look.veh:own[0][0];SV.look.veh=v;vb.textContent=ADV&&ADV.ride?'🚶':VEH.find(x=>x[0]===v)[1]}}
+const poiActive=o=>o.act?o.act():(ADV.cool[o.id]||0)<Date.now();
+function advHud(){$('advCoin').textContent='🪙 '+SV.coins;const own=VEH.filter(v=>SV.own[v[0]]);const vb=$('advVeh');vb.classList.toggle('hide',!own.length||!!(ADV&&ADV.zoo));if(own.length){const v=SV.look.veh&&SV.own[SV.look.veh]?SV.look.veh:own[0][0];SV.look.veh=v;vb.textContent=ADV&&ADV.ride?'🚶':VEH.find(x=>x[0]===v)[1]}}
 function updAdv(dt){
   ADV.t+=dt;let moving=false;const spd=ADV.ride?(VSPD[SV.look.veh]||10):6;
   let mx=(keys.arrowright||keys.d?1:0)-(keys.arrowleft||keys.a?1:0)+JOY.x,mz=(keys.arrowdown||keys.s?1:0)-(keys.arrowup||keys.w?1:0)+JOY.y;
@@ -848,7 +851,7 @@ function updAdv(dt){
   const ml=Math.hypot(mx,mz);
   if(ml>.15){target=null;const k=Math.min(1,ml);me.position.x+=mx/ml*k*dt*spd;me.position.z+=mz/ml*k*dt*spd;me.rotation.y=Math.atan2(mx,mz);moving=true}
   else if(target){const dx=target.x-me.position.x,dz=target.z-me.position.z,d=Math.hypot(dx,dz);if(d<.3)target=null;else{const s=Math.min(d,dt*spd);me.position.x+=dx/d*s;me.position.z+=dz/d*s;me.rotation.y=Math.atan2(dx,dz);moving=true}}
-  me.position.x=Math.max(-LIM,Math.min(LIM,me.position.x));me.position.z=Math.max(-LIM,Math.min(LIM,me.position.z));
+  const LM=ADV.lim||LIM;me.position.x=Math.max(-LM,Math.min(LM,me.position.x));me.position.z=Math.max(-LM,Math.min(LM,me.position.z));
   for(const c of ADV.cols){const dx=me.position.x-c.x,dz=me.position.z-c.z,d=Math.hypot(dx,dz);if(d<c.r&&d>0){me.position.x=c.x+dx/d*c.r;me.position.z=c.z+dz/d*c.r}}
   ADV.bike.visible=ADV.ride;animKid(me,dt,moving&&!ADV.ride,1);if(ADV.ride){me.userData.legL.rotation.x=-1;me.userData.legR.rotation.x=-1;me.userData.hip.position.y=1.35}
   const px=me.position.x-Math.sin(me.rotation.y)*1.6+1,pz=me.position.z-Math.cos(me.rotation.y)*1.6,ddx=px-pet.position.x,ddz=pz-pet.position.z,dd=Math.hypot(ddx,ddz);
@@ -865,29 +868,29 @@ function updAdv(dt){
   for(const o of ADV.pois){const act=poiActive(o)||inPoi(o.id);o.mk.visible=act;if(act)o.mk.position.y=o.h+5+Math.sin(ADV.t*3)*.25;
     const d=Math.hypot(o.x-me.position.x,o.z-me.position.z);if(d<nd){nd=d;near=o}}
   const reach=near&&nd<(near.r?near.r+7:22);
-  if(reach&&!ADV.asking&&ADV.snooze!==near.id){if(inPoi(near.id))askEnter(near);else if(poiActive(near))askPoi(near)}
+  if(reach&&!ADV.asking&&ADV.snooze!==near.id){if(near.fn)near.fn(near);else if(inPoi(near.id))askEnter(near);else if(poiActive(near))askPoi(near)}
   if(!reach||(near&&ADV.snooze&&near.id!==ADV.snooze))ADV.snooze=reach?ADV.snooze:null;
-  for(const gt of ADV.gates){if(Math.hypot(gt.x-me.position.x,gt.z-me.position.z)<10&&ADV.gateMsg!==gt.g[0]){ADV.gateMsg=gt.g[0];toast(gt.g[1]+' '+(EN?gt.g[3]:gt.g[2])+': '+b('akan datang!','coming soon!'))}}
+  for(const gt of ADV.gates){const gd=Math.hypot(gt.x-me.position.x,gt.z-me.position.z);if(gd<10&&ADV.gateMsg!==gt.g[0]&&!ADV.asking){ADV.gateMsg=gt.g[0];if(gt.g[0]==='zoo')askZoo();else toast(gt.g[1]+' '+(EN?gt.g[3]:gt.g[2])+': '+b('akan datang!','coming soon!'))}else if(gd>16&&ADV.gateMsg===gt.g[0])ADV.gateMsg=''}
   /* kawasan */
-  const Z=ZONES.find(z=>Math.hypot(z.x-me.position.x,z.z-me.position.z)<z.r);const zk=Z?Z.k:'';
+  const Z=(ADV.Z||ZONES).find(z=>Math.hypot(z.x-me.position.x,z.z-me.position.z)<z.r);const zk=Z?Z.k:'';
   if(zk!==ADV.zone){ADV.zone=zk;if(zk)misi('zone',zk);$('advZone').textContent=Z?Z.e+' '+Z.n[EN?1:0]:'🌳 '+b('Jalan-jalan','Exploring');if(Z)banner(Z.e+' '+Z.n[EN?1:0])}
   /* kamera tetap dari selatan */
   const port=innerHeight>innerWidth,zm=ZOOM,want=new THREE.Vector3(me.position.x,(port?21:16)/zm,me.position.z+(port?21:19)/zm);cam.position.lerp(want,Math.min(1,dt*6));cam.lookAt(me.position.x,1.4-1.4/zm,me.position.z-(port?7:5)/zm);
   ADV.mmT-=dt;if(ADV.mmT<=0){ADV.mmT=.15;drawMap($('advMap'),false)}
 }
 /* peta kecil & peta penuh */
-function drawMap(cv2,full){const W=cv2.width,x=cv2.getContext('2d'),s=W/(2*MAPH),X=v=>(v+MAPH)*s;
+function drawMap(cv2,full){if(ADV&&ADV.zoo)return drawZooMap(cv2,full);const W=cv2.width,x=cv2.getContext('2d'),s=W/(2*MAPH),X=v=>(v+MAPH)*s;
   x.fillStyle='#86d36f';x.fillRect(0,0,W,W);
   for(const Z of ZONES){x.fillStyle=Z.c;x.beginPath();x.arc(X(Z.x),X(Z.z),Z.r*s,0,7);x.fill()}
   x.strokeStyle='#4b5058';x.lineWidth=Math.max(2,10*s);for(const v of ROADS){x.beginPath();x.moveTo(X(-MAPH),X(v));x.lineTo(X(MAPH),X(v));x.moveTo(X(v),X(-MAPH));x.lineTo(X(v),X(MAPH));x.stroke()}
-  for(const g of GATES){x.fillStyle='#7c3aed';x.fillRect(X(g[4])-4,X(g[5])-4,8,8);if(full){x.font='600 12px Fredoka,system-ui';x.fillStyle='#17213a';x.textAlign=g[4]<-200?'left':g[4]>200?'right':'center';x.fillText(g[1]+' '+(EN?g[3]:g[2])+' 🔒',X(g[4])+(g[4]<-200?4:g[4]>200?-4:0),X(g[5])+(g[5]>0?-10:g[5]<0?18:-10))}}
+  for(const g of GATES){x.fillStyle=g[0]==='zoo'?'#16a34a':'#7c3aed';x.fillRect(X(g[4])-4,X(g[5])-4,8,8);if(full){x.font='600 12px Fredoka,system-ui';x.fillStyle='#17213a';x.textAlign=g[4]<-200?'left':g[4]>200?'right':'center';x.fillText(g[1]+' '+(EN?g[3]:g[2])+(g[0]==='zoo'?' 🎟️':' 🔒'),X(g[4])+(g[4]<-200?4:g[4]>200?-4:0),X(g[5])+(g[5]>0?-10:g[5]<0?18:-10))}}
   for(const o of ADV.pois){const a=poiActive(o);x.fillStyle=inPoi(o.id)?'#22c55e':a?'#facc15':'#94a3b8';x.strokeStyle='#17213a';x.lineWidth=1;x.beginPath();x.arc(X(o.x),X(o.z),full?6:3,0,7);x.fill();x.stroke();
     if(full){x.font='600 11px Fredoka,system-ui';x.fillStyle='#17213a';x.textAlign='center';x.fillText(o.P[3],X(o.x),X(o.z)-9)}}
   if(full){x.font='700 14px Fredoka,system-ui';x.textAlign='center';for(const Z of ZONES){x.fillStyle='rgba(23,33,58,.85)';x.fillText(Z.e+' '+Z.n[EN?1:0],X(Z.x),X(Z.z)+Z.r*s-8)}}
   x.fillStyle='rgba(55,65,81,.55)';for(const o of ADV.bots){x.fillRect(X(o.k.position.x)-1.5,X(o.k.position.z)-1.5,3,3)}
   const mx=X(me.position.x),mz=X(me.position.z);x.save();x.translate(mx,mz);x.rotate(-me.rotation.y+Math.PI);x.fillStyle='#ef4444';x.strokeStyle='#fff';x.lineWidth=2;x.beginPath();x.moveTo(0,-8);x.lineTo(6,6);x.lineTo(-6,6);x.closePath();x.fill();x.stroke();x.restore()}
 function paneMap(){pane(`<h2>🗺️ ${b('Peta Pekan ProKuiz','ProKuiz Town Map')}<button class="x">✕</button></h2><canvas id="fullMap" width="680" height="680" style="width:100%;border-radius:16px"></canvas>
-  <p class="muted">❗ ${b('Kuning = ada soalan. Kelabu = tunggu sebentar.','Yellow = question ready. Grey = wait a bit.')} 🟢 ${b('Hijau = boleh masuk.','Green = you can go in.')} 🔒 ${b('Pintu ungu = adventure akan datang.','Purple gates = adventures coming soon.')}</p>`);drawMap($('fullMap'),true)}
+  <p class="muted">❗ ${b('Kuning = ada soalan. Kelabu = tunggu sebentar.','Yellow = question ready. Grey = wait a bit.')} 🟢 ${b('Hijau = boleh masuk.','Green = you can go in.')} 🎟️ ${b('Pintu hijau di utara = Zoo.','Green gate in the north = Zoo.')} 🔒 ${b('Pintu ungu = akan datang.','Purple gates = coming soon.')}</p>`);drawMap($('fullMap'),true)}
 /* soalan di tempat */
 function askPoi(o){const q=poiQuestion(o.P);if(!q){ADV.cool[o.id]=Date.now()+60000;return}ADV.asking=true;target=null;sTap();
   const P=o.P,sh=q.show||{};
@@ -902,7 +905,7 @@ function askPoi(o){const q=poiQuestion(o.P);if(!q){ADV.cool[o.id]=Date.now()+600
     const sk=q.sk||'sn',st2=SV.stat[sk]=SV.stat[sk]||{n:0,ok:0,t:0};st2.n++;SV.adv=SV.adv||{};SV.adv[o.id]=(SV.adv[o.id]||0)+1;
     if(ok){st2.ok++;SV.coins+=3;sOk();sCoin();me.userData.cheer=1;confetti(me.position);$('aqFb').innerHTML=`<div class="fb ok">${b('Betul!','Correct!')} +3 🪙${q.exp?`<small>${esc(q.exp)}</small>`:''}</div>`}
     else{sNo();me.userData.sad=1;const x=q.exp||'';if(x){SV.wrong.push({sk,x:(sh.e?sh.e+' ':'')+x});if(SV.wrong.length>30)SV.wrong.shift()}$('aqFb').innerHTML=`<div class="fb no">${b('Hampir!','Almost!')} ${b('Jawapan','Answer')}: ${esc(q.opts[q.a].t)}${q.exp?`<small>${esc(q.exp)}</small>`:''}</div>`}
-    ADV.cool[o.id]=Date.now()+3*60000;try{sessionStorage.setItem('pk_advcool',JSON.stringify(ADV.cool))}catch(e){}
+    ADV.cool[o.id]=Date.now()+3*60000;if(o.onAns)o.onAns(ok);try{sessionStorage.setItem('pk_advcool',JSON.stringify(ADV.cool))}catch(e){}
     save();advHud();misi('q');$('aqGo').classList.remove('hide')});
   $('aqGo').onclick=()=>done();
 }
@@ -1067,15 +1070,121 @@ function actShadow(){const l=SV.lvl,mx=l<=1?1:l<=3?2:9,NOSH='🚪📖📕📚�
       $('shFb').innerHTML=`<div class="fb ${ok?'ok':'no'}">${ok?b('Betul!','Correct!'):b('Jawapannya','The answer is')+': '+esc(w[0])}</div>`;setTimeout(()=>{qi++;qi<5?one():fin()},1300)})};
   const fin=()=>{const r=sc>=3?inReward(5):'';box3(`<div class="fb ${sc>=3?'ok':'no'}">🎭 ${b('Markah','Score')}: ${sc}/5 ${'⭐'.repeat(sc)}${sc>=3?r:' — '+b('dapat 3 untuk ganjaran!','get 3 for a reward!')}</div><button class="big" id="agn">🔁 ${b('Main lagi','Play again')}</button><button class="big g" id="out">🚪 ${b('Keluar','Leave')}</button>`);$('agn').onclick=actShadow;$('out').onclick=exitIn};
   one()}
+/* ---------- FASA 4: ZOO ProKuiz — tiket syiling, 6 zon, Pasport Pintar + lencana ----------
+   Zoo ialah dunia kecil (±88m) yang menggantikan pekan buat sementara; pekan disimpan dan dipulihkan bila keluar. */
+const ZOO_TICKET=20,ZLIM=84;
+const ZOO_Z=[
+  {k:'hutan',n:['Hutan Malaysia','Malaysian Rainforest'],e:'🌴',c:'#3f8f3a',tex:'park',a:-90},
+  {k:'savana',n:['Savana','Savanna'],e:'🌾',c:'#e9c46a',tex:'meadow',a:-30},
+  {k:'kutub',n:['Kutub','Polar'],e:'❄️',c:'#e0f2fe',tex:'concrete',a:30},
+  {k:'akuatik',n:['Akuatik','Aquatic'],e:'🌊',c:'#7dd3fc',tex:'concrete',a:90},
+  {k:'burung',n:['Taman Burung','Bird Park'],e:'🪶',c:'#bbf7d0',tex:'park',a:150},
+  {k:'reptilia',n:['Reptilia','Reptiles'],e:'🦎',c:'#d6c3a5',tex:'stone2',a:210}];
+ZOO_Z.forEach(Z=>{const r=Z.a*Math.PI/180;Z.x=Math.round(Math.cos(r)*52);Z.z=Math.round(Math.sin(r)*52);Z.r=26});
+/* [zon, emoji, nama BM, nama EN, fakta BM, fakta EN, soalan BM, soalan EN, [betul BM, salah, salah], [betul EN, salah, salah]] */
+const ZOO_A=[
+  ['hutan','🐯','Harimau Malaya','Malayan Tiger','Harimau Malaya ialah haiwan kebangsaan Malaysia. Ia hanya tinggal di hutan Semenanjung Malaysia.','The Malayan tiger is Malaysia\'s national animal. It lives only in the forests of Peninsular Malaysia.','Haiwan kebangsaan Malaysia ialah…','Malaysia\'s national animal is the…',['Harimau Malaya','Kancil','Kucing'],['Malayan tiger','Mouse deer','Cat']],
+  ['hutan','🐘','Gajah','Elephant','Gajah menggunakan belalainya untuk minum air dan mengambil makanan.','Elephants use their trunk to drink water and pick up food.','Gajah minum air menggunakan…','Elephants drink water using their…',['belalai','telinga','ekor'],['trunk','ears','tail']],
+  ['hutan','🦧','Orang Utan','Orangutan','Orang utan tinggal di hutan Borneo dan Sumatera. Ia suka memanjat dan tidur di atas pokok.','Orangutans live in the forests of Borneo and Sumatra. They love to climb and sleep in trees.','Orang utan suka tidur di…','Orangutans like to sleep…',['atas pokok','dalam air','bawah tanah'],['in trees','in water','underground']],
+  ['savana','🦁','Singa','Lion','Singa jantan mempunyai bulu tebal di sekeliling kepala yang dipanggil surai.','A male lion has thick hair around its head called a mane.','Bulu tebal di kepala singa jantan dipanggil…','The thick hair around a male lion\'s head is called a…',['surai','sisik','tanduk'],['mane','scale','horn']],
+  ['savana','🦒','Zirafah','Giraffe','Zirafah ialah haiwan paling tinggi di dunia. Lehernya panjang untuk makan daun di pokok tinggi.','The giraffe is the tallest animal in the world. Its long neck helps it eat leaves from tall trees.','Haiwan paling tinggi di dunia ialah…','The tallest animal in the world is the…',['zirafah','gajah','unta'],['giraffe','elephant','camel']],
+  ['savana','🦓','Kuda Belang','Zebra','Setiap kuda belang mempunyai corak belang yang berbeza, sama seperti cap jari kita.','Every zebra has a different stripe pattern, just like our fingerprints.','Corak belang setiap kuda belang adalah…','Each zebra\'s stripe pattern is…',['berbeza','sama semuanya','berwarna merah'],['different','all the same','red']],
+  ['kutub','🐧','Penguin','Penguin','Penguin ialah burung yang tidak boleh terbang, tetapi ia sangat pandai berenang.','Penguins are birds that cannot fly, but they are excellent swimmers.','Penguin tidak boleh terbang tetapi pandai…','Penguins cannot fly but they are great at…',['berenang','memanjat pokok','menggali'],['swimming','climbing trees','digging']],
+  ['kutub','🦭','Anjing Laut','Seal','Anjing laut mempunyai lapisan lemak yang tebal untuk kekal panas di air yang sejuk.','Seals have a thick layer of fat to stay warm in cold water.','Anjing laut kekal panas kerana mempunyai…','Seals stay warm because they have…',['lapisan lemak tebal','baju sejuk','api kecil'],['a thick layer of fat','a jumper','a small fire']],
+  ['kutub','🦊','Rubah Artik','Arctic Fox','Bulu rubah Artik bertukar menjadi putih pada musim sejuk supaya sukar dilihat di atas salji.','The Arctic fox\'s fur turns white in winter so it is hard to see in the snow.','Pada musim sejuk, bulu rubah Artik berwarna…','In winter, the Arctic fox\'s fur turns…',['putih','hijau','ungu'],['white','green','purple']],
+  ['akuatik','🐬','Ikan Lumba-lumba','Dolphin','Ikan lumba-lumba sebenarnya mamalia. Ia perlu timbul ke permukaan untuk bernafas dengan paru-paru.','Dolphins are actually mammals. They come up to the surface to breathe with their lungs.','Ikan lumba-lumba bernafas menggunakan…','Dolphins breathe using their…',['paru-paru','insang','sirip'],['lungs','gills','fins']],
+  ['akuatik','🐙','Sotong Kurita','Octopus','Sotong kurita mempunyai lapan lengan dan boleh menukar warna kulitnya.','An octopus has eight arms and can change the colour of its skin.','Berapakah bilangan lengan sotong kurita?','How many arms does an octopus have?',['8','6','10'],['8','6','10']],
+  ['akuatik','🦈','Jerung','Shark','Jerung ialah ikan. Ia bernafas menggunakan insang di tepi kepalanya.','Sharks are fish. They breathe using gills on the sides of their head.','Jerung bernafas menggunakan…','Sharks breathe using…',['insang','paru-paru','hidung'],['gills','lungs','a nose']],
+  ['burung','🦜','Burung Kakak Tua','Parrot','Burung kakak tua boleh meniru bunyi dan perkataan yang didengarnya.','Parrots can copy sounds and words that they hear.','Burung kakak tua pandai…','Parrots are good at…',['meniru bunyi','berenang di laut','menggali tanah'],['copying sounds','swimming in the sea','digging']],
+  ['burung','🦉','Burung Hantu','Owl','Burung hantu aktif pada waktu malam dan boleh memusingkan kepalanya dengan jauh.','Owls are active at night and can turn their heads a long way round.','Burung hantu aktif pada waktu…','Owls are active at…',['malam','tengah hari','pagi'],['night','noon','morning']],
+  ['burung','🦩','Flamingo','Flamingo','Flamingo berwarna merah jambu kerana makanannya, seperti udang kecil dan alga.','Flamingos are pink because of their food, such as tiny shrimps and algae.','Flamingo berwarna merah jambu kerana…','Flamingos are pink because of their…',['makanannya','dicat','cahaya matahari'],['food','paint','sunlight']],
+  ['reptilia','🐊','Buaya','Crocodile','Buaya ialah reptilia. Ia tinggal di sungai dan paya, dan kulitnya bersisik.','Crocodiles are reptiles. They live in rivers and swamps, and have scaly skin.','Buaya ialah sejenis…','A crocodile is a kind of…',['reptilia','burung','ikan'],['reptile','bird','fish']],
+  ['reptilia','🐢','Penyu','Sea Turtle','Penyu bertelur di pantai, termasuk di Terengganu. Anak penyu terus merangkak ke laut.','Sea turtles lay eggs on beaches, including in Terengganu. Baby turtles crawl straight to the sea.','Penyu bertelur di…','Sea turtles lay their eggs on…',['pantai','atas pokok','dalam gua'],['beaches','trees','caves']],
+  ['reptilia','🐍','Ular','Snake','Ular tidak mempunyai kaki. Ia bergerak dengan cara menjalar.','Snakes have no legs. They move by slithering.','Ular bergerak dengan cara…','Snakes move by…',['menjalar','melompat','terbang'],['slithering','hopping','flying']]];
+const zooSV=()=>{const Z=SV.zoo=SV.zoo||{};Z.ok=Z.ok||{};Z.st=Z.st||{};return Z};
+const zooTicket=()=>zooSV().tk===todayMY();
+function askZoo(){if(ADV.zoo)return;ADV.asking=true;target=null;sTap();const Z=zooSV(),has=zooTicket();
+  pane(`<h2>🦁 Zoo ProKuiz<button class="x" id="zX">✕</button></h2>
+  <p class="qp" style="font-weight:600">${b('6 zon haiwan. Baca fakta, jawab soalan & kumpul cop dalam Pasport Pintar!','6 animal zones. Read facts, answer questions & collect stamps in your Smart Passport!')}</p>
+  <p class="muted">🛂 ${b('Pasport','Passport')}: ${Object.keys(Z.st).length}/6 ${Z.badge?'· 🏅':''}</p>
+  ${has?`<button class="big" id="zGo">🎟️ ${b('Masuk (tiket hari ini)','Go in (today\'s ticket)')}</button>`:
+   `<button class="big" id="zGo" ${SV.coins<ZOO_TICKET?'disabled style="opacity:.5"':''}>🎟️ ${b('Beli tiket','Buy ticket')} · ${ZOO_TICKET} 🪙</button>
+    <p class="muted">${SV.coins<ZOO_TICKET?b('Syiling tidak cukup. Jawab soalan ❗ di pekan untuk kumpul syiling!','Not enough coins. Answer ❗ questions in town to collect coins!'):b('Tiket sah sepanjang hari ini.','The ticket is valid for the whole day.')}</p>`}`);
+  const done=()=>{$('pane').onclick=null;closePane();if(ADV)ADV.asking=false};
+  $('zX').onclick=e=>{e.stopPropagation();done()};$('pane').onclick=e=>{if(e.target.id==='pane')done()};
+  $('zGo').onclick=()=>{if(!zooTicket()){if(SV.coins<ZOO_TICKET)return;SV.coins-=ZOO_TICKET;Z.tk=todayMY();sCoin();save()}done();enterZoo()}}
+function enterZoo(){const A=ADV;A.saved={pois:A.pois,cols:A.cols,bots:A.bots,gates:A.gates,pos:me.position.clone(),zone:A.zone};
+  world.visible=false;const ZW=new THREE.Group();scene.add(ZW);A.ZW=ZW;ZW.add(me);ZW.add(pet);A.bike&&(A.bike.visible=false);
+  A.pois=[];A.cols=[];A.bots=[];A.gates=[];A.zoo=true;A.Z=ZOO_Z;A.lim=ZLIM;A.zone='';
+  const rr=(s=>()=>(s=(s*16807)%2147483647)/2147483647)(7),st=m=>{m.matrixAutoUpdate=false;m.updateMatrix();return m};
+  const gr=new THREE.Mesh(new THREE.PlaneGeometry(700,700),gMat('grass',140,140));gr.rotation.x=-Math.PI/2;ZW.add(st(gr));
+  const plaza=new THREE.Mesh(new THREE.CircleGeometry(16,40),gMat('stone',4,4));plaza.rotation.x=-Math.PI/2;plaza.position.y=.03;ZW.add(st(plaza));
+  box(6,1,6,'#cbd5e1',0,.5,0,ZW);const w=new THREE.Mesh(new THREE.CircleGeometry(2.6,20),mat('#38bdf8'));w.rotation.x=-Math.PI/2;w.position.y=1.02;ZW.add(w);A.cols.push({x:0,z:0,r:5});
+  const sg=label('🦁 Zoo ProKuiz',{h:2.2,bg:'#16a34a'});sg.position.set(0,6,0);ZW.add(sg);
+  for(const Z of ZOO_Z){const p=new THREE.Mesh(new THREE.PlaneGeometry(5,40),gMat('walk',1,8));p.rotation.x=-Math.PI/2;p.rotation.z=-Math.atan2(Z.z,Z.x)+Math.PI/2;p.position.set(Z.x*.42,.04,Z.z*.42);ZW.add(st(p));
+    const c=new THREE.Mesh(new THREE.CircleGeometry(Z.r,40),Z.k==='kutub'?new THREE.MeshLambertMaterial({color:'#f1f5f9'}):gMat(Z.tex,Z.r/4,Z.r/4));if(Z.k==='savana')c.material.color=new THREE.Color('#f5deb3');c.rotation.x=-Math.PI/2;c.position.set(Z.x,.05,Z.z);ZW.add(st(c));
+    const zl=label(Z.e+' '+Z.n[EN?1:0],{h:1.6});zl.position.set(Z.x,9,Z.z);ZW.add(zl);
+    const an=ZOO_A.map((a,i)=>[a,i]).filter(([a])=>a[0]===Z.k);
+    an.forEach(([a,i],j)=>{const ang=Z.a*Math.PI/180+(j-1)*1.05,x=Z.x+Math.cos(ang)*13,z=Z.z+Math.sin(ang)*13,G2=new THREE.Group();G2.position.set(x,0,z);ZW.add(G2);
+      if(Z.k==='akuatik'){const pool=new THREE.Mesh(new THREE.CircleGeometry(4.6,24),mat('#0ea5e9'));pool.rotation.x=-Math.PI/2;pool.position.y=.08;G2.add(pool)}
+      if(Z.k==='kutub')box(6,.6,6,'#bae6fd',0,.3,0,G2);
+      for(let k=0;k<14;k++){const t=k/14*6.283;if(Z.k!=='burung'&&k===Math.round((Math.atan2(-z,-x)+6.283)%6.283/6.283*14)%14)continue;box(.25,Z.k==='burung'?5:1.4,.25,Z.k==='burung'?'#94a3b8':'#92400e',Math.cos(t)*5,Z.k==='burung'?2.5:.7,Math.sin(t)*5,G2)}
+      if(Z.k==='burung'){const roof=new THREE.Mesh(new THREE.ConeGeometry(5.6,2.2,14,1,true),new THREE.MeshLambertMaterial({color:'#94a3b8',wireframe:true}));roof.position.y=6.1;G2.add(roof)}
+      else for(let k=0;k<14;k++){const t=(k+.5)/14*6.283;const rail=box(2.3,.18,.18,'#b45309',Math.cos(t)*5,1.1,Math.sin(t)*5,G2);rail.rotation.y=-t+Math.PI/2}
+      if(Z.k==='hutan'||Z.k==='savana')prop('tree',2.5,-2.5,G2,rr);
+      const spr=label(a[1],{h:3.4,bg:'rgba(0,0,0,0)'});spr.position.set(0,2.4,0);G2.add(spr);
+      const nm=label(a[1]+' '+(EN?a[3]:a[2]),{h:.9});nm.position.set(0,5.6,0);G2.add(nm);
+      const mk=label('❗',{h:2,bg:'#facc15',fg:'#17213a'});mk.position.set(0,7.6,0);G2.add(mk);
+      const P=['zoo'+i,a[2],a[3],a[1],x,z,'zoo','#fff',['z:'+i]];
+      const o={P,id:P[0],g:G2,mk,x,z,h:2.6,r:6.5,spr,zi:i,act:()=>!zooSV().ok[i]&&(ADV.cool[P[0]]||0)<Date.now(),onAns:ok=>zooAns(i,ok)};A.pois.push(o);A.cols.push({x,z,r:5.4})})}
+  /* pintu keluar di selatan */
+  const EG=new THREE.Group();EG.position.set(0,0,80);ZW.add(EG);box(1.2,8,1.2,'#16a34a',-6,4,0,EG);box(1.2,8,1.2,'#16a34a',6,4,0,EG);box(14,1.4,1.4,'#22c55e',0,8.6,0,EG);
+  const el=label('🚪 '+b('Keluar ke pekan','Back to town'),{h:1.4,bg:'#16a34a'});el.position.set(0,10.6,0);EG.add(el);
+  A.pois.push({P:['zoo_exit',b('Keluar','Exit'),'Exit','🚪',0,80],id:'zoo_exit',g:EG,mk:el,x:0,z:80,h:8,r:1,act:()=>true,fn:askLeaveZoo});
+  const TP=[];for(let i=0;i<500;i++){const a=rr()*6.283,d=92+rr()*90;TP.push([Math.cos(a)*d,Math.sin(a)*d,1+rr()*.8])}
+  for(let i=0;i<160;i++){const x=(rr()-.5)*170,z=(rr()-.5)*170;if(Math.hypot(x,z)<20||ZOO_Z.some(Z=>Math.hypot(x-Z.x,z-Z.z)<Z.r+3)||Math.abs(x)<6&&z>0)continue;TP.push([x,z,.8+rr()*.5])}
+  const keep=world;world=ZW;instTrees(TP,rr);world=keep;
+  me.position.set(0,0,72);me.rotation.y=Math.PI;pet.position.set(1.5,0,74);cam.position.set(0,14,90);
+  $('advPass').classList.remove('hide');$('advVeh').classList.add('hide');A.ride=false;
+  toast('🦁 '+b('Selamat datang ke Zoo ProKuiz!','Welcome to ProKuiz Zoo!'));sOk()}
+function askLeaveZoo(){ADV.asking=true;target=null;pane(`<h2>🚪 ${b('Keluar dari zoo?','Leave the zoo?')}<button class="x" id="lzX">✕</button></h2><p class="muted">${b('Tiket kamu masih sah hari ini.','Your ticket is still valid today.')}</p><button class="big" id="lzGo">🏙️ ${b('Kembali ke pekan','Back to town')}</button>`);
+  const done=()=>{$('pane').onclick=null;closePane();if(ADV)ADV.asking=false};$('lzX').onclick=e=>{e.stopPropagation();ADV.snooze='zoo_exit';done()};$('pane').onclick=e=>{if(e.target.id==='pane'){ADV.snooze='zoo_exit';done()}};
+  $('lzGo').onclick=()=>{done();leaveZoo()}}
+function leaveZoo(){const A=ADV;if(!A||!A.zoo)return;const S=A.saved;world.add(me);world.add(pet);scene.remove(A.ZW);A.ZW.traverse(x=>{if(x.geometry&&x.geometry!==BOX)x.geometry.dispose()});A.ZW=null;
+  A.pois=S.pois;A.cols=S.cols;A.bots=S.bots;A.gates=S.gates;A.zoo=false;A.Z=null;A.lim=0;A.zone='';A.gateMsg='zoo';world.visible=true;
+  me.position.set(0,0,-238);me.rotation.y=0;pet.position.set(1.5,0,-236);$('advPass').classList.add('hide');advHud();toast('🏙️ '+b('Kembali ke pekan','Back in town'))}
+function zooQuestion(i){const a=ZOO_A[i],ops=EN?a[9]:a[8],o=shufA(ops);return {kind:'pick',p:['📋 '+a[4]+'\n\n'+a[6],'📋 '+a[5]+'\n\n'+a[7]],show:{e:a[1]},opts:o.map(t=>({t})),a:o.indexOf(ops[0]),sk:'sn',exp:EN?a[5]:a[4]}}
+function zooAns(i,ok){const Z=zooSV(),a=ZOO_A[i];
+  if(!ok){ADV.cool['zoo'+i]=Date.now()+15000;return}
+  Z.ok[i]=1;const zk=a[0];
+  if(!Z.st[zk]&&ZOO_A.every(x=>x[0]!==zk||Z.ok[ZOO_A.indexOf(x)])){Z.st[zk]=1;SV.coins+=5;const ZZ=ZOO_Z.find(x=>x.k===zk);
+    setTimeout(()=>{banner('🛂 '+ZZ.e);toast('🛂 '+b('Cop baharu','New stamp')+': '+ZZ.n[EN?1:0]+' +5 🪙')},400);
+    if(Object.keys(Z.st).length>=6&&!Z.badge){Z.badge=1;SV.coins+=20;setTimeout(()=>{banner('🏅');toast('🏅 '+b('Lencana Penjelajah Zoo!','Zoo Explorer badge!')+' +20 🪙')},2600)}}
+  save()}
+function panePass(){const Z=zooSV(),inAdv=mode==='adv'&&ADV;if(inAdv)ADV.asking=true;
+  pane(`<h2>🛂 ${b('Pasport Pintar','Smart Passport')}<button class="x" id="ppX">✕</button></h2>
+  <div class="pass">${ZOO_Z.map(z=>{const n=ZOO_A.filter(a=>a[0]===z.k),d=n.filter(a=>Z.ok[ZOO_A.indexOf(a)]).length,has=Z.st[z.k];
+    return `<div class="stamp ${has?'on':''}"><span class="em">${has?z.e:'⬜'}</span><b>${z.n[EN?1:0]}</b><small>${n.map(a=>Z.ok[ZOO_A.indexOf(a)]?a[1]:'❔').join(' ')}</small></div>`}).join('')}</div>
+  <p class="qp" style="text-align:center">${Z.badge?'🏅 '+b('Lencana Penjelajah Zoo!','Zoo Explorer badge!'):b('Kumpul 6 cop untuk lencana 🏅 (+20 🪙)','Collect 6 stamps for the 🏅 badge (+20 🪙)')}</p>
+  <p class="muted">${b('Jawab soalan setiap haiwan dalam satu zon untuk dapat cop zon itu.','Answer every animal\'s question in a zone to get that zone\'s stamp.')}</p>`);
+  const done=()=>{$('pane').onclick=null;closePane();if(inAdv&&ADV)ADV.asking=false};$('ppX').onclick=e=>{e.stopPropagation();done()};$('pane').onclick=e=>{if(e.target.id==='pane')done()}}
+function drawZooMap(cv2,full){const W=cv2.width,x=cv2.getContext('2d'),s=W/(2*90),X=v=>(v+90)*s;x.fillStyle='#86d36f';x.fillRect(0,0,W,W);
+  x.fillStyle='#cbd5e1';x.beginPath();x.arc(X(0),X(0),16*s,0,7);x.fill();
+  for(const Z of ZOO_Z){x.strokeStyle='#e7e5e4';x.lineWidth=5*s;x.beginPath();x.moveTo(X(0),X(0));x.lineTo(X(Z.x),X(Z.z));x.stroke();x.fillStyle=Z.c;x.beginPath();x.arc(X(Z.x),X(Z.z),Z.r*s,0,7);x.fill();
+    if(full){x.font='700 14px Fredoka,system-ui';x.textAlign='center';x.fillStyle='#17213a';x.fillText(Z.e+' '+Z.n[EN?1:0]+(zooSV().st[Z.k]?' ✅':''),X(Z.x),X(Z.z)+Z.r*s+14)}}
+  for(const o of ADV.pois){if(o.id==='zoo_exit'){x.fillStyle='#16a34a';x.fillRect(X(o.x)-6,X(o.z)-3,12,6);continue}const a=poiActive(o);x.fillStyle=a?'#facc15':'#22c55e';x.strokeStyle='#17213a';x.lineWidth=1;x.beginPath();x.arc(X(o.x),X(o.z),full?7:3.5,0,7);x.fill();x.stroke();
+    if(full){x.font='15px system-ui';x.textAlign='center';x.fillText(o.P[3],X(o.x),X(o.z)-10)}}
+  const mx=X(me.position.x),mz=X(me.position.z);x.save();x.translate(mx,mz);x.rotate(-me.rotation.y+Math.PI);x.fillStyle='#ef4444';x.strokeStyle='#fff';x.lineWidth=2;x.beginPath();x.moveTo(0,-8);x.lineTo(6,6);x.lineTo(-6,6);x.closePath();x.fill();x.stroke();x.restore()}
 /* kayu bedik (joystick) */
 const JOY={x:0,y:0};
 (function(){const j=$('joy'),k=$('joyK');let id=null,cx=0,cy=0;
   j.addEventListener('pointerdown',e=>{id=e.pointerId;j.setPointerCapture(id);const r=j.getBoundingClientRect();cx=r.left+r.width/2;cy=r.top+r.height/2;mv(e)});
   const mv=e=>{if(e.pointerId!==id)return;let dx=e.clientX-cx,dy=e.clientY-cy;const d=Math.hypot(dx,dy),m=46;if(d>m){dx=dx/d*m;dy=dy/d*m}k.style.transform=`translate(${dx}px,${dy}px)`;JOY.x=dx/m;JOY.y=dy/m};
   j.addEventListener('pointermove',mv);const up=e=>{if(e.pointerId!==id)return;id=null;JOY.x=JOY.y=0;k.style.transform=''};j.addEventListener('pointerup',up);j.addEventListener('pointercancel',up)})();
-$('advX').onclick=()=>{sTap();$('pane').onclick=null;ADV=null;cam.far=400;cam.updateProjectionMatrix();$('advUI').classList.add('hide');toLobby()};
+$('advX').onclick=()=>{sTap();if(ADV&&ADV.zoo)leaveZoo();$('pane').onclick=null;ADV=null;cam.far=400;cam.updateProjectionMatrix();$('advUI').classList.add('hide');toLobby()};
 $('advMap').onclick=()=>{sTap();paneMap()};
 $('advMis').onclick=()=>{sTap();paneMis()};
+$('advPass').onclick=()=>{sTap();panePass()};
 $('inX').onclick=()=>{sTap();exitIn()};
 $('zIn').onclick=()=>{sTap();setZoom(ZOOM*1.25)};$('zOut').onclick=()=>{sTap();setZoom(ZOOM/1.25)};
 $('advVeh').onclick=()=>{sTap();ADV.ride=!ADV.ride;advHud();toast(ADV.ride?VEH.find(v=>v[0]===SV.look.veh)[1]+' '+b('Laju!','Fast!'):'🚶')};
