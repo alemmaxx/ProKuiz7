@@ -1,0 +1,8 @@
+Bit Bang
+by StudioGuma
+License: GPL-3.0-or-later
+Source: https://github.com/StudioGuma/bit_bang
+Website: 
+Listed in the Homebrew Hub database: https://github.com/gbdev/database
+
+A numbers game

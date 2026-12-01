@@ -1,0 +1,8 @@
+Snake
+by Yvar de Goffau
+License: WTFPL-2.0
+Source: https://github.com/Yvar-deGoffau/GBSnake
+Website: 
+Listed in the Homebrew Hub database: https://github.com/gbdev/database
+
+

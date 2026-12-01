@@ -1,0 +1,8 @@
+Rebound
+by DevEd
+License: MIT
+Source: https://github.com/DevEd2/ReboundGB/
+Website: https://deved.itch.io/rebound
+Listed in the Homebrew Hub database: https://github.com/gbdev/database
+
+

@@ -1,0 +1,8 @@
+Porklike GB
+by binji
+License: MIT
+Source: https://github.com/binji/porklike.gb
+Website: https://binji.itch.io/porklikegb
+Listed in the Homebrew Hub database: https://github.com/gbdev/database
+
+

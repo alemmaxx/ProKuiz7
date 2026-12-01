@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ms" translate="no">
+<head>
+<meta name="google" content="notranslate">
+<meta charset="utf-8">
+<script src="/pk-access.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ProSudoku | ProKuiz</title>
+<style>
+html,body{margin:0;height:100%;background:#0b1014}
+iframe{border:0;width:100%;height:100%;display:block}
+#pkBack{position:fixed;z-index:99999;left:10px;top:10px;display:flex;align-items:center;justify-content:center;height:42px;min-width:42px;padding:0 14px;border-radius:99px;border:1px solid rgba(255,255,255,.35);background:rgba(11,16,20,.78);color:#fff;font:700 15px system-ui,sans-serif;cursor:pointer;opacity:.92;touch-action:none;user-select:none;-webkit-user-select:none}
+#pkBack.open{opacity:1;background:#ff8a1f;color:#1a0f00;border-color:#ff8a1f}
+</style>
+</head>
+<body class="notranslate">
+<iframe src="https://alemmaxx.github.io/ProSudoku/"
+        allow="autoplay; gamepad; accelerometer; gyroscope; clipboard-write"></iframe>
+
+<div id="pkBack" title="ProKuiz">⌂</div>
+<script>
+try{screen.orientation&&screen.orientation.unlock&&screen.orientation.unlock()}catch(e){}
+/* Butang kembali ke portal: tekan sekali = buka label, tekan kali kedua = keluar.
+   Boleh diseret ke tempat lain; kedudukan diingat. */
+function pkGoHome(c){try{if(c)sessionStorage.setItem('pk_cat',c)}catch(e){}try{var r=document.referrer?new URL(document.referrer):null;if(r&&r.origin===location.origin&&(r.pathname==='/'||r.pathname==='/index.html')&&history.length>1){history.back();return}}catch(e){}location.replace('/')}
+(function(){
+  var el=document.getElementById('pkBack'),en=false,drag=false,hold=0,sx,sy,ox,oy;
+  try{en=localStorage.getItem('pk_lang')==='en'}catch(e){}
+  el.textContent='⌂ '+(en?'Home':'Menu');
+  function clamp(x,y){return{x:Math.max(0,Math.min(innerWidth-el.offsetWidth,x)),y:Math.max(0,Math.min(innerHeight-el.offsetHeight,y))}}
+  try{var p=JSON.parse(localStorage.getItem('pk_backpos')||'null');if(p){var c=clamp(p.x,p.y);el.style.left=c.x+'px';el.style.top=c.y+'px'}}catch(e){}
+  /* Ketuk sekali = kembali ke portal. Tahan 0.5 saat kemudian seret = alih butang. */
+  el.addEventListener('pointerdown',function(e){drag=false;sx=e.clientX;sy=e.clientY;var r=el.getBoundingClientRect();ox=r.left;oy=r.top;try{el.setPointerCapture(e.pointerId)}catch(_){}clearTimeout(hold);hold=setTimeout(function(){drag=true;el.style.outline='2px solid #ffb81c'},500)});
+  el.addEventListener('pointermove',function(e){if(!drag)return;var c=clamp(ox+e.clientX-sx,oy+e.clientY-sy);el.style.left=c.x+'px';el.style.top=c.y+'px'});
+  el.addEventListener('pointerup',function(){clearTimeout(hold);el.style.outline='';if(drag){drag=false;try{localStorage.setItem('pk_backpos',JSON.stringify({x:parseInt(el.style.left),y:parseInt(el.style.top)}))}catch(e){}return}pkGoHome('special')});
+  el.addEventListener('pointercancel',function(){clearTimeout(hold);drag=false;el.style.outline=''});
+})();
+</script>
+<script>
+/* Amaran / maintenance dari portal (settings/announcement), dipaparkan di atas game */
+(function(){
+  fetch('https://firestore.googleapis.com/v1/projects/prokuiz-aplikasi-b518a/databases/(default)/documents/settings/announcement')
+  .then(function(r){return r.json()}).then(function(d){
+    var f=d.fields||{};if(!f.active||f.active.booleanValue!==true)return;
+    var en=false;try{en=localStorage.getItem('pk_lang')==='en'}catch(e){}
+    var t=(en&&f.textEn&&f.textEn.stringValue)||(f.text&&f.text.stringValue);if(!t)return;
+    var info=f.type&&f.type.stringValue==='info',v=f.v&&(f.v.integerValue||f.v.doubleValue)||'';
+    try{if(info&&sessionStorage.getItem('pk_ann')===String(v))return}catch(e){}
+    var el=document.createElement('div');
+    el.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99998;padding:8px 40px 8px 12px;font:600 13px system-ui,sans-serif;text-align:center;color:#fff;background:'+(info?'#0f3a57':'#7a2d00');
+    el.textContent=(info?'ℹ️ ':'⚠️ ')+t;
+    if(info){var x=document.createElement('span');x.textContent='✕';x.style.cssText='position:absolute;right:12px;cursor:pointer';x.onclick=function(){try{sessionStorage.setItem('pk_ann',String(v))}catch(e){}el.remove()};el.appendChild(x)}
+    document.body.appendChild(el);
+  }).catch(function(){});
+})();
+</script>
+</body>
+</html>

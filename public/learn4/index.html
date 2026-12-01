@@ -1,0 +1,50 @@
+<!doctype html><html lang="ms" translate="no"><head><meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Belajar Menulis | ProKuiz</title>
+<script>window.PK_NOAUTOGUARD=1</script><script src="/pk-access.js"></script><script src="/learn3d/list.js"></script><script src="/learn4/games.js"></script>
+<style>:root{--bg:#0b1014;--tx:#eef3f6;--dim:#8a9aa6;--am:#ffb81c;color-scheme:dark}*{box-sizing:border-box}html,body{min-height:100%;margin:0;background:var(--bg);color:var(--tx);font:16px system-ui,Arial,sans-serif;touch-action:manipulation;transition:background .3s}
+#top{display:flex;gap:10px;align-items:center;padding:calc(10px + env(safe-area-inset-top,0px)) 14px 8px}#top b{flex:1;font-size:16px}button{font:700 18px system-ui;border:0;border-radius:14px;padding:14px 18px;background:#00b3a6;color:#021614;cursor:pointer}button.g{background:#1d2a37;color:var(--tx);padding:9px 13px}
+#q{text-align:center;font:800 clamp(22px,5.5vw,34px) system-ui;padding:16px 14px 10px;min-height:86px}#bd{max-width:640px;margin:0 auto;padding:6px 14px 30px}
+.ir{display:flex;gap:10px}#in{flex:1;min-width:0;font:700 24px system-ui;padding:14px;border-radius:12px;border:1px solid #22303b;background:#121a21;color:#fff;text-align:center}#in:focus{outline:2px solid #00b3a6}
+.hn{text-align:center;color:var(--dim);margin:14px 0;letter-spacing:4px;font:700 24px system-ui;min-height:1.4em}.kb{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}.kb button{padding:11px 0;font-size:18px;background:#121a21;color:var(--tx);border:1px solid #22303b}.kb button.u{opacity:.35}.kb button.w{background:#4a1a1c}.kb button.r{background:#17402b}
+.wr{display:flex;gap:6px;justify-content:center;margin:0 0 6px}.wt{width:50px;height:50px;display:flex;align-items:center;justify-content:center;font:800 26px system-ui;border-radius:8px;background:#1d2a37}.wt.a{background:#2e9a5a}.wt.b{background:#c79a1c}.wt.c{background:#3a4450}
+#ov{position:fixed;inset:0;z-index:5;background:#0b1014f0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:24px}#ov h2{margin:0;font-size:30px}#ov p{margin:0;color:var(--dim);max-width:320px}[hidden]{display:none!important}
+@media(min-width:768px){#bd{max-width:760px}.kb{grid-template-columns:repeat(13,1fr)}.wt{width:62px;height:62px;font-size:30px}}</style></head><body>
+<div id="top"><button class="g" id="bk">←</button><b id="ti"></b><span id="hd"></span></div><div id="q"></div><div id="bd"></div>
+<div id="ov" hidden><div style="font-size:56px" id="oe"></div><h2 id="oh"></h2><p id="op"></p><button id="ob1"></button><button class="g" id="ob2">Kembali</button></div>
+<script>
+const $=s=>document.querySelector(s),R=n=>Math.floor(Math.random()*n),pick=a=>a[R(a.length)],sh=a=>a.slice().sort(()=>Math.random()-.5);
+const LIST=(window.PK_L3||[]).filter(x=>x[5]==='/learn4/'),K=new URLSearchParams(location.search).get('g'),M=LIST.findIndex(x=>x[0]===K);
+function home(){try{sessionStorage.setItem('pk_cat','game')}catch(e){}try{var r=document.referrer?new URL(document.referrer):null;if(r&&r.origin===location.origin&&(r.pathname==='/'||r.pathname==='/index.html')&&history.length>1){history.back();return}}catch(e){}location.replace('/')}
+if(M<0)home();else if(window.pkCan&&!pkCan('/learn4/?g='+K))pkLocked();else init();
+function init(){const g=LIST[M],[mech,data]=PK_L4D[K],body=$('#bd'),q=t=>$('#q').textContent=t,per={type:6,hang:4,wordle:3,fill:6}[mech],
+norm=s=>String(s).toLowerCase().replace(/[^a-z0-9]/g,''),same=(i,a)=>String(a).split('/').some(x=>norm(x)===norm(i)),
+best=()=>{try{return+localStorage.getItem('l4_'+K)||0}catch(e){return 0}},save=v=>{try{localStorage.setItem('l4_'+K,v)}catch(e){}};
+let lv,n,lives,score,busy=0,deck=[],kh=null;$('#ti').textContent=g[1]+' '+g[2];$('#bk').onclick=home;
+const draw=()=>{if(!deck.length)deck=sh(data);return deck.pop()},hud=()=>$('#hd').textContent='Level '+lv+'/3 · '+'♥'.repeat(Math.max(0,lives))+' · '+score,
+flash=ok=>{document.body.style.background=ok?'#0d2a1c':'#2a0d12';setTimeout(()=>document.body.style.background='',450)};
+function ov(e,h,p,b1,f1){$('#oe').textContent=e;$('#oh').textContent=h;$('#op').textContent=p;$('#ob1').textContent=b1;$('#ob1').onclick=()=>{$('#ov').hidden=true;f1()};$('#ob2').onclick=home;$('#ov').hidden=false}
+function start(l){lv=l;n=0;lives=3;score=0;busy=0;hud();$('#ov').hidden=true;round()}
+const fail=()=>ov('💔','Cuba lagi','Level '+lv+'. Anda boleh!','Main semula',()=>start(lv));
+function next(ok,ans){if(busy)return;busy=1;kh=null;if(ok)score++;else{lives--;if(ans)q('Jawapan: '+ans)}hud();flash(ok);setTimeout(()=>{busy=0;if(lives<=0)return fail();if(++n>=per){if(lv>best())save(lv);return lv>=3?ov('🏆','Tahniah!','Semua 3 level selesai.','Main dari Level 1',()=>start(1)):ov('⭐','Level '+lv+' selesai','Skor '+score+'/'+n,'Level '+(lv+1),()=>start(lv+1))}round()},ok?650:1700)}
+const row=()=>{body.innerHTML='<div class=ir><input id=in autocomplete=off autocapitalize=none spellcheck=false enterkeyhint=done><button id=go>Hantar</button></div><div class=hn id=hn></div><div id=ex></div>';const i=$('#in');setTimeout(()=>i.focus(),50);return i};
+const GEN={mix:l=>{const o=R(l+1>2?3:2),m=5+l*8,a=R(m)+2,b=R(m)+2;return o==0?[a+' + '+b+' = ?',a+b]:o==1?[(a+b)+' − '+a+' = ?',b]:[(R(l+4)+2)+' × '+(R(l+4)+2)+' = ?',0]},mul:l=>{const a=R(l+4)+2,b=R(l+5)+2;return[a+' × '+b+' = ?',a*b]}};
+const MECH={
+type(){let Q,A;if(typeof data=='string'){[Q,A]=GEN[data](lv);if(data=='mix'&&A===0){const t=Q.split(' × ');A=t[0]*parseInt(t[1])}}else[Q,A]=draw();q(Q);const i=row(),a0=String(A).split('/')[0];
+ if(isNaN(+a0)){$('#hn').textContent=lv==1?a0[0].toUpperCase()+' '+a0.slice(1).replace(/[^ ]/g,'_').split('').join(' '):lv==2?a0.length+' huruf':''}
+ const go=()=>{if(i.value.trim())next(same(i.value,A),A)};$('#go').onclick=go;i.onkeydown=e=>{if(e.key=='Enter')go()}},
+hang(){const w=pick(data[1]).toUpperCase(),mx=9-lv,gs=new Set();let wr=0;q(data[0]+' · '+w.length+' huruf');
+ const draw2=()=>{$('#hn').textContent=w.split('').map(c=>gs.has(c)?c:'_').join(' ');$('#ex').innerHTML='<p style="text-align:center;margin:0 0 10px">Salah: '+wr+' / '+mx+'</p><div class=kb>'+'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').map(c=>`<button data-c=${c} class="${gs.has(c)?(w.includes(c)?'r':'w')+' u':''}">${c}</button>`).join('')+'</div>'};
+ body.innerHTML='<div class=hn id=hn></div><div id=ex></div>';draw2();
+ const hit=c=>{if(busy||gs.has(c))return;gs.add(c);if(!w.includes(c))wr++;draw2();if(w.split('').every(x=>gs.has(x)))next(true);else if(wr>=mx)next(false,w)};
+ body.onclick=e=>{const b=e.target.closest('button');if(b)hit(b.dataset.c)};kh=e=>{const c=e.key.toUpperCase();if(/^[A-Z]$/.test(c))hit(c)}},
+wordle(){const w=pick(data),L=w.length,mx=8-lv,rows=[];q('Teka perkataan '+L+' huruf · '+mx+' cubaan');const i=row();i.maxLength=L;
+ const draw2=()=>{$('#ex').innerHTML=rows.map(r=>'<div class=wr>'+r.map(([c,s])=>`<div class="wt ${s}">${c}</div>`).join('')+'</div>').join('');$('#hn').textContent=rows.length+' / '+mx};draw2();
+ const go=()=>{const v=i.value.toUpperCase().replace(/[^A-Z]/g,'');if(v.length!=L||busy)return;const st=Array(L).fill('c'),pool=w.split('');v.split('').forEach((c,k)=>{if(c==w[k]){st[k]='a';pool[k]=null}});v.split('').forEach((c,k)=>{if(st[k]!='a'){const j=pool.indexOf(c);if(j>=0){st[k]='b';pool[j]=null}}});
+  rows.push(v.split('').map((c,k)=>[c,st[k]]));i.value='';draw2();if(v==w)next(true);else if(rows.length>=mx)next(false,w)};
+ $('#go').onclick=go;i.onkeydown=e=>{if(e.key=='Enter')go()}},
+fill(){const w=pick(data),L=w.length,nb=Math.min(L-1,1+lv),ix=sh([...Array(L-1).keys()].map(x=>x+1)).slice(0,nb);q('Lengkapkan perkataan');const i=row(),miss=ix.sort((a,b)=>a-b).map(k=>w[k]).join('');
+ $('#hn').textContent=w.split('').map((c,k)=>ix.includes(k)?'_':c.toUpperCase()).join(' ');$('#ex').innerHTML='<p style="text-align:center;color:var(--dim)">Taip huruf yang hilang, atau seluruh perkataan</p>';
+ const go=()=>{const v=i.value;if(v.trim())next(norm(v)==norm(w)||norm(v)==norm(miss),w)};$('#go').onclick=go;i.onkeydown=e=>{if(e.key=='Enter')go()}}};
+addEventListener('keydown',e=>{if(kh)kh(e)});
+const round=()=>{body.onclick=null;kh=null;MECH[mech]()};
+const b0=best();ov(g[1],g[2],g[3]+'. 3 level. Level terbaik anda: '+b0+'/3.','Mula Level '+Math.min(b0+1,3),()=>start(Math.min(b0+1,3)))}
+</script></body></html>

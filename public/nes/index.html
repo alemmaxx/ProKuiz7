@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="ms" translate="no">
+<head>
+<meta charset="utf-8">
+<meta name="google" content="notranslate">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#031317">
+<title>ProKuiz Arcade</title>
+<link rel="icon" href="/icon-192.png">
+<script src="/pk-access.js"></script>
+<script src="/nes/list.js"></script>
+<style>
+:root{--bg:#031317;--line:rgba(94,234,212,.2);--tx:#eafffb;--mut:#8fb9b5;--mint:linear-gradient(90deg,#22e5d0,#7dffb2)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:radial-gradient(900px 500px at 20% -10%,rgba(34,229,208,.18),transparent 60%),linear-gradient(180deg,#031317,#05262b 55%,#141238);color:var(--tx);font:15px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;user-select:none;-webkit-user-select:none;touch-action:none}
+#app{position:fixed;inset:0;display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.bar{display:flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid var(--line);background:rgba(3,19,23,.7)}
+.bar h1{flex:1;margin:0;font:800 17px system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar h1 small{display:block;font:600 11px system-ui,sans-serif;letter-spacing:.08em;color:var(--mut);text-transform:none}
+button{font:700 14px system-ui,sans-serif;border:1px solid var(--line);border-radius:10px;padding:7px 11px;background:rgba(255,255,255,.06);color:var(--tx);cursor:pointer}
+button.pri{background:var(--mint);color:#02201b;border:0}
+#stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:8px;position:relative}
+#nes{width:100%;height:100%;display:flex;align-items:center;justify-content:center}
+#nes canvas{border-radius:10px;box-shadow:0 0 0 2px rgba(62,242,201,.25),0 18px 50px rgba(0,0,0,.6),0 0 40px rgba(34,229,208,.15);background:#000}
+#msg{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:20px;background:rgba(3,19,23,.82);z-index:5}
+#msg h2{margin:0;font:800 26px system-ui,sans-serif;letter-spacing:.05em}
+#msg p{margin:0;color:var(--mut);max-width:420px}
+#msg .big{font-size:20px;padding:13px 30px;border-radius:14px;letter-spacing:.12em}
+.keys{font-size:13px;color:var(--mut);line-height:1.7}.keys kbd{display:inline-block;min-width:22px;padding:1px 6px;border:1px solid var(--line);border-radius:6px;color:var(--tx);background:rgba(255,255,255,.06);font:700 12px system-ui}
+/* kawalan sentuh: joystick terapung + butang A/B berlabel */
+#pad{display:none;position:relative;height:220px;flex-shrink:0}
+.touch #pad{display:block}
+#jz{position:absolute;left:0;top:0;bottom:0;width:52%;touch-action:none}
+#jb{position:absolute;width:132px;height:132px;margin:-66px 0 0 -66px;border-radius:50%;left:96px;top:128px;background:radial-gradient(circle,rgba(62,242,201,.10),rgba(255,255,255,.05) 60%,rgba(255,255,255,.02));border:2px solid rgba(62,242,201,.35);box-shadow:inset 0 0 24px rgba(0,0,0,.4);transition:opacity .2s;pointer-events:none}
+#jb::before{content:"";position:absolute;inset:14px;border-radius:50%;border:1px dashed rgba(255,255,255,.12)}
+#jb i{position:absolute;font-style:normal;font-size:11px;color:rgba(207,238,233,.55)}#jb .iu{left:50%;top:2px;transform:translateX(-50%)}#jb .id{left:50%;bottom:2px;transform:translateX(-50%)}#jb .il{left:4px;top:50%;transform:translateY(-50%)}#jb .ir{right:4px;top:50%;transform:translateY(-50%)}
+#jk{position:absolute;left:50%;top:50%;width:62px;height:62px;margin:-31px 0 0 -31px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#bff9ec,#3ef2c9 45%,#12907d);box-shadow:0 6px 16px rgba(0,0,0,.5),0 0 18px rgba(62,242,201,.4)}
+#jb.idle{opacity:.55}
+.ab{position:absolute;right:14px;bottom:30px;width:178px;height:130px}
+.ab b{position:absolute;width:72px;height:72px;border-radius:50%;display:grid;place-items:center;font:800 24px system-ui;border:2px solid rgba(62,242,201,.55);background:rgba(255,255,255,.08)}
+.ab b.on,.ss b.on{background:rgba(62,242,201,.5)}
+.ab .a{right:0;top:0}.ab .b{left:0;bottom:0}
+.ab b em{position:absolute;top:100%;margin-top:3px;left:50%;transform:translateX(-50%);font:700 10px system-ui;letter-spacing:.06em;color:#cfeee9;white-space:nowrap;font-style:normal;text-transform:uppercase}
+.ss{position:absolute;left:50%;top:6px;transform:translateX(-50%);display:flex;gap:12px}
+.ss b{padding:7px 12px;border-radius:99px;font:700 11px system-ui;letter-spacing:.1em;border:1px solid var(--line);background:rgba(255,255,255,.08)}
+/* === Paparan ikut peranti ===
+   Telefon potret: skrin atas, kawalan bawah. Landskap (telefon & tablet): gaya konsol pegang — joystick kiri, A/B kanan, skrin di tengah.
+   Tablet: butang lebih besar. Laptop/PC: skrin besar + panduan papan kekunci. */
+.touch #app{--S:clamp(150px,22vw,290px);--abw:178px}
+@media (orientation:landscape){
+  .touch #pad{position:absolute;left:0;right:0;top:0;bottom:0;height:auto;pointer-events:none;z-index:4}
+  .touch #pad b,.touch #jz{pointer-events:auto}
+  .touch #stage{padding:8px var(--S)}
+  .touch #jz{width:var(--S);top:56px}
+  .touch #jb{left:50%;top:58%}
+  .touch .ab{right:calc((var(--S) - var(--abw))/2);bottom:auto;top:58%;transform:translateY(-50%)}
+  .touch .ss{left:auto;right:calc((var(--S) - 160px)/2);top:auto;bottom:14px;transform:none;flex-direction:row}
+}
+@media (orientation:landscape) and (max-height:520px){
+  .bar{padding:4px 8px}.bar h1{font-size:14px}.bar h1 small{display:none}
+  .touch #jz{top:40px}.touch .ab{top:52%}.touch #jb{top:52%}
+}
+@media (min-width:600px) and (min-height:600px){
+  .touch #app{--abw:236px}
+  .touch #pad{height:290px}
+  .touch #jb{width:180px;height:180px;margin:-90px 0 0 -90px;left:140px;top:150px}
+  .touch #jk{width:84px;height:84px;margin:-42px 0 0 -42px}
+  .touch .ab{width:236px;height:168px;right:40px;bottom:50px}
+  .touch .ab b{width:96px;height:96px;font-size:30px}
+  .touch .ab b em{font-size:12px}
+  .touch .ss b{padding:10px 18px;font-size:13px}
+}
+@media (orientation:landscape) and (min-width:600px) and (min-height:600px){
+  .touch #pad{height:auto}
+  .touch #jb{left:50%;top:58%}
+  .touch .ab{right:calc((var(--S) - var(--abw))/2);bottom:auto;top:58%}
+}
+/* panduan papan kekunci (laptop/PC) */
+#legend{display:flex;flex-wrap:wrap;gap:8px 14px;justify-content:center;align-items:center;padding:8px 12px 12px;border-top:1px solid var(--line);background:rgba(3,19,23,.6)}
+.touch #legend{display:none}
+.lg{display:flex;align-items:center;gap:6px;font:600 13px system-ui;color:#cfeee9}
+.lg kbd{display:inline-grid;place-items:center;min-width:30px;height:30px;padding:0 8px;border-radius:8px;border:1px solid rgba(62,242,201,.4);border-bottom-width:3px;background:rgba(255,255,255,.07);color:#fff;font:800 13px system-ui;transition:background .08s,transform .08s}
+.lg kbd.on{background:rgba(62,242,201,.55);transform:translateY(2px);border-bottom-width:1px}
+.lg b{color:var(--ac,#3ef2c9);font-weight:800}
+.lg .arr{display:grid;grid-template-columns:repeat(3,30px);grid-template-rows:repeat(2,26px);gap:2px}.lg .arr kbd{min-width:30px;height:26px;padding:0}
+.lg.p2{opacity:.8;font-size:12px}
+.sep{width:1px;height:26px;background:var(--line)}
+.toast{position:fixed;left:50%;top:64px;transform:translateX(-50%);background:var(--mint);color:#02201b;padding:8px 16px;border-radius:99px;font-weight:700;z-index:9;transition:opacity .3s}
+dialog{background:#082228;color:var(--tx);border:1px solid var(--line);border-radius:14px;max-width:420px;width:92%}
+dialog::backdrop{background:rgba(0,0,0,.6)}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="bar">
+    <button id="back" title="Kembali">←</button>
+    <h1 id="ttl">ProKuiz Arcade<small id="sub"></small></h1>
+    <button id="sv" title="Simpan">💾</button>
+    <button id="ld" title="Sambung">📂</button>
+    <button id="mu" title="Bunyi">🔊</button>
+    <button id="hp" title="Kawalan">⌨️</button>
+    <button id="fs" title="Skrin penuh">⛶</button>
+  </div>
+  <div id="stage"><div id="nes"></div>
+    <div id="msg"><h2 id="mT">Memuatkan…</h2><p id="mP"></p><button class="pri big" id="go" style="display:none">▶ MULA</button><div class="keys" id="mK"></div></div>
+  </div>
+  <div id="legend"></div>
+  <div id="pad">
+    <div id="jz"><div id="jb" class="idle"><i class="iu">▲</i><i class="id">▼</i><i class="il">◀</i><i class="ir">▶</i><div id="jk"></div></div></div>
+    <div class="ss"><b data-b="2">SELECT</b><b data-b="3">START</b></div>
+    <div class="ab"><b class="b" data-b="1">B<em id="lbB"></em></b><b class="a" data-b="0">A<em id="lbA"></em></b></div>
+  </div>
+</div>
+<dialog id="help"><h2 style="margin:0 0 8px">⌨️ Kawalan</h2><div class="keys" id="hK"></div><p style="text-align:right;margin:12px 0 0"><button class="pri" id="hX">OK</button></p></dialog>
+<script type="module">
+import { Browser, Controller } from "/nes/jsnes/index.js";
+const L=(()=>{try{return localStorage.getItem('pk_lang')||'ms'}catch(e){return'ms'}})(),b=(m,e)=>L==='en'?e:m;
+const $=id=>document.getElementById(id);
+const q=new URLSearchParams(location.search).get('g')||'';
+const G=(window.PK_NES||[]).find(x=>x.k===q);
+window.pkGoHome=function(c){try{if(c)sessionStorage.setItem('pk_cat',c)}catch(e){}try{var r=document.referrer?new URL(document.referrer):null;if(r&&r.origin===location.origin&&(r.pathname==='/'||r.pathname==='/index.html')&&history.length>1){history.back();return}}catch(e){}location.replace('/')};
+$('back').onclick=()=>pkGoHome('arcade');
+const touch=matchMedia('(pointer:coarse)').matches||'ontouchstart' in window;
+if(touch)document.body.classList.add('touch');
+/* fungsi butang A/B untuk setiap game: [BM,EN] */
+const CTRL={
+ novathesquirrel:{a:['Lompat','Jump'],b:['Serang / kuasa','Attack / power']},
+ sgthelmet:{a:['Lompat','Jump'],b:['Tembak','Shoot']},
+ 'sir-ababol-remastered':{a:['Lompat','Jump'],b:['Lompat','Jump']},
+ lala:{a:['Lompat','Jump'],b:['Sihir','Magic']},
+ dabg:{a:['Lompat','Jump'],b:['Tembak','Shoot'],p2:1},
+ yun:{a:['Lompat','Jump'],b:['Tembak buih','Bubble']},
+ jetpaco:{a:['Terbang (jetpack)','Fly (jetpack)'],b:['Aksi','Action']},
+ starevil:{a:['Tembak','Shoot'],b:['Tembak','Shoot']},
+ lunarlimit:{a:['Tembak','Shoot'],b:['Tembak','Shoot']},
+ ralph4:{a:['Pilih','Select'],b:['Batal','Back'],mv:['Gerak Ralph','Move Ralph']},
+ fff:{a:['Boost','Boost'],b:['Pecut','Accelerate'],mv:['Pandu','Steer'],p2:1},
+ falling:{a:['Aksi','Action'],b:['Aksi','Action']},
+ 'super-tilt-bro':{a:['Serang','Attack'],b:['Serangan khas','Special'],p2:1},
+ thwaite:{a:['Tembak (silo kanan)','Fire (right silo)'],b:['Tembak (silo kiri)','Fire (left silo)'],mv:['Gerak sasaran','Move cursor'],p2:1},
+ megamountain:{a:['Aksi','Action'],b:['Aksi','Action']},
+ croom:{a:['Buka kad','Flip card'],b:['Batal','Back'],mv:['Pilih kad','Pick card'],p2:1}};
+const GX=(window.PK_NES||[]).find(x=>x.k===q)||{g:['','']},PUZ=/teka|maze|ingatan|strategi|kad|perkataan|simulasi|nombor|warna|rpg|pengembaraan|roguelike/i.test(GX.g[0]);
+const C=CTRL[q]||(PUZ?{a:['Pilih / OK','Select / OK'],b:['Batal','Back'],mv:['Gerak kursor','Move cursor']}:/lumba/i.test(GX.g[0])?{a:['Pecut','Accelerate'],b:['Brek','Brake'],mv:['Pandu','Steer']}:{a:['Lompat','Jump'],b:['Tembak / aksi','Shoot / action']}),T=x=>x[L==='en'?1:0];
+const MV=T(C.mv||['Gerak','Move']);const GBX=(window.PK_NES||[]).some(x=>x.k===q&&x.sys==='gb');
+function legendHTML(){
+  const k=(c,t)=>`<kbd data-k="${c}">${t}</kbd>`;
+  return `<span class="lg"><span class="arr"><span></span>${k('ArrowUp','↑')}<span></span>${k('ArrowLeft','←')}${k('ArrowDown','↓')}${k('ArrowRight','→')}</span> <b>${MV}</b></span><span class="sep"></span>
+  <span class="lg">${k('KeyX','X')}/${k('Space','Space')} = A <b>${T(C.a)}</b></span><span class="sep"></span>
+  <span class="lg">${k('KeyZ','Z')}/${k('KeyC','C')} = B <b>${T(C.b)}</b></span><span class="sep"></span>
+  <span class="lg">${k('Enter','Enter')} <b>START</b></span><span class="lg">${k('ShiftLeft','Shift')} <b>SELECT</b></span><span class="lg">${k('KeyP','P')} <b>${b('Jeda','Pause')}</b></span>
+  ${C.p2&&!GBX?`<span class="sep"></span><span class="lg p2">👥 ${b('Pemain 2','Player 2')}: ${k('Numpad8','8')}${k('Numpad4','4')}${k('Numpad2','2')}${k('Numpad6','6')} ${b('gerak','move')} · ${k('Numpad7','7')} A · ${k('Numpad9','9')} B · ${k('Numpad1','1')} START</span>`:''}`}
+const KEYTXT=b(`<kbd>←</kbd><kbd>→</kbd><kbd>↑</kbd><kbd>↓</kbd> gerak · <kbd>X</kbd>/<kbd>Space</kbd> = A (lompat) · <kbd>Z</kbd>/<kbd>C</kbd> = B (tembak/aksi)<br><kbd>Enter</kbd> = START · <kbd>Shift</kbd> = SELECT · <kbd>P</kbd> = jeda · alat kawalan (gamepad) juga boleh`,
+  `<kbd>←</kbd><kbd>→</kbd><kbd>↑</kbd><kbd>↓</kbd> move · <kbd>X</kbd>/<kbd>Space</kbd> = A (jump) · <kbd>Z</kbd>/<kbd>C</kbd> = B (shoot/action)<br><kbd>Enter</kbd> = START · <kbd>Shift</kbd> = SELECT · <kbd>P</kbd> = pause · gamepads work too`);
+$('legend').innerHTML=legendHTML();$('lbA').textContent=T(C.a);$('lbB').textContent=T(C.b);
+$('hK').innerHTML=`<div class="lg" style="flex-wrap:wrap;gap:8px">${legendHTML()}</div>`+`<br><br>${b('Butang di atas','Top buttons')}: 💾 ${b('simpan','save')} · 📂 ${b('sambung','load')} · 🔊 ${b('bunyi','sound')} · ⛶ ${b('skrin penuh','fullscreen')}`;
+$('hp').onclick=()=>$('help').showModal();$('hX').onclick=()=>$('help').close();
+function toast(t){const e=document.createElement('div');e.className='toast';e.textContent=t;document.body.appendChild(e);setTimeout(()=>{e.style.opacity=0;setTimeout(()=>e.remove(),300)},1600)}
+function fail(t){$('mT').textContent='😕 '+t;$('mP').innerHTML=`<button onclick="pkGoHome('arcade')">← ${b('Kembali ke ProKuiz','Back to ProKuiz')}</button>`}
+if(!G){fail(b('Game tidak dijumpai','Game not found'))}
+else{
+  document.title=G.t[L==='en'?1:0]+' · ProKuiz Arcade';
+  $('ttl').firstChild.textContent=G.t[L==='en'?1:0];
+  $('sub').textContent=`${G.sys==='gb'?'Game Boy':'NES'} · ${G.g[L==='en'?1:0]} · ${b('oleh','by')} ${G.by} · ${G.lic}`;
+  $('mT').textContent=G.e+' '+G.t[L==='en'?1:0];$('mP').textContent=G.d[L==='en'?1:0];
+  $('mK').innerHTML=touch?b(`🕹️ Sentuh & seret di kiri untuk gerak (macam joystick).<br>A = ${T(C.a)} · B = ${T(C.b)}<br>Pusingkan telefon (landskap) untuk skrin lebih besar.`,`🕹️ Touch & drag on the left to move (like a joystick).<br>A = ${T(C.a)} · B = ${T(C.b)}<br>Turn your phone sideways for a bigger screen.`):`<div class="lg" style="flex-wrap:wrap;gap:8px;justify-content:center">${legendHTML().replace(/data-k=/g,'data-x=')}</div>`;
+  let rom=null,core=null,muted=false,paused=false;
+  fetch('/nes/roms/'+(G.f||G.k+'.nes')).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(a=>{rom=new Uint8Array(a);$('go').style.display='';$('go').focus()}).catch(()=>fail(b('Gagal memuatkan game. Semak internet.','Could not load the game. Check your connection.')));
+  const SKEY='pk_nes_'+G.k;
+  const GB=G.sys==='gb';
+  /* teras emulator seragam: NES (jsnes) atau Game Boy (binjgb) */
+  async function start(){
+    if(core)return;$('msg').style.display='none';
+    const onErr=e=>{console.error(e);fail(b('Game terhenti. Tekan kembali dan cuba lagi.','The game stopped. Go back and try again.'));$('msg').style.display=''};
+    if(GB){
+      try{const {GBPlayer}=await import('/nes/gb/gbcore.js');const g=new GBPlayer($('nes'),rom,{saveKey:SKEY});await g.start();window.__gb=g;
+        core={down:k=>g.press(k,1),up:k=>g.press(k,0),pause:()=>g.stop(),resume:()=>g.resume(),save:()=>g.saveState(),load:x=>g.loadState(x),mute:v=>g.setMuted(v),fit:()=>g.fitInParent()}}
+      catch(e){onErr(e);return}
+    }else{
+      const nb=new Browser({container:$('nes'),romData:rom,onError:onErr});window.__nes=nb;
+      core={down:k=>nb.nes.buttonDown(1,k),up:k=>nb.nes.buttonUp(1,k),pause:()=>nb.stop(),resume:()=>nb.start(),save:()=>nb.nes.toJSON(),load:x=>{nb.nes.fromJSON(x);return true},
+        mute:v=>{try{const sp=nb._speakers;if(sp&&sp.audioCtx)v?sp.audioCtx.suspend():sp.audioCtx.resume()}catch(e){}},fit:()=>nb.fitInParent()}
+    }
+    addEventListener('resize',()=>core.fit());setTimeout(()=>core.fit(),50);
+  }
+  $('go').onclick=start;
+  addEventListener('keydown',e=>{if(e.key==='Enter'&&!core&&rom){e.preventDefault();start()}},true);
+  const tDown={},tUp={};
+  const press=(k,d)=>{if(!core)return;clearTimeout(tUp[k]);
+    if(d){tDown[k]=performance.now();core.down(k)}
+    else{const w=Math.max(0,90-(performance.now()-(tDown[k]||0)));tUp[k]=setTimeout(()=>core.up(k),w)}};
+  /* kekunci tambahan (di samping X/Z/Enter/anak panah jsnes) */
+  const EXTRA=Object.assign(GB?{ArrowUp:Controller.BUTTON_UP,ArrowDown:Controller.BUTTON_DOWN,ArrowLeft:Controller.BUTTON_LEFT,ArrowRight:Controller.BUTTON_RIGHT,KeyX:Controller.BUTTON_A,KeyZ:Controller.BUTTON_B,Enter:Controller.BUTTON_START}:{},{Space:Controller.BUTTON_A,KeyC:Controller.BUTTON_B,ShiftLeft:Controller.BUTTON_SELECT,ShiftRight:Controller.BUTTON_SELECT,KeyK:Controller.BUTTON_A,KeyJ:Controller.BUTTON_B});
+  addEventListener('keydown',e=>{if(e.code==='KeyP'&&core){togglePause();return}const k=EXTRA[e.code];if(k!=null){e.preventDefault();if(!e.repeat)press(k,1)}});
+  addEventListener('keyup',e=>{const k=EXTRA[e.code];if(k!=null){e.preventDefault();press(k,0)}});
+  addEventListener('keydown',e=>{const el=document.querySelector(`#legend kbd[data-k="${e.code==='ShiftRight'?'ShiftLeft':e.code}"]`);if(el)el.classList.add('on')});
+  addEventListener('keyup',e=>{const el=document.querySelector(`#legend kbd[data-k="${e.code==='ShiftRight'?'ShiftLeft':e.code}"]`);if(el)el.classList.remove('on')});
+  addEventListener('blur',()=>document.querySelectorAll('#legend kbd.on').forEach(x=>x.classList.remove('on')));
+  function togglePause(){if(!core)return;paused=!paused;paused?core.pause():core.resume();toast(paused?b('⏸ Jeda','⏸ Paused'):b('▶ Sambung','▶ Resumed'))}
+  document.addEventListener('visibilitychange',()=>{if(!core||paused)return;document.hidden?core.pause():core.resume()});
+  /* butang A/B/START/SELECT: berbilang jari, boleh leret antara butang */
+  const held=new Map();
+  function upd(){const want=new Set();for(const t of held.values())if(t!=null)want.add(t);
+    document.querySelectorAll('#pad b[data-b]').forEach(el=>{const k=+el.dataset.b,on=want.has(k);if(on!==el.classList.contains('on')){el.classList.toggle('on',on);press(k,on)}})}
+  const at=(x,y)=>{const el=document.elementFromPoint(x,y),bb=el&&el.closest&&el.closest('b[data-b]');return bb?+bb.dataset.b:null};
+  /* joystick terapung: sentuh di mana-mana separuh kiri, seret ke arah (8 arah termasuk serong) */
+  const jz=$('jz'),jb=$('jb'),jk=$('jk');let R=52;const DEAD=14;let jid=null,jx=0,jy=0;const dir={4:0,5:0,6:0,7:0};
+  function setDir(u,d,l,r){const w={4:u,5:d,6:l,7:r};for(const k in w)if(w[k]!==dir[k]){dir[k]=w[k];press(+k,w[k])}}
+  function jMove(x,y){let dx=x-jx,dy=y-jy;const m=Math.hypot(dx,dy);if(m>R){dx*=R/m;dy*=R/m}
+    jk.style.transform=`translate(${dx}px,${dy}px)`;
+    if(m<DEAD){setDir(0,0,0,0);return}const nx=dx/Math.max(m,1),ny=dy/Math.max(m,1),T0=.38;
+    setDir(ny<-T0?1:0,ny>T0?1:0,nx<-T0?1:0,nx>T0?1:0)}
+  function jStart(id,x,y){jid=id;R=Math.round(jb.offsetWidth*.4);const r=jz.getBoundingClientRect();jx=x;jy=y;jb.style.left=(x-r.left)+'px';jb.style.top=(y-r.top)+'px';jb.style.bottom='auto';jb.style.transform='none';jb.style.margin=(-jb.offsetWidth/2)+'px 0 0 '+(-jb.offsetWidth/2)+'px';jb.classList.remove('idle');jMove(x,y);if(navigator.vibrate)try{navigator.vibrate(6)}catch(_){}}
+  function jEnd(){jid=null;setDir(0,0,0,0);jk.style.transform='';jb.classList.add('idle');jb.style.left='';jb.style.top='';jb.style.bottom='';jb.style.transform='';jb.style.margin=''}
+  jz.addEventListener('touchstart',e=>{e.preventDefault();e.stopPropagation();if(jid!==null)return;const t=e.changedTouches[0];jStart(t.identifier,t.clientX,t.clientY)},{passive:false});
+  addEventListener('touchmove',e=>{for(const t of e.changedTouches)if(t.identifier===jid){e.preventDefault();jMove(t.clientX,t.clientY)}},{passive:false});
+  const jt=e=>{for(const t of e.changedTouches)if(t.identifier===jid)jEnd()};addEventListener('touchend',jt);addEventListener('touchcancel',jt);
+  jz.addEventListener('mousedown',e=>{jStart('m',e.clientX,e.clientY);const mv=ev=>jMove(ev.clientX,ev.clientY),up=()=>{jEnd();removeEventListener('mousemove',mv);removeEventListener('mouseup',up)};addEventListener('mousemove',mv);addEventListener('mouseup',up)});
+  const pad=$('pad');
+  pad.addEventListener('touchstart',e=>{if(e.target.closest('#jz'))return;e.preventDefault();for(const t of e.changedTouches){if(t.identifier===jid)continue;held.set(t.identifier,at(t.clientX,t.clientY))}upd();if(navigator.vibrate)try{navigator.vibrate(8)}catch(_){}},{passive:false});
+  pad.addEventListener('touchmove',e=>{let ch=0;for(const t of e.changedTouches)if(held.has(t.identifier)){held.set(t.identifier,at(t.clientX,t.clientY));ch=1}if(ch){e.preventDefault();upd()}},{passive:false});
+  const end=e=>{let ch=0;for(const t of e.changedTouches)if(held.delete(t.identifier))ch=1;if(ch)upd()};
+  pad.addEventListener('touchend',end);pad.addEventListener('touchcancel',end);
+  pad.addEventListener('mousedown',e=>{if(e.target.closest('#jz'))return;const k=at(e.clientX,e.clientY);if(k==null)return;held.set('m',k);upd();const up=()=>{held.delete('m');upd();removeEventListener('mouseup',up)};addEventListener('mouseup',up)});
+  /* simpan & sambung */
+  $('sv').onclick=()=>{if(!core)return;try{localStorage.setItem(SKEY,JSON.stringify(core.save()));toast(b('💾 Disimpan','💾 Saved'))}catch(e){toast(b('Gagal simpan (storan penuh)','Save failed (storage full)'))}};
+  $('ld').onclick=()=>{if(!core)return;let s=null;try{s=localStorage.getItem(SKEY)}catch(e){}if(!s)return toast(b('Tiada simpanan lagi','No save yet'));try{if(core.load(JSON.parse(s))===false)throw 0;toast(b('📂 Disambung','📂 Loaded'))}catch(e){toast(b('Simpanan rosak','Save is corrupt'))}};
+  $('mu').onclick=()=>{if(!core)return;muted=!muted;core.mute(muted);$('mu').textContent=muted?'🔇':'🔊'};
+  $('fs').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else{await document.documentElement.requestFullscreen();try{await screen.orientation.lock('landscape')}catch(_){}}}catch(e){}setTimeout(()=>core&&core.fit(),200)};
+  /* butang kembali telefon: keluar ke ProKuiz */
+  try{history.pushState({pk:1},'');addEventListener('popstate',()=>pkGoHome('arcade'))}catch(e){}
+}
+</script>
+</body>
+</html>

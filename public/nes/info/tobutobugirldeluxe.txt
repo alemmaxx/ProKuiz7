@@ -1,0 +1,8 @@
+Tobu Tobu Girl Deluxe
+by Tangram Games
+License: MIT
+Source: https://github.com/SimonLarsen/tobutobugirl-dx
+Website: 
+Listed in the Homebrew Hub database: https://github.com/gbdev/database
+
+

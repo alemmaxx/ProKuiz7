@@ -1,0 +1,8 @@
+Carazu
+by Martin Holtkamp
+License: GPL-3.0-or-later
+Source: https://github.com/mholtkamp/carazu
+Website: 
+Listed in the Homebrew Hub database: https://github.com/gbdev/database
+
+

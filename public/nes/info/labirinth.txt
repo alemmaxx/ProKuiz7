@@ -1,0 +1,8 @@
+Labirinth
+by godai / Gniazdo Światów
+License: CC-BY-SA 4.0
+Source: https://github.com/godai78/labirinth
+Website: 
+Listed in the Homebrew Hub database: https://github.com/gbdev/database
+
+Lost in a strange world, proceed by helping the poeple you meet on your way

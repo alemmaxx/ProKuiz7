@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ms" translate="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#031317">
+<title>Lesen & Kredit · ProKuiz Arcade</title>
+<link rel="icon" href="/icon-192.png">
+<script src="/nes/list.js"></script>
+<style>
+body{margin:0;background:linear-gradient(180deg,#031317,#05262b 55%,#141238);background-attachment:fixed;color:#eafffb;font:15px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:860px;margin:0 auto;padding:22px 16px 60px}
+h1{font:800 26px system-ui;letter-spacing:.05em;margin:0 0 6px}
+p{color:#a9d4cf}
+a{color:#3ef2c9}
+.g{background:rgba(255,255,255,.05);border:1px solid rgba(94,234,212,.2);border-radius:14px;padding:12px 14px;margin:10px 0;display:flex;gap:12px;align-items:center}
+.g img{width:96px;aspect-ratio:4/3;object-fit:cover;border-radius:8px;image-rendering:pixelated;flex-shrink:0}
+.g b{font-size:16px}.g small{display:block;color:#8fb9b5}
+.back{display:inline-block;margin:0 0 14px;padding:7px 12px;border:1px solid rgba(94,234,212,.3);border-radius:10px;text-decoration:none;color:#eafffb}
+</style>
+</head>
+<body><main>
+<a class="back" href="/">← ProKuiz</a>
+<h1>Lesen & Kredit — ProKuiz Arcade</h1>
+<p>Game dalam tab Arcade ialah <b>game NES dan Game Boy homebrew asli</b> karya pembangun bebas. ProKuiz tidak membuat game ini dan tidak mengaku sebagai pemiliknya. Setiap game diedarkan semula mengikut lesen terbuka yang diberikan oleh pembuatnya (contohnya GPL-3.0, LGPL-3.0, MIT, Zlib, Apache-2.0, CC-BY-SA 4.0, WTFPL, 0BSD atau Unlicense). Kod sumber boleh didapati di pautan "Kod sumber". Fail ROM tidak diubah suai.</p>
+<p lang="en"><i>The Arcade tab hosts original NES and Game Boy homebrew games by independent developers, redistributed unmodified under the open licenses their authors chose. Source code is available from each "Source" link. Full credits and license texts are in each "Notes" file.</i></p>
+<div id="L"></div>
+<h2>Emulator</h2>
+<p>Game NES dimainkan menggunakan <a href="https://github.com/bfirsh/jsnes">JSNES</a> oleh Ben Firshman dan penyumbang, berlesen <a href="/nes/jsnes/LICENSE.txt">Apache License 2.0</a>. Game Boy dimainkan menggunakan <a href="https://github.com/binji/binjgb">binjgb</a> oleh Ben Smith, berlesen <a href="/nes/gb/LICENSE.txt">MIT</a>.</p>
+<p>Teks lesen: <a href="https://www.gnu.org/licenses/gpl-3.0.html">GPL-3.0</a> · <a href="https://www.gnu.org/licenses/lgpl-3.0.html">LGPL-3.0</a> (<a href="/nes/info/MK1_NES-LICENSE.txt">salinan</a>) · <a href="https://opensource.org/license/mit">MIT</a>. ROM NES daripada <a href="https://github.com/retrobrews/nes-games">retrobrews/nes-games</a>; ROM Game Boy daripada pangkalan data <a href="https://github.com/gbdev/database">Homebrew Hub (gbdev)</a>.</p>
+<p>Pembuat game yang mahu game mereka dibuang boleh hubungi ProKuiz.</p>
+<script>
+document.getElementById('L').innerHTML=(window.PK_NES||[]).map(g=>`<div class="g"><img src="/nes/img/${g.k}.jpg" alt=""><div><b>${g.t[0]}</b><small>${g.sys==='gb'?'Game Boy':'NES'} · ${g.g[0]} · oleh ${g.by} · lesen <b>${g.lic}</b></small><small><a href="${g.src}" rel="noopener" target="_blank">Kod sumber / laman pembuat</a> · <a href="/nes/info/${g.k}.txt" target="_blank">Nota & teks lesen</a> · <a href="/nes/?g=${g.k}">Main</a></small></div></div>`).join('');
+</script>
+</main></body></html>

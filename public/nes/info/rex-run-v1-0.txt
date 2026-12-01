@@ -1,0 +1,8 @@
+Rex Run
+by el_seyf
+License: GPL-3.0
+Source: https://github.com/elseyf/rex-run-gb
+Website: 
+Listed in the Homebrew Hub database: https://github.com/gbdev/database
+
+

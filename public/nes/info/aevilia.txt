@@ -1,0 +1,8 @@
+Aevilia
+by ISSOtm, Kai, Parzival, Charmy
+License: Apache-2.0
+Source: https://github.com/ISSOtm/Aevilia-GB
+Website: 
+Listed in the Homebrew Hub database: https://github.com/gbdev/database
+
+

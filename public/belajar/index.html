@@ -1,0 +1,454 @@
+<!doctype html>
+<html lang="ms" translate="no">
+<head>
+<meta name="google" content="notranslate">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ProKuiz | Belajar</title>
+<meta name="theme-color" content="#0b1014">
+<style>
+:root{--bg:#0b1014;--card:#141c24;--line:#223040;--tx:#e8eef4;--mut:#8aa0b4;--ac:#ff8a1f;color-scheme:dark}
+:root[data-theme=light]{--bg:#f2f5f9;--card:#fff;--line:#d5dee8;--tx:#15212c;--mut:#5a6f82;color-scheme:light}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,"Segoe UI",Roboto,sans-serif}
+header{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:5}
+header b{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+a.bk{text-decoration:none;color:var(--tx);font-size:22px;padding:0 6px}
+main{max-width:640px;margin:0 auto;padding:16px 14px 50px}
+button,a.gh{font:600 15px inherit;font-family:inherit;border:0;border-radius:10px;padding:10px 18px;cursor:pointer;background:var(--ac);color:#1a0f00;text-decoration:none;display:inline-block}
+button.gh,a.gh{background:transparent;color:var(--tx);border:1px solid var(--line)}
+button:active{transform:scale(.96)}
+.lg button{padding:4px 10px;font-size:12px;border-radius:0;background:transparent;color:var(--mut);border:1px solid var(--line)}
+.lg button:first-child{border-radius:8px 0 0 8px}.lg button:last-child{border-radius:0 8px 8px 0}.lg button.on{background:var(--ac);color:#1a0f00;border-color:var(--ac)}
+.big{font-size:48px;font-weight:700;text-align:center;margin:10px 0}.big2{font-size:54px;text-align:center;margin:8px 0;word-break:break-all}
+.qt{font-size:20px;text-align:center;margin:12px 0}.qb{text-align:center;margin:8px 0 18px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:12px}.opts.em .o{font-size:44px;padding:10px}
+.o{padding:16px 10px;font-size:18px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--tx)}
+.o.ok{background:#1f8a5b;color:#fff;border-color:#1f8a5b}.o.no{background:#b3394a;color:#fff;border-color:#b3394a}
+.prog{display:flex;justify-content:space-between;font-weight:600;color:var(--mut);margin:6px 0}
+.fb{text-align:center;min-height:28px;margin-top:14px;font-weight:600}
+.card{background:var(--card);border:2px solid var(--line);border-radius:18px;min-height:170px;display:grid;place-items:center;padding:20px;text-align:center;font-size:clamp(24px,8vw,56px);font-weight:700;margin:14px 0;cursor:pointer;word-break:break-word}
+.card.long{font-size:clamp(18px,5vw,26px)}.card.back{border-color:var(--ac)}
+.ctl{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:14px 0}
+.mem{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:10px}
+.mc{aspect-ratio:1;font-size:32px;border-radius:12px;border:2px solid var(--line);background:var(--card);padding:0}.mc span{visibility:hidden}.mc.on span{visibility:visible}.mc.on{background:var(--ac)}
+.rbox{min-height:260px;border-radius:18px;display:grid;place-items:center;text-align:center;padding:20px;font-size:22px;font-weight:700;background:var(--card);border:2px solid var(--line);cursor:pointer;user-select:none}
+.rbox.wait{background:#b3394a;color:#fff}.rbox.go{background:#1f8a5b;color:#fff}
+.form{display:grid;gap:12px;margin-bottom:14px}.form label{display:grid;gap:4px;font-size:13px;color:var(--mut)}
+input,select,textarea{width:100%;background:var(--card);color:var(--tx);border:1px solid var(--line);border-radius:10px;padding:11px 12px;font:inherit;font-size:16px}
+.out{margin:10px 0}.row{display:flex;justify-content:space-between;gap:10px;padding:12px 4px;border-top:1px solid var(--line)}.row b{text-align:right}
+.kb{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:10px}.k{padding:10px 0;border-radius:8px;background:var(--card);color:var(--tx);border:1px solid var(--line)}.k:disabled{opacity:.3}
+.res{text-align:center;padding:20px 0}.stars{font-size:28px;margin:6px 0}.mut{color:var(--mut);font-size:13px}
+</style>
+</head>
+<body class="notranslate">
+<div id="app"></div>
+<script src="catalog.js"></script>
+<script>
+let lang='ms',theme='dark';try{lang=localStorage.getItem('pk_lang')==='en'?'en':'ms';theme=localStorage.getItem('pk_theme')||'dark'}catch(e){}
+document.documentElement.dataset.theme=theme;document.documentElement.lang=lang;
+const L=lang==='en'?1:0,b=(m,e)=>L?e:m;
+const R=n=>Math.floor(Math.random()*n),pick=a=>a[R(a.length)];
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=R(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const tx=s=>{const p=String(s).split('|');return p.length>1?p[L]:p[0]};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const num=(a,lo=0,d=3)=>{const s=new Set([a]);let t=0;while(s.size<4&&t++<60){const v=a+R(2*d+1)-d;if(v>=lo)s.add(v)}let k=1;while(s.size<4)s.add(a+d+k++);return shuf([...s]).map(String)};
+const mc=(q,a,o,x)=>Object.assign({q,a:String(a),o:o||num(+a)},x||{});
+const big=t=>`<div class="big">${t}</div>`;
+const four=(list,ans)=>shuf([ans,...shuf(list.filter(x=>x!==ans)).slice(0,3)]);
+const uniq=(g,n)=>{const out=[],seen=new Set();for(let t=0;out.length<n&&t<n*25;t++){const q=g();if(!seen.has(q.q)){seen.add(q.q);out.push(q)}}while(out.length<n)out.push(g());return out};
+
+/* ---------- Kosa kata bergambar (emoji bm|en) ---------- */
+const V={
+k01:`🐶 anjing|dog,🐱 kucing|cat,🐰 arnab|rabbit,🐘 gajah|elephant,🦁 singa|lion,🐯 harimau|tiger,🐵 monyet|monkey,🐻 beruang|bear,🐼 panda|panda,🦒 zirafah|giraffe,🐸 katak|frog,🐴 kuda|horse`,
+k02:`🐄 lembu|cow,🐑 biri-biri|sheep,🐐 kambing|goat,🐔 ayam|chicken,🦆 itik|duck,🐴 kuda|horse,🐇 arnab|rabbit,🦃 ayam belanda|turkey,🐓 ayam jantan|rooster`,
+k03:`🍎 epal|apple,🍌 pisang|banana,🍇 anggur|grapes,🍊 oren|orange,🍉 tembikai|watermelon,🍓 strawberi|strawberry,🍍 nanas|pineapple,🥭 mangga|mango,🍐 pear|pear,🍒 ceri|cherry,🥥 kelapa|coconut,🍋 lemon|lemon`,
+k04:`🥕 lobak merah|carrot,🌽 jagung|corn,🥦 brokoli|broccoli,🍅 tomato|tomato,🥔 kentang|potato,🍆 terung|eggplant,🌶️ cili|chili,🧅 bawang besar|onion,🥒 timun|cucumber,🧄 bawang putih|garlic,🍄 cendawan|mushroom`,
+k05:`🚗 kereta|car,🚌 bas|bus,🚲 basikal|bicycle,✈️ kapal terbang|airplane,🚢 kapal|ship,🚂 kereta api|train,🚁 helikopter|helicopter,🏍️ motosikal|motorcycle,🚑 ambulans|ambulance,🚒 trak bomba|fire truck,🚀 roket|rocket,🛵 skuter|scooter`,
+k06:`🔴 merah|red,🟠 oren|orange,🟡 kuning|yellow,🟢 hijau|green,🔵 biru|blue,🟣 ungu|purple,🟤 coklat|brown,⚫ hitam|black,⚪ putih|white`,
+k07:`🔺 segi tiga|triangle,🟦 segi empat sama|square,⭕ bulatan|circle,⭐ bintang|star,❤️ hati|heart,🔶 berlian|diamond`,
+k08:`👀 mata|eyes,👂 telinga|ear,👃 hidung|nose,👄 mulut|mouth,🖐️ tangan|hand,🦶 kaki|foot,🦷 gigi|tooth,👅 lidah|tongue,💪 lengan|arm,🧠 otak|brain`,
+k09:`👨 ayah|father,👩 ibu|mother,👴 datuk|grandfather,👵 nenek|grandmother,👶 bayi|baby,👦 budak lelaki|boy,👧 budak perempuan|girl,🧑‍🏫 cikgu|teacher`,
+k10:`🍚 nasi|rice,🍞 roti|bread,🥚 telur|egg,🥛 susu|milk,🧀 keju|cheese,🍜 mi|noodles,🍗 peha ayam|chicken leg,🍪 biskut|cookie,🍰 kek|cake,🍦 aiskrim|ice cream,🍕 piza|pizza,🍔 burger|burger`,
+k11:`👕 baju|shirt,👖 seluar|trousers,👗 gaun|dress,🧢 topi|cap,🧦 stoking|socks,👟 kasut|shoes,🧣 skarf|scarf,🧤 sarung tangan|gloves,👓 cermin mata|glasses,🎒 beg|bag`,
+k12:`☀️ cerah|sunny,🌧️ hujan|rain,☁️ mendung|cloudy,⛈️ ribut petir|thunderstorm,🌈 pelangi|rainbow,❄️ salji|snow,💨 angin|wind,🌙 bulan|moon,🌞 matahari|sun`,
+k13:`✏️ pensel|pencil,📖 buku|book,📏 pembaris|ruler,✂️ gunting|scissors,🖍️ krayon|crayon,🎒 beg sekolah|school bag,📎 klip kertas|paper clip,🖊️ pen|pen,🧮 sempoa|abacus,💻 komputer|computer`,
+k14:`🛏️ katil|bed,🪑 kerusi|chair,🚪 pintu|door,🪟 tingkap|window,🛁 tab mandi|bathtub,📺 televisyen|television,🍽️ pinggan|plate,🥄 sudu|spoon,🪥 berus gigi|toothbrush,🔑 kunci|key,💡 lampu|light bulb`,
+k15:`🌳 pokok|tree,🌺 bunga|flower,🏔️ gunung|mountain,🌊 ombak|wave,🏝️ pulau|island,🌋 gunung berapi|volcano,🍃 daun|leaf,🪨 batu|rock,🌴 pokok kelapa|palm tree,🏜️ padang pasir|desert`,
+k16:`🐟 ikan|fish,🐙 sotong kurita|octopus,🐬 ikan lumba-lumba|dolphin,🦈 jerung|shark,🐢 penyu|turtle,🦀 ketam|crab,🐳 ikan paus|whale,🦐 udang|shrimp,🐚 kulit kerang|seashell,🦑 sotong|squid`,
+k17:`🐝 lebah|bee,🦋 rama-rama|butterfly,🐜 semut|ant,🐞 kumbang kura-kura|ladybug,🕷️ labah-labah|spider,🦗 cengkerik|cricket,🐛 ulat|caterpillar,🦟 nyamuk|mosquito,🪲 kumbang|beetle,🪰 lalat|fly`,
+k18:`🎸 gitar|guitar,🎹 piano|piano,🥁 dram|drum,🎺 trompet|trumpet,🎻 biola|violin,🎷 saksofon|saxophone,🎤 mikrofon|microphone,🔔 loceng|bell`,
+k19:`👨‍⚕️ doktor|doctor,👩‍🏫 cikgu|teacher,👮 polis|police officer,👨‍🚒 bomba|firefighter,👨‍🍳 tukang masak|chef,👩‍🌾 petani|farmer,👨‍✈️ juruterbang|pilot,👨‍🚀 angkasawan|astronaut,👷 pekerja binaan|builder,🧑‍🔬 saintis|scientist`,
+k20:`⚽ bola sepak|football,🏀 bola keranjang|basketball,🏸 badminton|badminton,🏓 ping pong|table tennis,🎾 tenis|tennis,🏊 renang|swimming,🚴 berbasikal|cycling,🏐 bola tampar|volleyball,🥋 seni mempertahankan diri|martial arts,🏃 larian|running`
+};
+const parseV=s=>s.split(',').map(x=>{const i=x.indexOf(' ');return[x.slice(0,i),x.slice(i+1)]});
+const VS={};Object.keys(V).forEach(k=>VS[k]=parseV(V[k]));
+function genV(set){
+  const i=R(set.length),it=set[i],oth=shuf(set.filter((_,j)=>j!==i)).slice(0,3),all=shuf([it,...oth]);
+  if(Math.random()<.5)return{q:`<div class="big">${it[0]}</div><div>${b('Apakah ini?','What is this?')}</div>`,a:tx(it[1]),o:all.map(x=>tx(x[1]))};
+  return{q:`<div class="big2">${esc(tx(it[1]))}</div><div>${b('Pilih gambar yang betul','Pick the right picture')}</div>`,a:it[0],o:all.map(x=>x[0]),big:1};
+}
+
+/* ---------- Pasangan (kunci=nilai; ';' pemisah; 'bm|en' dwibahasa) ---------- */
+const PR={
+k39:{t:`Lawan bagi “%”?|Opposite of “%”?`,p:`besar|big=kecil|small;panas|hot=sejuk|cold;tinggi|tall=rendah|short;cepat|fast=lambat|slow;siang|day=malam|night;atas|up=bawah|down;kuat|strong=lemah|weak;baru|new=lama|old;gemuk|fat=kurus|thin;basah|wet=kering|dry;jauh|far=dekat|near;penuh|full=kosong|empty`},
+k40:{t:`Apakah bunyi %?|What sound does % make?`,p:`🐶=Guk guk|Woof;🐱=Meow;🐄=Moo;🐑=Mbek|Baa;🐔=Kukuruyuk|Cock-a-doodle-doo;🦆=Kuak kuak|Quack;🐸=Kuak|Ribbit;🦁=Raungan|Roar;🐴=Ringkikan|Neigh;🐝=Dengung|Buzz`},
+k49:{t:`Pukul berapakah %?|What time is %?`,p:`🕐=Pukul 1|1 o'clock;🕑=Pukul 2|2 o'clock;🕒=Pukul 3|3 o'clock;🕓=Pukul 4|4 o'clock;🕔=Pukul 5|5 o'clock;🕕=Pukul 6|6 o'clock;🕖=Pukul 7|7 o'clock;🕗=Pukul 8|8 o'clock;🕘=Pukul 9|9 o'clock;🕙=Pukul 10|10 o'clock;🕚=Pukul 11|11 o'clock;🕛=Pukul 12|12 o'clock`},
+k50:{t:`Apa terhasil jika % dicampur?|What do you get by mixing %?`,p:`Merah + Kuning|Red + Yellow=Oren|Orange;Biru + Kuning|Blue + Yellow=Hijau|Green;Merah + Biru|Red + Blue=Ungu|Purple;Merah + Putih|Red + White=Merah jambu|Pink;Biru + Putih|Blue + White=Biru muda|Light blue;Hitam + Putih|Black + White=Kelabu|Gray;Kuning + Putih|Yellow + White=Krim|Cream`},
+a01:{t:`Apakah ibu negeri bagi %?|What is the state capital of %?`,r:`% ialah ibu negeri bagi?|% is the state capital of?`,p:`Johor=Johor Bahru;Kedah=Alor Setar;Kelantan=Kota Bharu;Melaka=Bandaraya Melaka|Melaka City;Negeri Sembilan=Seremban;Pahang=Kuantan;Perak=Ipoh;Perlis=Kangar;Pulau Pinang|Penang=George Town;Sabah=Kota Kinabalu;Sarawak=Kuching;Selangor=Shah Alam;Terengganu=Kuala Terengganu`},
+a02:{t:`Apakah ibu negara bagi %?|What is the capital of %?`,r:`% ialah ibu negara bagi?|% is the capital of?`,p:`Malaysia=Kuala Lumpur;Thailand=Bangkok;Singapura|Singapore=Singapura|Singapore;Brunei=Bandar Seri Begawan;Vietnam=Hanoi;Filipina|Philippines=Manila;Jepun|Japan=Tokyo;Korea Selatan|South Korea=Seoul;China=Beijing;India=New Delhi;Kemboja|Cambodia=Phnom Penh;Laos=Vientiane;Myanmar=Naypyidaw;Pakistan=Islamabad;Arab Saudi|Saudi Arabia=Riyadh;Turki|Turkey=Ankara;Bangladesh=Dhaka;Nepal=Kathmandu`},
+a03:{t:`Apakah ibu negara bagi %?|What is the capital of %?`,r:`% ialah ibu negara bagi?|% is the capital of?`,p:`Perancis|France=Paris;Jerman|Germany=Berlin;Itali|Italy=Rom|Rome;Sepanyol|Spain=Madrid;United Kingdom=London;Portugal=Lisbon;Belanda|Netherlands=Amsterdam;Yunani|Greece=Athens;Austria=Vienna;Switzerland=Bern;Sweden=Stockholm;Norway=Oslo;Poland=Warsaw;Ireland=Dublin;Rusia|Russia=Moscow`},
+a04:{t:`Apakah ibu negara bagi %?|What is the capital of %?`,r:`% ialah ibu negara bagi?|% is the capital of?`,p:`Mesir|Egypt=Kaherah|Cairo;Kenya=Nairobi;Nigeria=Abuja;Maghribi|Morocco=Rabat;Ethiopia=Addis Ababa;Ghana=Accra;Amerika Syarikat|United States=Washington, D.C.;Kanada|Canada=Ottawa;Brazil=Brasília;Argentina=Buenos Aires;Mexico=Mexico City;Chile=Santiago;Peru=Lima;Cuba=Havana;Australia=Canberra;New Zealand=Wellington`},
+a05:{t:`Apakah maksud peribahasa “%”?|What does the Malay proverb “%” mean?`,p:`Bagai aur dengan tebing=Saling bergantung dan tolong-menolong|Depending on and helping each other;Berat sama dipikul, ringan sama dijinjing=Bekerjasama dalam susah dan senang|Sharing both hard and easy times;Alang-alang menyeluk pekasam, biar sampai ke pangkal lengan=Buat sesuatu biar bersungguh-sungguh hingga selesai|Do something wholeheartedly until it is done;Sediakan payung sebelum hujan=Bersedia lebih awal sebelum sesuatu berlaku|Be prepared before something happens;Di mana bumi dipijak, di situ langit dijunjung=Menghormati adat tempat kita berada|Respect the customs of where you are;Seperti kacang lupakan kulit=Melupakan jasa dan asal-usul setelah berjaya|Forgetting one's roots and benefactors after succeeding;Bagai isi dengan kuku=Sangat rapat dan tidak dapat dipisahkan|Very close and inseparable;Ada ubi ada batas, ada hari boleh balas=Budi dan jasa akan dibalas pada suatu hari|Kindness will be repaid one day;Air yang tenang jangan disangka tiada buaya=Orang pendiam jangan dipandang rendah|Do not underestimate a quiet person;Malu bertanya sesat jalan=Jika tidak bertanya, kita akan rugi atau tersilap|If you do not ask, you may lose out or go wrong;Rajin pangkal pandai=Kerajinan membawa kepada kepandaian|Diligence leads to knowledge`},
+a06:{t:`Planet nombor % dari Matahari?|Which planet is number % from the Sun?`,r:`% ialah planet nombor berapa dari Matahari?|% is which planet from the Sun?`,p:`1=Utarid|Mercury;2=Zuhrah|Venus;3=Bumi|Earth;4=Marikh|Mars;5=Musytari|Jupiter;6=Zuhal|Saturn;7=Uranus;8=Neptun|Neptune`},
+a07:{t:`Unsur apakah bersimbol %?|Which element has the symbol %?`,r:`Apakah simbol bagi %?|What is the symbol for %?`,p:`H=Hidrogen|Hydrogen;He=Helium;C=Karbon|Carbon;N=Nitrogen;O=Oksigen|Oxygen;Na=Natrium|Sodium;Mg=Magnesium;Al=Aluminium;Si=Silikon|Silicon;P=Fosforus|Phosphorus;S=Sulfur;Cl=Klorin|Chlorine;K=Kalium|Potassium;Ca=Kalsium|Calcium;Fe=Besi|Iron;Cu=Kuprum|Copper;Zn=Zink|Zinc;Ag=Argentum (perak)|Silver;Au=Emas|Gold;Hg=Raksa|Mercury;Pb=Plumbum|Lead;Sn=Timah|Tin`},
+a44:{t:`Apakah “%” dalam Bahasa Melayu?|What is “%” in Malay?`,r:`Apakah “%” dalam Bahasa Inggeris?|What is “%” in English?`,p:`Book=Buku;House=Rumah;Water=Air;Fire=Api;Tree=Pokok;Road=Jalan;Window=Tingkap;Kitchen=Dapur;Market=Pasar;Doctor=Doktor;Bridge=Jambatan;Mountain=Gunung;River=Sungai;Neighbour=Jiran;Library=Perpustakaan;Money=Wang;Hungry=Lapar;Tired=Penat;Happy=Gembira`}
+};
+Object.keys(PR).forEach(k=>PR[k].l=PR[k].p.split(';').map(x=>{const i=x.indexOf('=');return[x.slice(0,i),x.slice(i+1)]}));
+function genP(sp){
+  const rev=sp.r&&Math.random()<.5,l=sp.l,i=R(l.length),it=l[i],ix=rev?0:1,kx=rev?1:0;
+  const pool=[...new Set(l.map(x=>tx(x[ix])))],ans=tx(it[ix]);
+  const t=tx(rev?sp.r:sp.t).replace('%','<b>'+esc(tx(it[kx]))+'</b>');
+  return{q:`<div class="qt">${t}</div>`,a:ans,o:four(pool,ans)};
+}
+
+/* ---------- Soalan pilihan jawapan (q;betul;salah;salah;salah) ---------- */
+const M={
+a08:`Formula kimia bagi air?|Chemical formula of water?;H2O;CO2;O2;NaCl
+Gas paling banyak dalam atmosfera Bumi?|Most abundant gas in Earth's atmosphere?;Nitrogen;Oksigen|Oxygen;Karbon dioksida|Carbon dioxide;Hidrogen|Hydrogen
+Planet terbesar dalam Sistem Suria?|Largest planet in the Solar System?;Musytari|Jupiter;Zuhal|Saturn;Bumi|Earth;Marikh|Mars
+Proses tumbuhan menghasilkan makanan menggunakan cahaya?|The process plants use to make food from light?;Fotosintesis|Photosynthesis;Respirasi|Respiration;Pencernaan|Digestion;Pereputan|Decay
+Unit bagi arus elektrik?|Unit of electric current?;Ampere;Volt;Ohm;Watt
+Pada suhu berapakah air mendidih (tekanan biasa)?|At what temperature does water boil (normal pressure)?;100 °C;90 °C;120 °C;80 °C
+Logam yang cecair pada suhu bilik?|Metal that is liquid at room temperature?;Raksa|Mercury;Besi|Iron;Emas|Gold;Timah|Tin
+Bunyi tidak boleh merambat dalam?|Sound cannot travel through?;Vakum|A vacuum;Air|Water;Udara|Air;Besi|Steel
+Bahagian sel yang mengawal aktiviti sel?|The part of a cell that controls its activities?;Nukleus|Nucleus;Ribosom|Ribosome;Dinding sel|Cell wall;Vakuol|Vacuole
+Kira-kira berapakah pecutan graviti di Bumi?|Approximately what is gravitational acceleration on Earth?;9.8 m/s²;1.6 m/s²;12 m/s²;3.7 m/s²
+Planet yang digelar Planet Merah?|Which planet is called the Red Planet?;Marikh|Mars;Zuhrah|Venus;Utarid|Mercury;Neptun|Neptune
+Gas utama yang kita hembus keluar?|The main gas we breathe out?;Karbon dioksida|Carbon dioxide;Oksigen|Oxygen;Nitrogen;Helium`,
+a09:`Organ yang mengepam darah?|Organ that pumps blood?;Jantung|Heart;Hati|Liver;Paru-paru|Lungs;Buah pinggang|Kidneys
+Kira-kira berapakah bilangan tulang orang dewasa?|About how many bones does an adult have?;206;106;306;156
+Organ terbesar tubuh manusia?|Largest organ of the human body?;Kulit|Skin;Hati|Liver;Otak|Brain;Jantung|Heart
+Sel darah yang membawa oksigen?|Blood cells that carry oxygen?;Sel darah merah|Red blood cells;Sel darah putih|White blood cells;Platelet;Plasma
+Organ untuk pernafasan?|Organ for breathing?;Paru-paru|Lungs;Perut|Stomach;Usus|Intestines;Pankreas|Pancreas
+Vitamin yang dihasilkan kulit dengan cahaya matahari?|Vitamin produced by skin in sunlight?;Vitamin D;Vitamin C;Vitamin A;Vitamin K
+Organ yang menghasilkan insulin?|Which organ produces insulin?;Pankreas|Pancreas;Hati|Liver;Buah pinggang|Kidney;Limpa|Spleen
+Bahagian otak yang mengawal keseimbangan?|Part of the brain controlling balance?;Serebelum|Cerebellum;Serebrum|Cerebrum;Medula|Medulla;Talamus|Thalamus`,
+a10:`Secara am, berapakah air yang lazim disyorkan sehari?|Roughly how much water is commonly recommended per day?;6–8 gelas|6–8 glasses;1 gelas|1 glass;12–15 gelas|12–15 glasses;Tidak perlu|None needed
+Nutrien utama untuk membina otot?|Main nutrient for building muscle?;Protein;Gula|Sugar;Garam|Salt;Lemak|Fat
+Berapa jam tidur lazim disyorkan untuk dewasa?|Typical recommended sleep for adults?;7–9 jam|7–9 hours;3–4 jam|3–4 hours;10–12 jam|10–12 hours;5 jam|5 hours
+Sumber utama tenaga badan?|The body's main energy source?;Karbohidrat|Carbohydrates;Vitamin;Mineral;Air|Water
+Mineral penting untuk tulang dan gigi?|Mineral important for bones and teeth?;Kalsium|Calcium;Zink|Zinc;Iodin|Iodine;Kuprum|Copper
+Aktiviti fizikal yang disyorkan untuk dewasa?|Recommended physical activity for adults?;Sekurang-kurangnya 150 minit seminggu|At least 150 minutes a week;10 minit sebulan|10 minutes a month;Hanya hujung tahun|Only at year-end;Tidak perlu|Not needed
+Terlalu banyak gula boleh meningkatkan risiko?|Too much sugar can raise the risk of?;Diabetes;Rabun jauh|Short-sightedness;Selsema|Common cold;Patah tulang|Bone fracture`,
+a11:`Apakah dana kecemasan?|What is an emergency fund?;Simpanan untuk perbelanjaan tidak dijangka|Savings for unexpected expenses;Pelaburan saham|Stock investment;Pinjaman bank|A bank loan;Hadiah tahunan|An annual gift
+Peraturan 50/30/20 membahagikan pendapatan kepada?|The 50/30/20 rule splits income into?;Keperluan, kehendak, simpanan|Needs, wants, savings;Cukai, sewa, makanan|Tax, rent, food;Simpan, hutang, hadiah|Save, debt, gifts;Gaji, bonus, elaun|Salary, bonus, allowance
+Faedah kompaun bermaksud?|Compound interest means?;Faedah atas pokok dan faedah terdahulu|Interest on principal and earlier interest;Faedah pada pokok sahaja|Interest on principal only;Cukai atas faedah|Tax on interest;Bayaran bulanan tetap|A fixed monthly payment
+Apakah inflasi?|What is inflation?;Kenaikan harga barang secara am|A general rise in prices;Penurunan gaji|A fall in salary;Kenaikan nilai ringgit|Ringgit strengthening;Cukai tambahan|An extra tax
+Mempelbagaikan pelaburan bermaksud?|Diversifying investments means?;Tidak meletakkan semua wang di satu tempat|Not putting all your money in one place;Membeli satu saham sahaja|Buying one stock only;Menyimpan tunai di rumah|Keeping cash at home;Menjual semua aset|Selling all assets
+Skor kredit yang baik dibina dengan?|A good credit score is built by?;Membayar bil dan pinjaman tepat pada masanya|Paying bills and loans on time;Kerap menunggak bayaran|Often missing payments;Menutup semua akaun|Closing all accounts;Meminjam tanpa merancang|Borrowing without planning
+Berapa banyak simpanan kecemasan lazim disyorkan?|Typical emergency savings recommendation?;3–6 bulan perbelanjaan|3–6 months of expenses;1 hari perbelanjaan|1 day of expenses;10 tahun perbelanjaan|10 years of expenses;Tiada|None
+Mana lebih selamat untuk pinjaman?|Which is safer for borrowing?;Institusi berlesen|A licensed institution;Pemberi pinjam tidak berlesen|An unlicensed lender;Orang tidak dikenali dalam talian|A stranger online;Mesej tawaran pelik|A strange offer message`,
+a12:`Apakah phishing?|What is phishing?;Penipuan mencuri maklumat melalui mesej atau laman palsu|A scam that steals information via fake messages or sites;Antivirus percuma|A free antivirus;Kemas kini perisian|A software update;Jenis kabel rangkaian|A type of network cable
+Kata laluan yang kuat ialah?|A strong password is?;Panjang dan unik dengan pelbagai aksara|Long, unique, with mixed characters;123456;Nama sendiri|Your own name;Sama untuk semua akaun|The same for every account
+Apakah fungsi pengesahan dua faktor (2FA)?|What does two-factor authentication (2FA) do?;Menambah satu lagi lapisan pengesahan|Adds another layer of verification;Memadam kata laluan|Deletes your password;Mempercepat internet|Speeds up the internet;Menghapus iklan|Removes ads
+Anda terima pautan bank yang pelik melalui SMS. Tindakan terbaik?|You get a strange bank link by SMS. Best action?;Jangan klik, hubungi bank melalui nombor rasmi|Do not click, call the bank on its official number;Klik dan isi maklumat|Click and enter details;Kongsi kepada rakan|Share it with friends;Balas dengan kata laluan|Reply with your password
+Wi-Fi awam paling sesuai untuk?|Public Wi-Fi is best used for?;Melayari laman biasa tanpa data sensitif|Casual browsing without sensitive data;Transaksi perbankan|Banking transactions;Memasukkan nombor kad kredit|Entering credit card numbers;Menukar kata laluan|Changing passwords
+Apakah Macau Scam?|What is a “Macau Scam”?;Penipu menyamar pihak berkuasa untuk meminta wang|Fraudsters posing as authorities to ask for money;Rancangan televisyen|A TV programme;Aplikasi pembayaran|A payment app;Permainan dalam talian|An online game
+Mengapa perlu kemas kini perisian?|Why update software?;Menutup kelemahan keselamatan|It fixes security weaknesses;Menghabiskan data|It uses up data;Memadam fail|It deletes files;Tiada sebab|No reason`,
+a13:`Hari Kebangsaan Malaysia disambut pada?|Malaysia's National Day is on?;31 Ogos|31 August;16 September;1 Januari|1 January;1 Mei|1 May
+Perdana Menteri pertama Malaysia?|First Prime Minister of Malaysia?;Tunku Abdul Rahman;Tun Abdul Razak;Tun Hussein Onn;Tun Dr Mahathir
+Gunung tertinggi di Malaysia?|Highest mountain in Malaysia?;Gunung Kinabalu;Gunung Tahan;Gunung Mulu;Gunung Ophir
+Sungai terpanjang di Malaysia?|Longest river in Malaysia?;Sungai Rajang;Sungai Kinabatangan;Sungai Pahang;Sungai Perak
+Bunga kebangsaan Malaysia?|Malaysia's national flower?;Bunga Raya|Hibiscus;Bunga Mawar|Rose;Bunga Kenanga|Cananga;Orkid|Orchid
+Mata wang Malaysia?|Malaysia's currency?;Ringgit Malaysia;Dolar|Dollar;Rupiah;Baht
+Malaysia dibentuk pada?|Malaysia was formed on?;16 September 1963;31 Ogos 1957|31 August 1957;1 Januari 1960|1 January 1960;16 September 1957
+Menara Berkembar Petronas terletak di?|The Petronas Twin Towers are in?;Kuala Lumpur;Johor Bahru;Pulau Pinang|Penang;Putrajaya
+Berapakah bilangan negeri di Malaysia?|How many states are there in Malaysia?;13;14;12;15
+Bahasa kebangsaan Malaysia?|National language of Malaysia?;Bahasa Melayu|Malay;Bahasa Inggeris|English;Bahasa Cina|Chinese;Bahasa Tamil|Tamil`,
+a14:`Lengkapkan: She ___ to school every day.|Complete: She ___ to school every day.;goes;go;going;gone
+Lengkapkan: They ___ football yesterday.|Complete: They ___ football yesterday.;played;play;plays;playing
+Lengkapkan: I have ___ my homework.|Complete: I have ___ my homework.;finished;finish;finishing;finishes
+Lengkapkan: He is taller ___ his brother.|Complete: He is taller ___ his brother.;than;then;that;as
+Lengkapkan: There ___ many people at the party.|Complete: There ___ many people at the party.;were;was;is;be
+Lengkapkan: If it rains, we ___ at home.|Complete: If it rains, we ___ at home.;will stay;stayed;staying;has stayed
+Lengkapkan: She has lived here ___ 2010.|Complete: She has lived here ___ 2010.;since;for;from;at
+Lengkapkan: Neither of them ___ ready.|Complete: Neither of them ___ ready.;is;are;were;be
+Lengkapkan: I look forward to ___ you.|Complete: I look forward to ___ you.;seeing;see;saw;seen
+Lengkapkan: This is the ___ movie I have ever seen.|Complete: This is the ___ movie I have ever seen.;best;good;better;most good`,
+a15:`Apakah maksud “abundant”?|What does “abundant” mean?;Banyak|Plentiful;Sedikit|Scarce;Berbahaya|Dangerous;Mahal|Expensive
+Apakah maksud “reluctant”?|What does “reluctant” mean?;Keberatan|Unwilling;Teruja|Excited;Kuat|Strong;Marah|Angry
+Apakah maksud “brief”?|What does “brief” mean?;Ringkas|Short;Panjang|Long;Berat|Heavy;Gelap|Dark
+Apakah maksud “ancient”?|What does “ancient” mean?;Sangat purba|Very old;Baru|New;Cantik|Beautiful;Kecil|Small
+Apakah maksud “fragile”?|What does “fragile” mean?;Mudah pecah|Easily broken;Kuat|Strong;Berat|Heavy;Licin|Slippery
+Apakah maksud “generous”?|What does “generous” mean?;Pemurah|Giving freely;Kedekut|Stingy;Pemalu|Shy;Pandai|Clever
+Apakah maksud “rapid”?|What does “rapid” mean?;Pantas|Fast;Perlahan|Slow;Senyap|Quiet;Lembut|Soft
+Apakah maksud “fatigue”?|What does “fatigue” mean?;Keletihan|Tiredness;Kegembiraan|Joy;Kelaparan|Hunger;Kemarahan|Anger`
+};
+function genM(txt){return shuf(txt.split('\n')).slice(0,10).map(l=>{const p=l.split(';');return{q:`<div class="qt">${esc(tx(p[0]))}</div>`,a:tx(p[1]),o:shuf(p.slice(1).map(tx))}})}
+
+/* ---------- Penjana nombor & lain-lain ---------- */
+const D=`Isnin|Monday,Selasa|Tuesday,Rabu|Wednesday,Khamis|Thursday,Jumaat|Friday,Sabtu|Saturday,Ahad|Sunday`.split(',');
+const MO=`Januari|January,Februari|February,Mac|March,April|April,Mei|May,Jun|June,Julai|July,Ogos|August,September|September,Oktober|October,November|November,Disember|December`.split(',');
+const around=(list,L2)=>()=>{const n=list.length,i=R(n),after=Math.random()<.5,j=(i+(after?1:n-1))%n,names=list.map(tx);
+  return{q:`<div class="qt">${after?b('Selepas','After'):b('Sebelum','Before')} <b>${esc(tx(list[i]))}</b>, ${L2}?</div>`,a:names[j],o:four(names,names[j])}};
+const NW=`satu|one,dua|two,tiga|three,empat|four,lima|five,enam|six,tujuh|seven,lapan|eight,sembilan|nine,sepuluh|ten,sebelas|eleven,dua belas|twelve,tiga belas|thirteen,empat belas|fourteen,lima belas|fifteen,enam belas|sixteen,tujuh belas|seventeen,lapan belas|eighteen,sembilan belas|nineteen,dua puluh|twenty`.split(',');
+const LET=`A=🐔 Ayam|🍎 Apple
+B=⚽ Bola|⚽ Ball
+C=☕ Cawan|🐱 Cat
+D=🍃 Daun|🐶 Dog
+E=🍎 Epal|🐘 Elephant
+F=📷 Foto|🐟 Fish
+G=🐘 Gajah|🍇 Grapes
+H=🐯 Harimau|🧢 Hat
+I=🐟 Ikan|🍦 Ice cream
+J=⏰ Jam|🍹 Juice
+K=🐱 Kucing|🔑 Key
+L=🐄 Lembu|🦁 Lion
+M=🐵 Monyet|🌙 Moon
+N=🍍 Nanas|🥜 Nut
+O=🍊 Oren|🐙 Octopus
+P=🍌 Pisang|🍕 Pizza
+Q=📖 Quran|👸 Queen
+R=🦋 Rama-rama|🐰 Rabbit
+S=🦁 Singa|☀️ Sun
+T=🧢 Topi|🐯 Tiger
+U=🦐 Udang|☂️ Umbrella
+V=🚐 Van|🎻 Violin
+W=🪁 Wau|🐳 Whale
+X=🎶 Xilofon|🎶 Xylophone
+Y=🪀 Yoyo|🟡 Yellow
+Z=🦒 Zirafah|🦓 Zebra`.split('\n').map(x=>{const i=x.indexOf('=');return[x.slice(0,i),x.slice(i+1)]});
+const SPELL_MS=`🐔 AYAM,⚽ BOLA,🐱 KUCING,🌸 BUNGA,🍌 PISANG,📖 BUKU,🐟 IKAN,🐘 GAJAH,🌙 BULAN,☀️ MATAHARI,🚗 KERETA,🏠 RUMAH`.split(',');
+const SPELL_EN=`🐱 CAT,🐶 DOG,☀️ SUN,⚽ BALL,🐟 FISH,📖 BOOK,🌳 TREE,🍰 CAKE,🚗 CAR,🌙 MOON,🏠 HOUSE,🍎 APPLE`.split(',');
+const ROM=n=>{let r='';[[10,'X'],[9,'IX'],[5,'V'],[4,'IV'],[1,'I']].forEach(([v,s])=>{while(n>=v){r+=s;n-=v}});return r};
+const ROMAN=n=>{let r='';[[100,'C'],[90,'XC'],[50,'L'],[40,'XL'],[10,'X'],[9,'IX'],[5,'V'],[4,'IV'],[1,'I']].forEach(([v,s])=>{while(n>=v){r+=s;n-=v}});return r};
+const PRIMES=[11,13,17,19,23,29,31,37,41,43,47,53,59,61,67,71,73,79,83,89,97];
+const isP=n=>{if(n<2)return false;for(let i=2;i*i<=n;i++)if(n%i===0)return false;return true};
+const tb=ts=>()=>{const t=pick(ts),n=R(10)+1;return mc(big(`${t} × ${n} = ?`),t*n)};
+
+const G={
+k21:()=>{const x=R(10)+1,y=R(10)+1;return mc(big(`${x} + ${y} = ?`),x+y)},
+k22:()=>{const x=R(15)+1,y=R(20-x)+1;return mc(big(`${x} + ${y} = ?`),x+y)},
+k23:()=>{const x=R(10)+1,y=R(x)+1;return mc(big(`${x} − ${y} = ?`),x-y)},
+k24:()=>{const x=R(15)+6,y=R(x)+1;return mc(big(`${x} − ${y} = ?`),x-y)},
+k25:tb([2,3]),k26:tb([4,5]),k27:tb([6,7]),k28:tb([8,9]),
+k29:()=>{const t=pick([2,3,4,5]),n=R(10)+1;return mc(big(`${t*n} ÷ ${t} = ?`),n)},
+k30:()=>{const x=R(50)+1;let y=R(50)+1;while(y===x)y=R(50)+1;return mc(`${big(`${x} &nbsp;?&nbsp; ${y}`)}<div>${b('Mana lebih besar?','Which is bigger?')}</div>`,Math.max(x,y),shuf([x,y]).map(String))},
+k31:()=>{const e=pick(['🍎','⭐','🐟','🎈','🚗','🌸']),n=R(10)+1;return mc(`<div class="big2">${e.repeat(n)}</div><div>${b('Berapa banyak?','How many?')}</div>`,n)},
+k32:()=>{const n=R(18)+2,s=Math.random()<.5;return mc(`<div class="qt">${b('Nombor','The number')} ${s?b('selepas','after'):b('sebelum','before')} <b>${n}</b>?</div>`,s?n+1:n-1)},
+k33:()=>{const n=R(30)+1;return mc(`${big(n)}<div>${b('Genap atau ganjil?','Even or odd?')}</div>`,n%2?tx('Ganjil|Odd'):tx('Genap|Even'),[tx('Genap|Even'),tx('Ganjil|Odd')])},
+k34:()=>{const s=R(5)+1,d=pick([1,2,3,5,10]);return mc(big(`${[0,1,2].map(i=>s+i*d).join(', ')}, ?`),s+3*d)},
+k37:around(D,b('hari apa','which day')),
+k38:around(MO,b('bulan apa','which month')),
+k41:()=>{const w=pick(L?SPELL_EN:SPELL_MS),i=w.indexOf(' '),e=w.slice(0,i),word=w.slice(i+1),k=R(word.length),c=word[k],AB='ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+  return{q:`<div class="big">${e}</div>${big(word.slice(0,k)+'_'+word.slice(k+1))}<div>${b('Huruf apa yang hilang?','Which letter is missing?')}</div>`,a:c,o:four(AB,c)}},
+k42:()=>{const i=R(26),l=LET[i],ans=tx(l[1]),oth=LET.filter((x,j)=>x[0]!==l[0]).map(x=>tx(x[1]));
+  return{q:`${big(l[0])}<div>${b('Perkataan mana bermula dengan huruf ini?','Which word starts with this letter?')}</div>`,a:ans,o:four(oth,ans)}},
+k45:()=>{const ks=Object.keys(VS);let a,s2;do{a=pick(ks);s2=pick(ks)}while(a===s2);const A=VS[a].map(x=>x[0]),B=VS[s2].map(x=>x[0]).filter(e=>!A.includes(e));if(!B.length||A.length<3)return G.k45();
+  const odd=pick(B);return{q:`<div class="qt">${b('Mana yang berbeza?','Which one is different?')}</div>`,a:odd,o:shuf([odd,...shuf(A).slice(0,3)]),big:1}},
+k46:()=>{const E=['🔴','🔵','🟢','🟡','🟣','⭐','❤️','🍎'],p=shuf(E),abc=Math.random()<.5,seq=abc?[p[0],p[1],p[2],p[0],p[1]]:[p[0],p[1],p[0],p[1],p[0]],ans=abc?p[2]:p[1];
+  return{q:`<div class="big2">${seq.join(' ')} ❓</div><div>${b('Apa seterusnya?','What comes next?')}</div>`,a:ans,o:four(E,ans),big:1}},
+k47:()=>{const e=pick(['🍎','⭐','🐟','🎈','🍌']),x=R(5)+1,y=R(5)+1;return mc(`<div class="big2">${e.repeat(x)} + ${e.repeat(y)}</div><div>${b('Jumlah semua?','How many in total?')}</div>`,x+y)},
+k48:()=>{const i=R(20),n=i+1;if(Math.random()<.5)return{q:`${big(n)}<div>${b('Eja dalam perkataan','Say it in words')}</div>`,a:tx(NW[i]),o:four(NW.map(tx),tx(NW[i]))};
+  return{q:`${big(esc(tx(NW[i])))}<div>${b('Nombor berapa?','Which number?')}</div>`,a:String(n),o:num(n,1,4)}},
+a16:()=>{const x=R(80)+10,y=R(80)+10;return mc(big(`${x} + ${y} = ?`),x+y,num(x+y,0,10))},
+a17:()=>{const x=R(90)+10,y=R(x-5)+5;return mc(big(`${x} − ${y} = ?`),x-y,num(x-y,0,10))},
+a18:()=>{const x=R(12)+3,y=R(90)+10;return mc(big(`${x} × ${y} = ?`),x*y,num(x*y,0,10))},
+a19:()=>{const y=R(11)+2,z=R(30)+5;return mc(big(`${y*z} ÷ ${y} = ?`),z,num(z,1,6))},
+a20:()=>{const p=pick([5,10,15,20,25,30,40,50,75]),n=pick([20,40,60,80,100,120,200,240,360,500]),a=p*n/100;return mc(big(`${p}% × ${n} = ?`),a,num(a,0,Math.max(3,Math.round(a/5))))},
+a21:()=>{const f=pick([[1,2],[1,4],[3,4],[2,3],[1,3],[1,5],[2,5]]),m=R(12)+2,n=f[1]*m,a=f[0]*m;return mc(big(`${f[0]}/${f[1]} × ${n} = ?`),a,num(a,0,Math.max(3,Math.round(a/4))))},
+a22:()=>{const s=R(14)+2;return Math.random()<.5?mc(big(`${s}² = ?`),s*s,num(s*s,0,Math.max(4,s))):mc(big(`√${s*s} = ?`),s,num(s,1,3))},
+a23:()=>{const x=R(12)+1,a=R(8)+2,c=R(20)+1;return mc(big(`${a}x + ${c} = ${a*x+c}`)+`<div>x = ?</div>`,x,num(x,0,4))},
+a24:()=>{const arr=[R(20)+1,R(20)+1,R(20)+1,R(20)+1],s=arr.reduce((p,c)=>p+c);let k=(5-s%5)%5;if(!k)k=5;k+=5*R(3);arr.push(k);const m=(s+k)/5;return mc(`<div class="qt">${b('Purata bagi','Average of')}</div>${big(shuf(arr).join(', '))}`,m,num(m,0,3))},
+a25:()=>{const w=R(12)+3,h=R(12)+3,area=Math.random()<.5;return mc(`<div class="qt">${b('Segi empat tepat','Rectangle')} ${w} × ${h}. ${area?b('Luas?','Area?'):b('Perimeter?','Perimeter?')}</div>`,area?w*h:2*(w+h),null)},
+a26:()=>{const s=pick([40,50,60,80,90,100]),t=R(5)+2;return Math.random()<.5?mc(`<div class="qt">${b(`Kereta bergerak ${s} km/j selama ${t} jam. Jarak (km)?`,`A car travels ${s} km/h for ${t} hours. Distance (km)?`)}</div>`,s*t,num(s*t,0,s/2)):mc(`<div class="qt">${b(`Jarak ${s*t} km pada ${s} km/j. Masa (jam)?`,`Distance ${s*t} km at ${s} km/h. Time (hours)?`)}</div>`,t,num(t,1,2))},
+a27:()=>{const r1=R(4)+1,r2=R(4)+2,k=R(9)+2,tot=(r1+r2)*k;return mc(`<div class="qt">${b(`Bahagi RM${tot} dalam nisbah ${r1}:${r2}. Bahagian pertama (RM)?`,`Split RM${tot} in the ratio ${r1}:${r2}. First share (RM)?`)}</div>`,r1*k,num(r1*k,0,Math.max(3,k)))},
+a28:()=>{const n=R(39)+1;if(Math.random()<.5){const o=[...new Set([n,n+1,n+2,Math.max(1,n-1),n+5].map(ROMAN))].slice(0,4);if(!o.includes(ROMAN(n)))o[0]=ROMAN(n);return{q:`${big(n)}<div>${b('Dalam angka Roman?','In Roman numerals?')}</div>`,a:ROMAN(n),o:shuf(o)}}
+  return mc(`${big(ROMAN(n))}<div>${b('Nombor berapa?','Which number?')}</div>`,n,num(n,1,4))},
+a29:()=>{const n=R(31)+1;return mc(`${big(n.toString(2))}<div>${b('Binari kepada perpuluhan?','Binary to decimal?')}</div>`,n,num(n,0,5))},
+a30:()=>{const g=Math.random()<.35;if(g){const s=R(3)+1,r=pick([2,3]),seq=[0,1,2,3].map(i=>s*Math.pow(r,i));return mc(big(seq.join(', ')+', ?'),s*Math.pow(r,4),num(s*Math.pow(r,4),0,s*r))}
+  const s=R(20)+1,d=pick([3,4,6,7,9,11]);return mc(big([0,1,2,3].map(i=>s+i*d).join(', ')+', ?'),s+4*d,num(s+4*d,0,d))},
+a31:()=>{const p=pick(PRIMES),c=[];while(c.length<3){const n=R(88)+10;if(!isP(n)&&!c.includes(n))c.push(n)}return{q:`<div class="qt">${b('Yang manakah nombor perdana?','Which one is a prime number?')}</div>`,a:String(p),o:shuf([p,...c]).map(String)}},
+a32:()=>{const u=pick([['km','m',1000],['m','cm',100],['kg','g',1000],['jam|h','minit|min',60],['m','mm',1000],['L','mL',1000]]),n=R(9)+2;return mc(big(`${n} ${tx(u[0])} = ? ${tx(u[1])}`),n*u[2],num(n*u[2],1,u[2]/2||1))},
+a33:()=>{const h=R(4)+1,m=pick([0,10,15,20,30,45]);return mc(`<div class="qt">${b(`${h} jam ${m} minit = ? minit`,`${h} h ${m} min = ? minutes`)}</div>`,h*60+m,num(h*60+m,1,15))},
+a34:()=>{const pr=pick([20,40,60,80,100,120,200,240,300,400,500]),pc=pick([10,20,25,30,50]),f=pr*(100-pc)/100;return mc(`<div class="qt">${b(`Harga RM${pr}, diskaun ${pc}%. Harga akhir (RM)?`,`Price RM${pr}, ${pc}% off. Final price (RM)?`)}</div>`,f,num(f,0,Math.max(4,Math.round(pr/10))))}
+};
+const CARDS={
+k35:()=>LET.map(l=>[l[0],tx(l[1])]),
+k36:()=>`ا=Alif;ب=Ba;ت=Ta;ث=Tha;ج=Jim;ح=Ha (ح);خ=Kho;د=Dal;ذ=Dzal;ر=Ra;ز=Zai;س=Sin;ش=Syin;ص=Sod;ض=Dhod;ط=Tho;ظ=Zho;ع='Ain;غ=Ghain;ف=Fa;ق=Qof;ك=Kaf;ل=Lam;م=Mim;ن=Nun;و=Wau;ه=Ha (ه);ي=Ya`.split(';').map(x=>x.split('=')),
+a45:()=>[['How much is this?','Berapa harganya?'],['Where is the toilet?','Di mana tandas?'],['Could you help me, please?','Boleh tolong saya?'],['I would like a coffee.','Saya mahu kopi.'],['Nice to meet you.','Gembira berjumpa anda.'],['What time is it?','Pukul berapa sekarang?'],['I do not understand.','Saya tidak faham.'],['Please speak slowly.','Sila cakap perlahan-lahan.'],['See you tomorrow.','Jumpa esok.'],['Thank you very much.','Terima kasih banyak.'],['Excuse me.','Maafkan saya / Tumpang tanya.'],['How are you?','Apa khabar?']]
+};
+const MEMS={k43:['🐶','🐱','🐰','🐘','🦁','🐯','🐵','🐸'],k44:['🍎','🍌','🍇','🍊','🍉','🍓','🍍','🥭']};
+const SCR_EN='planet,garden,window,school,market,family,doctor,pencil,bridge,river,butter,orange,silver,castle,jungle,rocket,mirror,pillow,basket,ticket'.split(',');
+const SCR_MS='sekolah,keluarga,pasar,jambatan,sungai,kampung,rumah,bunga,pelajar,kereta,basikal,makanan,gembira,belajar,sahabat,gunung'.split(',');
+const HANG_EN='computer,mountain,library,elephant,umbrella,festival,notebook,sunshine,teacher,garden'.split(',');
+const HANG_MS='komputer,gunung,perpustakaan,gajah,payung,perayaan,buku,mentari,cikgu,taman'.split(',');
+
+/* ================= UI ================= */
+const $=id=>document.getElementById(id);
+const BESTK='pk_edu_best';
+const bestGet=id=>{try{return(JSON.parse(localStorage.getItem(BESTK)||'{}'))[id]||0}catch(e){return 0}};
+const bestSet=(id,v)=>{try{const o=JSON.parse(localStorage.getItem(BESTK)||'{}');if(v>(o[id]||0)){o[id]=v;localStorage.setItem(BESTK,JSON.stringify(o))}}catch(e){}};
+let APP=null;
+function page(body){
+  $('app').innerHTML=`<header><a class="bk" href="/">←</a><b>${APP?esc(APP.i+' '+APP.t[L]):'ProKuiz'}</b><span class="lg"><button data-l="ms" class="${L?'':'on'}">BM</button><button data-l="en" class="${L?'on':''}">EN</button></span></header><main>${body}</main>`;
+  document.querySelectorAll('.lg button').forEach(x=>x.onclick=()=>{try{localStorage.setItem('pk_lang',x.dataset.l)}catch(e){}location.reload()});
+}
+function endScreen(msg,score,max){
+  if(max)bestSet(APP.id,score);
+  page(`<div class="res"><div class="big2">${max?(score>=max*.8?'🏆':score>=max*.5?'👍':'💪'):'🎉'}</div><h2>${esc(msg)}</h2>${max?`<div class="stars">${'⭐'.repeat(Math.round(score/max*5))||'🌱'}</div><p class="mut">${b('Skor terbaik','Best score')}: ${bestGet(APP.id)}/${max}</p>`:''}<div class="ctl"><button id="again">${b('Main lagi','Play again')}</button><a class="gh" href="/">${b('Kembali ke portal','Back to portal')}</a></div></div>`);
+  $('again').onclick=()=>start(APP);
+}
+function runQuiz(qs){
+  let i=0,sc=0;const n=qs.length;
+  (function show(){
+    const q=qs[i];
+    page(`<div class="prog"><span>${i+1}/${n}</span><span>⭐ ${sc}</span></div><div class="qb">${q.q}</div><div class="opts${q.big?' em':''}">${q.o.map((o,j)=>`<button class="o" data-j="${j}">${esc(o)}</button>`).join('')}</div><div id="fb" class="fb"></div>`);
+    let done=false;const bts=[...document.querySelectorAll('.o')];
+    bts.forEach(bt=>bt.onclick=()=>{
+      if(done)return;done=true;const ok=q.o[+bt.dataset.j]===q.a;if(ok)sc++;
+      bts.forEach((x,j)=>{if(q.o[j]===q.a)x.classList.add('ok')});if(!ok)bt.classList.add('no');
+      $('fb').textContent=ok?b('🎉 Betul!','🎉 Correct!'):b('❌ Jawapan: ','❌ Answer: ')+q.a;
+      setTimeout(()=>{i++;i<n?show():endScreen(b(`Skor: ${sc}/${n}`,`Score: ${sc}/${n}`),sc,n)},ok?700:1500);
+    });
+  })();
+}
+function runCards(list){
+  let i=0,fl=false;
+  (function d(){
+    const c=list[i],t=fl?c[1]:c[0];
+    page(`<div class="prog"><span>${i+1}/${list.length}</span></div><div class="card ${fl?'back':''} ${t.length>14?'long':''}" id="cd">${esc(t)}</div><div class="ctl"><button class="gh" id="pv">◀</button><button id="fl">${b('Balik kad','Flip')}</button><button class="gh" id="nx">▶</button></div>`);
+    $('cd').onclick=$('fl').onclick=()=>{fl=!fl;d()};
+    $('pv').onclick=()=>{i=(i-1+list.length)%list.length;fl=false;d()};
+    $('nx').onclick=()=>{i=(i+1)%list.length;fl=false;d()};
+  })();
+}
+function runMemory(emo){
+  const d=shuf([...emo,...emo]);let open=[],matched=0,moves=0,lock=false;
+  page(`<div class="prog"><span>${b('Langkah','Moves')}: <b id="mv">0</b></span></div><div class="mem">${d.map((e,i)=>`<button class="mc" data-i="${i}"><span>${e}</span></button>`).join('')}</div>`);
+  document.querySelectorAll('.mc').forEach(bt=>bt.onclick=()=>{
+    if(lock||bt.classList.contains('on'))return;bt.classList.add('on');open.push(bt);
+    if(open.length===2){moves++;$('mv').textContent=moves;const[x,y]=open;
+      if(d[x.dataset.i]===d[y.dataset.i]){matched++;open=[];if(matched===emo.length)setTimeout(()=>endScreen(b(`Tahniah! Selesai dalam ${moves} langkah`,`Well done! Finished in ${moves} moves`)),500)}
+      else{lock=true;setTimeout(()=>{x.classList.remove('on');y.classList.remove('on');open=[];lock=false},800)}}
+  });
+}
+/* ---------- Kalkulator ---------- */
+const rm=n=>'RM '+n.toLocaleString('en-MY',{minimumFractionDigits:2,maximumFractionDigits:2});
+const todayS=()=>new Date().toISOString().slice(0,10);
+const CALC={
+a35:{f:[['kg','Berat (kg)|Weight (kg)',65],['cm','Tinggi (cm)|Height (cm)',165]],r:v=>{if(!(v.kg>0&&v.cm>0))throw 0;const m=v.cm/100,x=v.kg/(m*m),c=x<18.5?'Kurang berat badan|Underweight':x<25?'Normal|Normal':x<30?'Berat berlebihan|Overweight':'Obes|Obese';return[['BMI',x.toFixed(1)],[b('Kategori','Category'),tx(c)]]}},
+a36:{f:[['p','Jumlah pinjaman (RM)|Loan amount (RM)',100000],['r','Kadar faedah setahun (%)|Annual interest rate (%)',4.5],['y','Tempoh (tahun)|Term (years)',5]],r:v=>{if(!(v.p>0&&v.r>=0&&v.y>0))throw 0;const n=v.y*12,i=v.r/1200,pay=i?v.p*i/(1-Math.pow(1+i,-n)):v.p/n;return[[b('Bayaran bulanan','Monthly payment'),rm(pay)],[b('Jumlah bayaran','Total payment'),rm(pay*n)],[b('Jumlah faedah','Total interest'),rm(pay*n-v.p)]]}},
+a37:{f:[['p','Jumlah pinjaman (RM)|Loan amount (RM)',50000],['r','Kadar flat setahun (%)|Flat rate per year (%)',3.2],['y','Tempoh (tahun)|Term (years)',5]],r:v=>{if(!(v.p>0&&v.r>=0&&v.y>0))throw 0;const it=v.p*v.r/100*v.y,t=v.p+it;return[[b('Bayaran bulanan','Monthly payment'),rm(t/(v.y*12))],[b('Jumlah bayaran','Total payment'),rm(t)],[b('Jumlah faedah','Total interest'),rm(it)]]}},
+a38:{f:[['p','Simpanan awal (RM)|Initial amount (RM)',1000],['c','Simpanan bulanan (RM)|Monthly deposit (RM)',200],['r','Pulangan setahun (%)|Annual return (%)',5],['y','Tempoh (tahun)|Years',10]],r:v=>{if(!(v.p>=0&&v.c>=0&&v.r>=0&&v.y>0))throw 0;const n=v.y*12,i=v.r/1200,g=Math.pow(1+i,n),fv=i?v.p*g+v.c*((g-1)/i):v.p+v.c*n,dep=v.p+v.c*n;return[[b('Nilai akhir','Final value'),rm(fv)],[b('Jumlah disimpan','Total deposited'),rm(dep)],[b('Pulangan','Earnings'),rm(fv-dep)]]}},
+a39:{f:[['a','Nilai A|Value A',20],['b','Nilai B|Value B',200]],r:v=>{if(isNaN(v.a)||isNaN(v.b))throw 0;const f=x=>String(+x.toFixed(4));return[[`${v.a}% ${b('daripada','of')} ${v.b}`,f(v.a*v.b/100)],[`${v.a} ${b('ialah berapa % daripada','is what % of')} ${v.b}`,v.b?f(v.a/v.b*100)+'%':'-'],[`${v.b} + ${v.a}%`,f(v.b*(1+v.a/100))],[`${v.b} − ${v.a}%`,f(v.b*(1-v.a/100))]]}},
+a41:{f:[['d','Tarikh lahir|Date of birth','1990-01-01','date']],r:v=>{const dob=new Date(v.d),now=new Date();if(isNaN(dob)||dob>now)throw 0;let y=now.getFullYear()-dob.getFullYear(),m=now.getMonth()-dob.getMonth(),d=now.getDate()-dob.getDate();if(d<0){m--;d+=new Date(now.getFullYear(),now.getMonth(),0).getDate()}if(m<0){y--;m+=12}
+  const tot=Math.floor((now-dob)/864e5);let nb=new Date(now.getFullYear(),dob.getMonth(),dob.getDate());const t0=new Date(now.getFullYear(),now.getMonth(),now.getDate());if(nb<t0)nb.setFullYear(nb.getFullYear()+1);
+  return[[b('Umur','Age'),`${y} ${b('tahun','years')}, ${m} ${b('bulan','months')}, ${d} ${b('hari','days')}`],[b('Jumlah hari hidup','Total days lived'),String(tot)],[b('Hari ke hari jadi seterusnya','Days to next birthday'),String(Math.round((nb-t0)/864e5))]]}},
+a42:{f:[['d1','Tarikh mula|Start date','today','date'],['d2','Tarikh tamat|End date','today','date']],r:v=>{const x=new Date(v.d1),y=new Date(v.d2);if(isNaN(x)||isNaN(y))throw 0;const d=Math.round(Math.abs(y-x)/864e5);return[[b('Beza hari','Difference in days'),String(d)],[b('Minggu','Weeks'),`${Math.floor(d/7)} ${b('minggu','weeks')} ${d%7} ${b('hari','days')}`]]}},
+a43:{f:[['t','Jumlah bil (RM)|Bill total (RM)',100],['tip','Tip (%)|Tip (%)',10],['n','Bilangan orang|People',4]],r:v=>{if(!(v.t>=0&&v.tip>=0&&v.n>=1))throw 0;const tp=v.t*v.tip/100,tot=v.t+tp;return[[b('Jumlah tip','Tip amount'),rm(tp)],[b('Jumlah termasuk tip','Total with tip'),rm(tot)],[b('Seorang bayar','Each person pays'),rm(tot/Math.round(v.n))]]}}
+};
+function runCalc(sp){
+  page(`<div class="form">${sp.f.map(f=>`<label>${esc(tx(f[1]))}<input id="f_${f[0]}" type="${f[3]||'number'}" step="any" value="${f[2]==='today'?todayS():f[2]}"></label>`).join('')}<button id="go">${b('Kira','Calculate')}</button></div><div id="out" class="out"></div><p class="mut">${b('Anggaran sahaja. Untuk keputusan kewangan atau kesihatan, rujuk pakar.','Estimates only. For financial or health decisions, consult a professional.')}</p>`);
+  const go=()=>{const v={};sp.f.forEach(f=>{const e=$('f_'+f[0]);v[f[0]]=f[3]==='date'?e.value:parseFloat(e.value)});
+    try{$('out').innerHTML=sp.r(v).map(x=>`<div class="row"><span>${esc(x[0])}</span><b>${esc(x[1])}</b></div>`).join('')}catch(e){$('out').textContent=b('Sila semak input anda.','Please check your input.')}};
+  $('go').onclick=go;go();
+}
+function runUnits(){
+  const T={len:{mm:.001,cm:.01,m:1,km:1000,inch:.0254,ft:.3048,mile:1609.344},wt:{g:.001,kg:1,lb:.45359237,oz:.0283495231},tmp:{'°C':1,'°F':1,K:1}};
+  let cat='len';
+  const conv=(v,f,t)=>{if(cat==='tmp'){const c=f==='°C'?v:f==='°F'?(v-32)*5/9:v-273.15;return t==='°C'?c:t==='°F'?c*9/5+32:c+273.15}return v*T[cat][f]/T[cat][t]};
+  (function draw(){
+    const us=Object.keys(T[cat]),opt=s=>us.map(u=>`<option ${u===s?'selected':''}>${u}</option>`).join(''),sel=k=>cat===k?'selected':'';
+    page(`<div class="form"><label>${b('Kategori','Category')}<select id="uc"><option value="len" ${sel('len')}>${b('Panjang','Length')}</option><option value="wt" ${sel('wt')}>${b('Berat','Weight')}</option><option value="tmp" ${sel('tmp')}>${b('Suhu','Temperature')}</option></select></label><label>${b('Nilai','Value')}<input id="uv" type="number" step="any" value="1"></label><label>${b('Daripada','From')}<select id="uf">${opt(us[0])}</select></label><label>${b('Kepada','To')}<select id="ut">${opt(us[1])}</select></label></div><div id="out" class="out"></div>`);
+    const upd=()=>{const v=parseFloat($('uv').value);if(isNaN(v)){$('out').textContent='';return}const r=conv(v,$('uf').value,$('ut').value);$('out').innerHTML=`<div class="row"><span>${v} ${esc($('uf').value)}</span><b>${+r.toFixed(6)} ${esc($('ut').value)}</b></div>`};
+    ['uv','uf','ut'].forEach(x=>$(x).oninput=upd);$('uc').onchange=()=>{cat=$('uc').value;draw()};upd();
+  })();
+}
+/* ---------- Permainan kemahiran ---------- */
+function runType(){
+  const S=L?['The quick brown fox jumps over the lazy dog near the river bank.','Practice makes perfect, so keep learning something new every day.','A good book can take you to places you have never been before.']:['Pelajar yang rajin akan berjaya jika terus berusaha setiap hari.','Kita perlu menjaga kebersihan alam sekitar untuk generasi akan datang.','Membaca buku setiap hari dapat menambah ilmu dan membuka minda.'];
+  const t=pick(S);let st=0;
+  page(`<div class="card long" style="cursor:default;text-align:left">${esc(t)}</div><textarea id="ti" rows="3" autocomplete="off" spellcheck="false" placeholder="${b('Mula menaip di sini…','Start typing here…')}"></textarea><div id="out" class="out"></div>`);
+  const ta=$('ti');
+  ta.oninput=()=>{if(!st)st=Date.now();
+    if(ta.value.length>=t.length){ta.disabled=true;const min=Math.max((Date.now()-st)/60000,1/600);let ok=0;for(let i=0;i<t.length;i++)if(ta.value[i]===t[i])ok++;
+      $('out').innerHTML=`<div class="row"><span>WPM</span><b>${Math.round(t.length/5/min)}</b></div><div class="row"><span>${b('Ketepatan','Accuracy')}</span><b>${Math.round(ok/t.length*100)}%</b></div><div class="ctl"><button id="again">${b('Cuba lagi','Try again')}</button></div>`;
+      $('again').onclick=runType}};
+}
+function runReact(){
+  let times=[],t0=0,tm=0,st='idle';
+  page(`<div id="rb" class="rbox">${b('Tekan untuk mula','Tap to start')}</div><div class="prog"><span id="rs"></span></div>`);
+  const rb=$('rb'),set=(c,t)=>{rb.className='rbox '+c;rb.textContent=t};
+  const arm=()=>{st='wait';set('wait',b('Tunggu hijau…','Wait for green…'));tm=setTimeout(()=>{st='go';set('go',b('KLIK!','CLICK!'));t0=performance.now()},1000+R(3000))};
+  rb.onclick=()=>{
+    if(st==='idle'||st==='done'){times=[];$('rs').textContent='';arm()}
+    else if(st==='wait'){clearTimeout(tm);st='idle';set('',b('Terlalu awal! Tekan untuk cuba lagi','Too early! Tap to retry'))}
+    else if(st==='go'){const ms=Math.round(performance.now()-t0);times.push(ms);$('rs').textContent=times.join(' ms · ')+' ms';
+      if(times.length<5){st='next';set('',ms+' ms — '+b('tekan untuk seterusnya','tap for next'))}
+      else{st='done';set('',b('Purata','Average')+': '+Math.round(times.reduce((a,c)=>a+c,0)/5)+' ms — '+b('tekan untuk ulang','tap to restart'))}}
+    else if(st==='next')arm();
+  };
+}
+function runDigits(){
+  let n=3;
+  (function round(){
+    const s=Array.from({length:n},()=>R(10)).join('');
+    page(`<div class="prog"><span>${b('Tahap','Level')} ${n-2}</span></div><div class="card" style="cursor:default">${s}</div><p class="qt">${b('Hafal nombor ini…','Memorise this number…')}</p>`);
+    setTimeout(()=>{
+      page(`<div class="prog"><span>${b('Tahap','Level')} ${n-2}</span></div><input id="ans" type="text" inputmode="numeric" autocomplete="off" placeholder="${b('Taip nombor tadi','Type the number')}"><div class="ctl"><button id="ok">OK</button></div>`);
+      $('ans').focus();
+      const chk=()=>{if($('ans').value.trim()===s){n++;round()}else endScreen(b(`Salah! Nombor ialah ${s}. Tahap dicapai: ${n-2}`,`Wrong! It was ${s}. Level reached: ${n-2}`))};
+      $('ok').onclick=chk;$('ans').onkeydown=e=>{if(e.key==='Enter')chk()};
+    },700+n*600);
+  })();
+}
+function runScramble(){
+  const W=shuf(L?SCR_EN:SCR_MS).slice(0,8);let i=0,sc=0;
+  (function show(){
+    if(i>=W.length)return endScreen(b(`Skor: ${sc}/${W.length}`,`Score: ${sc}/${W.length}`),sc,W.length);
+    const w=W[i];let s=w,t=0;while(s===w&&t++<30)s=shuf(w.split('')).join('');
+    page(`<div class="prog"><span>${i+1}/${W.length}</span><span>⭐ ${sc}</span></div><div class="card" style="cursor:default">${esc(s.toUpperCase().split('').join(' '))}</div><input id="ans" autocomplete="off" autocapitalize="off" placeholder="${b('Susun huruf…','Unscramble…')}"><div class="ctl"><button id="ok">${b('Semak','Check')}</button><button class="gh" id="sk">${b('Langkau','Skip')}</button></div><div id="fb" class="fb"></div>`);
+    const chk=()=>{if($('ans').value.trim().toLowerCase()===w){sc++;i++;show()}else $('fb').textContent='❌ '+b('Cuba lagi','Try again')};
+    $('ok').onclick=chk;$('ans').onkeydown=e=>{if(e.key==='Enter')chk()};$('sk').onclick=()=>{i++;show()};
+  })();
+}
+function runHang(){
+  const ws=shuf(L?HANG_EN:HANG_MS).slice(0,5);let wi=0,score=0;
+  const next=()=>{
+    if(wi>=ws.length)return endScreen(b(`Skor: ${score}/${ws.length}`,`Score: ${score}/${ws.length}`),score,ws.length);
+    const w=ws[wi].toUpperCase(),g=new Set();let lives=6;
+    const draw=()=>{
+      const shown=[...w].map(c=>g.has(c)?c:'_').join(' '),won=![...w].some(c=>!g.has(c)),lost=lives<=0,over=won||lost;
+      page(`<div class="prog"><span>${wi+1}/${ws.length}</span><span>❤️ ${lives}</span></div><div class="card" style="cursor:default">${lost?w.split('').join(' '):shown}</div><div class="kb">${'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').map(c=>`<button class="k" data-c="${c}" ${g.has(c)||over?'disabled':''}>${c}</button>`).join('')}</div><div class="fb">${won?'🎉':lost?'❌':''}</div>`);
+      if(over){if(won)score++;wi++;setTimeout(next,1400);return}
+      document.querySelectorAll('.k').forEach(k=>k.onclick=()=>{const c=k.dataset.c;g.add(c);if(!w.includes(c))lives--;draw()});
+    };
+    draw();
+  };
+  next();
+}
+function start(app){
+  APP=app;const id=app.id;
+  if(VS[id])return runQuiz(uniq(()=>genV(VS[id]),10));
+  if(G[id])return runQuiz(uniq(G[id],10));
+  if(PR[id])return runQuiz(uniq(()=>genP(PR[id]),10));
+  if(M[id])return runQuiz(genM(M[id]));
+  if(CARDS[id])return runCards(CARDS[id]());
+  if(MEMS[id])return runMemory(MEMS[id]);
+  if(CALC[id])return runCalc(CALC[id]);
+  if(id==='a40')return runUnits();
+  const GM={a46:runType,a47:runReact,a48:runDigits,a49:runScramble,a50:runHang};
+  if(GM[id])return GM[id]();
+  page(`<div class="res"><p>${b('Aplikasi tidak ditemui.','App not found.')}</p></div>`);
+}
+(function boot(){
+  const qid=new URLSearchParams(location.search).get('id')||location.hash.slice(1);
+  const app=(window.PK_CATALOG||[]).find(x=>x.id===qid);
+  if(app)start(app);
+  else{APP=null;page(`<div class="res"><div class="big2">🤔</div><p>${b('Aplikasi tidak ditemui.','App not found.')}</p><a class="gh" href="/">${b('Kembali ke portal','Back to portal')}</a></div>`)}
+})();
+
+</script>
+</body>
+</html>

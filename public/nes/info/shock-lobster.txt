@@ -1,0 +1,8 @@
+Shock Lobster
+by tbsp
+License: ZLib
+Source: https://github.com/tbsp/shock-lobster
+Website: https://tbsp.itch.io/shock-lobster
+Listed in the Homebrew Hub database: https://github.com/gbdev/database
+
+

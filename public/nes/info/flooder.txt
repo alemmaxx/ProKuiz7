@@ -1,0 +1,8 @@
+Flooder
+by Oliver Balfour
+License: MIT
+Source: https://github.com/Obalfour/Flooder
+Website: 
+Listed in the Homebrew Hub database: https://github.com/gbdev/database
+
+Can you flood the entire screen with a single color in less than 25 moves? Test your wits with this fun puzzle game.

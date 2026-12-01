@@ -1,0 +1,8 @@
+Escape Obliterizer Deluxe
+by João Godinho
+License: GPL-3.0
+Source: https://github.com/jcnmsg/escape-obliterizer-gbc
+Website: 
+Listed in the Homebrew Hub database: https://github.com/gbdev/database
+
+

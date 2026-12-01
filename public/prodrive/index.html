@@ -1,0 +1,396 @@
+<!doctype html>
+<html lang="ms" translate="no">
+<head>
+<meta charset="utf-8">
+<meta name="google" content="notranslate">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#1c7ed6">
+<title>ProDrive</title>
+<link rel="icon" href="/icon-192.png">
+<script src="/pk-access.js"></script>
+<style>
+/* ProDrive: game pemanduan fizik 2D asli ProKuiz. Misi 30 level, Teroka tanpa penghujung, Garaj kenderaan & naik taraf. */
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#000;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#fff;-webkit-user-select:none;user-select:none;touch-action:none}
+canvas{display:block;width:100%;height:100%}
+.ui{position:fixed;inset:0;pointer-events:none}
+.ui>*{pointer-events:auto}
+.top{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;gap:8px;padding:calc(8px + env(safe-area-inset-top)) 10px 8px;pointer-events:none}
+.top>*{pointer-events:auto}
+.ib{width:42px;height:42px;border-radius:12px;border:0;background:rgba(0,0,0,.45);color:#fff;font-size:20px;font-weight:800;cursor:pointer}
+.hud{display:flex;gap:6px;flex-wrap:wrap;flex:1;justify-content:center;pointer-events:none}
+.pill{background:rgba(0,0,0,.45);padding:5px 11px;border-radius:99px;font-weight:800;font-size:14px;white-space:nowrap}
+.fuel{width:110px;height:12px;border-radius:99px;background:rgba(0,0,0,.45);overflow:hidden;display:inline-block;vertical-align:middle;margin-left:4px}
+.fuel i{display:block;height:100%;background:linear-gradient(90deg,#ff6b6b,#ffd43b,#51cf66);transition:width .2s}
+.ped{position:absolute;bottom:calc(14px + env(safe-area-inset-bottom));width:min(26vw,150px);height:min(26vw,150px);border-radius:28px;border:3px solid rgba(255,255,255,.55);background:rgba(0,0,0,.28);color:#fff;font-size:44px;font-weight:900;display:grid;place-items:center;touch-action:none}
+.ped.on{background:rgba(255,255,255,.35)}
+.ped small{position:absolute;bottom:8px;font-size:12px;letter-spacing:.08em}
+#pB{left:14px}#pG{right:14px}
+@media (pointer:fine){.ped{opacity:.55;width:110px;height:110px}}
+.scr{position:fixed;inset:0;display:none;overflow:auto;background:linear-gradient(160deg,#0b3d91,#1c7ed6 45%,#22b8cf);padding:calc(14px + env(safe-area-inset-top)) 14px 24px;z-index:10}
+.scr.on{display:block}
+.box{max-width:900px;margin:0 auto}
+h1{margin:6px 0 2px;font-size:clamp(34px,8vw,56px);font-weight:900;letter-spacing:.04em;text-shadow:0 4px 0 rgba(0,0,0,.25)}
+h2{margin:0 0 10px;font-size:24px}
+.muted{opacity:.85;font-weight:600}
+.btn{border:0;border-radius:16px;padding:14px 18px;font-weight:900;font-size:18px;color:#0b3d91;background:#ffd43b;box-shadow:0 5px 0 #e67700;cursor:pointer}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #e67700}
+.btn.w{background:#fff;box-shadow:0 5px 0 #a5d8ff}
+.btn.g{background:#51cf66;color:#05300f;box-shadow:0 5px 0 #2b8a3e}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.card{background:rgba(255,255,255,.14);border:2px solid rgba(255,255,255,.25);border-radius:18px;padding:12px;color:#fff;text-align:left;cursor:pointer;font:inherit}
+.card b{display:block;font-size:17px}.card small{opacity:.85;font-weight:600}
+.card.lock{opacity:.5;cursor:not-allowed}
+.card .em{font-size:38px;line-height:1.1}
+.grid.maps{grid-template-columns:repeat(auto-fill,minmax(270px,1fr))}
+.lvls{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.lvls button{width:44px;height:44px;border-radius:12px;border:0;font-weight:900;font-size:16px;background:#fff;color:#0b3d91;cursor:pointer;position:relative}
+.lvls button:disabled{background:rgba(255,255,255,.25);color:rgba(255,255,255,.6);cursor:not-allowed}
+.lvls button span{position:absolute;left:0;right:0;bottom:-2px;font-size:9px;letter-spacing:-1px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.coins{font-weight:900;font-size:18px;background:rgba(0,0,0,.3);padding:6px 14px;border-radius:99px}
+.upg{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.12);border-radius:14px;padding:10px;margin-top:8px}
+.upg .bar{flex:1;display:flex;gap:4px}.upg .bar i{flex:1;height:10px;border-radius:4px;background:rgba(255,255,255,.25)}.upg .bar i.on{background:#ffd43b}
+.upg button{padding:8px 12px;font-size:14px}
+.res{text-align:center;padding-top:8vh}
+.stars{font-size:54px;letter-spacing:8px}
+.toast{position:fixed;left:50%;top:70px;transform:translateX(-50%);background:rgba(0,0,0,.7);padding:8px 16px;border-radius:14px;font-weight:800;opacity:0;transition:opacity .3s;pointer-events:none;z-index:20;white-space:nowrap}
+.toast.on{opacity:1}
+.keys{font-size:13px;opacity:.85;margin-top:10px}
+.keys kbd{background:rgba(255,255,255,.2);border-radius:6px;padding:1px 7px;font-weight:800}
+@media (pointer:coarse){.keys{display:none}}
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<div class="ui" id="play" style="display:none">
+  <div class="top"><button class="ib" id="pz">⏸</button><div class="hud" id="hud"></div></div>
+  <button class="ped" id="pB">◀<small id="lB">BREK</small></button>
+  <button class="ped" id="pG">▶<small id="lG">MINYAK</small></button>
+</div>
+<div class="scr" id="sMenu"></div>
+<div class="toast" id="toast"></div>
+<script>
+(function(){
+'use strict';
+const LANG=(()=>{try{return localStorage.getItem('pk_lang')||'ms'}catch(e){return'ms'}})(),T=(m,e)=>LANG==='en'?e:m,$=id=>document.getElementById(id);
+window.pkGoHome=function(c){try{if(c)sessionStorage.setItem('pk_cat',c)}catch(e){}try{var r=document.referrer?new URL(document.referrer):null;if(r&&r.origin===location.origin&&(r.pathname==='/'||r.pathname==='/index.html')&&history.length>1){history.back();return}}catch(e){}location.replace('/')};
+$('lB').textContent=T('BREK','BRAKE');$('lG').textContent=T('MINYAK','GAS');
+/* ---------- data ---------- */
+const MAPS=[
+  {k:'kampung',n:[T('Kampung Hijau','Green Village'),''],e:'🌴',sky:['#74c0fc','#d0ebff'],hill:['#8ce99a','#69db7c'],gr:'#40c057',dirt:'#8d5a2b',g:1,grip:1,deco:'palm'},
+  {k:'gurun',n:[T('Gurun Pasir','Sand Desert')],e:'🌵',sky:['#ffa94d','#ffe8cc'],hill:['#ffd8a8','#ffc078'],gr:'#f2c94c',dirt:'#c98b3a',g:1,grip:.85,deco:'cactus'},
+  {k:'salji',n:[T('Gunung Salji','Snowy Peaks')],e:'⛄',sky:['#a5d8ff','#f1f3f5'],hill:['#dee2e6','#ced4da'],gr:'#ffffff',dirt:'#adb5bd',g:1,grip:.6,deco:'pine'},
+  {k:'bandar',n:[T('Bandar Raya','Big City')],e:'🏙️',sky:['#5c7cfa','#bac8ff'],hill:['#748ffc','#5c7cfa'],gr:'#868e96',dirt:'#495057',g:1,grip:1,deco:'lamp'},
+  {k:'hutan',n:[T('Hutan Hujan','Rainforest')],e:'🌳',sky:['#2b8a3e','#8ce99a'],hill:['#2f9e44','#37b24d'],gr:'#2b8a3e',dirt:'#5c3b1e',g:1,grip:.9,deco:'tree'},
+  {k:'bulan',n:[T('Permukaan Bulan','Moon Surface')],e:'🌙',sky:['#0b0d1a','#25284a'],hill:['#3b3f5c','#2c2f48'],gr:'#adb5bd',dirt:'#5c5f77',g:.3,grip:.9,deco:'crater'}
+];
+const CARS=[
+  {k:'jip',n:T('Jip Kampung','Village Jeep'),e:'🚙',price:0,col:'#fa5252',w:[-32,34],wr:17,body:[92,26],pow:1,spd:1,grip:1,sus:.35},
+  {k:'raksasa',n:T('Trak Raksasa','Monster Truck'),e:'🛻',price:600,col:'#7950f2',w:[-36,38],wr:25,body:[100,30],pow:1.15,spd:.95,grip:1.1,sus:.22},
+  {k:'traktor',n:T('Traktor','Tractor'),e:'🚜',price:900,col:'#40c057',w:[-30,36],wr:[24,15],body:[86,32],pow:1.45,spd:.75,grip:1.3,sus:.3},
+  {k:'lumba',n:T('Kereta Lumba','Race Car'),e:'🏎️',price:1500,col:'#fd7e14',w:[-38,40],wr:15,body:[110,20],pow:1.25,spd:1.5,grip:.95,sus:.5},
+  {k:'rover',n:T('Rover Angkasa','Space Rover'),e:'🛸',price:2500,col:'#adb5bd',w:[-36,36],wr:19,body:[96,28],pow:1.3,spd:1.2,grip:1.2,sus:.2}
+];
+const UPG=[['eng','⚙️',T('Enjin','Engine')],['tyre','🛞',T('Tayar','Tyres')],['sus','🔩',T('Suspensi','Suspension')],['fuel','⛽',T('Tangki','Fuel tank')]];
+const KEY='pk_drive';
+let SV;try{SV=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){SV=null}
+if(!SV)SV={coins:100,car:'jip',own:{jip:1},up:{},stars:{},best:{}};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(SV))}catch(e){}};
+const upLv=(car,u)=>((SV.up[car]||{})[u])||0;
+const upCost=l=>[150,300,550,900,1400][l];
+/* ---------- rawak berbenih ---------- */
+const rng=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+/* ---------- kanvas ---------- */
+const cv=$('cv'),cx=cv.getContext('2d');let W=0,H=0,DPR=1;
+function resize(){DPR=Math.min(2,window.devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;cx.setTransform(DPR,0,0,DPR,0,0)}
+addEventListener('resize',resize);resize();
+/* ---------- dunia: rupa bumi (polyline berasingan untuk jurang) ---------- */
+let world=null;
+function newWorld(map,mode,level){
+  const R=rng((MAPS.indexOf(map)+1)*1000+level*37+(mode==='explore'?99991:0));
+  const w={map,mode,level,R,lines:[],bucket:new Map(),coins:[],fuel:[],flags:[],deco:[],endX:Infinity,gx:0,gy:0,cur:null,length:0};
+  w.cur=[[-2040,-3000],[-2000,0],[0,0]];w.lines.push(w.cur);indexSeg(w,[-2040,-3000],[-2000,0]);indexSeg(w,[-2000,0],[0,0]);w.gx=0;w.gy=0;
+  /* tahap kesukaran */
+  w.diff=mode==='explore'?1:1+level*.35+MAPS.indexOf(map)*.15;
+  if(mode==='mission'){const len=1800+level*900+MAPS.indexOf(map)*300;while(w.gx<len)genPiece(w);
+    addFlat(w,500);w.endX=w.gx-380;w.flags.push({x:w.endX,y:yAt(w,w.endX),fin:1});
+    for(const fr of [1/3,2/3]){let x=len*fr;while(yRawW(w,x)===null||yRawW(w,x+60)===null||yRawW(w,x-60)===null)x+=40;w.flags.push({x,y:yAt(w,x),cp:1})}}
+  else{while(w.gx<3000)genPiece(w)}
+  return w;
+}
+function addPt(w,x,y){const L=w.cur,p=L[L.length-1];L.push([x,y]);indexSeg(w,p,[x,y]);w.gx=x;w.gy=y}
+function indexSeg(w,a,b){const s=[a[0],a[1],b[0],b[1]];for(let k=Math.floor(Math.min(a[0],b[0])/100);k<=Math.floor(Math.max(a[0],b[0])/100);k++){if(!w.bucket.has(k))w.bucket.set(k,[]);w.bucket.get(k).push(s)}}
+function addFlat(w,len){const n=Math.ceil(len/40);for(let i=1;i<=n;i++)addPt(w,w.gx+40,w.gy)}
+function coinsArc(w,x0,x1,h){for(let x=x0;x<=x1;x+=46)w.coins.push({x,y:yAt(w,x)-h-34,got:0})}
+function yAt(w,x){/* tinggi permukaan terdekat (paling atas) pada x */let best=null;for(const s of (w.bucket.get(Math.floor(x/100))||[])){if(x<s[0]||x>s[2]||s[0]===s[2])continue;const y=s[1]+(s[3]-s[1])*(x-s[0])/(s[2]-s[0]);if(best===null||y<best)best=y}return best===null?w.gy:best}
+function yRawW(w,x){let best=null;for(const s of (w.bucket.get(Math.floor(x/100))||[])){if(x<s[0]||x>s[2]||s[0]===s[2])continue;const y=s[1]+(s[3]-s[1])*(x-s[0])/(s[2]-s[0]);if(best===null||y<best)best=y}return best}
+function yRaw(x){let best=null;for(const s of (world.bucket.get(Math.floor(x/100))||[])){if(x<s[0]||x>s[2]||s[0]===s[2])continue;const y=s[1]+(s[3]-s[1])*(x-s[0])/(s[2]-s[0]);if(best===null||y<best)best=y}return best}
+/* titik tenggelam dalam tanah? pulangkan titik permukaan terdekat */
+function sunk(px,py){const ys=yRaw(px);if(ys===null||py<=ys||py>ys+260)return null;const n=nearest(px,py,Math.min(260,py-ys+30));return n}
+function genPiece(w){
+  const R=w.R,d=w.diff,x0=w.gx,y0=w.gy,map=w.map,moon=map.g<.5;
+  const types=['hills','hills','bumps','ramp','steps','valley','bigHill','blocks'];if(w.mode==='mission'&&d>1.6)types.push('gap','gap');if(w.mode==='explore'&&x0>2500)types.push('gap');
+  if(map.k==='bandar')types.push('blocks','ramp');if(map.k==='hutan')types.push('bigHill','steps');if(map.k==='gurun')types.push('hills','valley');
+  let t=x0<600?'hills':types[Math.floor(R()*types.length)];
+  /* elak tanah terlalu tinggi/rendah */
+  const clampY=y=>Math.max(-900,Math.min(700,y));
+  if(t==='hills'||t==='bumps'){const len=600+R()*700,f=t==='bumps'?(.012+R()*.01):(.003+R()*.004),A=Math.min((t==='bumps'?18+R()*20:50+R()*90*Math.min(2,d)),(.45+.1*Math.min(2,d))/f),ph=R()*6;
+    for(let x=40;x<=len;x+=40)addPt(w,x0+x,clampY(y0+A*(Math.sin(ph+x*f)-Math.sin(ph))+(R()-.5)*6));
+    if(R()<.7)coinsArc(w,x0+100,x0+Math.min(len-60,500),0)}
+  else if(t==='ramp'){const len=200+R()*140,h=Math.min(60+R()*70*Math.min(2,d),len*.42);addFlat(w,120);const xs=w.gx,ys=w.gy;
+    for(let x=30;x<=len;x+=30)addPt(w,xs+x,ys-h*(x/len)*(x/len));const jump=200+R()*180*Math.min(2,d);
+    w.cur=[[w.gx,w.gy]];w.lines.push(w.cur);/* jurang selepas tanjakan: rupa bumi di bawah */
+    const lx=w.gx,ly=w.gy;w.cur=[[lx,ly+h*.7]];w.lines[w.lines.length-1]=w.cur;addPt(w,lx+jump*.5,ly+h*1.1);addPt(w,lx+jump,ly+h*.6);addPt(w,lx+jump+120,ly+h*.55);
+    for(let k=1;k<=6;k++)w.coins.push({x:lx+k*jump/6.5,y:ly-60-Math.sin(k/6*Math.PI)*80,got:0})}
+  else if(t==='steps'){const n=3+Math.floor(R()*3*Math.min(2,d)),dir=R()<.6?-1:1;for(let i=0;i<n;i++){addFlat(w,80+R()*40);const st=(12+R()*10*Math.min(1.8,d))*dir;addPt(w,w.gx+34,w.gy+st)}addFlat(w,120)}
+  else if(t==='valley'){const len=500+R()*400,D=Math.min(100+R()*120*Math.min(1.8,d),len*.2);for(let x=40;x<=len;x+=40)addPt(w,x0+x,clampY(y0+D*Math.sin(Math.PI*x/len)));coinsArc(w,x0+len*.35,x0+len*.65,-D*.0)}
+  else if(t==='bigHill'){const len=700+R()*500,D=-Math.min(160+R()*200*Math.min(1.8,d),len*.2);for(let x=40;x<=len;x+=40)addPt(w,x0+x,clampY(y0+D*Math.sin(Math.PI*x/len)));coinsArc(w,x0+len*.4,x0+len*.6,0)}
+  else if(t==='blocks'){const n=2+Math.floor(R()*3);for(let i=0;i<n;i++){addFlat(w,140+R()*100);const h=18+R()*18*Math.min(1.6,d),bw=60+R()*80;const xs=w.gx,ys=w.gy;addPt(w,xs+h*1.3,ys-h);addPt(w,xs+h*1.3+bw,ys-h);addPt(w,xs+h*2.6+bw,ys);w.coins.push({x:xs+bw/2,y:ys-h-40,got:0})}addFlat(w,120)}
+  else if(t==='gap'){addFlat(w,140);const h=40+R()*40;const xs=w.gx,ys=w.gy;for(let x=30;x<=150;x+=30)addPt(w,xs+x,ys-h*(x/150)*(x/150));const lx=w.gx,ly=w.gy,gapW=140+R()*90*Math.min(2,d);
+    w.cur=[[lx+gapW,ly+30]];w.lines.push(w.cur);w.gx=lx+gapW;w.gy=ly+30;addFlat(w,200);for(let k=1;k<=4;k++)w.coins.push({x:lx+k*gapW/5,y:ly-70,got:0})}
+  /* minyak (Teroka) */
+  if(w.mode==='explore'&&R()<.45)w.fuel.push({x:w.gx-60,y:yAt(w,w.gx-60)-40,got:0});
+  /* hiasan */
+  for(let x=x0+60;x<w.gx;x+=120+R()*220)w.deco.push({x,k:R()});
+}
+/* ---------- kenderaan (fizik verlet) ---------- */
+let car=null;
+function newCar(x,y){
+  const C=CARS.find(c=>c.k===SV.car)||CARS[0],u=k=>upLv(C.k,k);
+  const [bw,bh]=C.body,wr=Array.isArray(C.wr)?C.wr:[C.wr,C.wr];
+  const P=(px,py,m)=>({x:x+px,y:y+py,ox:x+px,oy:y+py,m});
+  const p=[P(-bw/2,0,2.4),P(bw/2,0,2.4),P(bw/2-14,-bh,.7),P(-bw/2+10,-bh,.7)];
+  const wh=[{...P(C.w[0],wr[0]-2,1),r:wr[0],a:0,w:0},{...P(C.w[1],wr[1]-2,1),r:wr[1],a:0,w:0}];
+  const cons=[];const L=(a,b,s)=>cons.push({a,b,d:Math.hypot(a.x-b.x,a.y-b.y),s});
+  L(p[0],p[1],1);L(p[1],p[2],1);L(p[2],p[3],1);L(p[3],p[0],1);L(p[0],p[2],1);L(p[1],p[3],1);
+  const sus=Math.min(.75,C.sus+u('sus')*.06);
+  L(wh[0],p[0],sus);L(wh[0],p[3],sus*.8);L(wh[0],p[1],sus*.5);L(wh[1],p[1],sus);L(wh[1],p[2],sus*.8);L(wh[1],p[0],sus*.5);
+  return {C,p,wh,cons,pow:C.pow*(1+u('eng')*.12),spd:C.spd*(1+u('eng')*.06),grip:C.grip*(1+u('tyre')*.08),fuelMax:100+u('fuel')*30,fuel:100+u('fuel')*30,dead:false,flipT:0,air:0};
+}
+const GRAV=1500;
+let input={g:0,b:0};
+function step(dt){
+  const w=world,c=car,g=GRAV*w.map.g;
+  const pts=[...c.p,...c.wh];
+  for(const q of pts){const vx=(q.x-q.ox)*.999,vy=(q.y-q.oy)*.999;q.ox=q.x;q.oy=q.y;q.x+=vx;q.y+=vy+g*dt*dt}
+  /* enjin */
+  const gas=c.dead||(w.mode==='explore'&&c.fuel<=0)?0:input.g,brk=c.dead?0:input.b;
+  const wMax=34*c.spd,acc=(gas?1:0)-(brk?1:0);
+  /* kawalan wheelie: kalau hidung terlalu naik berbanding cerun, potong kuasa */
+  const onG0=c.wh.some(h=>h.c),ang=Math.atan2(c.p[1].y-c.p[0].y,c.p[1].x-c.p[0].x),ch=c.wh[0],rel=ch.c&&!c.wh[1].c?ang-Math.atan2(ch.nx,-ch.ny):0;
+  /* hanya roda belakang di tanah + hidung terlalu tinggi */
+  c.wl=rel<-.42?(c.wl||0)+dt:0;const cut=acc>0&&c.wl>.05;
+  spinLimit(c,onG0?2.2:3.2,dt);
+  for(const h of c.wh){if(cut)h.w=Math.max(0,h.w-200*dt);else if(acc>0)h.w=Math.min(wMax,h.w+260*c.pow*dt);else if(acc<0)h.w=h.w>0?Math.max(0,h.w-300*dt):Math.max(-wMax*.45,h.w-200*c.pow*dt);else h.w*=Math.pow(.6,dt)}
+  if(w.mode==='explore'&&gas)c.fuel=Math.max(0,c.fuel-dt*2.4);
+  if(w.mode==='explore')c.fuel=Math.max(0,c.fuel-dt*.35);
+  /* putar badan di udara (macam game pemanduan aksi) */
+  const onG=c.wh.some(h=>h.c);c.air=onG?0:c.air+dt;
+  if(c.air>.18&&acc){const [a,b]=[c.p[0],c.p[1]],k=-acc*6*dt*dt;let mx=0,my=0;for(const q of pts){mx+=q.x;my+=q.y}mx/=pts.length;my/=pts.length;
+    /* had putaran: jangan pusing terlalu laju */
+    const av=((b.y-b.oy)-(a.y-a.oy))/(Math.hypot(b.x-a.x,b.y-a.y)||1)/dt;
+    if(Math.abs(av)<3||Math.sign(av)!==Math.sign(k))for(const q of pts){const dx=q.x-mx,dy=q.y-my;q.x+=-dy*k;q.y+=dx*k}}
+  for(let it=0;it<10;it++){
+    for(const s of c.cons){const dx=s.b.x-s.a.x,dy=s.b.y-s.a.y,d=Math.hypot(dx,dy)||1e-6,diff=(d-s.d)/d*s.s,im=1/s.a.m+1/s.b.m,ka=diff/s.a.m/im,kb=diff/s.b.m/im;s.a.x+=dx*ka;s.a.y+=dy*ka;s.b.x-=dx*kb;s.b.y-=dy*kb}
+    collideWheels(dt,it===9);collideBody();
+  }
+  for(const h of c.wh)h.a+=h.w*dt;
+}
+function spinLimit(c,maxW,dt){/* hadkan kelajuan putaran badan kereta */
+  const P=c.p;let mx=0,my=0,vx=0,vy=0;for(const q of P){mx+=q.x;my+=q.y;vx+=q.x-q.ox;vy+=q.y-q.oy}mx/=4;my/=4;vx/=4;vy/=4;
+  let num=0,den=0;for(const q of P){const rx=q.x-mx,ry=q.y-my,dx=q.x-q.ox-vx,dy=q.y-q.oy-vy;num+=rx*dy-ry*dx;den+=rx*rx+ry*ry}
+  const om=num/den/dt;if(Math.abs(om)<=maxW)return;const k=(Math.abs(om)-maxW)/Math.abs(om)*om*dt;
+  for(const q of P){const rx=q.x-mx,ry=q.y-my;q.ox+=-ry*k;q.oy+=rx*k}}
+function nearest(px,py,rad){let best=null;for(let k=Math.floor((px-rad)/100);k<=Math.floor((px+rad)/100);k++)for(const s of (world.bucket.get(k)||[])){
+  const ax=s[0],ay=s[1],bx=s[2],by=s[3],vx=bx-ax,vy=by-ay,l2=vx*vx+vy*vy||1e-6;let t=((px-ax)*vx+(py-ay)*vy)/l2;t=Math.max(0,Math.min(1,t));const qx=ax+vx*t,qy=ay+vy*t,d=Math.hypot(px-qx,py-qy);if(!best||d<best.d)best={d,qx,qy}}return best}
+function collideWheels(dt,fr){
+  const c=car,grip=world.map.grip*c.grip;
+  for(const h of c.wh){h.c=false;let nx,ny;const sk=sunk(h.x,h.y);
+    if(sk){nx=(sk.qx-h.x)/(sk.d||1);ny=(sk.qy-h.y)/(sk.d||1);if(sk.d<1e-4){nx=0;ny=-1}h.x=sk.qx+nx*h.r;h.y=sk.qy+ny*h.r}
+    else{const n0=nearest(h.x,h.y,h.r+4);if(!n0||n0.d>=h.r)continue;
+    nx=(h.x-n0.qx)/(n0.d||1);ny=(h.y-n0.qy)/(n0.d||1);if(n0.d<1e-4){nx=0;ny=-1}
+    h.x+=nx*(h.r-n0.d);h.y+=ny*(h.r-n0.d)}h.c=true;h.nx=nx;h.ny=ny;
+    let vx=(h.x-h.ox)/dt,vy=(h.y-h.oy)/dt;const vn=vx*nx+vy*ny;if(vn<0){vx-=nx*vn;vy-=ny*vn}
+    if(fr){const tx=-ny,ty=nx,vt=vx*tx+vy*ty,slip=vt-h.w*h.r,cap=(GRAV*world.map.g*dt*14+Math.min(300,Math.abs(vn))*.8)*grip;
+    const D=Math.max(-cap,Math.min(cap,slip*.6));
+    vx-=tx*D/2;vy-=ty*D/2;h.w+=(D/2)/h.r}
+    h.ox=h.x-vx*dt;h.oy=h.y-vy*dt}
+}
+function collideBody(){
+  const c=car;c.p.forEach((q,i)=>{const sk=sunk(q.x,q.y);if(sk){const nx=(sk.qx-q.x)/(sk.d||1),ny=(sk.qy-q.y)/(sk.d||1);q.x=sk.qx+nx*5;q.y=sk.qy+ny*5}else{const n0=nearest(q.x,q.y,6);if(!n0||n0.d>=5)return;let nx=(q.x-n0.qx)/(n0.d||1),ny=(q.y-n0.qy)/(n0.d||1);q.x+=nx*(5-n0.d);q.y+=ny*(5-n0.d)}
+    q.ox+=(q.x-q.ox)*.25;q.oy+=(q.y-q.oy)*.25;if(i>=2&&!c.dead&&Math.abs(Math.atan2(c.p[1].y-c.p[0].y,c.p[1].x-c.p[0].x))>1.75)crash()});
+  /* kepala pemandu */
+  const hx=(c.p[2].x+c.p[3].x)/2,hy=(c.p[2].y+c.p[3].y)/2,ux=(c.p[3].y-c.p[2].y),uy=-(c.p[3].x-c.p[2].x),ul=Math.hypot(ux,uy)||1,head={x:hx+ux/ul*14,y:hy+uy/ul*14};
+  const n1=nearest(head.x,head.y,12);if(n1&&n1.d<10&&!c.dead)crash();
+}
+/* ---------- keadaan permainan ---------- */
+let S=null,raf=0,last=0;
+function startRun(map,mode,level){
+  world=newWorld(map,mode,level);spawnAt(0);
+  S={mode,map,level,t:0,coins:0,crashes:0,maxX:0,cp:null,over:false,paused:false,still:0};
+  $('sMenu').classList.remove('on');$('play').style.display='block';last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);
+  toast(mode==='mission'?`${map.e} ${map.n[0]} · Level ${level+1}`:`${map.e} ${T('Teroka','Explore')}: ${map.n[0]}`);
+}
+function crash(){if(car.dead||S.over)return;car.dead=true;S.crashes++;snd(140,.35,'sawtooth');toast('💥 '+T('Kemalangan!','Crash!'));
+  setTimeout(()=>{if(S.over)return;if(S.mode==='mission'){if(S.cp){respawn(S.cp.x)}else respawn(0)}else endRun(false)},1200)}
+function spawnAt(x){const C=CARS.find(c=>c.k===SV.car)||CARS[0],wr=Math.max(...[].concat(C.wr));const y=Math.min(yAt(world,x+C.w[0]),yAt(world,x+C.w[1]),yAt(world,x));car=newCar(x,y-2*wr+1)}
+function respawn(x){spawnAt(x);toast('🚩 '+T('Sambung dari bendera','Continue from flag'))}
+function endRun(win){
+  if(S.over)return;S.over=true;cancelAnimationFrame(raf);$('play').style.display='none';
+  const mk=S.map.k,dist=Math.round(S.maxX/20);let stars=0,txt='';
+  if(S.mode==='mission'){const tot=world.coins.length,par=(world.endX/20)/9+10;
+    if(win){stars=1+(S.coins>=tot*.6?1:0)+(S.t<=par&&S.crashes===0?1:0)}
+    const key=mk+'_'+S.level;if(stars>(SV.stars[key]||0))SV.stars[key]=stars;
+    txt=win?T(`Masa ${S.t.toFixed(1)}s · Syiling ${S.coins}/${tot} · Kemalangan ${S.crashes}`,`Time ${S.t.toFixed(1)}s · Coins ${S.coins}/${tot} · Crashes ${S.crashes}`):'';
+  }else{const b=SV.best[mk]||0;if(dist>b)SV.best[mk]=dist;txt=T(`Jarak ${dist} m · Rekod ${Math.max(b,dist)} m · Syiling ${S.coins}`,`Distance ${dist} m · Best ${Math.max(b,dist)} m · Coins ${S.coins}`)}
+  const bonus=S.mode==='mission'&&win?50+S.level*20:Math.floor(dist/10);SV.coins+=S.coins*5+bonus;save();
+  const ok=S.mode==='explore'||win;
+  menu(`<div class="res"><div class="stars">${S.mode==='mission'?'⭐'.repeat(stars)+'☆'.repeat(3-stars):'🏁'}</div><h1>${ok?(S.mode==='mission'?T('Berjaya!','Finished!'):T('Tamat perjalanan','Trip over')):T('Gagal','Failed')}</h1>
+  <p class="muted">${txt}</p><p class="coins" style="display:inline-block">🪙 +${S.coins*5+bonus} &nbsp;·&nbsp; ${T('Jumlah','Total')} ${SV.coins}</p>
+  <div class="row" style="justify-content:center;margin-top:18px"><button class="btn w" data-go="home">🏠 Menu</button><button class="btn w" data-go="garage">🔧 ${T('Garaj','Garage')}</button><button class="btn" data-go="again">↻ ${T('Main lagi','Play again')}</button>${S.mode==='mission'&&win&&S.level<4?`<button class="btn g" data-go="next">${T('Level seterusnya','Next level')} ➜</button>`:''}</div></div>`);
+}
+/* ---------- gelung ---------- */
+function loop(now){
+  raf=requestAnimationFrame(loop);let dt=Math.min(.05,(now-last)/1000);last=now;
+  if(!S.paused&&!S.over){
+    const sub=5,h=dt/sub;for(let i=0;i<sub;i++)step(h);S.t+=dt;
+    const cxp=(car.p[0].x+car.p[1].x)/2,cyp=(car.p[0].y+car.p[1].y)/2;S.maxX=Math.max(S.maxX,cxp);
+    /* jana rupa bumi ke hadapan (Teroka) */
+    if(world.mode==='explore')while(world.gx<cxp+2500)genPiece(world);
+    /* syiling, minyak, bendera */
+    for(const o of world.coins)if(!o.got&&Math.abs(o.x-cxp)<60&&Math.hypot(o.x-cxp,o.y-cyp+10)<46){o.got=1;S.coins++;snd(980,.07)}
+    for(const o of world.fuel)if(!o.got&&Math.hypot(o.x-cxp,o.y-cyp+10)<50){o.got=1;car.fuel=car.fuelMax;snd(520,.15);toast('⛽ '+T('Minyak penuh!','Fuel full!'))}
+    for(const f of world.flags){if(f.cp&&!f.got&&cxp>f.x){f.got=1;S.cp=f;toast('🚩 '+T('Bendera semak','Checkpoint'))}if(f.fin&&cxp>f.x&&!car.dead){snd(880,.3);return endRun(true)}}
+    /* jatuh ke jurang */
+    {const gy=yRaw(cxp);if(gy!==null)S.lastGY=gy;if(cyp>(S.lastGY===undefined?0:S.lastGY)+700&&!car.dead)crash()}
+    /* terbalik dan tersangkut */
+    const ang=Math.atan2(car.p[1].y-car.p[0].y,car.p[1].x-car.p[0].x),vx=(car.p[0].x-car.p[0].ox)/(dt/sub);
+    if(Math.abs(ang)>2.3)S.still+=dt;else S.still=0;if(S.still>1.6&&!car.dead)crash();
+    if(world.mode==='explore'&&car.fuel<=0){S.noFuel=(S.noFuel||0)+dt;if(Math.abs(vx)<15&&S.noFuel>1.5)endRun(false)}
+    hud();
+  }
+  draw();
+}
+function hud(){
+  const d=Math.round(S.maxX/20);
+  $('hud').innerHTML=S.mode==='mission'?`<span class="pill">🏁 ${Math.max(0,Math.round((world.endX-S.maxX)/20))} m</span><span class="pill">🪙 ${S.coins}</span><span class="pill">⏱ ${S.t.toFixed(1)}</span>`
+    :`<span class="pill">📏 ${d} m</span><span class="pill">🪙 ${S.coins}</span><span class="pill">⛽<span class="fuel"><i style="width:${car.fuel/car.fuelMax*100}%"></i></span></span>`;
+}
+/* ---------- lukis ---------- */
+let camX=0,camY=0;
+function draw(){
+  if(!world||!car)return;const m=world.map;
+  const sc=Math.min(W/(W<H?560:980),H/520)*(W<H?1.05:1);
+  const tx=(car.p[0].x+car.p[1].x)/2,ty=(car.p[0].y+car.p[1].y)/2;
+  const vx=(car.p[0].x-car.p[0].ox)*60;camX+=(tx+Math.max(-140,Math.min(220,vx*.25))-camX)*.12;camY+=(ty-camY)*.1;
+  const g=cx.createLinearGradient(0,0,0,H);g.addColorStop(0,m.sky[0]);g.addColorStop(1,m.sky[1]);cx.fillStyle=g;cx.fillRect(0,0,W,H);
+  if(m.k==='bulan'){cx.fillStyle='#fff';for(let i=0;i<80;i++){const x=((i*137.5-camX*.05)%W+W)%W,y=(i*71)%(H*.6);cx.fillRect(x,y,2,2)}cx.fillStyle='#4dabf7';cx.beginPath();cx.arc(W*.8,H*.18,34,0,7);cx.fill();cx.fillStyle='#51cf66';cx.beginPath();cx.arc(W*.8-8,H*.18-6,12,0,7);cx.fill()}
+  else{cx.fillStyle=m.k==='gurun'?'#fff3bf':'#fff9db';cx.beginPath();cx.arc(W*.82,H*.16,30,0,7);cx.fill()}
+  /* bukit latar (paralaks) */
+  [[.2,m.hill[0],.55,60],[.4,m.hill[1],.68,45]].forEach(([f,col,base,amp])=>{cx.fillStyle=col;cx.beginPath();cx.moveTo(0,H);for(let x=0;x<=W+20;x+=20){const wx=x+camX*f;cx.lineTo(x,H*base-amp*Math.sin(wx*.006)-amp*.5*Math.sin(wx*.017+1))}cx.lineTo(W,H);cx.fill()});
+  if(m.k==='bandar'){cx.fillStyle='rgba(30,40,80,.35)';for(let i=0;i<14;i++){const x=((i*170-camX*.3)%(W+200)+W+200)%(W+200)-100,h=80+(i*53)%140;cx.fillRect(x,H*.62-h,90,h+H)}}
+  cx.save();cx.translate(W/2,H*.58);cx.scale(sc,sc);cx.translate(-camX,-camY);
+  const x0=camX-W/2/sc-50,x1=camX+W/2/sc+50;
+  /* hiasan */
+  for(const d of world.deco){if(d.x<x0||d.x>x1)continue;deco(m,d.x,yAt(world,d.x),d.k)}
+  /* rupa bumi */
+  for(const L of world.lines){if(L[L.length-1][0]<x0||L[0][0]>x1)continue;
+    cx.beginPath();cx.moveTo(L[0][0],L[0][1]);for(const p of L)cx.lineTo(p[0],p[1]);cx.lineTo(L[L.length-1][0],L[L.length-1][1]+1600);cx.lineTo(L[0][0],L[0][1]+1600);cx.closePath();cx.fillStyle=m.dirt;cx.fill();
+    cx.beginPath();cx.moveTo(L[0][0],L[0][1]);for(const p of L)cx.lineTo(p[0],p[1]);cx.lineWidth=14;cx.strokeStyle=m.gr;cx.lineJoin='round';cx.stroke()}
+  /* syiling, minyak, bendera */
+  const tt=performance.now()/300;
+  for(const o of world.coins){if(o.got||o.x<x0||o.x>x1)continue;const s=Math.abs(Math.cos(tt+o.x*.01));cx.fillStyle='#fab005';cx.beginPath();cx.ellipse(o.x,o.y,12*s+2,12,0,0,7);cx.fill();cx.fillStyle='#ffe066';cx.beginPath();cx.ellipse(o.x,o.y,8*s+1,8,0,0,7);cx.fill()}
+  for(const o of world.fuel){if(o.got||o.x<x0||o.x>x1)continue;cx.fillStyle='#e03131';cx.fillRect(o.x-12,o.y-16,24,30);cx.fillStyle='#fff';cx.font='bold 16px system-ui';cx.textAlign='center';cx.fillText('⛽',o.x,o.y+5)}
+  for(const f of world.flags){cx.fillStyle='#495057';cx.fillRect(f.x-3,f.y-110,6,110);if(f.fin){for(let i=0;i<4;i++)for(let j=0;j<3;j++){cx.fillStyle=(i+j)%2?'#000':'#fff';cx.fillRect(f.x+3+i*14,f.y-110+j*12,14,12)}}else{cx.fillStyle=f.got?'#51cf66':'#fa5252';cx.beginPath();cx.moveTo(f.x+3,f.y-110);cx.lineTo(f.x+52,f.y-95);cx.lineTo(f.x+3,f.y-80);cx.fill()}}
+  drawCar();
+  cx.restore();
+}
+function deco(m,x,y,k){
+  if(m.deco==='palm'){cx.strokeStyle='#8d5a2b';cx.lineWidth=8;cx.beginPath();cx.moveTo(x,y);cx.quadraticCurveTo(x+14,y-60,x+6,y-110);cx.stroke();cx.fillStyle='#2f9e44';for(let i=0;i<5;i++){cx.beginPath();cx.ellipse(x+6+Math.cos(i*1.3)*28,y-110+Math.sin(i*1.3)*8,30,9,i*1.3,0,7);cx.fill()}}
+  else if(m.deco==='cactus'){cx.fillStyle='#2b8a3e';cx.fillRect(x-7,y-70,14,70);cx.fillRect(x-24,y-48,10,26);cx.fillRect(x-24,y-30,20,8);cx.fillRect(x+14,y-58,10,24);cx.fillRect(x+6,y-40,18,8)}
+  else if(m.deco==='pine'){cx.fillStyle='#5c3b1e';cx.fillRect(x-5,y-20,10,20);cx.fillStyle='#2b8a3e';for(let i=0;i<3;i++){cx.beginPath();cx.moveTo(x-34+i*6,y-20-i*26);cx.lineTo(x+34-i*6,y-20-i*26);cx.lineTo(x,y-70-i*24);cx.fill()}cx.fillStyle='#fff';cx.beginPath();cx.moveTo(x-10,y-110);cx.lineTo(x+10,y-110);cx.lineTo(x,y-138);cx.fill()}
+  else if(m.deco==='lamp'){cx.fillStyle='#343a40';cx.fillRect(x-3,y-120,6,120);cx.fillRect(x-3,y-120,26,6);cx.fillStyle='#ffe066';cx.beginPath();cx.arc(x+22,y-110,8,0,7);cx.fill()}
+  else if(m.deco==='tree'){cx.fillStyle='#5c3b1e';cx.fillRect(x-7,y-60,14,60);cx.fillStyle=k<.5?'#2b8a3e':'#37b24d';cx.beginPath();cx.arc(x,y-80,40,0,7);cx.arc(x-26,y-64,26,0,7);cx.arc(x+26,y-64,26,0,7);cx.fill()}
+  else if(m.deco==='crater'){cx.fillStyle='rgba(0,0,0,.25)';cx.beginPath();cx.ellipse(x,y+4,30+k*20,8,0,0,7);cx.fill()}
+}
+function drawCar(){
+  const c=car,[a,b,cc,d]=c.p,ang=Math.atan2(b.y-a.y,b.x-a.x),mx=(a.x+b.x+cc.x+d.x)/4,my=(a.y+b.y+cc.y+d.y)/4,[bw,bh]=c.C.body;
+  /* roda */
+  for(const h of c.wh){cx.save();cx.translate(h.x,h.y);cx.rotate(h.a);cx.fillStyle='#212529';cx.beginPath();cx.arc(0,0,h.r,0,7);cx.fill();cx.fillStyle='#ced4da';cx.beginPath();cx.arc(0,0,h.r*.5,0,7);cx.fill();cx.strokeStyle='#495057';cx.lineWidth=3;for(let i=0;i<3;i++){cx.beginPath();cx.moveTo(0,0);cx.lineTo(Math.cos(i*2.09)*h.r*.5,Math.sin(i*2.09)*h.r*.5);cx.stroke()}cx.restore()}
+  /* suspensi */
+  cx.strokeStyle='#495057';cx.lineWidth=5;cx.beginPath();cx.moveTo(c.wh[0].x,c.wh[0].y);cx.lineTo(a.x+(d.x-a.x)*.2,a.y+(d.y-a.y)*.2);cx.moveTo(c.wh[1].x,c.wh[1].y);cx.lineTo(b.x+(cc.x-b.x)*.2,b.y+(cc.y-b.y)*.2);cx.stroke();
+  cx.save();cx.translate(mx,my);cx.rotate(ang);
+  /* pemandu */
+  cx.fillStyle='#ffd8a8';cx.beginPath();cx.arc(-4,-bh/2-14,10,0,7);cx.fill();cx.fillStyle=c.C.col;cx.beginPath();cx.arc(-4,-bh/2-17,10,Math.PI,0);cx.fill();cx.fillStyle='#212529';cx.fillRect(0,-bh/2-16,4,4);
+  /* badan */
+  cx.fillStyle=c.C.col;cx.strokeStyle='rgba(0,0,0,.35)';cx.lineWidth=3;cx.beginPath();cx.moveTo(-bw/2,bh/2);cx.lineTo(bw/2,bh/2);cx.lineTo(bw/2,0);cx.lineTo(bw/2-16,-bh/2);cx.lineTo(-bw/2+10,-bh/2);cx.lineTo(-bw/2,-2);cx.closePath();cx.fill();cx.stroke();
+  cx.fillStyle='rgba(255,255,255,.75)';cx.fillRect(bw/2-30,-bh/2+4,14,bh/2-2);cx.fillStyle='#ffe066';cx.fillRect(bw/2-6,-2,6,6);
+  if(c.dead){cx.font='28px system-ui';cx.textAlign='center';cx.fillText('💥',0,-bh)}
+  cx.restore();
+}
+/* ---------- bunyi ---------- */
+let AC=null;function snd(f,d,t){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type=t||'sine';o.frequency.value=f;g.gain.setValueAtTime(.1,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch(e){}}
+let tT;function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>e.classList.remove('on'),1600)}
+/* ---------- kawalan ---------- */
+const ped=(id,k)=>{const b=$(id);const on=v=>{input[k]=v;b.classList.toggle('on',!!v)};b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture&&b.setPointerCapture(e.pointerId);on(1)});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>b.addEventListener(ev,()=>on(0)))};
+ped('pG','g');ped('pB','b');
+addEventListener('keydown',e=>{const k=e.key;if(['ArrowRight','d','D','ArrowUp','w','W'].includes(k)){input.g=1;e.preventDefault()}if(['ArrowLeft','a','A','ArrowDown','s','S',' '].includes(k)){input.b=1;e.preventDefault()}if(k==='Escape'||k==='p'||k==='P')pause()});
+addEventListener('keyup',e=>{const k=e.key;if(['ArrowRight','d','D','ArrowUp','w','W'].includes(k))input.g=0;if(['ArrowLeft','a','A','ArrowDown','s','S',' '].includes(k))input.b=0});
+addEventListener('blur',()=>{input.g=input.b=0;if(S&&!S.over&&!S.paused)pause()});
+$('pz').onclick=()=>pause();
+function pause(){if(!S||S.over)return;S.paused=true;input.g=input.b=0;
+  menu(`<div class="res"><h1>⏸ ${T('Rehat','Paused')}</h1><div class="row" style="justify-content:center;margin-top:18px"><button class="btn" data-go="resume">▶ ${T('Sambung','Resume')}</button><button class="btn w" data-go="again">↻ ${T('Mula semula','Restart')}</button><button class="btn w" data-go="quit">🏠 Menu</button></div></div>`)}
+/* ---------- menu ---------- */
+function menu(html){const s=$('sMenu');s.innerHTML=`<div class="box">${html}</div>`;s.classList.add('on');s.scrollTop=0}
+const mStars=(mk)=>{let n=0;for(let l=0;l<5;l++)n+=SV.stars[mk+'_'+l]||0;return n};
+const mapOpen=i=>i===0||mStars(MAPS[i-1].k)>=5||(SV.stars[MAPS[i-1].k+'_4']||0)>0;
+function home(){
+  if(raf)cancelAnimationFrame(raf);$('play').style.display='none';S=null;
+  menu(`<div class="row" style="justify-content:space-between"><button class="btn w" id="bk" style="padding:10px 14px">←</button><span class="coins">🪙 ${SV.coins}</span></div>
+  <div style="text-align:center"><h1>🚙 ProDrive</h1><p class="muted">${T('Pandu merentas 6 dunia, lompat jurang, kutip syiling & teroka sejauh mungkin!','Drive across 6 worlds, jump gaps, collect coins and explore as far as you can!')}</p></div>
+  <div class="grid" style="margin-top:14px">
+    <button class="card" data-go="mission"><div class="em">🏁</div><b>${T('Misi','Missions')}</b><small>${T('6 dunia × 5 level · kutip ⭐','6 worlds × 5 levels · earn ⭐')}</small></button>
+    <button class="card" data-go="explore"><div class="em">🗺️</div><b>${T('Teroka','Explore')}</b><small>${T('Perjalanan tanpa penghujung · jaga minyak','Endless trip · watch your fuel')}</small></button>
+    <button class="card" data-go="garage"><div class="em">🔧</div><b>${T('Garaj','Garage')}</b><small>${T('5 kenderaan · naik taraf','5 vehicles · upgrades')}</small></button>
+  </div>
+  <p class="keys">${T('Laptop','Laptop')}: <kbd>→</kbd>/<kbd>D</kbd> ${T('minyak','gas')} · <kbd>←</kbd>/<kbd>A</kbd> ${T('brek/undur','brake/reverse')} · ${T('di udara: tekan untuk pusing kereta','in the air: press to rotate the car')} · <kbd>Esc</kbd> ${T('rehat','pause')}</p>`);
+  $('bk').onclick=()=>pkGoHome('special');
+}
+let pick={mode:'mission'};
+function maps(mode){pick.mode=mode;
+  menu(`<div class="row" style="justify-content:space-between"><button class="btn w" data-go="home" style="padding:10px 14px">←</button><span class="coins">🪙 ${SV.coins}</span></div>
+  <h2 style="margin-top:12px">${mode==='mission'?'🏁 '+T('Misi','Missions'):'🗺️ '+T('Teroka','Explore')}</h2>
+  <div class="grid maps">${MAPS.map((m,i)=>{const open=mapOpen(i);return `<div class="card ${open?'':'lock'}" style="background:linear-gradient(160deg,${m.sky[0]},${m.hill[1]})"><div class="em">${open?m.e:'🔒'}</div><b>${m.n[0]}</b>
+    ${mode==='mission'?`<small>⭐ ${mStars(m.k)}/15${m.g<1?' · '+T('graviti rendah','low gravity'):''}${m.grip<.8?' · '+T('licin','slippery'):''}</small><div class="lvls">${[0,1,2,3,4].map(l=>{const st=SV.stars[m.k+'_'+l]||0,ok=open&&(l===0||(SV.stars[m.k+'_'+(l-1)]||0)>0);return `<button ${ok?'':'disabled'} data-lv="${i}_${l}">${l+1}<span>${'⭐'.repeat(st)}</span></button>`}).join('')}</div>`
+    :`<small>${T('Rekod','Best')}: ${SV.best[m.k]||0} m</small><div class="row" style="margin-top:8px"><button class="btn" ${open?'':'disabled'} data-ex="${i}" style="padding:8px 14px;font-size:15px">▶ ${T('Teroka','Go')}</button></div>`}
+    ${open?'':`<small>${T('Buka: siapkan dunia sebelumnya','Unlock: finish the previous world')}</small>`}</div>`}).join('')}</div>`);
+}
+function garage(){
+  const C=CARS.find(c=>c.k===SV.car)||CARS[0];
+  menu(`<div class="row" style="justify-content:space-between"><button class="btn w" data-go="home" style="padding:10px 14px">←</button><span class="coins">🪙 ${SV.coins}</span></div>
+  <h2 style="margin-top:12px">🔧 ${T('Garaj','Garage')}</h2>
+  <div class="grid">${CARS.map(c=>{const own=SV.own[c.k],sel=SV.car===c.k;return `<button class="card" data-car="${c.k}" style="${sel?'border-color:#ffd43b;background:rgba(255,212,59,.25)':''}"><div class="em">${c.e}</div><b>${c.n}</b><small>${own?(sel?'✅ '+T('Dipakai','In use'):T('Tekan untuk pakai','Tap to use')):'🪙 '+c.price}</small></button>`}).join('')}</div>
+  <h2 style="margin-top:18px">${C.e} ${C.n}: ${T('Naik taraf','Upgrades')}</h2>
+  ${UPG.map(([k,e,n])=>{const l=upLv(C.k,k);return `<div class="upg"><span style="font-size:26px">${e}</span><b style="min-width:90px">${n}</b><div class="bar">${[0,1,2,3,4].map(i=>`<i class="${i<l?'on':''}"></i>`).join('')}</div>${l<5?`<button class="btn" data-up="${k}" ${SV.coins<upCost(l)?'disabled':''}>🪙 ${upCost(l)}</button>`:'<b>MAX</b>'}</div>`}).join('')}`);
+}
+$('sMenu').addEventListener('click',e=>{const t=e.target.closest('button');if(!t||t.disabled)return;snd(600,.04);
+  const g=t.dataset.go;
+  if(g==='home')return home();if(g==='mission'||g==='explore')return maps(g);if(g==='garage')return garage();
+  if(g==='resume'){$('sMenu').classList.remove('on');S.paused=false;last=performance.now();return}
+  if(g==='quit')return home();
+  if(g==='again'){const {map,mode,level}=S;return startRun(map,mode,level)}
+  if(g==='next'){const {map,level}=S;return startRun(map,'mission',level+1)}
+  if(t.dataset.lv){const [i,l]=t.dataset.lv.split('_').map(Number);return startRun(MAPS[i],'mission',l)}
+  if(t.dataset.ex)return startRun(MAPS[+t.dataset.ex],'explore',0);
+  if(t.dataset.car){const c=CARS.find(x=>x.k===t.dataset.car);if(SV.own[c.k]){SV.car=c.k;save();return garage()}if(SV.coins>=c.price){SV.coins-=c.price;SV.own[c.k]=1;SV.car=c.k;save();toast('🎉 '+c.n);return garage()}return toast(T('Syiling tidak cukup','Not enough coins'))}
+  if(t.dataset.up){const k=t.dataset.up,l=upLv(SV.car,k);if(SV.coins<upCost(l))return;SV.coins-=upCost(l);SV.up[SV.car]=SV.up[SV.car]||{};SV.up[SV.car][k]=l+1;save();return garage()}
+});
+home();
+try{history.pushState({pk:1},'');addEventListener('popstate',()=>pkGoHome('special'))}catch(e){}
+window.__drv={step,respawnAt:x=>spawnAt(x),yAt:x=>yAt(world,x),get S(){return S},get car(){return car},get world(){return world},input,startRun,MAPS,SV,save,endRun};
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+Geometrix
+by AntonioND
+License: GPL-3.0-or-later
+Source: https://github.com/AntonioND/geometrix
+Website: 
+Listed in the Homebrew Hub database: https://github.com/gbdev/database
+
+

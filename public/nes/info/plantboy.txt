@@ -1,0 +1,8 @@
+PlantBoy
+by exezin
+License: MIT
+Source: https://github.com/exezin/PlantBoy
+Website: 
+Listed in the Homebrew Hub database: https://github.com/gbdev/database
+
+

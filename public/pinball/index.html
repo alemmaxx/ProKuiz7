@@ -1,0 +1,518 @@
+<!doctype html>
+<html lang="ms" translate="no">
+<head>
+<meta name="google" content="notranslate">
+<meta charset="utf-8">
+<script>window.PK_NOAUTOGUARD=1</script><script src="/pk-access.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#031317">
+<link rel="icon" href="/icon-192.png">
+<title>ProKuiz Pinball</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Inter:wght@400;600&family=Fredoka:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--display:"Chakra Petch","Fredoka","Baloo 2","Comic Sans MS",system-ui,sans-serif;--read:"Inter","Andika","Trebuchet MS",system-ui,sans-serif}
+html,body{margin:0;background:#0b1014;color:#fff;max-width:100%;overflow-x:clip}
+.bar{position:fixed;top:0;left:0;right:0;z-index:40;display:flex;align-items:center;gap:10px;padding:8px max(12px,env(safe-area-inset-right)) 8px max(12px,env(safe-area-inset-left));background:#141c24;border-bottom:1px solid #223040;box-sizing:border-box;font-family:var(--display)}
+.bar h1{margin:0;font-size:19px;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lang{display:flex;border:1px solid #223040;border-radius:12px;overflow:hidden}
+.lang button{border:0;background:transparent;color:#fff;font:700 14px var(--display);padding:6px 12px;cursor:pointer}
+.lang button[aria-pressed=true]{background:#ff8a1f;color:#1a0f00}
+.bar{background:rgba(3,19,23,.85)!important;border-bottom:1px solid rgba(94,234,212,.2)!important;backdrop-filter:blur(10px)}
+.bar h1{letter-spacing:.08em;text-transform:uppercase}
+.lang{border-color:rgba(94,234,212,.25)!important}.lang button[aria-pressed=true]{background:linear-gradient(90deg,#22e5d0,#7dffb2)!important;color:#02201b!important}
+html,body{background:#031317!important}
+</style>
+</head>
+<body class="notranslate">
+<div class="bar" translate="no"><a href="/" onclick="event.preventDefault();window.pkGoHome&&pkGoHome('pinball')" style="color:#3ef2c9;text-decoration:none;font:700 20px var(--display);padding:2px 6px" aria-label="ProKuiz">⌂</a><h1>🎱 ProKuiz Pinball</h1><div class="lang" role="group" aria-label="Bahasa / Language"><button data-l="ms">BM</button><button data-l="en">EN</button></div></div>
+<script type="module">
+let LANG=(()=>{try{return localStorage.getItem('pkgame_lang')||(localStorage.getItem('pk_lang')==='en'?'en':'ms')}catch(e){return 'ms'}})();
+window.LG=(b,e)=>LANG==='en'?e:b;
+// ProKuiz Pinball: permainan rehat untuk anak (butang 🎱 Pinball di taskbar).
+// 30 meja (situasi), setiap satu dengan tema, susunan dan misi sendiri. Taskbar ProKuiz kekal di atas.
+// Dimuatkan sekali sahaja apabila diperlukan (import dinamik dari index.html). Tiada data dihantar ke pelayan.
+let OPT = {};   // { T: fungsi bahasa BM|EN, back: fungsi kembali (halaman guru / murid), backLabel }
+const T = (b, e) => (OPT.T ? OPT.T(b, e) : typeof LG === 'function' ? LG(b, e) : b);
+const W = 400, H = 720, BR = 8;              // saiz meja logik, jejari bola
+const LX = 12, RX = 356, CX = 184;           // dinding kiri, dinding lorong pelancar, tengah meja
+const LS = 'pkpin1';
+const ld = () => { try { return Object.assign({ u: 0, s: {}, b: {}, m: 0 }, JSON.parse(localStorage.getItem(LS) || '{}')); } catch (e) { return { u: 0, s: {}, b: {}, m: 0 }; } };
+const sv = d => { try { localStorage.setItem(LS, JSON.stringify(d)); } catch (e) { } };
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+// ---------- 30 tema ----------
+const TH = [
+  ['Taman Bunga Raya', 'Hibiscus Garden', '#3B0A1E', '#7A1636', '#FF5C8A', '#FFD24D'],
+  ['Pantai Cenang', 'Cenang Beach', '#06364F', '#0C6E8C', '#5CE1FF', '#FFE08A'],
+  ['Hutan Belum', 'Belum Rainforest', '#0B2B14', '#195C2B', '#7CFF8A', '#FFE066'],
+  ['Gunung Kinabalu', 'Mount Kinabalu', '#1A2240', '#3A4D7A', '#B8D4FF', '#FFFFFF'],
+  ['Menara Berkembar', 'Twin Towers', '#0E1230', '#2A2F66', '#C9D2FF', '#5CE1FF'],
+  ['Pasar Malam', 'Night Market', '#2A0E33', '#5A1E66', '#FF9F43', '#FFE066'],
+  ['Kampung Nelayan', 'Fishing Village', '#0A2A3A', '#145470', '#7FE3FF', '#FF8A5C'],
+  ['Gua Niah', 'Niah Caves', '#1C140C', '#3E2C17', '#F2B35C', '#9CFFB8'],
+  ['Pulau Sipadan', 'Sipadan Island', '#03304A', '#04609A', '#3CF2E0', '#FFD24D'],
+  ['Ladang Teh Cameron', 'Cameron Tea Farm', '#0F2E16', '#2F6B2E', '#B6FF6B', '#FFF3B0'],
+  ['Bandar Hilir Melaka', 'Melaka Old Town', '#3A0E0E', '#7A2020', '#FF7A59', '#FFE7A0'],
+  ['Sungai Kinabatangan', 'Kinabatangan River', '#0A2A22', '#145A46', '#5CFFC8', '#FFD24D'],
+  ['Taman Negara', 'National Park', '#102A10', '#28602A', '#9BFF5C', '#FFB84D'],
+  ['Jambatan Pulau Pinang', 'Penang Bridge', '#0B1A33', '#1F3F73', '#7FB2FF', '#FFE066'],
+  ['Tasik Kenyir', 'Kenyir Lake', '#062B33', '#0F5C6B', '#6BF2FF', '#C9FFB0'],
+  ['Bukit Bendera', 'Penang Hill', '#1E1636', '#423070', '#C4A8FF', '#FFE066'],
+  ['Kebun Durian', 'Durian Orchard', '#262A08', '#56601A', '#E6FF5C', '#FF9F43'],
+  ['Stesen Angkasa', 'Space Station', '#070B1E', '#1B2450', '#5CE1FF', '#FF5CF0'],
+  ['Bulan Purnama', 'Full Moon', '#0B0E1E', '#2A2F4A', '#E8EBFF', '#FFD24D'],
+  ['Planet Merah', 'Red Planet', '#2A0A06', '#6B1E10', '#FF7A45', '#FFD24D'],
+  ['Lautan Dalam', 'Deep Ocean', '#020F24', '#06305A', '#33C8FF', '#7CFFB2'],
+  ['Gunung Berapi', 'Volcano', '#1E0604', '#5A1408', '#FF4D1A', '#FFC24D'],
+  ['Kutub Ais', 'Polar Ice', '#0B2238', '#2E5C80', '#CFF2FF', '#7FD8FF'],
+  ['Padang Pasir', 'Desert Dunes', '#3A2408', '#7A5418', '#FFC85C', '#FF7A45'],
+  ['Kota Robot', 'Robot City', '#101418', '#2C3640', '#7CFFEA', '#FF5C5C'],
+  ['Istana Awan', 'Cloud Palace', '#1A2448', '#4A5CA0', '#FFFFFF', '#FFB8E8'],
+  ['Hujan Meteor', 'Meteor Shower', '#0A0618', '#2A1650', '#FF8AF0', '#FFE066'],
+  ['Galaksi Jauh', 'Far Galaxy', '#05031A', '#20104A', '#A88BFF', '#5CE1FF'],
+  ['Lubang Hitam', 'Black Hole', '#000000', '#1A0A2A', '#C45CFF', '#FF5C8A'],
+  ['Kejohanan Champion', 'Champion Cup', '#2A1C00', '#5A3E00', '#FFD24D', '#FFFFFF'],
+];
+const NLV = TH.length;
+
+// ---------- Bina meja ----------
+function build(i) {
+  const d = i / (NLV - 1), p = i % 6, v = Math.floor(i / 6), th = TH[i];
+  const L = { i, th, g: 760 + 380 * d, fl: 60 - 6 * d, save: Math.max(2, 7 - 5 * d), kick: 430 + 140 * d,
+    walls: [], bump: [], posts: [], tg: [], holes: [], lanes: [], multi: i >= 11, lanesN: i < 10 ? 3 : 4 };
+  const seg = (ax, ay, bx, by, o) => L.walls.push(Object.assign({ ax, ay, bx, by, e: 0.45 }, o || {}));
+  // Dinding luar: lengkung atas (dari kiri ke kanan meliputi lorong pelancar)
+  const ac = { x: 200, y: 200, r: 188 }; let px = null, py = null;
+  for (let k = 0; k <= 24; k++) { const a = Math.PI - Math.PI * k / 24, x = ac.x + ac.r * Math.cos(a), y = ac.y - ac.r * Math.sin(a); if (px != null) seg(px, py, x, y); px = x; py = y; }
+  seg(LX, 200, LX, 580); seg(388, 200, 388, 712);                       // dinding kiri, dinding kanan luar
+  seg(RX, 262, RX, 712); seg(RX, 712, 388, 712, { e: 0.2 });            // dinding lorong pelancar, lantai pelancar
+  seg(RX, 262, 388, 226, { one: 1 });                                   // pintu sehala: bola tidak masuk semula ke lorong
+  seg(LX, 580, 106, 641); seg(RX, 580, 262, 641);                       // cerun ke flipper (berakhir di atas paksi, bola terus bergolek ke flipper)
+  // Lastik (slingshot) di atas flipper: sisi dalam melantun kuat
+  seg(62, 500, 62, 566); seg(62, 566, 104, 594); seg(62, 500, 104, 594, { kick: 300 + 60 * d, sl: 1 });
+  seg(CX * 2 - 62, 500, CX * 2 - 62, 566); seg(CX * 2 - 62, 566, CX * 2 - 104, 594); seg(CX * 2 - 104, 594, CX * 2 - 62, 500, { kick: 300 + 60 * d, sl: 1 });
+  // Lorong atas (rollover)
+  const lx = L.lanesN === 3 ? [144, 184, 224] : [124, 164, 204, 244];
+  lx.forEach(x => L.lanes.push({ x, y: 72, on: 0 }));
+  [lx[0] - 20].concat(lx.map(x => x + 20)).forEach(x => seg(x, 52, x, 88, { e: 0.3, post: 1 }));
+  const dy = v * 8, B = (x, y, r, o) => L.bump.push(Object.assign({ x, y: y + dy, r: r || 22, x0: x, y0: y + dy, f: 0 }, o || {}));
+  const Tg = (pts) => L.tg.push({ s: pts.map(q => ({ ax: q[0], ay: q[1] + dy, bx: q[2], by: q[3] + dy, dn: 0 })), t: 0 });
+  const mvA = v >= 3 ? 26 + v * 6 : 0, mv = (k) => (mvA ? { ax: mvA, sp: 0.8 + 0.25 * v, ph: k * 2.1 } : null);
+  if (p === 0) { B(124, 190, 24, { m: mv(0) }); B(244, 190, 24, { m: mv(1) }); B(184, 270, 26, { m: mv(2) }); if (v >= 2) B(184, 140, 16); }
+  if (p === 1) { B(104, 185, 20); B(264, 185, 20); B(104, 305, 20, { m: mv(1) }); B(264, 305, 20, { m: mv(2) }); Tg([[138, 392, 160, 392], [173, 392, 195, 392], [208, 392, 230, 392]]); }
+  if (p === 2) { L.holes.push({ x: 184, y: 236 + dy, r: 13, t: 0 }); B(108, 176, 21); B(260, 176, 21); B(184, 340, 21, { m: mv(0) }); Tg([[322, 262, 322, 284], [322, 296, 322, 318], [322, 330, 322, 352]]); }
+  if (p === 3) { [74, 129, 184, 239, 294].forEach((x, k) => B(x, 220, 15, { m: mv(k) })); if (v >= 1) [101, 156, 211, 266].forEach(x => B(x, 300, 14)); if (v >= 2) Tg([[46, 400, 46, 422], [46, 434, 46, 456]]); }
+  if (p === 4) { B(184, 170, 22, { m: { ax: 70, sp: 1.1 + 0.2 * v, ph: 0 } }); B(184, 260, 22, { m: { ax: 90, sp: 0.9 + 0.2 * v, ph: 2 } }); B(184, 350, 20, { m: { ax: 60, sp: 1.3 + 0.2 * v, ph: 4 } }); if (v >= 1) L.holes.push({ x: 60, y: 300 + dy, r: 12, t: 0 }); }
+  if (p === 5) {
+    L.holes.push({ x: 184, y: 166 + dy, r: 13, t: 0 }); B(98, 250, 20, { m: mv(0) }); B(270, 250, 20, { m: mv(1) });
+    for (let r = 0; r < 3; r++) for (let c = 0; c < 4 - (r % 2); c++) L.posts.push({ x: 109 + c * 50 + (r % 2) * 25, y: 320 + r * 42 + dy, r: 6 });
+    Tg([[150, 450, 172, 450], [196, 450, 218, 450]]);
+  }
+  if (v >= 2 && p !== 5) { seg(36, 360, 70, 420, { e: 0.6 }); seg(CX * 2 - 36, 360, CX * 2 - 70, 420, { e: 0.6 }); }   // dinding serong tambahan
+  // Misi
+  const kinds = ['score', 'lanes'];
+  if (L.bump.length) kinds.push('bump'); if (L.tg.length) kinds.push('targets'); if (L.holes.length) kinds.push('hole');
+  const k = kinds[i % kinds.length];
+  L.goal = { k, n: k === 'score' ? 3000 + i * 500 : k === 'lanes' ? 1 + Math.floor(i / 20) : k === 'bump' ? 10 + Math.floor(i * 0.8) : k === 'targets' ? 1 + Math.floor(i / 15) : 2 + Math.floor(i / 15) };
+  return L;
+}
+const goalText = g => g.k === 'score' ? T(`Kumpul ${g.n.toLocaleString()} markah`, `Score ${g.n.toLocaleString()} points`)
+  : g.k === 'lanes' ? T(`Nyalakan semua lorong atas ${g.n} kali`, `Light all top lanes ${g.n} times`)
+  : g.k === 'bump' ? T(`Langgar bumper ${g.n} kali`, `Hit the bumpers ${g.n} times`)
+  : g.k === 'targets' ? T(`Jatuhkan semua sasaran ${g.n} kali`, `Knock down all targets ${g.n} times`)
+  : T(`Masukkan bola ke lubang ${g.n} kali`, `Sink the ball in the hole ${g.n} times`);
+
+// ---------- Bunyi ----------
+let AC = null;
+const snd = (f, t, ty, vol) => { const D = ld(); if (D.m) return; try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); const o = AC.createOscillator(), g = AC.createGain(); o.type = ty || 'square'; o.frequency.value = f; g.gain.value = vol || 0.05; o.connect(g); g.connect(AC.destination); const n = AC.currentTime; g.gain.exponentialRampToValueAtTime(0.0001, n + (t || 0.08)); o.start(n); o.stop(n + (t || 0.08)); } catch (e) { } };
+
+// ---------- Keadaan ----------
+let host = null, raf = 0, G = null, scr = 'menu', keysOn = false, resizeOn = false;
+const K = { l: 0, r: 0, p: 0 };   // flipper kiri, kanan, pelancar
+const ptr = new Map();
+
+function css() {
+  if (document.getElementById('pin-css')) return;
+  const s = document.createElement('style'); s.id = 'pin-css';
+  s.textContent = `#pinball{position:fixed;left:0;right:0;bottom:0;z-index:35;overflow:auto;background:#0b1014;color:#fff;font-family:var(--read,system-ui),system-ui,sans-serif;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+#pinball .pm{max-width:980px;margin:0 auto;padding:14px 14px 30px}
+#pinball .ph{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+#pinball h2{margin:0;font-family:var(--display,inherit);font-size:24px}
+#pinball .sub{opacity:.85;font-size:14px;margin:4px 0 12px}
+#pinball .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+@media(min-width:768px){.grid{grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px}}
+#pinball .lv{position:relative;display:grid;gap:3px;text-align:left;border:2px solid rgba(255,255,255,.25);border-radius:16px;padding:10px 10px 9px;color:#fff;cursor:pointer;font:inherit;min-height:92px;box-shadow:0 4px 0 rgba(0,0,0,.35)}
+#pinball .lv b{font-size:15px;line-height:1.15}#pinball .lv small{opacity:.85;font-size:12px;line-height:1.25}
+#pinball .lv .no{font-family:var(--display,inherit);font-size:13px;opacity:.9}
+#pinball .lv .st{font-size:14px;letter-spacing:1px}
+#pinball .lv[disabled]{cursor:not-allowed;filter:grayscale(.85) brightness(.55)}
+#pinball .lv .lk{position:absolute;right:8px;top:8px;font-size:18px}
+#pinball .pb{display:inline-flex;align-items:center;gap:6px;border:2px solid #1a0f00;border-radius:14px;padding:8px 14px;background:#ff8a1f;color:#1a0f00;font:700 15px var(--display,inherit),system-ui;cursor:pointer;box-shadow:0 3px 0 #000}
+#pinball .pb.g{background:#1d2a37;color:#e8eef4;border-color:#223040}
+#pinball .pg{display:flex;flex-direction:column;align-items:center;height:100%;padding:6px 8px 8px;box-sizing:border-box}
+#pinball .hud .ib.bk{background:#ff8a1f;color:#1a0f00;font:700 14px var(--display,inherit),system-ui;white-space:nowrap}
+#pinball .hud{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto auto;align-items:center;gap:8px;width:100%;max-width:520px;font-size:13px}
+#pinball .hud .sc{font:700 20px var(--display,inherit),system-ui;color:#ff8a1f;min-width:52px}
+#pinball .hud .gl{min-width:0}#pinball .hud #pn-bl{white-space:nowrap;font-size:11px}
+#pinball .hud .bar2{height:8px;border-radius:99px;background:rgba(255,255,255,.18);overflow:hidden;margin-top:3px}#pinball .hud .bar2 i{display:block;height:100%;background:#7CFF8A;width:0}
+#pinball .hud .ib{border:0;background:rgba(255,255,255,.14);color:#fff;border-radius:10px;padding:6px 9px;font-size:16px;cursor:pointer}
+#pinball .cvw{position:relative;flex:1 1 auto;display:flex;justify-content:center;align-items:flex-start;width:100%;min-height:0;overflow:hidden}
+#pinball canvas{display:block;border-radius:18px;box-shadow:0 0 0 3px rgba(255,255,255,.15),0 10px 30px rgba(0,0,0,.5);touch-action:none}
+#pinball .ctl{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;width:100%;max-width:520px;margin-top:8px;flex:none}
+#pinball .ctl button{border:2px solid rgba(255,255,255,.35);background:rgba(255,255,255,.12);color:#fff;border-radius:18px;font:700 18px var(--display,inherit),system-ui;padding:12px 8px;touch-action:none;cursor:pointer}
+#pinball .ctl button.on{background:rgba(255,210,77,.45)}
+#pinball .ctl .ln{min-width:96px;background:#ff8a1f;color:#1a0f00;border-color:#0B1633}
+#pinball .ov{position:absolute;inset:0;display:grid;place-items:center;padding:16px}
+#pinball .card{background:#141c24;color:#e8eef4;border:1px solid #ff8a1f;border-radius:20px;padding:18px;max-width:320px;width:100%;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.6);display:grid;gap:10px}
+#pinball .card h3{margin:0;font-family:var(--display,inherit);font-size:22px}#pinball .card p{margin:0}
+#pinball .card .bs{display:grid;gap:8px}
+#pinball .keys{opacity:.7;font-size:12px;margin-top:6px;text-align:center}
+body.pinon{overflow:hidden}
+/* ===== Gaya Arked (teal neon) ===== */
+#pinball{background:radial-gradient(900px 500px at 20% -10%,rgba(34,229,208,.18),transparent 60%),linear-gradient(180deg,#031317,#05262b 55%,#141238)!important;color:#eafffb}
+#pinball canvas{image-rendering:pixelated;image-rendering:crisp-edges;border-radius:12px;box-shadow:0 0 0 3px rgba(62,242,201,.35),0 18px 50px rgba(0,0,0,.6),0 0 40px rgba(34,229,208,.18)!important}
+#pinball .cvw::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.12) 0 2px,transparent 2px 4px);mix-blend-mode:multiply}
+#pinball h2{letter-spacing:.08em;text-transform:uppercase}
+#pinball .pb{background:linear-gradient(90deg,#22e5d0,#7dffb2);color:#02201b;border:0;box-shadow:0 6px 18px rgba(34,229,208,.3)}
+#pinball .pb.g{background:rgba(255,255,255,.06);color:#eafffb;border:1px solid rgba(94,234,212,.25);box-shadow:none}
+#pinball .hud .ib{background:rgba(255,255,255,.08);border:1px solid rgba(94,234,212,.25);color:#eafffb}
+#pinball .hud .ib.bk{background:linear-gradient(90deg,#22e5d0,#7dffb2);color:#02201b;border:0}
+#pinball .hud .sc{color:#3ef2c9;font-family:"Press Start 2P",monospace;font-size:15px}
+#pinball .hud .bar2 i{background:linear-gradient(90deg,#22e5d0,#7dffb2)}
+#pinball .ctl button{border:2px solid rgba(62,242,201,.55);background:rgba(255,255,255,.07);color:#eafffb;border-radius:999px;font-weight:800;letter-spacing:.06em}
+#pinball .ctl button.on{background:rgba(62,242,201,.5)}
+#pinball .ctl .ln{background:linear-gradient(90deg,#22e5d0,#7dffb2);color:#02201b;border:0}
+#pinball .card{background:rgba(6,30,36,.97);border:2px solid #3ef2c9;color:#eafffb}
+#pinball .grid{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}
+#pinball .lv{padding:0 0 9px;overflow:hidden;border:1px solid rgba(94,234,212,.2);border-radius:14px;box-shadow:none;gap:2px;min-height:0;transition:transform .2s,box-shadow .2s}
+#pinball .lv:not([disabled]):hover{transform:translateY(-3px);box-shadow:0 0 0 1px #3ef2c9,0 12px 26px rgba(0,0,0,.5)}
+#pinball .lv .im{display:block;width:100%;aspect-ratio:3/4;background-size:cover;background-position:center top;image-rendering:pixelated;border-bottom:1px solid rgba(94,234,212,.2);margin-bottom:6px}
+#pinball .lv .no,#pinball .lv b,#pinball .lv small,#pinball .lv .st{padding:0 9px}
+#pinball .lv .lk{background:rgba(3,19,23,.8);border:1px solid #3ef2c9;border-radius:99px;padding:2px 7px;font-size:14px}
+#pinball .keys{opacity:1;display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:center;align-items:center;font:600 13px system-ui;color:#cfeee9;margin-top:8px}
+#pinball .keys .lg{display:flex;align-items:center;gap:5px}#pinball .keys b{color:#3ef2c9}
+#pinball .keys kbd{display:inline-grid;place-items:center;min-width:28px;height:28px;padding:0 7px;border-radius:8px;border:1px solid rgba(62,242,201,.4);border-bottom-width:3px;background:rgba(255,255,255,.07);color:#fff;font:800 12px system-ui}
+#pinball .keys kbd.on{background:rgba(62,242,201,.55);transform:translateY(2px);border-bottom-width:1px}
+
+/* Paparan ikut peranti: laptop/PC guna papan kekunci (butang skrin disorok, meja lebih tinggi); landskap sentuh (telefon & tablet): butang flipper besar di kiri & kanan meja */@media (pointer:fine) and (hover:hover){#pinball .ctl{display:none}}@media (pointer:coarse) and (orientation:landscape) and (min-width:700px){#pinball .ctl{position:fixed;left:0;right:0;top:64px;bottom:0;max-width:none;margin:0;display:block;pointer-events:none;z-index:3}#pinball .ctl button{position:absolute;pointer-events:auto;width:min(22vw,260px);font-size:22px;border-radius:28px}#pinball .ctl [data-k=l]{left:max(14px,env(safe-area-inset-left));top:8px;bottom:14px}#pinball .ctl [data-k=r]{right:max(14px,env(safe-area-inset-right));top:8px;bottom:104px}#pinball .ctl .ln{right:max(14px,env(safe-area-inset-right));bottom:14px;height:80px;min-width:0}}@media (pointer:coarse){#pinball .keys{display:none}#pinball .lv{min-height:84px}}`;
+  document.head.appendChild(s);
+  if (!document.getElementById('pin-font')) { const f = document.createElement('link'); f.id = 'pin-font'; f.rel = 'stylesheet'; f.href = 'https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap'; document.head.appendChild(f); }
+}
+
+function place() {
+  if (!host) return;
+  const b = document.querySelector('.bar'), top = b ? Math.max(0, b.getBoundingClientRect().bottom) : 0;
+  host.style.top = top + 'px';
+  if (scr === 'play') fit();
+}
+
+// ---------- Menu pilih meja ----------
+function menu() {
+  scr = 'menu'; stop(); const D = ld();
+  const stars = Object.values(D.s).reduce((a, x) => a + x, 0);
+  host.innerHTML = `<div class="pm">${OPT.back ? `<button class="pb g" data-p="exit" style="margin-bottom:10px">← ${esc(OPT.backLabel || T('Kembali', 'Back'))}</button>` : ''}<div class="ph"><div><h2>🎱 ProKuiz Pinball</h2><div class="sub">${T('Masa rehat! Pilih meja. Selesaikan misi untuk buka meja seterusnya.', 'Break time! Pick a table. Complete the mission to unlock the next one.')} · ⭐ ${stars} / ${NLV * 3}</div></div><button class="pb g" data-p="mute">${D.m ? '🔇' : '🔊'} ${D.m ? T('Bunyi mati', 'Sound off') : T('Bunyi hidup', 'Sound on')}</button></div>
+  <div class="grid">${TH.map((t, i) => { const lk = i > D.u, s = D.s[i] || 0, g = build(i).goal;
+    return `<button class="lv" data-p="lv" data-i="${i}" ${lk ? 'disabled' : ''} style="background:linear-gradient(160deg,${t[3]},${t[2]})"><span class="im" style="background-image:url(/pinball/img/${i}.jpg)"></span><span class="no">${T('Meja', 'Table')} ${i + 1}</span><b>${esc(T(t[0], t[1]))}</b><small>${esc(goalText(g))}</small><span class="st">${lk ? '' : '⭐'.repeat(s) + '☆'.repeat(3 - s)}</span>${lk ? '<span class="lk">🔒</span>' : ''}${D.b[i] ? `<small>${T('Terbaik', 'Best')}: ${D.b[i].toLocaleString()}</small>` : ''}</button>`; }).join('')}</div></div>`;
+  host.scrollTop = 0;
+}
+
+// ---------- Permainan ----------
+function newBall(lane) { return { x: lane ? 372 : 372, y: 703 - BR, vx: 0, vy: 0, live: !lane ? 0 : 1, lane: 1, hold: 0 }; }
+function start(i) {
+  if (window.pkCan && !pkCan('/pinball/?t=' + i)) return pkLocked();
+  const L = build(i);
+  G = { L, i, score: 0, balls: 3, lost: 0, mult: 1, prog: 0, bumpN: 0, lanesN: 0, tgN: 0, holeN: 0, state: 'ready', charge: 0, saveT: 0, b: [newBall(0)], pops: [], fl: [mkFl(0, L), mkFl(1, L)], t: 0, msg: '', msgT: 0, flash: 0 };
+  scr = 'play';
+  host.innerHTML = `<div class="pg"><div class="hud"><button class="ib bk" id="pn-bk" data-p="menu" aria-label="${T('Kembali ke senarai meja', 'Back to the table list')}">← ${T('Meja', 'Tables')}</button><div class="sc" id="pn-sc">0</div><div class="gl"><div id="pn-gt" style="font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></div><div class="bar2"><i id="pn-gb"></i></div></div><div id="pn-bl" title="${T('Bola', 'Balls')}"></div><button class="ib" data-p="pause" aria-label="${T('Rehat sebentar', 'Pause')}">⏸</button></div>
+  <div class="cvw" id="pn-cw"><canvas id="pn-tx" aria-hidden="true" style="position:absolute;pointer-events:none;z-index:1;box-shadow:none!important;image-rendering:auto"></canvas><canvas id="pn-cv" aria-label="${T('Meja pinball', 'Pinball table')}"></canvas></div>
+  <div class="ctl"><button data-k="l" id="pn-kl" aria-label="${T('Flipper kiri', 'Left flipper')}">◀ ${T('Kiri', 'Left')}</button><button class="ln" data-k="p" id="pn-kp" aria-label="${T('Lancar bola', 'Launch ball')}">⬆ ${T('Lancar', 'Launch')}</button><button data-k="r" id="pn-kr" aria-label="${T('Flipper kanan', 'Right flipper')}">${T('Kanan', 'Right')} ▶</button></div>
+  <div class="keys" id="pn-keys"><span class="lg"><kbd data-kk="ArrowLeft">←</kbd>/<kbd data-kk="KeyZ">Z</kbd> <b>${T('Flipper kiri', 'Left flipper')}</b></span><span class="lg"><kbd data-kk="ArrowRight">→</kbd>/<kbd data-kk="KeyM">M</kbd> <b>${T('Flipper kanan', 'Right flipper')}</b></span><span class="lg"><kbd data-kk="Space">Space</kbd> <b>${T('Lancar (tekan lama = kuat)', 'Launch (hold = stronger)')}</b></span><span class="lg"><kbd data-kk="Escape">Esc</kbd> <b>${T('Rehat', 'Pause')}</b></span></div></div>`;
+  const cv = document.getElementById('pn-cv'); G.cv = cv; G.cx = cv.getContext('2d'); G.tv = document.getElementById('pn-tx'); G.ox = G.tv.getContext('2d');
+  cv.addEventListener('pointerdown', pdn); cv.addEventListener('pointerup', pup); cv.addEventListener('pointercancel', pup); cv.addEventListener('pointerleave', pup);
+  host.querySelectorAll('[data-k]').forEach(b => { b.addEventListener('pointerdown', e => { e.preventDefault(); b.setPointerCapture && b.setPointerCapture(e.pointerId); press(b.dataset.k, 1); b.classList.add('on'); }); ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(ev => b.addEventListener(ev, () => { press(b.dataset.k, 0); b.classList.remove('on'); })); });
+  fit(); hud(); G.last = performance.now(); loop();
+  // Muat semula saiz bila HUD / taskbar berubah tinggi (fon dimuat, putar skrin, bar alamat telefon) supaya butang sentiasa kelihatan.
+  requestAnimationFrame(() => { fit(); setTimeout(fit, 300); });
+  if (window.ResizeObserver) { if (G.ro) G.ro.disconnect(); G.ro = new ResizeObserver(() => fit()); G.ro.observe(host); const hd = host.querySelector('.hud'); if (hd) G.ro.observe(hd); }
+}
+function mkFl(side, L) { const rest = 0.52, up = -0.48; return { side, x: side ? 256 : 112, y: 652, len: L.fl, r: 7, a: side ? Math.PI - rest : rest, rest: side ? Math.PI - rest : rest, up: side ? Math.PI - up : up, w: 0 }; }
+function fit() {
+  const cw = document.getElementById('pn-cw'); if (!cw || !G) return;
+  const r = cw.getBoundingClientRect(), ct = host.querySelector('.ctl'), kt = host.querySelector('.keys'), below = (ct && ct.offsetParent ? ct.offsetHeight + 8 : 0) + (kt && kt.offsetParent ? kt.offsetHeight + 6 : 0) + 10;
+  const hb = host.getBoundingClientRect().bottom || innerHeight, vv = window.visualViewport ? visualViewport.height + (visualViewport.offsetTop || 0) : innerHeight;
+  const ah = Math.max(200, Math.min(hb, vv, innerHeight) - r.top - below), aw = Math.min(cw.clientWidth, 840);
+  let h = ah, w = h * W / H; if (w > aw) { w = aw; h = w * H / W; }
+  const RS = 0.5; /* gaya arked retro: lukis pada resolusi rendah, besarkan dengan piksel tajam */
+  G.cv.style.width = w + 'px'; G.cv.style.height = h + 'px'; G.cv.width = Math.round(W * RS); G.cv.height = Math.round(H * RS); G.sc = RS;
+  if (G.tv) { const dpr = Math.min(2, window.devicePixelRatio || 1); G.tv.style.width = w + 'px'; G.tv.style.height = h + 'px'; G.tv.width = Math.round(w * dpr); G.tv.height = Math.round(h * dpr); G.osc = w * dpr / W; }
+}
+const press = (k, on) => {
+  if (!G || scr !== 'play') return;
+  if (k === 'p') { if (on) { K.p = 1; } else if (K.p) { K.p = 0; launch(); } return; }
+  if (on && !K[k]) { snd(k === 'l' ? 180 : 200, 0.04, 'triangle', 0.04);
+    // Tukar lorong: setiap tekanan flipper menggeser lampu lorong atas (kiri / kanan), seperti pinball sebenar.
+    const ln = G.L.lanes, f = ln.map(q => q.on); if (f.some(Boolean) && !f.every(Boolean)) { const r = k === 'l' ? f.slice(1).concat(f[0]) : [f[f.length - 1]].concat(f.slice(0, -1)); ln.forEach((q, j) => { q.on = r[j]; }); } }
+  K[k] = on ? 1 : 0;
+};
+function pdn(e) { e.preventDefault(); const r = G.cv.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * W, y = (e.clientY - r.top) / r.height * H; const k = (x > RX && y > 500) ? 'p' : x < W / 2 ? 'l' : 'r'; ptr.set(e.pointerId, k); press(k, 1); }
+function pup(e) { const k = ptr.get(e.pointerId); if (k) { ptr.delete(e.pointerId); if (![...ptr.values()].includes(k)) press(k, 0); } }
+function launch() {
+  if (!G || G.state === 'paused' || G.state === 'won' || G.state === 'over') { G && (G.charge = 0); return; }
+  const b = G.b.find(x => x.lane && x.y > 600 && Math.abs(x.vy) < 40); if (!b) { G.charge = 0; return; }
+  b.vy = -(1060 + 520 * G.charge); b.vx = 0; b.live = 1; G.charge = 0; if (G.state === 'ready') { G.state = 'live'; G.saveT = G.L.save; }
+  snd(90, 0.18, 'sawtooth', 0.06);
+}
+function keyHl(e) { const el = document.querySelector(`#pn-keys kbd[data-kk="${e.code}"]`); if (el) el.classList.toggle('on', e.type === 'keydown'); }
+function key(e) {
+  keyHl(e);
+  if (scr !== 'play' || !G) return; const d = e.type === 'keydown';
+  const m = { ArrowLeft: 'l', KeyZ: 'l', KeyA: 'l', ShiftLeft: 'l', ArrowRight: 'r', KeyM: 'r', KeyL: 'r', Slash: 'r', ShiftRight: 'r', Space: 'p', ArrowDown: 'p', Enter: 'p' }[e.code];
+  if (e.code === 'Escape' && d) { pause(); e.preventDefault(); return; }
+  if (!m) return; e.preventDefault(); if (d && e.repeat) return; press(m, d ? 1 : 0);
+}
+
+// ---------- Fizik ----------
+function hitSeg(b, s, rad) {
+  const dx = s.bx - s.ax, dy = s.by - s.ay, l2 = dx * dx + dy * dy || 1;
+  let t = ((b.x - s.ax) * dx + (b.y - s.ay) * dy) / l2; t = t < 0 ? 0 : t > 1 ? 1 : t;
+  const cx = s.ax + t * dx, cy = s.ay + t * dy; let nx = b.x - cx, ny = b.y - cy; const d = Math.hypot(nx, ny), R = BR + (rad || 0);
+  if (d >= R || d === 0) return 0;
+  nx /= d; ny /= d;
+  if (s.one) { const sx = -dy, sy = dx, side = (b.x - s.ax) * sx + (b.y - s.ay) * sy; if (side > 0) return 0; nx = -sx / Math.sqrt(l2); ny = -sy / Math.sqrt(l2); }
+  b.x = cx + nx * R; b.y = cy + ny * R;
+  const vn = b.vx * nx + b.vy * ny;
+  if (vn < 0) { const e = s.e == null ? 0.45 : s.e; b.vx -= (1 + e) * vn * nx; b.vy -= (1 + e) * vn * ny; if (s.kick && -vn > 60) { b.vx += nx * s.kick; b.vy += ny * s.kick; s.f = 1; return 2; } }
+  return 1;
+}
+function hitCirc(b, c, kick, e) {
+  const nx0 = b.x - c.x, ny0 = b.y - c.y, d = Math.hypot(nx0, ny0), R = BR + c.r; if (d >= R || d === 0) return 0;
+  const nx = nx0 / d, ny = ny0 / d; b.x = c.x + nx * R; b.y = c.y + ny * R;
+  const vn = b.vx * nx + b.vy * ny;
+  if (kick) { const add = kick - Math.min(vn, kick); b.vx += nx * add; b.vy += ny * add; return 2; }
+  if (vn < 0) { b.vx -= (1 + e) * vn * nx; b.vy -= (1 + e) * vn * ny; } return 1;
+}
+function hitFl(b, f) {
+  const tx = f.x + Math.cos(f.a) * f.len, ty = f.y + Math.sin(f.a) * f.len, dx = tx - f.x, dy = ty - f.y, l2 = dx * dx + dy * dy;
+  let t = ((b.x - f.x) * dx + (b.y - f.y) * dy) / l2; t = t < 0 ? 0 : t > 1 ? 1 : t;
+  const cx = f.x + t * dx, cy = f.y + t * dy, rr = f.r - 2 * t; let nx = b.x - cx, ny = b.y - cy; const d = Math.hypot(nx, ny), R = BR + rr;
+  if (d >= R || d === 0) return;
+  nx /= d; ny /= d; b.x = cx + nx * R; b.y = cy + ny * R;
+  const rx = cx - f.x, ry = cy - f.y, vcx = -ry * f.w, vcy = rx * f.w, vrx = b.vx - vcx, vry = b.vy - vcy, vn = vrx * nx + vry * ny;
+  if (vn < 0) { const e = 0.32; b.vx -= (1 + e) * vn * nx; b.vy -= (1 + e) * vn * ny; }
+}
+function add(p, x, y, txt) { const m = G.mult; G.score += p * m; G.pops.push({ x, y, t: 0.9, s: '+' + (p * m) + (txt ? ' ' + txt : '') }); }
+function say(s) { G.msg = s; G.msgT = 2.2; }
+function goalVal() { const g = G.L.goal; return g.k === 'score' ? G.score : g.k === 'lanes' ? G.lanesN : g.k === 'bump' ? G.bumpN : g.k === 'targets' ? G.tgN : G.holeN; }
+
+function step(dt) {
+  const L = G.L, g = L.g;
+  G.t += dt; if (G.msgT > 0) G.msgT -= dt; if (G.flash > 0) G.flash -= dt;
+  if (K.p && G.charge < 1) G.charge = Math.min(1, G.charge + dt * 1.2);
+  if (G.state === 'live' && G.saveT > 0 && !G.b.some(b => b.lane)) G.saveT -= dt;
+  L.bump.forEach(c => { if (c.m) { c.x = c.x0 + Math.sin(G.t * c.m.sp + c.m.ph) * c.m.ax; } if (c.f > 0) c.f -= dt * 4; });
+  L.walls.forEach(s => { if (s.f > 0) s.f -= dt * 4; });
+  L.holes.forEach(h => { if (h.f > 0) h.f -= dt * 3; });
+  G.pops.forEach(p => { p.t -= dt; p.y -= 30 * dt; }); G.pops = G.pops.filter(p => p.t > 0);
+  L.tg.forEach(gp => { if (gp.t > 0) { gp.t -= dt; if (gp.t <= 0) gp.s.forEach(s => { s.dn = 0; }); } });
+  const N = 10, h = dt / N;
+  for (let n = 0; n < N; n++) {
+    G.fl.forEach(f => { const tg = (f.side ? K.r : K.l) ? f.up : f.rest, sp = 26 * h, a0 = f.a; f.a = Math.abs(tg - f.a) <= sp ? tg : f.a + Math.sign(tg - f.a) * sp; f.w = (f.a - a0) / h; });
+    for (const b of G.b) {
+      if (b.hold > 0) continue;
+      b.vy += g * h;
+      const sp = Math.hypot(b.vx, b.vy); if (sp > 1700) { b.vx *= 1700 / sp; b.vy *= 1700 / sp; }
+      b.x += b.vx * h; b.y += b.vy * h;
+      if (b.lane && b.x < RX - BR) b.lane = 0;
+      for (const s of L.walls) { const r = hitSeg(b, s, 0); if (r === 2) { add(10, b.x, b.y - 10); snd(520, 0.05, 'square', 0.04); } }
+      for (const p of L.posts) hitCirc(b, p, 0, 0.6);
+      for (const c of L.bump) if (hitCirc(b, c, L.kick, 0) === 2 && n % 2 === 0 && c.f <= 0.4) { c.f = 1; G.bumpN++; add(100, c.x, c.y - c.r - 6); snd(640 + Math.random() * 200, 0.07, 'square', 0.05); }
+      for (const gp of L.tg) for (const s of gp.s) if (!s.dn && hitSeg(b, s, 3)) { s.dn = 1; add(250, (s.ax + s.bx) / 2, (s.ay + s.by) / 2 - 12); snd(880, 0.06, 'triangle', 0.06);
+        if (gp.s.every(q => q.dn)) { G.tgN++; add(2000, CX, 380, T('SEMUA!', 'ALL!')); say(T('Semua sasaran jatuh!', 'All targets down!')); gp.t = 1.2; snd(1040, 0.25, 'triangle', 0.06); } }
+      for (const f of G.fl) hitFl(b, f);
+      for (const ln of L.lanes) if (!ln.on && Math.abs(b.x - ln.x) < 12 && Math.abs(b.y - ln.y) < 14) { ln.on = 1; add(150, ln.x, ln.y + 20); snd(760, 0.05, 'sine', 0.06);
+        if (L.lanes.every(q => q.on)) { G.lanesN++; G.mult = Math.min(5, G.mult + 1); add(1000, CX, 120, ''); say(T(`Lorong penuh! Gandaan x${G.mult}`, `Lanes complete! Multiplier x${G.mult}`)); setTimeout(() => L.lanes.forEach(q => { q.on = 0; }), 600); snd(990, 0.3, 'triangle', 0.06);
+          if (L.multi && G.b.length < 2 && G.state === 'live') { const nb = newBall(1); nb.vy = -1250; G.b.push(nb); say(T('BOLA BERGANDA!', 'MULTIBALL!')); } } }
+      for (const ho of L.holes) if (ho.t <= 0 && Math.hypot(b.x - ho.x, b.y - ho.y) < ho.r) { b.hold = 1.1; b.x = ho.x; b.y = ho.y; b.vx = b.vy = 0; ho.t = 2.2; ho.f = 1; G.holeN++; add(1500, ho.x, ho.y - 20, ''); say(T('Masuk lubang!', 'In the hole!')); snd(300, 0.3, 'sine', 0.07); }
+    }
+  }
+  L.holes.forEach(ho => { if (ho.t > 0) ho.t -= dt; });
+  G.b.forEach(b => { if (b.hold > 0) { b.hold -= dt; if (b.hold <= 0) { const a = Math.PI / 2 + (Math.random() - 0.5) * 1.6; b.vx = Math.cos(a) * 520; b.vy = Math.sin(a) * 520; b.y += 16; } } });
+  // Bola jatuh
+  const gone = G.b.filter(b => b.y > H + 30); if (gone.length) {
+    G.b = G.b.filter(b => b.y <= H + 30);
+    if (!G.b.length) {
+      if (G.saveT > 0) { G.b.push(newBall(0)); G.state = 'ready'; say(T('Bola diselamatkan! Lancar semula.', 'Ball saved! Launch again.')); snd(660, 0.2, 'sine', 0.06); }
+      else { G.balls--; G.lost++; G.mult = 1; snd(140, 0.4, 'sawtooth', 0.06);
+        if (G.balls <= 0) { end(false); return; }
+        G.b.push(newBall(0)); G.state = 'ready'; say(T(`Bola tinggal ${G.balls}`, `${G.balls} balls left`)); }
+    }
+  }
+  if (goalVal() >= L.goal.n && G.state !== 'won') end(true);
+}
+
+function end(won) {
+  if (G.sim) { G.state = won ? 'won' : 'over'; return; }
+  const D = ld(), i = G.i; G.state = won ? 'won' : 'over'; K.l = K.r = K.p = 0;
+  if (G.score > (D.b[i] || 0)) D.b[i] = G.score;
+  let st = 0; if (won) { st = 1 + (G.lost <= 1 ? 1 : 0) + (G.lost === 0 ? 1 : 0); D.s[i] = Math.max(D.s[i] || 0, st); if (i + 1 > D.u && i + 1 < NLV) D.u = i + 1; snd(880, 0.15, 'triangle', 0.07); setTimeout(() => snd(1180, 0.3, 'triangle', 0.07), 160); }
+  sv(D); hud();
+  const ov = document.createElement('div'); ov.className = 'ov';
+  const last = i === NLV - 1;
+  ov.innerHTML = won ? `<div class="card"><h3>🏆 ${T('Tahniah!', 'Well done!')}</h3><p>${esc(T(TH[i][0], TH[i][1]))} ${T('selesai', 'complete')}</p><div style="font-size:30px">${'⭐'.repeat(st)}${'☆'.repeat(3 - st)}</div><p>${T('Markah', 'Score')}: <b>${G.score.toLocaleString()}</b></p><div class="bs">${last ? `<p>${T('Anda sudah menamatkan semua 30 meja! Champion sebenar!', 'You finished all 30 tables! A true champion!')}</p>` : `<button class="pb" data-p="next">${T('Meja seterusnya', 'Next table')} ➜</button>`}<button class="pb g" data-p="again">${T('Main lagi', 'Play again')}</button><button class="pb g" data-p="menu">${T('Pilih meja', 'Choose table')}</button><button class="pb g" data-p="portal">${T('Kembali', 'Back')}</button></div></div>`
+    : `<div class="card"><h3>😅 ${T('Bola habis', 'Out of balls')}</h3><p>${esc(goalText(G.L.goal))}: ${goalVal().toLocaleString()} / ${G.L.goal.n.toLocaleString()}</p><p>${T('Markah', 'Score')}: <b>${G.score.toLocaleString()}</b></p><div class="bs"><button class="pb" data-p="again">${T('Cuba lagi', 'Try again')}</button><button class="pb g" data-p="menu">${T('Pilih meja', 'Choose table')}</button><button class="pb g" data-p="portal">${T('Kembali', 'Back')}</button></div></div>`;
+  const cw = document.getElementById('pn-cw'); if (cw) cw.appendChild(ov);
+}
+function pause() {
+  if (!G || G.state === 'won' || G.state === 'over') return;
+  if (G.state === 'paused') { G.state = G.ps; const o = document.getElementById('pn-ps'); if (o) o.remove(); G.last = performance.now(); return; }
+  G.ps = G.state; G.state = 'paused'; K.l = K.r = K.p = 0;
+  const ov = document.createElement('div'); ov.className = 'ov'; ov.id = 'pn-ps';
+  ov.innerHTML = `<div class="card"><h3>⏸ ${T('Rehat sebentar', 'Paused')}</h3><p>${esc(T(TH[G.i][0], TH[G.i][1]))}</p><p class="sm">${esc(goalText(G.L.goal))}</p><div class="bs"><button class="pb" data-p="resume">▶ ${T('Sambung', 'Resume')}</button><button class="pb g" data-p="again">${T('Mula semula', 'Restart')}</button><button class="pb g" data-p="menu">${T('Pilih meja', 'Choose table')}</button><button class="pb g" data-p="portal">${T('Kembali', 'Back')}</button></div></div>`;
+  document.getElementById('pn-cw').appendChild(ov);
+}
+
+// ---------- Lukis ----------
+function hud() {
+  if (!G) return; const L = G.L, gv = goalVal(), sc = document.getElementById('pn-sc'); if (!sc) return;
+  sc.textContent = G.score.toLocaleString() + (G.mult > 1 ? ' x' + G.mult : '');
+  document.getElementById('pn-gt').textContent = `${T('Meja', 'Table')} ${G.i + 1}: ${goalText(L.goal)} (${Math.min(gv, L.goal.n).toLocaleString()}/${L.goal.n.toLocaleString()})`;
+  document.getElementById('pn-gb').style.width = Math.min(100, gv / L.goal.n * 100) + '%';
+  document.getElementById('pn-bl').textContent = '⚪'.repeat(Math.max(0, G.balls));
+}
+const PIN_E = ["🌺", "🏖️", "🌳", "🏔️", "🏙️", "🏮", "🎣", "🦇", "🐠", "🍵", "🏰", "🐊", "🌿", "🌉", "🛶", "🚠", "🍈", "🛰️", "🌕", "🪐", "🐙", "🌋", "🐧", "🐪", "🤖", "☁️", "☄️", "🌌", "🕳️", "🏆"];
+function ftext(c, t, x, y) { const o = G.ox; if (!o) return c.fillText(t, x, y); o.font = c.font; o.fillStyle = c.fillStyle; o.globalAlpha = c.globalAlpha; o.textAlign = c.textAlign; o.fillText(t, x, y); o.globalAlpha = 1; }
+function draw() {
+  const c = G.cx, L = G.L, th = L.th; c.setTransform(G.sc, 0, 0, G.sc, 0, 0);
+  if (G.ox) { G.ox.setTransform(1, 0, 0, 1, 0, 0); G.ox.clearRect(0, 0, G.tv.width, G.tv.height); G.ox.setTransform(G.osc, 0, 0, G.osc, 0, 0); }
+  const bg = c.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, th[3]); bg.addColorStop(1, th[2]); c.fillStyle = bg; c.fillRect(0, 0, W, H);
+  c.imageSmoothingEnabled = false;
+  // corak dither retro (petak 4px berselang)
+  c.fillStyle = 'rgba(0,0,0,.18)'; for (let y = 0; y < H; y += 8) for (let x = (y / 8) % 2 ? 4 : 0; x < W; x += 8) c.fillRect(x, y, 4, 4);
+  // corak latar: bintang / titik
+  c.globalAlpha = 0.35; c.fillStyle = th[5]; for (let k = 0; k < 40; k++) { const x = (k * 97) % 380 + 10, y = (k * 151) % 640 + 40, z = 2 + (k % 3) * 2; c.fillRect(x - z / 2 | 0, y - z / 2 | 0, z, z); } c.globalAlpha = 1;
+  /* ikon tema besar (piksel) di tengah meja */
+  c.save(); c.globalAlpha = 0.2; c.font = '150px serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(PIN_E[G.i % PIN_E.length], CX, 330); c.restore(); c.textBaseline = 'alphabetic';
+  c.font = '700 11px "Press Start 2P",monospace'; c.textAlign = 'center'; c.fillStyle = 'rgba(255,255,255,.16)'; ftext(c, T(th[0], th[1]).toUpperCase(), CX, 450);
+  // lorong pelancar
+  c.fillStyle = 'rgba(0,0,0,.25)'; c.fillRect(RX, 226, 388 - RX, 486);
+  // dinding
+  c.lineCap = 'round'; c.shadowColor = th[4]; c.shadowBlur = 0;
+  for (const s of L.walls) { c.strokeStyle = s.sl ? (s.f > 0 ? '#fff' : th[5]) : s.one ? 'rgba(255,255,255,.35)' : th[4]; c.lineWidth = s.sl ? 5 : s.post ? 4 : 3; c.beginPath(); c.moveTo(s.ax, s.ay); c.lineTo(s.bx, s.by); c.stroke(); }
+  c.shadowBlur = 0;
+  // lorong atas
+  for (const ln of L.lanes) { c.beginPath(); c.arc(ln.x, ln.y, 7, 0, 7); c.fillStyle = ln.on ? th[5] : 'rgba(255,255,255,.18)'; c.fill(); }
+  // lubang
+  for (const ho of L.holes) { const gr = c.createRadialGradient(ho.x, ho.y, 2, ho.x, ho.y, ho.r + 6); gr.addColorStop(0, '#000'); gr.addColorStop(1, ho.f > 0 ? th[5] : th[4]); c.fillStyle = gr; c.beginPath(); c.arc(ho.x, ho.y, ho.r + 5, 0, 7); c.fill(); }
+  // tiang
+  for (const p of L.posts) { c.beginPath(); c.arc(p.x, p.y, p.r, 0, 7); c.fillStyle = '#fff'; c.fill(); }
+  // bumper
+  for (const b of L.bump) { const on = b.f > 0; c.beginPath(); c.arc(b.x, b.y, b.r + (on ? 3 : 0), 0, 7); c.fillStyle = on ? '#fff' : th[4]; c.shadowColor = th[4]; c.shadowBlur = 0; c.fill(); c.shadowBlur = 0;
+    c.beginPath(); c.arc(b.x, b.y, b.r * 0.62, 0, 7); c.fillStyle = on ? th[5] : th[2]; c.fill(); c.beginPath(); c.arc(b.x, b.y, b.r * 0.28, 0, 7); c.fillStyle = th[5]; c.fill(); }
+  // sasaran
+  for (const gp of L.tg) for (const s of gp.s) { c.strokeStyle = s.dn ? 'rgba(255,255,255,.15)' : th[5]; c.lineWidth = s.dn ? 2 : 7; c.beginPath(); c.moveTo(s.ax, s.ay); c.lineTo(s.bx, s.by); c.stroke(); }
+  // flipper
+  for (const f of G.fl) { const tx = f.x + Math.cos(f.a) * f.len, ty = f.y + Math.sin(f.a) * f.len; c.strokeStyle = th[5]; c.lineWidth = f.r * 2; c.lineCap = 'round'; c.shadowColor = th[5]; c.shadowBlur = 0; c.beginPath(); c.moveTo(f.x, f.y); c.lineTo(tx, ty); c.stroke(); c.shadowBlur = 0; c.beginPath(); c.arc(f.x, f.y, 4, 0, 7); c.fillStyle = th[2]; c.fill(); }
+  // pelancar
+  const pl = 712 - 4 + G.charge * 26; c.fillStyle = '#ccc'; c.fillRect(362, Math.min(pl, 735), 20, 6);
+  if (G.charge > 0) { c.fillStyle = th[5]; c.fillRect(392, 712 - 120 * G.charge, 6, 120 * G.charge); }
+  // bola
+  for (const b of G.b) { const gr = c.createRadialGradient(b.x - 3, b.y - 3, 1, b.x, b.y, BR); gr.addColorStop(0, '#fff'); gr.addColorStop(0.5, '#d8dde8'); gr.addColorStop(1, '#6b7488'); c.fillStyle = gr; c.beginPath(); c.arc(b.x, b.y, BR, 0, 7); c.fill(); }
+  // markah terapung + mesej
+  c.textAlign = 'center'; c.font = '700 10px "Press Start 2P",monospace';
+  for (const p of G.pops) { c.globalAlpha = Math.min(1, p.t * 1.6); c.fillStyle = '#fff'; ftext(c, p.s, p.x, p.y); } c.globalAlpha = 1;
+  if (G.state === 'ready') { c.fillStyle = 'rgba(0,0,0,.45)'; c.fillRect(40, 500, 300, 44); c.fillStyle = '#fff'; c.font = '700 11px "Press Start 2P",monospace'; ftext(c, T('Tekan LANCAR untuk mula', 'Press LAUNCH to start'), CX, 527); }
+  if (G.saveT > 0 && G.state === 'live') { c.fillStyle = th[5]; c.font = '700 8px "Press Start 2P",monospace'; ftext(c, '🛡 ' + T('Bola selamat', 'Ball save') + ' ' + Math.ceil(G.saveT) + 's', CX, 700); }
+  if (G.msgT > 0) { c.globalAlpha = Math.min(1, G.msgT); c.fillStyle = 'rgba(0,0,0,.55)'; c.fillRect(30, 600 - 160, 308, 34); c.fillStyle = th[5]; c.font = '800 11px "Press Start 2P",monospace'; ftext(c, G.msg, CX, 600 - 138); c.globalAlpha = 1; }
+}
+function loop() {
+  raf = requestAnimationFrame(loop); if (!G || scr !== 'play') return;
+  const now = performance.now(); let dt = (now - G.last) / 1000; G.last = now; if (dt > 1 / 30) dt = 1 / 30;
+  if (G.state !== 'paused' && G.state !== 'won' && G.state !== 'over') step(dt);
+  if (!G) return; draw(); if ((G.hf = (G.hf || 0) + 1) % 6 === 0) hud();
+}
+function stop() { if (G && G.ro) { G.ro.disconnect(); G.ro = null; } if (raf) cancelAnimationFrame(raf); raf = 0; K.l = K.r = K.p = 0; ptr.clear(); }
+
+function click(e) {
+  const b = e.target.closest('[data-p]'); if (!b) return; const a = b.dataset.p;
+  if (a === 'lv') { start(+b.dataset.i); }
+  else if (a === 'mute') { const D = ld(); D.m = D.m ? 0 : 1; sv(D); menu(); }
+  else if (a === 'portal') { stop(); try { sessionStorage.setItem('pk_cat', 'pinball'); } catch (e) {} location.replace('/'); }
+  else if (a === 'pause') pause();
+  else if (a === 'resume') pause();
+  else if (a === 'again') { const i = G.i; stop(); start(i); }
+  else if (a === 'next') { const i = Math.min(NLV - 1, G.i + 1); stop(); start(i); }
+  else if (a === 'menu') { if (window.__PKDIRECT) { stop(); PKHOME(); return; } stop(); G = null; menu(); }
+  else if (a === 'exit' && OPT.back) OPT.back();
+}
+const vis = () => { if (document.hidden && G && scr === 'play' && G.state !== 'paused') pause(); };
+
+// ---------- API untuk index.html ----------
+// Tukar BM / EN semasa Pinball dibuka: kemas kini teks tanpa memulakan semula permainan.
+let LANGK = '';
+const KEYS_T = () => T('Papan kekunci: ← / Z kiri, → / M kanan, Space lancar (tekan lama = lebih kuat). Sentuh kiri / kanan meja juga boleh. Tip: flipper juga menggeser lampu lorong atas.', 'Keyboard: ← / Z left, → / M right, Space launch (hold = stronger). You can also tap the left / right side of the table. Tip: the flippers also shift the top lane lights.');
+function relang() {
+  if (!host || LANGK === T('ms', 'en')) return; LANGK = T('ms', 'en');
+  if (scr !== 'play' || !G) { if (!G) menu(); return; }
+  const set = (id, t) => { const e = document.getElementById(id); if (e) e.textContent = t; };
+  set('pn-bk', '← ' + T('Meja', 'Tables')); set('pn-kl', '◀ ' + T('Kiri', 'Left')); set('pn-kp', '⬆ ' + T('Lancar', 'Launch')); set('pn-kr', T('Kanan', 'Right') + ' ▶'); set('pn-keys', KEYS_T());
+  const ps = document.getElementById('pn-ps'); if (ps && G.state === 'paused') { ps.remove(); G.state = G.ps; pause(); }
+  hud();
+}
+function mount(opts) {
+  if (opts) OPT = opts;
+  if (host && document.body.contains(host)) { place(); relang(); return; }
+  LANGK = T('ms', 'en');
+  css(); host = document.createElement('div'); host.id = 'pinball'; document.body.appendChild(host); document.body.classList.add('pinon');
+  host.addEventListener('click', click);
+  if (!keysOn) { addEventListener('keydown', key); addEventListener('keyup', key); document.addEventListener('visibilitychange', vis); keysOn = true; }
+  if (!resizeOn) { addEventListener('resize', place); if (window.visualViewport) visualViewport.addEventListener('resize', place); resizeOn = true; }
+  menu(); place(); requestAnimationFrame(place);
+}
+function unmount() {
+  stop(); G = null; scr = 'menu';
+  if (host) { host.remove(); host = null; } document.body.classList.remove('pinon');
+}
+// Butang Back telefon: dalam permainan -> kembali ke senarai meja. Di senarai meja -> biar app kembali ke halaman ibu bapa.
+function back() {
+  if (!host) return false;
+  const o = document.getElementById('pn-ps'); if (scr === 'play' && G && G.state === 'paused' && o) { pause(); return true; }
+  if (scr === 'play') { stop(); G = null; menu(); return true; }
+  return false;
+}
+// Butang 🎱 di taskbar ditekan semasa Pinball sudah dibuka: kembali ke senarai meja (bukan tutup).
+function home() { if (!host) return false; stop(); G = null; menu(); host.scrollTop = 0; return true; }
+const info = { tables: NLV, build };
+// Ujian automatik (tidak digunakan oleh app): main meja i selama `sec` saat dengan pemain robot ringkas.
+function __sim(i, sec, bot) {
+  const keep = G, ks = { ...K }; const L = build(i);
+  G = { sim: 1, L, i, score: 0, balls: 99, lost: 0, mult: 1, bumpN: 0, lanesN: 0, tgN: 0, holeN: 0, state: 'ready', charge: 0.6, saveT: 0, b: [newBall(0)], pops: [], fl: [mkFl(0, L), mkFl(1, L)], t: 0, msg: '', msgT: 0, flash: 0 };
+  const st = { esc: 0, nan: 0, drains: 0, stuck: 0, maxStill: 0, launchFail: 0, top: 999 }; let still = 0, px = 0, py = 0, prevBalls = 99;
+  const sv0 = sv; const dt = 1 / 60;
+  for (let f = 0; f < sec * 60; f++) {
+    if (G.state === 'ready') { const b = G.b[0]; if (b && b.y > 600 && Math.abs(b.vy) < 40) { G.charge = Math.random(); launch(); } }
+    if (G.state === 'won') { st.won = 1; break; }
+    K.l = K.r = 0; if (bot !== false) for (const b of G.b) { if (b.y > 590 && b.y < 690 && (b.vy > 0 || (Math.hypot(b.vx, b.vy) < 80 && f % 50 < 8))) { if (b.x < CX + 10) K.l = 1; if (b.x > CX - 10) K.r = 1; } }
+    step(dt);
+    for (const b of G.b) { if (!isFinite(b.x) || !isFinite(b.y)) st.nan++; if ((b.x < LX - 4 || b.x > 392 || b.y < 0) && b.y < H) { st.esc++; (st.ea = st.ea || []).push([Math.round(b.x), Math.round(b.y), Math.round(b.vx), Math.round(b.vy), b.lane, f]); } st.top = Math.min(st.top, b.y);
+      if (Math.hypot(b.x - px, b.y - py) < 0.5 && b.hold <= 0 && !(b.lane && b.y > 600)) still++; else still = 0; px = b.x; py = b.y; st.maxStill = Math.max(st.maxStill, still); }
+    if (G.balls < prevBalls) { st.drains++; prevBalls = G.balls; }
+    if (still > 240) { st.stuck++; still = 0; (st.at = st.at || []).push(G.b.map(b => Math.round(b.x) + ',' + Math.round(b.y) + (b.lane ? 'L' : '')).join('|') + ' st=' + G.state); }
+  }
+  const out = Object.assign(st, { score: G.score, bump: G.bumpN, lanes: G.lanesN, tg: G.tgN, hole: G.holeN, goal: G.L.goal, gv: goalVal(), t: Math.round(G.t) });
+  G = keep; Object.assign(K, ks); return out;
+}
+
+// ---------- Halaman berdiri sendiri ----------
+const syncL=()=>{document.documentElement.lang=LANG;document.querySelectorAll('.lang button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.l===LANG)))};
+document.querySelector('.lang').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.dataset.l===LANG)return;LANG=b.dataset.l;try{localStorage.setItem('pkgame_lang',LANG)}catch(x){}syncL();relang()});
+window.pkGoHome=function(c){try{if(c)sessionStorage.setItem('pk_cat',c)}catch(e){}try{var r=document.referrer?new URL(document.referrer):null;if(r&&r.origin===location.origin&&(r.pathname==='/'||r.pathname==='/index.html')&&history.length>1){history.back();return}}catch(e){}location.replace('/')};
+const PKHOME=()=>pkGoHome('pinball');
+syncL();mount({T:(b,e)=>LANG==='en'?e:b,back:PKHOME,backLabel:'ProKuiz'});
+window.__PKLIST=()=>TH.map((t,i)=>({i,t:[t[0],t[1]],c1:t[2],c2:t[3],a:t[4]}));
+{const q=new URLSearchParams(location.search).get('t');if(q!=null&&/^\d+$/.test(q)){const i=+q,D=ld();if(i<NLV&&i<=D.u){window.__PKDIRECT=1;start(i)}}}
+
+addEventListener('popstate',()=>{});
+</script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+A Slime Travel
+by Dribble Studios
+License: Zlib
+Source: 
+Website: 
+Listed in the Homebrew Hub database: https://github.com/gbdev/database
+
+

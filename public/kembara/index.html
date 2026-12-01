@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="ms" translate="no">
+<head>
+<meta charset="utf-8">
+<meta name="google" content="notranslate">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#031317">
+<title>ProKuiz Kembara</title>
+<link rel="icon" href="/icon-192.png">
+<script src="/pk-access.js"></script>
+<script src="/kembara/games.js"></script>
+<script src="/kembara/engine.js"></script>
+<style>
+:root{--line:rgba(94,234,212,.2);--tx:#eafffb;--mut:#8fb9b5;--mint:linear-gradient(90deg,#22e5d0,#7dffb2);--ac:#3ef2c9}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:radial-gradient(900px 500px at 20% -10%,rgba(34,229,208,.18),transparent 60%),linear-gradient(180deg,#031317,#05262b 55%,#141238);color:var(--tx);font:15px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;user-select:none;-webkit-user-select:none;touch-action:none}
+#app{position:fixed;inset:0;display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.bar{display:flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid var(--line);background:rgba(3,19,23,.7)}
+.bar h1{flex:1;margin:0;font:800 17px system-ui;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar h1 small{display:block;font:600 11px system-ui;letter-spacing:.08em;color:var(--mut);text-transform:none}
+button{font:700 14px system-ui;border:1px solid var(--line);border-radius:10px;padding:7px 11px;background:rgba(255,255,255,.06);color:var(--tx);cursor:pointer}
+button.pri{background:var(--mint);color:#02201b;border:0}
+#stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:8px;position:relative}
+#scr{image-rendering:pixelated;image-rendering:crisp-edges;border-radius:10px;box-shadow:0 0 0 2px rgba(62,242,201,.25),0 18px 50px rgba(0,0,0,.6);background:#000}
+#msg,#end{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:20px;background:rgba(3,19,23,.88);z-index:6}
+#end{display:none}#end.on{display:flex}
+#msg h2,#end h2{margin:0;font:800 26px system-ui;letter-spacing:.04em}
+#msg p,#end p{margin:0;color:#cfeee9;max-width:460px}
+#end .big{font-size:30px;letter-spacing:4px}.mut{color:var(--mut)!important;font-size:13px}
+#msg .big{font-size:20px;padding:13px 30px;border-radius:14px;letter-spacing:.12em}
+.chip{display:inline-block;padding:3px 10px;border-radius:99px;background:rgba(62,242,201,.15);border:1px solid var(--line);font-size:12px;font-weight:700;color:var(--ac)}
+/* kotak soalan */
+#quiz{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(560px,94%);max-height:94%;overflow:auto;background:rgba(6,30,36,.97);border:2px solid var(--ac);border-radius:16px;padding:14px;z-index:5;display:none;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+#quiz.on{display:block}
+.qh{display:flex;justify-content:space-between;font:800 13px system-ui;color:var(--ac);letter-spacing:.06em;margin-bottom:6px}
+.qt{font:700 19px/1.35 system-ui;margin:0 0 12px;white-space:pre-line}
+.qc{display:grid;gap:8px}.qc button{text-align:left;font-size:17px;padding:11px 14px;border-radius:12px}
+.qc button.sel{border-color:var(--ac);background:rgba(62,242,201,.18)}
+.qc button.ok{background:rgba(61,220,151,.35);border-color:#3ddc97}.qc button.no{background:rgba(255,93,108,.3);border-color:#ff5d6c}
+.qf{margin:12px 0 8px;padding:10px 12px;border-radius:10px;font-weight:600}.qf.ok{background:rgba(61,220,151,.15);color:#bff5dc}.qf.no{background:rgba(255,93,108,.14);color:#ffd0d5}
+.qn{width:100%;background:var(--mint);color:#02201b;border:0;font-size:17px;padding:11px}
+/* kawalan sentuh */
+#pad{display:none;position:relative;height:200px;flex-shrink:0}
+.touch #pad{display:block}
+#jz{position:absolute;left:0;top:0;bottom:0;width:52%;touch-action:none}
+#jb{position:absolute;width:132px;height:132px;margin:-66px 0 0 -66px;border-radius:50%;left:96px;top:116px;background:radial-gradient(circle,rgba(62,242,201,.10),rgba(255,255,255,.05) 60%,rgba(255,255,255,.02));border:2px solid rgba(62,242,201,.35);pointer-events:none}
+#jb i{position:absolute;font-style:normal;font-size:11px;color:rgba(207,238,233,.55)}#jb .iu{left:50%;top:2px;transform:translateX(-50%)}#jb .id{left:50%;bottom:2px;transform:translateX(-50%)}#jb .il{left:4px;top:50%;transform:translateY(-50%)}#jb .ir{right:4px;top:50%;transform:translateY(-50%)}
+#jk{position:absolute;left:50%;top:50%;width:62px;height:62px;margin:-31px 0 0 -31px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#bff9ec,#3ef2c9 45%,#12907d);box-shadow:0 6px 16px rgba(0,0,0,.5)}
+#jb.idle{opacity:.55}
+.ab{position:absolute;right:14px;bottom:30px;width:178px;height:130px}
+.ab b{position:absolute;width:74px;height:74px;border-radius:50%;display:grid;place-items:center;font:800 24px system-ui;border:2px solid rgba(62,242,201,.55);background:rgba(255,255,255,.08)}
+.ab b.on{background:rgba(62,242,201,.5)}.ab .a{right:0;top:0}.ab .b{left:0;bottom:0}
+.ab b em{position:absolute;top:100%;margin-top:3px;left:50%;transform:translateX(-50%);font:700 10px system-ui;letter-spacing:.06em;color:#cfeee9;white-space:nowrap;font-style:normal;text-transform:uppercase}
+/* === Paparan ikut peranti ===
+   Telefon potret: skrin atas, kawalan bawah. Landskap (telefon & tablet): gaya konsol pegang — joystick kiri, A/B kanan, skrin di tengah.
+   Tablet: butang lebih besar. Laptop/PC: skrin besar + panduan papan kekunci. */
+.touch #app{--S:clamp(150px,22vw,290px);--abw:178px}
+@media (orientation:landscape){
+  .touch #pad{position:absolute;left:0;right:0;top:0;bottom:0;height:auto;pointer-events:none;z-index:4}
+  .touch #pad b,.touch #jz{pointer-events:auto}
+  .touch #stage{padding:8px var(--S)}
+  .touch #jz{width:var(--S);top:56px}
+  .touch #jb{left:50%;top:58%}
+  .touch .ab{right:calc((var(--S) - var(--abw))/2);bottom:auto;top:58%;transform:translateY(-50%)}
+  .touch .ss{left:auto;right:calc((var(--S) - 160px)/2);top:auto;bottom:14px;transform:none;flex-direction:row}
+}
+@media (orientation:landscape) and (max-height:520px){
+  .bar{padding:4px 8px}.bar h1{font-size:14px}.bar h1 small{display:none}
+  .touch #jz{top:40px}.touch .ab{top:52%}.touch #jb{top:52%}
+}
+@media (min-width:600px) and (min-height:600px){
+  .touch #app{--abw:236px}
+  .touch #pad{height:290px}
+  .touch #jb{width:180px;height:180px;margin:-90px 0 0 -90px;left:140px;top:150px}
+  .touch #jk{width:84px;height:84px;margin:-42px 0 0 -42px}
+  .touch .ab{width:236px;height:168px;right:40px;bottom:50px}
+  .touch .ab b{width:96px;height:96px;font-size:30px}
+  .touch .ab b em{font-size:12px}
+  .touch .ss b{padding:10px 18px;font-size:13px}
+}
+@media (orientation:landscape) and (min-width:600px) and (min-height:600px){
+  .touch #pad{height:auto}
+  .touch #jb{left:50%;top:58%}
+  .touch .ab{right:calc((var(--S) - var(--abw))/2);bottom:auto;top:58%}
+}
+#legend{display:flex;flex-wrap:wrap;gap:8px 14px;justify-content:center;align-items:center;padding:8px 12px 12px;border-top:1px solid var(--line);background:rgba(3,19,23,.6)}
+.touch #legend{display:none}
+.lg{display:flex;align-items:center;gap:6px;font:600 13px system-ui;color:#cfeee9}
+.lg kbd{display:inline-grid;place-items:center;min-width:30px;height:30px;padding:0 8px;border-radius:8px;border:1px solid rgba(62,242,201,.4);border-bottom-width:3px;background:rgba(255,255,255,.07);color:#fff;font:800 13px system-ui}
+.lg kbd.on{background:rgba(62,242,201,.55);transform:translateY(2px);border-bottom-width:1px}
+.lg b{color:var(--ac)}.sep{width:1px;height:26px;background:var(--line)}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="bar">
+    <button id="back" title="Kembali">←</button>
+    <h1 id="ttl">ProKuiz Kembara<small id="sub"></small></h1>
+    <button id="mu" title="Bunyi">🔊</button>
+    <button id="fs" title="Skrin penuh">⛶</button>
+  </div>
+  <div id="stage"><canvas id="scr" width="256" height="192"></canvas>
+    <div id="quiz"></div>
+    <div id="msg"><div id="mIco" style="font-size:54px"></div><h2 id="mT">Memuatkan…</h2><div id="mC"></div><p id="mP"></p><button class="pri big" id="go">▶ MULA</button><p class="mut" id="mK"></p></div>
+    <div id="end"><div style="font-size:54px">🏆</div><h2 id="endT"></h2><div id="endB"></div><div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center"><button id="again">🔁 Main lagi</button><button class="pri" id="home">← Kembali</button></div></div>
+  </div>
+  <div id="legend"></div>
+  <div id="pad">
+    <div id="jz"><div id="jb" class="idle"><i class="iu">▲</i><i class="id">▼</i><i class="il">◀</i><i class="ir">▶</i><div id="jk"></div></div></div>
+    <div class="ab"><b class="b" data-b="b">B<em id="lbB"></em></b><b class="a" data-b="a">A<em id="lbA"></em></b></div>
+  </div>
+</div>
+<script>
+(function(){
+const L=(()=>{try{return localStorage.getItem('pk_lang')||'ms'}catch(e){return'ms'}})(),b=(m,e)=>L==='en'?e:m,$=id=>document.getElementById(id);
+const q=new URLSearchParams(location.search).get('g')||'';
+const G=(window.PK_QUEST||[]).find(x=>x.k===q);
+window.pkGoHome=function(c){try{if(c)sessionStorage.setItem('pk_cat',c)}catch(e){}try{var r=document.referrer?new URL(document.referrer):null;if(r&&r.origin===location.origin&&(r.pathname==='/'||r.pathname==='/index.html')&&history.length>1){history.back();return}}catch(e){}location.replace('/')};
+$('back').onclick=$('home').onclick=()=>pkGoHome('game');$('again').onclick=()=>location.reload();
+const touch=matchMedia('(pointer:coarse)').matches||'ontouchstart' in window;if(touch)document.body.classList.add('touch');
+$('lbA').textContent=b('Cakap / OK','Talk / OK');$('lbB').textContent=b('Langkau','Skip');
+const k=(c,t)=>`<kbd data-k="${c}">${t}</kbd>`;
+$('legend').innerHTML=`<span class="lg">${k('ArrowUp','↑')}${k('ArrowLeft','←')}${k('ArrowDown','↓')}${k('ArrowRight','→')} / WASD <b>${b('Berjalan','Walk')}</b></span><span class="sep"></span>
+<span class="lg">${k('Space','Space')}/${k('Enter','Enter')}/${k('KeyX','X')} = A <b>${b('Cakap / OK','Talk / OK')}</b></span><span class="sep"></span>
+<span class="lg">${k('KeyZ','Z')} = B <b>${b('Langkau dialog','Skip dialog')}</b></span><span class="sep"></span>
+<span class="lg">${k('Digit1','1')}${k('Digit2','2')}${k('Digit3','3')}${k('Digit4','4')} <b>${b('Pilih jawapan','Pick answer')}</b></span>`;
+function fail(t){$('mT').textContent='😕 '+t;$('go').style.display='none'}
+if(!G)return fail(b('Game tidak dijumpai','Game not found'));
+const LV={pra:b('Prasekolah','Preschool'),t13:b('Tahun 1–3','Year 1–3'),t46:b('Tahun 4–6','Year 4–6'),tg:b('Tingkatan 1–5','Form 1–5')};
+document.title=G.t[L==='en'?1:0]+' · ProKuiz Kembara';
+$('ttl').firstChild.textContent=G.t[L==='en'?1:0];$('sub').textContent=`${LV[G.lv]||''} · ${G.sub}`;
+$('mIco').textContent=G.e;$('mT').textContent=G.t[L==='en'?1:0];$('mC').innerHTML=`<span class="chip">${LV[G.lv]||''}</span> <span class="chip">${G.sub}</span>`;$('mP').textContent=G.d[L==='en'?1:0];
+$('mK').textContent=touch?b('Seret joystick di kiri untuk berjalan. Tekan A berhampiran watak untuk bercakap.','Drag the joystick on the left to walk. Press A next to a character to talk.'):b('Anak panah untuk berjalan, Space untuk bercakap.','Arrow keys to walk, Space to talk.');
+const opt={};let game=null;
+function fit(){const st=$('stage'),cv=$('scr'),cs=getComputedStyle(st),w=st.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight),h=st.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom),r=256/192;let W=w,H=w/r;if(H>h){H=h;W=h*r}const s=Math.max(1,W/256);cv.style.width=Math.floor(256*s)+'px';cv.style.height=Math.floor(192*s)+'px'}
+addEventListener('resize',fit);fit();
+$('go').onclick=()=>{$('msg').style.display='none';game=KembaraStart(G,opt);$('mu').textContent=game.muted?'🔇':'🔊'};
+$('mu').onclick=()=>{if(!game)return;game.setMuted(!game.muted);$('mu').textContent=game.muted?'🔇':'🔊'};
+$('fs').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else{await document.documentElement.requestFullscreen();try{await screen.orientation.lock('landscape')}catch(_){}}}catch(e){}setTimeout(fit,200)};
+/* papan kekunci */
+const D={ArrowUp:'u',KeyW:'u',ArrowDown:'d',KeyS:'d',ArrowLeft:'l',KeyA:'l',ArrowRight:'r',KeyD:'r'},kd={u:0,d:0,l:0,r:0};
+const sendDir=()=>opt.onDir&&opt.onDir(kd.u||jd.u,kd.d||jd.d,kd.l||jd.l,kd.r||jd.r);
+addEventListener('keydown',e=>{const el=document.querySelector(`#legend kbd[data-k="${e.code}"]`);if(el)el.classList.add('on');
+  if(!game){if(e.code==='Enter'||e.code==='Space'){e.preventDefault();$('go').click()}return}
+  if(D[e.code]){e.preventDefault();const was=kd[D[e.code]];kd[D[e.code]]=1;sendDir();if(!was&&!e.repeat&&(D[e.code]==='u'||D[e.code]==='d'))opt.onNav&&opt.onNav(D[e.code]==='u'?-1:1);return}
+  if(e.repeat)return;
+  if(['Space','Enter','KeyX','KeyK'].includes(e.code)){e.preventDefault();opt.onA&&opt.onA()}
+  else if(['KeyZ','KeyJ','Escape'].includes(e.code)){e.preventDefault();opt.onB&&opt.onB()}
+  else if(/^Digit[1-4]$/.test(e.code)){const i=+e.code.slice(5)-1;const bt=document.querySelector(`#quiz .qc button[data-c="${i}"]`);if(bt)bt.click()}});
+addEventListener('keyup',e=>{const el=document.querySelector(`#legend kbd[data-k="${e.code}"]`);if(el)el.classList.remove('on');if(D[e.code]){kd[D[e.code]]=0;sendDir()}});
+/* joystick */
+const jz=$('jz'),jb=$('jb'),jk=$('jk');let R=52;const DEAD=14,jd={u:0,d:0,l:0,r:0};let jid=null,jx=0,jy=0;
+function jMove(x,y){let dx=x-jx,dy=y-jy;const m=Math.hypot(dx,dy);if(m>R){dx*=R/m;dy*=R/m}jk.style.transform=`translate(${dx}px,${dy}px)`;
+  const nx=dx/Math.max(m,1),ny=dy/Math.max(m,1),T=.38,old={...jd};
+  if(m<DEAD){jd.u=jd.d=jd.l=jd.r=0}else{jd.u=ny<-T?1:0;jd.d=ny>T?1:0;jd.l=nx<-T?1:0;jd.r=nx>T?1:0}
+  if(jd.u&&!old.u)opt.onNav&&opt.onNav(-1);if(jd.d&&!old.d)opt.onNav&&opt.onNav(1);sendDir()}
+function jStart(id,x,y){jid=id;R=Math.round(jb.offsetWidth*.4);const r=jz.getBoundingClientRect();jx=x;jy=y;jb.style.left=(x-r.left)+'px';jb.style.top=(y-r.top)+'px';jb.style.bottom='auto';jb.style.transform='none';jb.style.margin=(-jb.offsetWidth/2)+'px 0 0 '+(-jb.offsetWidth/2)+'px';jb.classList.remove('idle');jMove(x,y)}
+function jEnd(){jid=null;jd.u=jd.d=jd.l=jd.r=0;sendDir();jk.style.transform='';jb.classList.add('idle');['left','top','bottom','transform','margin'].forEach(p=>jb.style[p]='')}
+jz.addEventListener('touchstart',e=>{e.preventDefault();if(jid!==null)return;const t=e.changedTouches[0];jStart(t.identifier,t.clientX,t.clientY)},{passive:false});
+addEventListener('touchmove',e=>{for(const t of e.changedTouches)if(t.identifier===jid){e.preventDefault();jMove(t.clientX,t.clientY)}},{passive:false});
+const jt=e=>{for(const t of e.changedTouches)if(t.identifier===jid)jEnd()};addEventListener('touchend',jt);addEventListener('touchcancel',jt);
+jz.addEventListener('mousedown',e=>{jStart('m',e.clientX,e.clientY);const mv=ev=>jMove(ev.clientX,ev.clientY),up=()=>{jEnd();removeEventListener('mousemove',mv);removeEventListener('mouseup',up)};addEventListener('mousemove',mv);addEventListener('mouseup',up)});
+document.querySelectorAll('.ab b').forEach(el=>{const dn=e=>{e.preventDefault();el.classList.add('on');if(navigator.vibrate)try{navigator.vibrate(8)}catch(_){}(el.dataset.b==='a'?opt.onA:opt.onB)&&(el.dataset.b==='a'?opt.onA():opt.onB())},up=()=>el.classList.remove('on');
+  el.addEventListener('touchstart',dn,{passive:false});el.addEventListener('touchend',up);el.addEventListener('mousedown',dn);el.addEventListener('mouseup',up)});
+try{history.pushState({pk:1},'');addEventListener('popstate',()=>pkGoHome('game'))}catch(e){}
+})();
+</script>
+</body>
+</html>

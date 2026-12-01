@@ -1,0 +1,8 @@
+Big2Small
+by mdsteele
+License: GPL-3.0-or-later
+Source: https://github.com/mdsteele/big2small
+Website: https://mdsteele.games/big2small/
+Listed in the Homebrew Hub database: https://github.com/gbdev/database
+
+

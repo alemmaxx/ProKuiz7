@@ -1,0 +1,8 @@
+AIRPLANZ
+by NotImplementedLife
+License: GPL-3.0-only
+Source: https://github.com/NotImplementedLife/AIRPLANZ
+Website: 
+Listed in the Homebrew Hub database: https://github.com/gbdev/database
+
+Battleship-like game for Gameboy written in Assembly

@@ -1,0 +1,8 @@
+GB Corp.
+by Dr. Ludos
+License: MIT
+Source: https://github.com/drludos/GBcorp
+Website: https://drludos.itch.io/gb-corp
+Listed in the Homebrew Hub database: https://github.com/gbdev/database
+
+

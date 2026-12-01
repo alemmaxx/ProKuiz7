@@ -1,0 +1,8 @@
+PostBot
+by Tobias Rojahn
+License: MIT
+Source: https://github.com/MasterIV/PostBot
+Website: 
+Listed in the Homebrew Hub database: https://github.com/gbdev/database
+
+

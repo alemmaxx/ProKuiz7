@@ -1,0 +1,737 @@
+<!doctype html>
+<html lang="ms" translate="no">
+<head>
+<meta charset="utf-8">
+<meta name="google" content="notranslate">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#5b3df5">
+<title>ProKuiz Pet</title>
+<link rel="icon" href="/icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&display=swap" rel="stylesheet">
+<script src="/pk-access.js"></script>
+<script src="/kembara/games.js"></script>
+<script src="/pet/pets.js"></script>
+<script src="/pet/qgen.js"></script>
+<style>
+/* ProKuiz Pet (gaya ProMon): raksasa comel SVG, jaga + latih + lawan sambil menjawab soalan. */
+:root{--ink:#24234a;--muted:#6c6a92;--card:#fff;--pri:#6c4cf5;--ok:#2fbf71;--warn:#ffb020;--bad:#ff4d6d;--g1:#5b3df5;--g2:#8a5cf6;--g3:#ff8fb1}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%}
+body{font-family:'Baloo 2',system-ui,sans-serif;color:var(--ink);background:linear-gradient(160deg,var(--g1) 0%,var(--g2) 45%,var(--g3) 100%);background-attachment:fixed;-webkit-user-select:none;user-select:none}
+button{font-family:inherit}
+.app{max-width:440px;margin:0 auto;padding:12px 14px 28px}
+header{display:flex;align-items:center;gap:10px;color:#fff;margin-bottom:10px}
+.back{border:0;width:40px;height:40px;border-radius:12px;background:#fff;color:var(--pri);font-size:22px;font-weight:800;box-shadow:0 4px 0 rgba(0,0,0,.15);cursor:pointer;flex:none}
+.brand{flex:1;min-width:0}
+.brand b{display:block;font-size:20px;line-height:1.05;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand small{opacity:.9;font-size:13px;font-weight:600}
+.chips{display:flex;gap:6px;flex:none}
+.chip{background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.35);padding:4px 10px;border-radius:999px;font-weight:700;font-size:14px;white-space:nowrap}
+.card{background:var(--card);border-radius:22px;padding:12px;box-shadow:0 10px 30px rgba(40,20,120,.25);margin-bottom:12px}
+.petinfo{display:flex;justify-content:space-between;align-items:center;margin:0 4px 8px;gap:8px}
+.pname{font-size:22px;font-weight:800;line-height:1.1}
+.pform{color:var(--muted);font-size:14px;font-weight:600}
+.minis{display:flex;gap:6px}
+.mini{border:0;background:#f1edff;color:var(--pri);width:34px;height:34px;border-radius:10px;font-size:17px;font-weight:800;cursor:pointer}
+.scene{position:relative;height:250px;border-radius:18px;overflow:hidden;background:linear-gradient(#bfe9ff,#e9f8ff 70%);transition:background .8s}
+.scene.night{background:linear-gradient(#1b1846,#3a2f7a 75%)}
+.sun{position:absolute;top:16px;right:22px;width:44px;height:44px;border-radius:50%;background:#ffd43b;box-shadow:0 0 0 8px rgba(255,212,59,.25);transition:.8s}
+.night .sun{background:#f8f0c6;box-shadow:inset -10px -4px 0 #d9cf9c,0 0 18px rgba(255,255,255,.4)}
+.stars{position:absolute;inset:0;opacity:0;transition:.8s;background-image:radial-gradient(2px 2px at 20% 20%,#fff,transparent),radial-gradient(2px 2px at 60% 12%,#fff,transparent),radial-gradient(1.5px 1.5px at 40% 35%,#fff,transparent),radial-gradient(2px 2px at 80% 40%,#fff,transparent),radial-gradient(1.5px 1.5px at 12% 45%,#fff,transparent)}
+.night .stars{opacity:1}
+.ground{position:absolute;left:0;right:0;bottom:0;height:62px;background:linear-gradient(#8ce99a,#51cf66);border-top:4px solid #40c057}
+.night .ground{background:linear-gradient(#2f6b45,#1f4d31);border-top-color:#2b8a3e}
+.mon{position:absolute;left:50%;bottom:22px;width:190px;height:190px;transform:translateX(-50%);cursor:pointer}
+.mon svg{width:100%;height:100%;display:block;animation:bob 2.2s ease-in-out infinite;transform-origin:50% 100%;overflow:visible}
+.mon.sleeping svg{animation:breathe 3.4s ease-in-out infinite}
+.mon.egg svg{animation:wobble 2.6s ease-in-out infinite}
+.mon.pop svg{animation:pop .35s ease}
+.mon.legend svg{filter:drop-shadow(0 0 10px #ffe066)}
+@keyframes bob{0%,100%{transform:translateY(0) scale(1,1)}50%{transform:translateY(-8px) scale(1.02,.98)}}
+@keyframes breathe{0%,100%{transform:scale(1,1)}50%{transform:scale(1.03,.97)}}
+@keyframes wobble{0%,70%,100%{transform:rotate(0)}75%{transform:rotate(-7deg)}82%{transform:rotate(7deg)}90%{transform:rotate(-4deg)}}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.12,.9)}100%{transform:scale(1)}}
+.poops{position:absolute;bottom:14px;left:14px;font-size:26px;display:flex;gap:4px}
+.bubble{position:absolute;top:18px;left:16px;background:#fff;padding:6px 12px;border-radius:14px;font-weight:700;font-size:15px;box-shadow:0 4px 12px rgba(0,0,0,.12);max-width:60%}
+.bubble:after{content:'';position:absolute;bottom:-8px;left:30px;border:8px solid transparent;border-top-color:#fff;border-bottom:0}
+.zzz{position:absolute;top:40px;left:58%;color:#fff;font-weight:800;font-size:22px;animation:zz 2s ease-in-out infinite}
+@keyframes zz{0%{opacity:0;transform:translate(0,10px)}50%{opacity:1}100%{opacity:0;transform:translate(20px,-20px)}}
+.hidden{display:none!important}
+#fx{position:absolute;inset:0;pointer-events:none}
+.float{position:absolute;bottom:120px;font-size:28px;animation:floatUp 1.3s ease-out forwards}
+@keyframes floatUp{from{opacity:1;transform:translateY(0) scale(.8)}to{opacity:0;transform:translateY(-110px) scale(1.3)}}
+.xpwrap{margin:10px 4px 2px}
+.xplabel{font-size:14px;font-weight:700;color:var(--muted);margin-bottom:4px}
+.xpbar{height:10px;background:#eee9ff;border-radius:99px;overflow:hidden}
+.xpbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--pri),#ff8fb1);border-radius:99px;transition:width .4s}
+.bars{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px}
+.bar .top{display:flex;justify-content:space-between;font-weight:700;font-size:14px}
+.bar .track{height:12px;background:#f0eef8;border-radius:99px;overflow:hidden;margin-top:3px}
+.bar .track i{display:block;height:100%;border-radius:99px;transition:width .4s,background .4s}
+.stats{grid-column:1/-1;display:flex;justify-content:space-around;flex-wrap:wrap;gap:4px;background:#f7f5ff;border-radius:14px;padding:6px;font-weight:700;font-size:15px}
+.stats span b{color:var(--pri)}
+.actions{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.act{position:relative;border:0;background:#fff;border-radius:18px;padding:10px 4px 8px;font-weight:800;font-size:15px;color:var(--ink);box-shadow:0 5px 0 #d9d0ff,0 10px 20px rgba(40,20,120,.18);cursor:pointer;transition:transform .08s}
+.act span{display:block;font-size:30px;line-height:1.1}
+.act kbd{position:absolute;top:5px;right:8px;font:700 11px system-ui;color:#a9a3d6}
+.act:active{transform:translateY(3px);box-shadow:0 2px 0 #d9d0ff}
+.act:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.act.battle{background:linear-gradient(#ff8a5c,#ff5d7a);color:#fff;box-shadow:0 5px 0 #c9354f,0 10px 20px rgba(40,20,120,.18)}
+.act.battle kbd{color:#ffe3e8}
+.hatch{grid-column:1/-1;background:linear-gradient(#ffd43b,#ff922b);color:#3b2300;font-size:19px;padding:16px 8px;box-shadow:0 5px 0 #d9480f,0 10px 20px rgba(40,20,120,.18);animation:pulse 1.4s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.03)}}
+@media (prefers-reduced-motion:reduce){.hatch{animation:none}}
+.subj{margin:12px 0 0;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:16px;padding:10px 14px;font-weight:600;font-size:14px}
+.subj b{font-weight:800}
+.lgd{display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:center;margin-top:10px;color:#fff;font-weight:700;font-size:13px}
+.lgd kbd{display:inline-grid;place-items:center;min-width:24px;height:24px;padding:0 6px;border-radius:7px;background:rgba(255,255,255,.25);border:1px solid rgba(255,255,255,.5);border-bottom-width:3px;font:800 12px system-ui}
+@media (pointer:coarse){.lgd,.act kbd,.ch kbd{display:none}}
+.toast{position:fixed;left:50%;top:14px;transform:translate(-50%,-40px);opacity:0;background:var(--ink);color:#fff;padding:10px 16px;border-radius:14px;font-weight:700;max-width:90%;text-align:center;transition:.3s;z-index:60;pointer-events:none}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.modal{position:fixed;inset:0;background:rgba(20,10,60,.55);display:flex;align-items:flex-end;justify-content:center;z-index:40;padding:12px}
+.sheet{background:#fff;width:100%;max-width:460px;border-radius:24px;padding:18px;animation:up .25s ease;max-height:94vh;overflow:auto}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+.sheet h2{margin:0 0 4px;font-size:24px;line-height:1.15}
+.sheet p{margin:0 0 12px;color:var(--muted);font-weight:600}
+.btn{border:0;border-radius:14px;padding:12px 16px;font-weight:800;font-size:16px;cursor:pointer;background:var(--pri);color:#fff;box-shadow:0 4px 0 #4b2fc9}
+.btn:active{transform:translateY(2px);box-shadow:0 2px 0 #4b2fc9}
+.btn.ghost{background:#f1edff;color:var(--pri);box-shadow:0 4px 0 #d9d0ff}
+.btn.red{background:var(--bad);box-shadow:0 4px 0 #c9354f}
+.btn.gold{background:linear-gradient(#ffb020,#ff6b3d);box-shadow:0 4px 0 #c94a1f}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.wide{width:100%}
+.row{display:flex;gap:10px}.row>*{flex:1}
+.list{display:grid;gap:8px;margin-bottom:12px}
+.item{display:flex;align-items:center;gap:12px;border:2px solid #eee9ff;border-radius:16px;padding:10px 12px;background:#fff;text-align:left;cursor:pointer;color:var(--ink)}
+.item:disabled{opacity:.5;cursor:not-allowed}
+.item.quiz{border-color:#ffd43b;background:#fff9db}
+.item .e{font-size:32px}
+.item b{display:block;font-size:17px}
+.item small{color:var(--muted);font-weight:600;font-size:13px}
+.item .cost{margin-left:auto;font-weight:800;color:var(--pri);white-space:nowrap}
+input.name{width:100%;font-family:inherit;font-size:20px;font-weight:700;padding:10px 14px;border:2px solid #d9d0ff;border-radius:14px;margin-bottom:12px;outline:none;color:var(--ink);-webkit-user-select:text;user-select:text}
+input.name:focus{border-color:var(--pri)}
+.center{text-align:center}
+.bigmon{width:180px;height:180px;margin:0 auto}
+.bigmon svg{width:100%;height:100%;overflow:visible}
+.glow{animation:glow 1.2s ease-in-out infinite;border-radius:50%}
+@keyframes glow{0%,100%{filter:drop-shadow(0 0 6px #ffe066)}50%{filter:drop-shadow(0 0 22px #ffe066)}}
+.meter{position:relative;height:34px;border-radius:12px;background:#ffe3e3;overflow:hidden;margin:16px 0}
+.meter .y{position:absolute;top:0;bottom:0;left:34%;width:32%;background:#fff3bf}
+.meter .g{position:absolute;top:0;bottom:0;left:43%;width:14%;background:#b2f2bb}
+.meter .mk{position:absolute;top:-2px;bottom:-2px;width:6px;margin-left:-3px;background:var(--ink);border-radius:4px}
+.result{font-size:22px;font-weight:800;min-height:34px;text-align:center}
+/* soalan */
+.qbox{background:#f7f5ff;border-radius:18px;padding:12px}
+.qh{display:flex;justify-content:space-between;font-weight:800;font-size:13px;color:var(--pri);letter-spacing:.04em;margin-bottom:4px}
+.qt{font-size:20px;font-weight:700;line-height:1.35;margin:0 0 10px;white-space:pre-line;color:var(--ink)}
+.chs{display:grid;gap:8px}
+.ch{position:relative;border:2px solid #e3ddff;background:#fff;border-radius:14px;padding:10px 14px 10px 40px;text-align:left;font-size:18px;font-weight:700;color:var(--ink);cursor:pointer}
+.ch kbd{position:absolute;left:12px;top:50%;transform:translateY(-50%);font:800 12px system-ui;color:#a9a3d6}
+.ch.sel{border-color:var(--pri);background:#f1edff}
+.ch.ok{border-color:var(--ok);background:#d3f9d8}.ch.no{border-color:var(--bad);background:#ffe3e3}
+.ch:disabled{cursor:default}
+.fb{margin:10px 0 0;padding:10px 12px;border-radius:12px;font-weight:700}
+.fb.ok{background:#d3f9d8;color:#1b5e33}.fb.no{background:#ffe3e3;color:#8a1c2c}
+.fb small{display:block;font-weight:600;opacity:.85;margin-top:2px}
+/* pertarungan */
+.arena{position:relative;height:260px;border-radius:18px;background:linear-gradient(#ffe8cc,#fff4e6 55%,#d8f5a2 55%,#a9e34b);overflow:hidden;margin-bottom:10px}
+.fighter{position:absolute;width:130px;height:130px}
+.fighter svg{width:100%;height:100%;overflow:visible}
+#bE{right:8px;top:28px}
+#bP{left:8px;bottom:6px;width:150px;height:150px}
+.fighter.hit{animation:hit .4s}
+@keyframes hit{0%,100%{transform:translateX(0);opacity:1}20%{transform:translateX(-8px);opacity:.4}40%{transform:translateX(8px)}60%{transform:translateX(-5px);opacity:.5}80%{transform:translateX(4px)}}
+.fighter.faint{transition:.6s;opacity:0;transform:translateY(30px)}
+.hpbox{position:absolute;background:rgba(255,255,255,.92);border-radius:12px;padding:6px 10px;width:155px;font-weight:700;font-size:13px;box-shadow:0 3px 10px rgba(0,0,0,.1)}
+.hpbox .n{display:flex;justify-content:space-between;font-size:14px;gap:6px}
+.hpbox .n span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hpbox .t{height:8px;background:#eee;border-radius:9px;overflow:hidden;margin-top:3px}
+.hpbox .t i{display:block;height:100%;background:var(--ok);transition:width .4s,background .4s}
+.hpbox .c i{background:linear-gradient(90deg,#ffd43b,#ff922b)}
+#hpE{left:10px;top:12px}
+#hpP{right:10px;bottom:16px}
+.log{background:#f7f5ff;border-radius:14px;padding:8px 12px;min-height:66px;font-weight:600;font-size:14px;margin-bottom:10px}
+.log div{opacity:.55}.log div:last-child{opacity:1;font-weight:800}
+.moves{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.lookbtns{display:flex;gap:14px;justify-content:center;margin:8px 0}
+.lookbtns .btn{font-size:28px;width:90px}
+.help li{margin-bottom:6px;font-weight:600}
+.evo{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}.evo span{padding:1px 8px;border-radius:99px;background:#f1edff;color:var(--muted);font-size:12px;font-weight:700}.evo span.on{background:var(--pri);color:#fff}
+/* === Paparan ikut peranti === */
+@media (min-width:600px) and (orientation:portrait){
+  .app{max-width:640px}.scene{height:330px}.mon{width:250px;height:250px}.sheet{max-width:560px}
+  .act{font-size:16px;padding:14px 4px 10px}.act span{font-size:36px}
+}
+@media (min-width:860px) and (orientation:landscape){
+  .app{max-width:1180px;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);column-gap:24px;align-items:start}
+  header{grid-column:1/-1}
+  .petcard{grid-column:1;grid-row:2/span 4;position:sticky;top:12px}
+  .barcard,.actions,.subj,.lgd{grid-column:2}
+  .scene{height:clamp(260px,calc(100vh - 230px),460px)}
+  .mon{width:clamp(190px,calc(100vh - 380px),280px);height:clamp(190px,calc(100vh - 380px),280px)}
+  .lgd{justify-content:flex-start}
+  .modal{align-items:center}.sheet{max-width:560px}
+}
+@media (orientation:landscape) and (max-height:560px){
+  .petcard{position:static}.scene{height:210px}.mon{width:160px;height:160px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <button class="back" id="back" aria-label="Kembali">←</button>
+    <div class="brand"><b id="ttl">ProKuiz Pet</b><small id="sub"></small></div>
+    <div class="chips"><span class="chip" id="coins">🪙 0</span><span class="chip" id="lvl">Lv 1</span></div>
+  </header>
+
+  <section class="card petcard">
+    <div class="petinfo">
+      <div><div id="petName" class="pname"></div><div id="petForm" class="pform"></div></div>
+      <div class="minis"><button class="mini" id="btnHelp" title="?">?</button><button class="mini" id="btnReset" title="↺">↺</button></div>
+    </div>
+    <div class="scene" id="scene">
+      <div class="stars"></div><div class="sun"></div><div class="ground"></div>
+      <div id="poops" class="poops"></div>
+      <div id="bubble" class="bubble hidden"></div>
+      <div id="mon" class="mon"></div>
+      <div id="zzz" class="zzz hidden">Z z z</div>
+      <div id="fx"></div>
+    </div>
+    <div class="xpwrap"><div class="xplabel" id="xpText"></div><div class="xpbar"><i id="xpFill"></i></div></div>
+  </section>
+
+  <section class="card bars barcard">
+    <div class="bar"><div class="top"><span id="lH"></span><span id="vHunger">0</span></div><div class="track"><i id="bHunger"></i></div></div>
+    <div class="bar"><div class="top"><span id="lP"></span><span id="vHappy">0</span></div><div class="track"><i id="bHappy"></i></div></div>
+    <div class="bar"><div class="top"><span id="lE"></span><span id="vEnergy">0</span></div><div class="track"><i id="bEnergy"></i></div></div>
+    <div class="bar"><div class="top"><span id="lC"></span><span id="vClean">0</span></div><div class="track"><i id="bClean"></i></div></div>
+    <div class="stats"><span id="lS"></span><span id="lD"></span><span id="lF"></span></div>
+  </section>
+
+  <section class="actions" id="actions"></section>
+  <div class="subj" id="subj"></div>
+  <div class="lgd" id="lgd"></div>
+</div>
+<div id="toast" class="toast"></div>
+<div id="modal" class="modal hidden"><div class="sheet" id="sheet"></div></div>
+
+<script>
+(function(){
+'use strict';
+const LANG=(()=>{try{return localStorage.getItem('pk_lang')||'ms'}catch(e){return'ms'}})(),T=(m,e)=>LANG==='en'?e:m;
+const $=id=>document.getElementById(id);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),rnd=(a,b)=>a+Math.random()*(b-a),ri=(a,b)=>Math.floor(rnd(a,b+1));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+window.pkGoHome=function(c){try{if(c)sessionStorage.setItem('pk_cat',c)}catch(e){}try{var r=document.referrer?new URL(document.referrer):null;if(r&&r.origin===location.origin&&(r.pathname==='/'||r.pathname==='/index.html')&&history.length>1){history.back();return}}catch(e){}location.replace('/')};
+$('back').onclick=()=>pkGoHome('game');
+const qk=new URLSearchParams(location.search).get('g')||'';
+const P=(window.PK_PET||[]).find(x=>x.k===qk);
+if(!P){$('petName').textContent=T('Pet tidak dijumpai','Pet not found');return}
+const LVN={pra:T('Prasekolah','Preschool'),t13:T('Tahun 1–3','Year 1–3'),t46:T('Tahun 4–6','Year 4–6'),tg:T('Tingkatan 1–5','Form 1–5')};
+const TITLE=P.t[LANG==='en'?1:0];
+document.title=TITLE+' · ProKuiz Pet';$('ttl').textContent=TITLE;$('sub').textContent=LVN[P.lv]+' · '+P.sub;
+
+/* ---------- warna ---------- */
+const hx=h=>{const n=parseInt(h.slice(1),16);return[n>>16,n>>8&255,n&255]},toH=a=>'#'+a.map(v=>clamp(Math.round(v),0,255).toString(16).padStart(2,'0')).join('');
+const mix=(a,b,t)=>{const A=hx(a),B=hx(b);return toH(A.map((v,i)=>v+(B[i]-v)*t))};
+const shade=(h,f)=>f<0?mix(h,'#000000',-f):mix(h,'#ffffff',f);
+const hash=s=>{let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0};
+const HV=hash(P.k),EAR=HV%3,MARK=(HV>>>3)%3,TAIL=(HV>>>6)%2;
+document.documentElement.style.setProperty('--g1',mix(P.dev,'#4a2fd8',.55));document.documentElement.style.setProperty('--g2',mix(P.c,'#8a5cf6',.5));
+/* gelap = warna garisan; terang = perut */
+const pal=c=>({c,d:shade(c,-.42),b:shade(c,.62)});
+const ELEM={api:'#ff7a59',air:'#4dabf7',daun:'#69db7c',bayang:'#9775fa'};
+function formPal(form){
+  if(form==='baby')return pal(P.c);
+  if(form==='teen')return pal(mix(P.c,P.c2,.45));
+  const e=ELEM[form]||P.c,c=mix(e,P.c,.35);return{c,d:shade(c,-.45),b:shade(P.c,.65)};
+}
+
+/* ---------- peringkat & level ---------- */
+const MAXLV=60,need=lv=>30+lv*10;
+const lvOf=xp=>{let l=1,x=xp;while(l<MAXLV&&x>=need(l)){x-=need(l);l++}return{l,x,n:need(l)}};
+const STG=[[T('Telur','Egg'),0],[T('Bayi','Baby'),1],[T('Remaja','Teen'),5],[T('Dewasa','Adult'),12],[T('Super','Super'),25],[T('Legenda','Legend'),40]];
+const ELN={api:T('Jenis Api 🔥','Fire type 🔥'),air:T('Jenis Air 💧','Water type 💧'),daun:T('Jenis Daun 🍃','Leaf type 🍃'),bayang:T('Jenis Bayang 🌑','Shadow type 🌑')};
+const NAMES={hunger:T('kenyang','fullness'),happy:T('gembira','happiness'),energy:T('tenaga','energy'),clean:T('kebersihan','cleanliness')};
+
+/* ---------- simpanan ---------- */
+const KEY='pk_mon_'+P.k;
+function newState(){return{v:1,name:'',form:'egg',hatchN:0,hunger:80,happy:80,energy:100,clean:100,str:3,def:3,spd:3,xp:0,coins:20,wins:0,battles:0,mistakes:0,flags:{},poop:0,asleep:false,last:Date.now(),ans:0,ok:0,streak:0,best:0}}
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY)||'null');return s&&s.v===1?s:null}catch(e){return null}}
+let S=load()||newState();
+const lvl=()=>lvOf(S.xp).l;
+const stageIdx=()=>{if(S.form==='egg')return 0;const l=lvl();let k=1;for(let i=1;i<STG.length;i++)if(l>=STG[i][1])k=i;return k};
+function save(){S.last=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S));const d=JSON.parse(localStorage.getItem('pk_pet_done')||'{}');d[P.k]=S.form==='egg'?0:lvl();localStorage.setItem('pk_pet_done',JSON.stringify(d))}catch(e){}}
+function labelOf(i,f){if(i===0)return STG[0][0];let s=STG[i][0];if(i>=3&&ELN[f])s+=' · '+ELN[f];return s}
+function formLabel(){return labelOf(stageIdx(),S.form)}
+
+/* ---------- lukisan SVG ---------- */
+const svg=g=>`<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">${g}</svg>`;
+const mirror=p=>`<g transform="translate(200,0) scale(-1,1)">${p}</g>`;
+function eyes(mood,ey,ex,er,glow){
+  const L=100-ex,R=100+ex,ink='#2b2d42';
+  if(mood==='sleep')return [L,R].map(x=>`<path d="M${x-er},${ey} q${er},${er*.8} ${er*2},0" fill="none" stroke="${ink}" stroke-width="4" stroke-linecap="round"/>`).join('');
+  let s='';
+  for(const x of [L,R]){
+    if(glow)s+=`<circle cx="${x}" cy="${ey}" r="${er}" fill="#fff3bf" stroke="#fab005" stroke-width="2"/><ellipse cx="${x}" cy="${ey}" rx="3" ry="${er*.8}" fill="${ink}"/>`;
+    else s+=`<circle cx="${x}" cy="${ey}" r="${er}" fill="#fff"/><circle cx="${x+1}" cy="${ey+1}" r="${er*.58}" fill="${ink}"/><circle cx="${x+3}" cy="${ey-3}" r="${er*.22}" fill="#fff"/>`;
+  }
+  if(mood==='sad')s+=`<path d="M${L-er},${ey-er-4} L${L+er*.7},${ey-er-11}" stroke="${ink}" stroke-width="4" stroke-linecap="round"/><path d="M${R+er},${ey-er-4} L${R-er*.7},${ey-er-11}" stroke="${ink}" stroke-width="4" stroke-linecap="round"/>`;
+  if(mood==='angry')s+=`<path d="M${L-er},${ey-er-11} L${L+er*.8},${ey-er-3}" stroke="${ink}" stroke-width="4" stroke-linecap="round"/><path d="M${R+er},${ey-er-11} L${R-er*.8},${ey-er-3}" stroke="${ink}" stroke-width="4" stroke-linecap="round"/>`;
+  if(mood==='happy')s+=`<ellipse cx="${L-6}" cy="${ey+17}" rx="9" ry="5" fill="#ff8fab" opacity=".6"/><ellipse cx="${R+6}" cy="${ey+17}" rx="9" ry="5" fill="#ff8fab" opacity=".6"/>`;
+  return s;
+}
+function mouth(mood,my){
+  const ink='#2b2d42';
+  if(mood==='happy')return `<path d="M86,${my} q14,18 28,0 z" fill="#e03131" stroke="${ink}" stroke-width="3" stroke-linejoin="round"/>`;
+  if(mood==='sad')return `<path d="M88,${my+8} q12,-10 24,0" fill="none" stroke="${ink}" stroke-width="4" stroke-linecap="round"/>`;
+  if(mood==='sleep')return `<circle cx="100" cy="${my+4}" r="4" fill="${ink}"/>`;
+  if(mood==='angry')return `<path d="M86,${my+4} h28" stroke="${ink}" stroke-width="4" stroke-linecap="round"/><path d="M91,${my+4} l3,7 l3,-7 z M103,${my+4} l3,7 l3,-7 z" fill="#fff" stroke="${ink}" stroke-width="1.5"/>`;
+  return `<path d="M90,${my+2} q10,8 20,0" fill="none" stroke="${ink}" stroke-width="4" stroke-linecap="round"/>`;
+}
+/* telinga ikut pet (3 jenis), supaya setiap pet nampak berbeza */
+function ears(c,d,b,big){
+  const sw=`stroke="${d}" stroke-width="4" stroke-linejoin="round"`,k=big?1.15:1;
+  if(EAR===0){const e=`<path d="M58,${92} L${64-4*k},${46-6*k} L92,78 Z" fill="${c}" ${sw}/><path d="M66,82 L67,60 L82,76 Z" fill="${b}"/>`;return e+mirror(e)}
+  if(EAR===1){const e=`<circle cx="62" cy="${72-4*k}" r="${18*k}" fill="${c}" ${sw}/><circle cx="62" cy="${72-4*k}" r="${9*k}" fill="${b}"/>`;return e+mirror(e)}
+  const e=`<ellipse cx="72" cy="${50-6*k}" rx="11" ry="${30*k}" fill="${c}" ${sw} transform="rotate(-14 72 ${50-6*k})"/><ellipse cx="72" cy="${54-6*k}" rx="5" ry="${18*k}" fill="${b}" transform="rotate(-14 72 ${54-6*k})"/>`;return e+mirror(e);
+}
+/* corak badan ikut pet */
+function marks(c2,cy){
+  if(MARK===0)return `<circle cx="66" cy="${cy-6}" r="6" fill="${c2}" opacity=".55"/><circle cx="138" cy="${cy+4}" r="7" fill="${c2}" opacity=".55"/><circle cx="128" cy="${cy-20}" r="4" fill="${c2}" opacity=".55"/>`;
+  if(MARK===1)return `<path d="M52,${cy-10} q8,4 14,0 M50,${cy+2} q8,4 14,0" stroke="${c2}" stroke-width="4" fill="none" stroke-linecap="round" opacity=".7"/>`+mirror(`<path d="M52,${cy-10} q8,4 14,0 M50,${cy+2} q8,4 14,0" stroke="${c2}" stroke-width="4" fill="none" stroke-linecap="round" opacity=".7"/>`);
+  return `<path d="M100,${cy-58} l6,10 l-6,8 l-6,-8 z" fill="${c2}" opacity=".8"/>`;
+}
+function drawMon(form,mood,o={}){
+  if(form==='egg'){
+    const n=o.hatchN||0;
+    let g=`<ellipse cx="100" cy="186" rx="50" ry="8" fill="rgba(0,0,0,.15)"/><ellipse cx="100" cy="112" rx="56" ry="72" fill="${shade(P.c,.82)}" stroke="${shade(P.c,-.2)}" stroke-width="4"/><circle cx="78" cy="90" r="12" fill="${P.c}"/><circle cx="122" cy="120" r="16" fill="${shade(P.c2,.25)}"/><circle cx="90" cy="150" r="9" fill="${shade(P.c,.3)}"/><circle cx="126" cy="74" r="7" fill="${shade(P.c2,.45)}"/><ellipse cx="78" cy="66" rx="10" ry="16" fill="#fff" opacity=".55" transform="rotate(-25 78 66)"/>`;
+    if(n>=1)g+=`<path d="M64,108 l12,-10 l10,12 l12,-14 l10,12 l12,-12 l12,10" fill="none" stroke="${shade(P.c,-.45)}" stroke-width="3.5" stroke-linejoin="round"/>`;
+    if(n>=2)g+=`<path d="M80,60 l8,10 l-6,8 l10,8" fill="none" stroke="${shade(P.c,-.45)}" stroke-width="3.5" stroke-linejoin="round"/><path d="M128,140 l-8,8 l6,8" fill="none" stroke="${shade(P.c,-.45)}" stroke-width="3.5" stroke-linejoin="round"/>`;
+    return svg(g);
+  }
+  const {c,d,b}=formPal(form),c2=P.c2,sw=`stroke="${d}" stroke-width="4" stroke-linejoin="round"`;
+  const st=o.stage!=null?o.stage:3;
+  let ey=110,my=140,ex=20,er=12,back='',body='',front='',glow=false,top='';
+  const sh=`<ellipse cx="100" cy="190" rx="${form==='baby'?46:60}" ry="8" fill="rgba(0,0,0,.15)"/>`;
+  if(form==='baby'){
+    ey=120;my=146;ex=18;er=11;
+    back=EAR===1?ears(c,d,b,false).replace(/cy="68"/g,'cy="86"'):'';
+    body=`<ellipse cx="100" cy="132" rx="58" ry="52" fill="${c}" ${sw}/><ellipse cx="100" cy="152" rx="30" ry="20" fill="${b}"/>`+marks(c2,140)+(EAR===1?'':`<path d="M100,80 q-6,-18 8,-22" fill="none" stroke="${d}" stroke-width="4" stroke-linecap="round"/><circle cx="109" cy="57" r="6" fill="${c2}" stroke="${d}" stroke-width="3"/>`);
+  }else if(form==='teen'){
+    back=ears(c,d,b,false);
+    body=`<ellipse cx="74" cy="180" rx="16" ry="9" fill="${d}"/><ellipse cx="126" cy="180" rx="16" ry="9" fill="${d}"/><ellipse cx="100" cy="126" rx="62" ry="58" fill="${c}" ${sw}/><ellipse cx="100" cy="150" rx="34" ry="24" fill="${b}"/>`+marks(c2,128)+(TAIL?`<path d="M158,150 q24,4 26,-18" fill="none" stroke="${d}" stroke-width="6" stroke-linecap="round"/><circle cx="184" cy="130" r="6" fill="${c2}"/>`:`<path d="M158,156 q30,0 30,-26 q-14,10 -26,6" fill="${c}" ${sw}/>`);
+  }else{
+    ey=106;my=136;ex=21;er=12;
+    const arm=`<ellipse cx="40" cy="134" rx="11" ry="18" fill="${c}" ${sw} transform="rotate(25 40 134)"/>`;
+    body=`<ellipse cx="72" cy="182" rx="18" ry="9" fill="${d}"/><ellipse cx="128" cy="182" rx="18" ry="9" fill="${d}"/><ellipse cx="100" cy="122" rx="66" ry="62" fill="${c}" ${sw}/><ellipse cx="100" cy="148" rx="38" ry="28" fill="${b}"/>`+marks(c2,122)+arm+mirror(arm);
+    if(form==='api'){
+      back=`<path d="M154,168 q34,-4 32,-44 q-10,16 -20,10 q8,-22 -8,-34 q4,24 -16,32 z" fill="#ffd43b" stroke="#f08c00" stroke-width="3" stroke-linejoin="round"/><path d="M68,74 q-6,-32 14,-48 q-2,20 10,24 q2,-24 20,-32 q-4,24 8,32 q6,-14 16,-16 q-2,22 -10,42 z" fill="#ffa94d" stroke="#e8590c" stroke-width="3" stroke-linejoin="round"/>`;
+    }else if(form==='air'){
+      const fin=`<path d="M50,96 q-34,-18 -22,-54 q16,26 44,34 z" fill="${b}" ${sw}/>`;
+      back=fin+mirror(fin)+`<path d="M156,168 q28,2 32,-22 q6,16 -4,32 q-12,10 -30,5 z" fill="${b}" ${sw}/>`;
+      front=`<circle cx="100" cy="76" r="7" fill="#e7f5ff" stroke="${d}" stroke-width="3"/>`;
+    }else if(form==='daun'){
+      back=`<path d="M100,64 q0,-16 6,-22" stroke="${d}" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M106,42 q30,-28 54,-8 q-24,26 -54,8 z" fill="#8ce99a" stroke="#2b8a3e" stroke-width="3"/><path d="M104,44 q-24,-22 -44,-6 q20,20 44,6 z" fill="#b2f2bb" stroke="#2b8a3e" stroke-width="3"/>`;
+      front=`<circle cx="62" cy="150" r="5" fill="#ffd8a8"/><circle cx="140" cy="160" r="4" fill="#ffd8a8"/>`;
+    }else{
+      glow=true;
+      const horn=`<path d="M68,76 q-24,-24 -12,-54 q8,26 30,40 z" fill="#343a40" stroke="#212529" stroke-width="3" stroke-linejoin="round"/>`;
+      const wing=`<path d="M46,108 q-42,-34 -38,12 q14,-8 18,6 q10,-10 22,4 z" fill="#5f3dc4" stroke="#3b1f99" stroke-width="3" stroke-linejoin="round"/>`;
+      back=wing+mirror(wing)+horn+mirror(horn);
+    }
+    back=ears(c,d,b,true)+back;
+    /* Super: sayap cahaya; Legenda: mahkota emas */
+    if(st>=4&&form!=='bayang'){const w=`<path d="M44,112 q-46,-40 -36,10 q14,-10 20,4 q10,-12 22,2 z" fill="${shade(c,.55)}" stroke="${d}" stroke-width="3" stroke-linejoin="round" opacity=".95"/>`;back=w+mirror(w)+back}
+    if(st>=5)top=`<path d="M74,52 l8,-22 l10,14 l8,-20 l8,20 l10,-14 l8,22 z" fill="#ffd43b" stroke="#e67700" stroke-width="3" stroke-linejoin="round"/><circle cx="100" cy="40" r="4" fill="#ff6b6b"/>`;
+  }
+  const look=o.look||0;
+  const face=`<g transform="translate(${look*12},0)">${eyes(mood,ey,ex,er,glow||o.glow)}${mouth(mood,my)}</g>`;
+  return svg(sh+back+body+front+face+top);
+}
+const curDraw=(mood,o={})=>drawMon(S.form,mood,Object.assign({stage:stageIdx(),hatchN:S.hatchN},o));
+
+/* ---------- soalan ---------- */
+let Q=null;
+function newQ(){const q=PetQ(P.src);return q}
+/* ask(el, opts, cb): papar 1 soalan dalam elemen el; cb(betul) */
+function askIn(el,head,cb){
+  const q=newQ();Q={q,el,cb,done:false,sel:0,head};drawQ();
+}
+function drawQ(){
+  const {q,el,head}=Q;
+  el.innerHTML=`<div class="qbox"><div class="qh"><span>${esc(head||'')}</span><span>${esc(P.sub)}</span></div><div class="qt">${esc(q.q)}</div><div class="chs">${q.c.map((c,i)=>`<button class="ch${i===Q.sel?' sel':''}" data-i="${i}"><kbd>${i+1}</kbd>${esc(c)}</button>`).join('')}</div><div id="qfb"></div></div>`;
+  el.querySelectorAll('.ch').forEach(b=>b.onclick=()=>answer(+b.dataset.i));
+}
+function answer(i){
+  if(!Q||Q.done)return;Q.done=true;const {q,el}=Q,ok=i===q.a;
+  S.ans++;if(ok){S.ok++;S.streak++;S.best=Math.max(S.best,S.streak)}else S.streak=0;
+  el.querySelectorAll('.ch').forEach((b,k)=>{b.disabled=true;if(k===q.a)b.classList.add('ok');else if(k===i)b.classList.add('no')});
+  const fb=el.querySelector('#qfb');
+  fb.innerHTML=`<div class="fb ${ok?'ok':'no'}">${ok?T('✅ Betul!','✅ Correct!'):T('❌ Belum tepat. Jawapan: ','❌ Not quite. Answer: ')+esc(q.c[q.a])}${q.x?`<small>${esc(q.x)}</small>`:''}</div><button class="btn wide" id="qNext" style="margin-top:10px">${T('Teruskan ➜','Continue ➜')}</button>`;
+  const go=()=>{if(!Q||Q.q!==q)return;const cb=Q.cb;Q=null;save();cb(ok)};
+  $('qNext').onclick=go;Q.go=go;
+}
+/* siri soalan dalam modal */
+function quizSeries(title,sub,n,each,done){
+  let i=0,ok=0;
+  const step=()=>{
+    if(i>=n){done(ok,n);return}
+    openModal(`<h2>${title}</h2><p>${sub}</p><div id="qa"></div><button class="btn ghost wide" style="margin-top:10px" id="qX">${T('Berhenti','Stop')}</button>`);
+    $('qX').onclick=()=>{Q=null;done(ok,i,true)};
+    askIn($('qa'),T('Soalan ','Question ')+(i+1)+'/'+n,r=>{if(r)ok++;if(each)each(r);i++;step()});
+  };step();
+}
+
+/* ---------- logik permainan ---------- */
+function tick(sec,offline){
+  if(S.form==='egg')return;
+  const m=sec/60;
+  if(S.asleep){
+    S.energy+=10*m;S.hunger-=.5*m;S.happy-=.3*m;S.clean-=(.2+S.poop*.3)*m;
+    if(S.energy>=100){S.asleep=false;if(!offline)toast(S.name+T(' sudah bangun! ☀️',' woke up! ☀️'))}
+  }else{
+    S.hunger-=1*m;S.happy-=.8*m;S.energy-=.4*m;S.clean-=(.4+S.poop*.5)*m;
+    if(!offline&&S.poop<3&&Math.random()<sec/420)S.poop++;
+  }
+  for(const k of Object.keys(NAMES)){
+    S[k]=clamp(S[k],0,100);
+    if(S[k]<=0&&!S.flags[k]){S.flags[k]=true;S.mistakes++;if(!offline)toast(T('Alamak! ','Oh no! ')+NAMES[k]+' '+S.name+T(' habis. Jaga dia baik-baik!',' ran out. Take good care of it!'))}
+    if(S[k]>30)S.flags[k]=false;
+  }
+}
+function mood(){
+  if(S.asleep)return 'sleep';
+  const low=Math.min(S.hunger,S.happy,S.clean);
+  if(low<25||S.energy<15)return 'sad';
+  if((S.hunger+S.happy+S.clean)/3>65)return 'happy';
+  return 'normal';
+}
+let lastStage=stageIdx();
+function gainXP(n){if(S.form==='egg')return;const before=lvl();S.xp+=n;const after=lvl();if(after>before)toast('⭐ '+T('Naik ke ','Level up to ')+'Lv '+after+'!')}
+function afterAction(){save();render();if($('modal').classList.contains('hidden'))checkEvo()}
+function checkEvo(){
+  const i=stageIdx();
+  if(i<=lastStage){lastStage=i;return}
+  if(i===2)evolve('teen',i);
+  else if(i===3){let f;if(S.mistakes>=5)f='bayang';else{const m=Math.max(S.str,S.def,S.spd);f=S.str===m?'api':S.spd===m?'air':'daun'}evolve(f,i)}
+  else evolve(S.form,i);
+}
+function evolve(f,i){
+  const old=labelOf(lastStage,S.form);S.form=f;lastStage=i;let bonus;
+  if(i===2){S.str+=2;S.def+=2;S.spd+=2;bonus=T('+2 semua stat','+2 all stats')}
+  else if(i===3){if(f==='api'){S.str+=5;S.def+=2;S.spd+=2;bonus=T('+5 Kuasa 💪','+5 Power 💪')}else if(f==='air'){S.spd+=5;S.str+=2;S.def+=2;bonus=T('+5 Laju 💨','+5 Speed 💨')}else if(f==='daun'){S.def+=5;S.str+=2;S.spd+=2;bonus=T('+5 Tahan 🛡️','+5 Guard 🛡️')}else{S.str+=4;S.spd+=4;bonus=T('+4 Kuasa & Laju (tapi dia agak garang…)','+4 Power & Speed (but a bit grumpy…)')}}
+  else if(i===4){S.str+=4;S.def+=4;S.spd+=4;bonus=T('Sayap cahaya! +4 semua stat','Wings of light! +4 all stats')}
+  else{S.str+=6;S.def+=6;S.spd+=6;bonus=T('Mahkota Legenda! +6 semua stat','Legend crown! +6 all stats')}
+  save();render();
+  openModal(`<div class="center"><h2>✨ ${T('Evolusi!','Evolution!')} ✨</h2><p>${esc(S.name)} ${T('berubah dari','changed from')} ${esc(old)}…</p>
+    <div class="bigmon glow">${curDraw('happy')}</div>
+    <h2 style="font-size:20px">${esc(formLabel())}</h2><p>${bonus}</p>
+    ${f==='bayang'&&i===3?`<p style="color:#c92a2a">${T('Dia jadi jenis Bayang sebab kurang dijaga. Jaga pet seterusnya lebih baik ya!','It became Shadow type because it was not cared for well. Take better care next time!')}</p>`:''}
+    <button class="btn wide" id="evOk">${T('Hebat!','Awesome!')}</button></div>`);
+  $('evOk').onclick=closeModal;
+}
+
+/* ---------- paparan ---------- */
+let monKey='';
+function setBar(id,v){const el=$('b'+id);el.style.width=v+'%';el.style.background=v<25?'var(--bad)':v<50?'var(--warn)':'var(--ok)';$('v'+id).textContent=Math.round(v)}
+const ACT=[['feed','🍙',T('Makan','Feed')],['play','🎈',T('Main','Play')],['clean','🛁',T('Mandi','Bath')],['sleep','🌙',T('Tidur','Sleep')],['train','🏋️',T('Latih','Train')],['battle','⚔️',T('Lawan','Battle')]];
+function drawActions(){
+  const egg=S.form==='egg';
+  $('actions').innerHTML=egg?`<button class="act hatch" id="aHatch"><span>🥚</span>${T('Jawab soalan untuk menetas!','Answer questions to hatch!')} (${S.hatchN}/3)<kbd>1</kbd></button>`:
+    ACT.map(([k,e,n],i)=>`<button class="act${k==='battle'?' battle':''}" data-a="${k}"><span>${k==='sleep'&&S.asleep?'☀️':e}</span>${k==='sleep'&&S.asleep?T('Bangun','Wake'):n}<kbd>${i+1}</kbd></button>`).join('');
+  if(egg)$('aHatch').onclick=hatchQuiz;else $('actions').querySelectorAll('.act').forEach(b=>b.onclick=()=>doAct(b.dataset.a));
+}
+let actKey='';
+function render(){
+  $('coins').textContent='🪙 '+S.coins;
+  const egg=S.form==='egg',L=lvOf(S.xp),i=stageIdx();
+  $('lvl').textContent=egg?'🥚':'Lv '+L.l;
+  $('petName').textContent=egg?T('Telur ','Egg of ')+P.n:S.name;
+  $('petForm').textContent=T('Tahap: ','Stage: ')+formLabel();
+  $('scene').classList.toggle('night',!!S.asleep);
+  const md=egg?'egg':mood();
+  const key=S.form+md+i+S.hatchN;
+  if(key!==monKey){monKey=key;$('mon').innerHTML=curDraw(md)}
+  $('mon').className='mon'+(egg?' egg':'')+(S.asleep?' sleeping':'')+(i>=5?' legend':'');
+  $('zzz').classList.toggle('hidden',!S.asleep);
+  $('poops').textContent='💩'.repeat(S.poop);
+  setBar('Hunger',S.hunger);setBar('Happy',S.happy);setBar('Energy',S.energy);setBar('Clean',S.clean);
+  $('lS').innerHTML=`💪 ${T('Kuasa','Power')} <b>${S.str}</b>`;$('lD').innerHTML=`🛡️ ${T('Tahan','Guard')} <b>${S.def}</b>`;$('lF').innerHTML=`💨 ${T('Laju','Speed')} <b>${S.spd}</b>`;
+  let txt,pct;
+  if(egg){txt=T(`Jawab 3 soalan dengan betul untuk menetas (${S.hatchN}/3)`,`Answer 3 questions correctly to hatch (${S.hatchN}/3)`);pct=S.hatchN/3*100}
+  else if(L.l>=MAXLV){txt=T(`Level maksimum! Menang ${S.wins} kali`,`Max level! ${S.wins} wins`);pct=100}
+  else{const nx=STG.find(s=>s[1]>L.l);txt=`Lv ${L.l} · XP ${L.x}/${L.n}`+(nx?T(` · ${nx[0]} pada Lv ${nx[1]}`,` · ${nx[0]} at Lv ${nx[1]}`):'');pct=L.x/L.n*100}
+  $('xpText').textContent=txt;$('xpFill').style.width=clamp(pct,0,100)+'%';
+  let bub='';
+  if(!egg&&!S.asleep){if(S.hunger<25)bub=T('Lapar… 🍙','Hungry… 🍙');else if(S.poop>=2||S.clean<25)bub=T('Busuk la… 🫧','Stinky… 🫧');else if(S.happy<25)bub=T('Bosan… 🎈','Bored… 🎈');else if(S.energy<20)bub=T('Penat… 😴','Tired… 😴')}
+  $('bubble').textContent=bub;$('bubble').classList.toggle('hidden',!bub);
+  const ak=(egg?'e'+S.hatchN:'p')+(S.asleep?1:0);if(ak!==actKey){actKey=ak;drawActions()}
+  if(!egg)$('actions').querySelectorAll('.act').forEach(b=>b.disabled=S.asleep&&b.dataset.a!=='sleep');
+  const acc=S.ans?Math.round(S.ok/S.ans*100):0;
+  $('subj').innerHTML=`<b>${esc(TITLE)}</b>: ${esc(P.d[LANG==='en'?1:0])}<br>${T('Jawapan betul','Correct answers')}: <b>${S.ok}/${S.ans}</b> (${acc}%) · ${T('Rentetan terbaik','Best streak')}: <b>${S.best}</b> · ${T('Menang','Wins')}: <b>${S.wins}</b><div class="evo">${STG.map((s,k)=>`<span class="${k===i?'on':''}">${s[0]}${k?' Lv'+s[1]:''}</span>`).join('')}</div>`;
+}
+let toastT;
+function toast(t){const el=$('toast');el.textContent=t;el.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('show'),2800)}
+function fx(e,n=1){for(let i=0;i<n;i++)setTimeout(()=>{const s=document.createElement('span');s.className='float';s.textContent=e;s.style.left=rnd(30,62)+'%';$('fx').appendChild(s);setTimeout(()=>s.remove(),1400)},i*150)}
+function pop(){const m=$('mon');m.classList.remove('pop');void m.offsetWidth;m.classList.add('pop')}
+function openModal(h){$('sheet').innerHTML=h;$('modal').classList.remove('hidden')}
+function closeModal(){$('modal').classList.add('hidden');Q=null;stopTrain();if(B&&!B.over)B=null;G=null;afterAction()}
+const modalOpen=()=>!$('modal').classList.contains('hidden');
+
+/* ---------- menetas ---------- */
+function hatchQuiz(){
+  quizSeries('🥚 '+T('Tetaskan telur','Hatch the egg'),T('Setiap jawapan betul membuat telur retak. Perlu 3 jawapan betul.','Each correct answer cracks the egg. 3 correct answers needed.'),3,r=>{if(r){S.hatchN=Math.min(3,S.hatchN+1);monKey='';render();fx('✨')}},(ok,n,stopped)=>{
+    if(S.hatchN>=3){S.form='baby';lastStage=1;S.last=Date.now();save();render();askName();return}
+    closeModal();if(!stopped)toast(T(`Telur bergerak! ${3-S.hatchN} lagi jawapan betul.`,`The egg is moving! ${3-S.hatchN} more correct answers.`));
+  });
+}
+function askName(){
+  openModal(`<div class="center"><h2>🎉 ${T('Telur dah menetas!','The egg hatched!')}</h2><p>${T('Bagi nama untuk kawan baru awak:','Give your new friend a name:')}</p>
+  <div class="bigmon">${drawMon('baby','happy')}</div>
+  <input class="name" id="nameIn" maxlength="12" value="${esc(P.n)}">
+  <button class="btn wide" id="nameOk">${T('Mula!','Start!')}</button></div>`);
+  $('nameOk').onclick=()=>{S.name=($('nameIn').value.trim()||P.n).slice(0,12);closeModal();toast(T('Hai ','Hi ')+S.name+T('! Jaga dia baik-baik ya 💛','! Take good care of it 💛'));fx('🎉',4)};
+}
+$('mon').onclick=()=>{
+  if(S.form==='egg'){pop();hatchQuiz();return}
+  if(S.asleep){toast(T('Shh… ','Shh… ')+S.name+T(' sedang tidur 😴',' is sleeping 😴'));return}
+  pop();fx('❤️');S.happy=clamp(S.happy+1,0,100);render();
+};
+
+/* ---------- tindakan ---------- */
+function doAct(a){if(S.form==='egg'||modalOpen())return;if(S.asleep&&a!=='sleep')return;({feed:aFeed,play:aPlay,clean:aClean,sleep:aSleep,train:aTrain,battle:aBattle})[a]()}
+const FOODS=[
+  {e:'🍙',n:T('Nasi Kepal','Rice Ball'),cost:0,desc:T('+25 Kenyang','+25 Fullness'),f:()=>{S.hunger+=25}},
+  {e:'🍰',n:T('Kek Coklat','Chocolate Cake'),cost:5,desc:T('+10 Kenyang, +20 Gembira','+10 Fullness, +20 Happy'),f:()=>{S.hunger+=10;S.happy+=20}},
+  {e:'🍗',n:T('Ayam Kuat','Power Chicken'),cost:10,desc:T('+30 Kenyang, +1 Kuasa','+30 Fullness, +1 Power'),f:()=>{S.hunger+=30;S.str+=1}},
+  {e:'🧃',n:T('Jus Tenaga','Energy Juice'),cost:8,desc:T('+30 Tenaga','+30 Energy'),f:()=>{S.energy+=30},juice:1},
+  {e:'🥛',n:T('Susu Perisai','Shield Milk'),cost:12,desc:T('+15 Kenyang, +1 Tahan','+15 Fullness, +1 Guard'),f:()=>{S.hunger+=15;S.def+=1}},
+  {e:'🍌',n:T('Pisang Pantas','Speedy Banana'),cost:12,desc:T('+15 Kenyang, +1 Laju','+15 Fullness, +1 Speed'),f:()=>{S.hunger+=15;S.spd+=1}},
+];
+function aFeed(){
+  openModal(`<h2>🍽️ ${T('Nak makan apa?','What to eat?')}</h2><p>${T('Syiling awak','Your coins')}: 🪙 ${S.coins}</p><div class="list">
+   <button class="item quiz" id="cQuiz"><span class="e">📝</span><span><b>${T('Kuiz Syiling','Coin Quiz')}</b><small>${T('Jawab 5 soalan · +3 🪙 setiap jawapan betul','Answer 5 questions · +3 🪙 per correct answer')}</small></span><span class="cost">+🪙</span></button>
+   ${FOODS.map((x,i)=>`<button class="item" data-i="${i}" ${x.cost>S.coins?'disabled':''}><span class="e">${x.e}</span><span><b>${x.n}</b><small>${x.desc}</small></span><span class="cost">${x.cost?'🪙 '+x.cost:T('Percuma','Free')}</span></button>`).join('')}</div><button class="btn ghost wide" id="mX">${T('Tutup','Close')}</button>`);
+  $('mX').onclick=closeModal;$('cQuiz').onclick=coinQuiz;
+  document.querySelectorAll('.item[data-i]').forEach(b=>b.onclick=()=>{
+    const x=FOODS[+b.dataset.i];
+    if(!x.juice&&S.hunger>=95){toast(S.name+T(' dah kenyang! 😋',' is full! 😋'));return}
+    S.coins-=x.cost;x.f();['hunger','happy','energy'].forEach(k=>S[k]=clamp(S[k],0,100));
+    gainXP(2);closeModal();fx(x.e,3);pop();
+  });
+}
+function coinQuiz(){
+  let got=0;
+  quizSeries('📝 '+T('Kuiz Syiling','Coin Quiz'),T('+3 🪙 untuk setiap jawapan betul.','+3 🪙 for each correct answer.'),5,r=>{if(r){S.coins+=3;got+=3;gainXP(3)}else gainXP(1)},(ok,n)=>{
+    save();openModal(`<div class="center"><h2>${ok>=4?'🏆 '+T('Hebat!','Great!'):'🙂 '+T('Bagus!','Good!')}</h2><div class="bigmon">${curDraw('happy')}</div><p>${T('Betul','Correct')} ${ok}/${n} · +${got} 🪙</p><div class="row"><button class="btn ghost" id="cA">${T('Kuiz lagi','Quiz again')}</button><button class="btn" id="cB">${T('Ke kedai makanan','Food shop')}</button></div></div>`);
+    $('cA').onclick=coinQuiz;$('cB').onclick=()=>{Q=null;aFeed()};
+  });
+}
+function aClean(){if(S.clean>=95&&!S.poop){toast(S.name+T(' dah bersih berkilat ✨',' is sparkling clean ✨'));return}S.clean=100;S.poop=0;S.happy=clamp(S.happy+5,0,100);gainXP(1);fx('🫧',5);afterAction()}
+function aSleep(){S.asleep=!S.asleep;toast(S.asleep?S.name+T(' tidur… Tenaga akan naik 🌙',' is sleeping… energy will go up 🌙'):S.name+T(' bangun! ☀️',' woke up! ☀️'));afterAction()}
+/* Main: teka arah */
+let G=null;
+function aPlay(){if(S.energy<8){toast(S.name+T(' terlalu penat untuk main 😴',' is too tired to play 😴'));return}G={round:1,score:0,lock:false};playRound()}
+function playRound(msg=''){
+  openModal(`<div class="center"><h2>🎈 ${T('Teka Arah!','Guess the Way!')} (${G.round}/3)</h2><p>${msg||T('Ke mana ','Which way will ')+esc(S.name)+T(' akan pandang?',' look?')}</p>
+    <div class="bigmon" id="pgMon">${curDraw('normal')}</div>
+    <div class="lookbtns"><button class="btn" id="gL">⬅️</button><button class="btn" id="gR">➡️</button></div><p>${T('Betul','Correct')}: ${G.score}</p></div>`);
+  G.lock=false;$('gL').onclick=()=>guess(-1);$('gR').onclick=()=>guess(1);
+}
+function guess(g){
+  if(!G||G.lock)return;G.lock=true;const d=Math.random()<.5?-1:1,ok=d===g;if(ok)G.score++;
+  $('pgMon').innerHTML=curDraw(ok?'happy':'sad',{look:d});
+  setTimeout(()=>{if(!G)return;
+    if(G.round<3){G.round++;playRound(ok?T('Betul! 🎉 Sekali lagi…','Correct! 🎉 Again…'):T('Alamak, salah! Cuba lagi…','Oops, wrong! Try again…'))}
+    else{const win=G.score>=2;S.happy=clamp(S.happy+(win?25:10),0,100);S.energy=clamp(S.energy-8,0,100);S.coins+=G.score;gainXP(3);
+      openModal(`<div class="center"><h2>${win?'🏆 '+T('Hebat!','Great!'):'🙂 '+T('Seronok juga!','That was fun!')}</h2><div class="bigmon">${curDraw('happy')}</div><p>${T('Betul','Correct')} ${G.score}/3 · +${win?25:10} ${T('Gembira','Happy')} · +${G.score} 🪙</p><button class="btn wide" id="pOk">OK</button></div>`);$('pOk').onclick=closeModal}
+  },900);
+}
+/* Latih: soalan dulu, kemudian meter masa */
+let TR=null;
+function aTrain(){
+  if(S.energy<10){toast(S.name+T(' perlukan tenaga sekurang-kurangnya 10 ⚡',' needs at least 10 energy ⚡'));return}
+  if(S.hunger<10){toast(S.name+T(' terlalu lapar untuk berlatih 🍙',' is too hungry to train 🍙'));return}
+  openModal(`<h2>🏋️ ${T('Latihan','Training')}</h2><p>${T('Pilih stat. Jawab soalan dengan betul untuk cuba meter latihan. Stat tertinggi menentukan jenis Dewasa (Lv 12)!','Pick a stat. Answer correctly to try the training meter. The highest stat decides the Adult type (Lv 12)!')}</p><div class="list">
+   <button class="item" data-s="str"><span class="e">💪</span><span><b>${T('Kuasa','Power')}</b><small>${T('Pukulan lebih kuat · arah ke jenis Api','Stronger hits · leads to Fire type')}</small></span></button>
+   <button class="item" data-s="def"><span class="e">🛡️</span><span><b>${T('Tahan','Guard')}</b><small>${T('HP lebih tinggi · arah ke jenis Daun','More HP · leads to Leaf type')}</small></span></button>
+   <button class="item" data-s="spd"><span class="e">💨</span><span><b>${T('Laju','Speed')}</b><small>${T('Senang mengelak · arah ke jenis Air','Dodge more · leads to Water type')}</small></span></button>
+  </div><button class="btn ghost wide" id="mX">${T('Tutup','Close')}</button>`);
+  $('mX').onclick=closeModal;
+  document.querySelectorAll('.item[data-s]').forEach(b=>b.onclick=()=>trainQ(b.dataset.s));
+}
+const STL=s=>({str:'💪 '+T('Kuasa','Power'),def:'🛡️ '+T('Tahan','Guard'),spd:'💨 '+T('Laju','Speed')}[s]);
+function trainQ(stat){
+  if(S.energy<10||S.hunger<10){closeModal();toast(T('Perlu rehat dan makan dulu.','Needs rest and food first.'));return}
+  openModal(`<h2>${T('Latih','Train')} ${STL(stat)}</h2><p>${T('Jawab dengan betul untuk mula latihan.','Answer correctly to start training.')}</p><div id="qa"></div>`);
+  askIn($('qa'),'🏋️ '+T('Soalan latihan','Training question'),ok=>{
+    S.energy=clamp(S.energy-10,0,100);S.hunger=clamp(S.hunger-5,0,100);
+    if(ok)startMeter(stat);
+    else{gainXP(1);save();render();openModal(`<div class="center"><h2>😅 ${T('Belum berjaya','Not yet')}</h2><div class="bigmon">${curDraw('sad')}</div><p>${T('Baca penerangan tadi dan cuba lagi!','Read the explanation and try again!')}</p><div class="row"><button class="btn ghost" id="mX">${T('Tutup','Close')}</button>${S.energy>=10&&S.hunger>=10?`<button class="btn" id="tAg">${T('Cuba lagi','Try again')}</button>`:''}</div></div>`);$('mX').onclick=closeModal;if($('tAg'))$('tAg').onclick=()=>trainQ(stat)}
+  });
+}
+function startMeter(stat){
+  openModal(`<div class="center"><h2>${T('Latih','Train')} ${STL(stat)}</h2><p>${T('Tekan BERHENTI bila penanda dalam zon hijau!','Press STOP when the marker is in the green zone!')}</p>
+   <div class="meter"><div class="y"></div><div class="g"></div><div class="mk" id="mk"></div></div>
+   <div class="result" id="tRes"></div><button class="btn red wide" id="tStop">${T('BERHENTI!','STOP!')}</button></div>`);
+  TR={stat,pos:0,t0:performance.now(),speed:.8+Math.min(lvl(),40)*.03,raf:0,done:false};
+  const loop=now=>{if(!TR||TR.done)return;const t=((now-TR.t0)/1000*TR.speed)%2;TR.pos=(t<1?t:2-t)*100;$('mk').style.left=TR.pos+'%';TR.raf=requestAnimationFrame(loop)};
+  TR.raf=requestAnimationFrame(loop);
+  $('tStop').onclick=stopMeter;
+}
+function stopMeter(){
+  if(!TR||TR.done)return;TR.done=true;cancelAnimationFrame(TR.raf);
+  const dist=Math.abs(TR.pos-50);let gain,msg;
+  if(dist<=7){gain=3;msg=T('🌟 Sempurna! +3','🌟 Perfect! +3')}else if(dist<=16){gain=2;msg=T('👍 Bagus! +2','👍 Good! +2')}else{gain=1;msg=T('🙂 Hampir! +1','🙂 Close! +1')}
+  S[TR.stat]+=gain;gainXP(4+gain*2);save();render();$('tRes').textContent=msg;
+  const st=TR.stat,again=S.energy>=10&&S.hunger>=10;
+  $('tStop').outerHTML=`<div class="row"><button class="btn ghost" id="mX">${T('Tutup','Close')}</button>${again?`<button class="btn" id="tAg">${T('Latih lagi','Train again')}</button>`:''}</div>`;
+  $('mX').onclick=closeModal;if($('tAg'))$('tAg').onclick=()=>{TR=null;trainQ(st)};
+}
+function stopTrain(){if(TR){TR.done=true;cancelAnimationFrame(TR.raf);TR=null}}
+
+/* ---------- pertarungan: setiap serangan = 1 soalan ---------- */
+let B=null;
+const ENEMY=['Kerikmon','Petirmon','Bayumon','Gurunmon','Saljimon','Lumpurmon','Kilatmon','Durimon','Ombakmon','Batumon','Kabutmon','Pasirmon'];
+const EFORM=['api','air','daun','bayang'];
+function enemySvg(f,eL){
+  const save_=S.form;S.form=f;const st=eL<5?1:eL<12?2:eL<25?3:eL<40?4:5;const s=drawMon(f,'angry',{look:-1,stage:st});S.form=save_;return s;
+}
+function aBattle(){
+  if(S.energy<20){toast(T('Perlu sekurang-kurangnya 20 tenaga untuk lawan ⚡','Needs at least 20 energy to battle ⚡'));return}
+  if(S.hunger<15){toast(S.name+T(' terlalu lapar untuk bertarung 🍙',' is too hungry to battle 🍙'));return}
+  S.energy-=20;S.hunger=clamp(S.hunger-8,0,100);S.battles++;
+  const L=lvl(),eL=Math.max(1,L+ri(-1,1));
+  const ef=eL<5?'baby':eL<12?'teen':EFORM[ri(0,3)];
+  const Pl={name:S.name,atk:5+S.str*1.5+L,df:2+S.def,spd:S.spd,max:Math.round(40+S.def*4+L*6),charge:0,guard:false};Pl.hp=Pl.max;
+  const base=2+eL*1.2;
+  const E={name:ENEMY[ri(0,ENEMY.length-1)],lvl:eL,atk:(5+(base+rnd(-.5,1))*1.4+eL)*.9,df:2+base+rnd(-1,1),spd:base+rnd(-1.5,1.5),charge:0,guard:false};
+  E.max=Math.round(40+(E.df-2)*4+eL*6);E.hp=E.max;
+  B={P:Pl,E,busy:false,over:false,eL,right:0,log:[T('Seekor ','A wild ')+E.name+T(' liar muncul!',' appeared!')]};
+  openModal(`<h2 style="font-size:20px">⚔️ ${T('Pertarungan','Battle')} · ${esc(P.sub)}</h2>
+   <div class="arena">
+     <div class="hpbox" id="hpE"><div class="n"><span>${E.name}</span><span>Lv ${eL}</span></div><div class="t"><i id="eHp"></i></div><div id="eHpT"></div></div>
+     <div class="fighter" id="bE" style="filter:hue-rotate(${ri(0,359)}deg)">${ef==='baby'||ef==='teen'?enemySvg(ef,eL):enemySvg(ef,eL)}</div>
+     <div class="fighter" id="bP">${curDraw('normal',{look:1})}</div>
+     <div class="hpbox" id="hpP"><div class="n"><span>${esc(S.name)}</span><span>Lv ${L}</span></div><div class="t"><i id="pHp"></i></div><div id="pHpT"></div><div class="t c"><i id="pCh"></i></div></div>
+   </div>
+   <div class="log" id="bLog"></div>
+   <div id="bArea"></div>`);
+  drawMoves();updBattle();
+}
+function drawMoves(){
+  $('bArea').innerHTML=`<p style="margin:0 0 8px;font-size:13px">${T('Serang = jawab 1 soalan. Jawapan betul mengisi Jurus Khas.','Attack = answer 1 question. Correct answers charge the Special.')}</p><div class="moves" id="bMoves">
+     <button class="btn" data-m="attack">👊 ${T('Serang','Attack')}</button>
+     <button class="btn gold" data-m="special" id="mSp">💥 ${T('Jurus Khas','Special')}</button>
+     <button class="btn ghost" data-m="guard">🛡️ ${T('Bertahan','Guard')}</button>
+     <button class="btn ghost" data-m="flee">🏃 ${T('Lari','Run')}</button></div>`;
+  document.querySelectorAll('#bMoves .btn').forEach(b=>b.onclick=()=>pMove(b.dataset.m));
+}
+function updBattle(){
+  if(!B)return;const {P:Pl,E}=B;
+  const hp=(i,t,f)=>{const p=f.hp/f.max*100;$(i).style.width=p+'%';$(i).style.background=p<25?'var(--bad)':p<50?'var(--warn)':'var(--ok)';$(t).textContent='HP '+f.hp+'/'+f.max};
+  hp('eHp','eHpT',E);hp('pHp','pHpT',Pl);
+  $('pCh').style.width=Pl.charge+'%';
+  const sp=$('mSp');if(sp){sp.disabled=Pl.charge<100||B.busy||B.over;sp.textContent=Pl.charge<100?`💥 ${T('Jurus Khas','Special')} (${Pl.charge}%)`:`💥 ${T('Jurus Khas!','Special!')}`;
+    document.querySelectorAll('#bMoves .btn').forEach(b=>{if(b.id!=='mSp')b.disabled=B.busy||B.over})}
+  $('bLog').innerHTML=B.log.slice(-3).map(l=>`<div>${esc(l)}</div>`).join('');
+}
+function hit(a,d,mult){
+  const dodge=clamp((d.spd-a.spd)*.03,0,.25)+.05;
+  if(Math.random()<dodge)return{miss:true};
+  let dmg=Math.max(2,Math.round(a.atk*mult*rnd(.85,1.15)-d.df*.5));
+  const crit=Math.random()<.08;if(crit)dmg=Math.round(dmg*1.5);
+  if(d.guard)dmg=Math.max(1,Math.round(dmg*.4));
+  d.hp=Math.max(0,d.hp-dmg);d.charge=Math.min(100,d.charge+12);
+  return{dmg,crit};
+}
+function shake(who){const el=$(who==='P'?'bE':'bP');if(!el)return;el.classList.remove('hit');void el.offsetWidth;el.classList.add('hit')}
+function act(who,move){
+  const a=who==='P'?B.P:B.E,d=who==='P'?B.E:B.P;a.guard=false;
+  if(move==='guard'){a.guard=true;a.charge=Math.min(100,a.charge+35);return a.name+T(' bersedia bertahan! 🛡️',' gets ready to guard! 🛡️')}
+  const sp=move==='special';if(sp)a.charge=0;else if(who==='E')a.charge=Math.min(100,a.charge+25);
+  const r=hit(a,d,sp?1.9:1);
+  const head=sp?a.name+T(' guna JURUS KHAS! 💥 ',' uses a SPECIAL! 💥 '):a.name+T(' menyerang! ',' attacks! ');
+  if(r.miss)return head+T('Tapi ','But ')+d.name+T(' sempat mengelak!',' dodged!');
+  shake(who);
+  return head+(r.crit?T('Kritikal! ','Critical! '):'')+d.name+T(' hilang ',' loses ')+r.dmg+' HP.';
+}
+function pMove(m){
+  if(!B||B.busy||B.over)return;
+  if(m==='flee'){B.log.push(S.name+T(' lari dari pertarungan…',' ran away…'));S.happy=clamp(S.happy-5,0,100);endBattle(null);return}
+  if(m==='guard'){B.busy=true;B.log.push(act('P','guard'));updBattle();enemyTurn();return}
+  B.busy=true;updBattle();
+  askIn($('bArea'),(m==='special'?'💥 ':'👊 ')+T('Jawab untuk menyerang!','Answer to attack!'),ok=>{
+    if(!B)return;drawMoves();
+    if(ok){B.right++;if(m!=='special')B.P.charge=Math.min(100,B.P.charge+34);B.log.push('✅ '+act('P',m))}
+    else{if(m==='special')B.P.charge=Math.max(0,B.P.charge-50);B.log.push('❌ '+T('Jawapan salah, serangan ','Wrong answer, ')+S.name+T(' terlepas!',' missed!'))}
+    updBattle();
+    if(B.E.hp<=0){setTimeout(()=>endBattle(true),600);return}
+    enemyTurn();
+  });
+}
+function enemyTurn(){
+  setTimeout(()=>{
+    if(!B||B.over)return;
+    const E=B.E,em=E.charge>=100?'special':Math.random()<.2?'guard':'attack';
+    B.log.push(act('E',em));B.busy=false;updBattle();
+    if(B.P.hp<=0)setTimeout(()=>endBattle(false),600);
+  },900);
+}
+function endBattle(win){
+  B.over=true;B.busy=false;updBattle();let msg;
+  if(win===true){const c=8+B.eL*3;$('bE').classList.add('faint');S.coins+=c;gainXP(20+B.eL*2+B.right*2);S.wins++;S.happy=clamp(S.happy+10,0,100);msg=`🏆 ${S.name} ${T('menang!','wins!')} +${c} 🪙 · ${B.right} ${T('jawapan betul','correct answers')}`}
+  else if(win===false){$('bP').classList.add('faint');gainXP(5+B.right*2);S.happy=clamp(S.happy-10,0,100);msg=`😢 ${S.name} ${T('kalah… Latih lagi dan cuba semula!','lost… Train more and try again!')}`}
+  else msg=T('Tak apa, cuba lagi nanti!','No worries, try again later!');
+  save();
+  $('bArea').innerHTML=`<div class="result" style="font-size:18px;margin-bottom:10px">${esc(msg)}</div><button class="btn wide" id="bOk">${T('Kembali','Back')}</button>`;
+  $('bOk').onclick=()=>{B=null;closeModal()};
+}
+
+/* ---------- lain-lain ---------- */
+$('btnReset').onclick=()=>{
+  openModal(`<h2>↺ ${T('Mula semula?','Start over?')}</h2><p>${T('Pet sekarang akan hilang dan awak dapat telur baru.','Your current pet will be gone and you get a new egg.')}</p><div class="row"><button class="btn ghost" id="mX">${T('Batal','Cancel')}</button><button class="btn red" id="rOk">${T('Ya, mula semula','Yes, start over')}</button></div>`);
+  $('mX').onclick=closeModal;$('rOk').onclick=()=>{S=newState();lastStage=0;monKey='';actKey='';closeModal();toast(T('Telur baru dah sampai! 🥚','A new egg has arrived! 🥚'))};
+};
+$('btnHelp').onclick=()=>{openModal(`<h2>📖 ${T('Cara Main','How to Play')}</h2><ul class="help">
+<li>🥚 ${T('Jawab 3 soalan dengan betul untuk menetaskan telur.','Answer 3 questions correctly to hatch the egg.')}</li>
+<li>🍙😊⚡🫧 ${T('Jaga 4 bar. Kalau ada bar yang habis, ia dikira sebagai kesilapan menjaga.','Look after the 4 bars. A bar running out counts as a care mistake.')}</li>
+<li>📝 ${T('Kuiz Syiling (dalam Makan): +3 🪙 setiap jawapan betul untuk beli makanan istimewa.','Coin Quiz (in Feed): +3 🪙 per correct answer to buy special food.')}</li>
+<li>🏋️ ${T('Latih: jawab betul, kemudian tekan BERHENTI dalam zon hijau.','Train: answer correctly, then press STOP in the green zone.')}</li>
+<li>⚔️ ${T('Lawan: setiap serangan ialah 1 soalan. 3 jawapan betul mengisi Jurus Khas.','Battle: every attack is 1 question. 3 correct answers fill the Special.')}</li>
+<li>⭐ ${T('Evolusi: Bayi → Remaja (Lv 5) → Dewasa (Lv 12) → Super (Lv 25) → Legenda (Lv 40). Level maksimum 60.','Evolution: Baby → Teen (Lv 5) → Adult (Lv 12) → Super (Lv 25) → Legend (Lv 40). Max level 60.')}</li>
+<li>🔀 ${T('Jenis Dewasa ikut stat tertinggi: Kuasa → Api, Laju → Air, Tahan → Daun. 5 kesilapan menjaga atau lebih → Bayang!','Adult type follows the highest stat: Power → Fire, Speed → Water, Guard → Leaf. 5 or more care mistakes → Shadow!')}</li>
+<li>💾 ${T('Progres disimpan dalam pelayar ini.','Progress is saved in this browser.')}</li></ul>
+<button class="btn wide" id="mX">${T('Faham!','Got it!')}</button>`);$('mX').onclick=closeModal};
+['lH','lP','lE','lC'].forEach((id,i)=>$(id).textContent=[T('🍙 Kenyang','🍙 Fullness'),T('😊 Gembira','😊 Happy'),T('⚡ Tenaga','⚡ Energy'),T('🫧 Bersih','🫧 Clean')][i]);
+$('lgd').innerHTML=`<span><kbd>1</kbd>–<kbd>6</kbd> ${T('Tindakan','Actions')}</span><span><kbd>1</kbd>–<kbd>4</kbd> ${T('Pilih jawapan','Pick answer')}</span><span><kbd>Enter</kbd> ${T('Teruskan','Continue')}</span><span><kbd>Esc</kbd> ${T('Tutup','Close')}</span>`;
+/* papan kekunci */
+addEventListener('keydown',e=>{
+  if(e.target&&e.target.tagName==='INPUT'){if(e.key==='Enter'&&$('nameOk'))$('nameOk').click();return}
+  const k=e.key;
+  if(Q){if(!Q.done&&/^[1-9]$/.test(k)){const i=+k-1;if(i<Q.q.c.length){e.preventDefault();answer(i)}}else if(!Q.done&&(k==='ArrowDown'||k==='ArrowUp')){e.preventDefault();Q.sel=(Q.sel+(k==='ArrowDown'?1:Q.q.c.length-1))%Q.q.c.length;Q.el.querySelectorAll('.ch').forEach((b,j)=>b.classList.toggle('sel',j===Q.sel))}else if(!Q.done&&(k==='Enter'||k===' ')){e.preventDefault();answer(Q.sel)}else if(Q.done&&(k==='Enter'||k===' ')){e.preventDefault();Q.go&&Q.go()}return}
+  if(TR&&!TR.done&&(k===' '||k==='Enter')){e.preventDefault();stopMeter();return}
+  if(G&&!G.lock&&(k==='ArrowLeft'||k==='ArrowRight')){guess(k==='ArrowLeft'?-1:1);return}
+  if(B&&!B.busy&&!B.over&&/^[1-4]$/.test(k)){const m=['attack','special','guard','flee'][+k-1];const b=document.querySelector(`#bMoves [data-m="${m}"]`);if(b&&!b.disabled)b.click();return}
+  if(modalOpen()){if(k==='Escape'&&!B)closeModal();else if(k==='Enter'){const b=$('sheet').querySelector('#evOk,#pOk,#bOk,#mX');if(b){e.preventDefault();b.click()}}return}
+  if(S.form==='egg'){if(k==='1'||k==='Enter'||k===' '){e.preventDefault();hatchQuiz()}return}
+  if(/^[1-6]$/.test(k)){const a=ACT[+k-1][0];if(!S.asleep||a==='sleep')doAct(a)}
+});
+
+/* kira masa luar talian (maks 2 jam, separuh kadar) */
+(function(){const el=clamp((Date.now()-(S.last||Date.now()))/1000,0,7200);if(el>30&&S.form!=='egg'){tick(el*.5,true);S.poop=Math.min(3,S.poop+Math.floor(el/1200))}})();
+render();
+if(S.form!=='egg'&&!S.name)askName();
+setInterval(()=>{tick(1,false);render()},1000);
+setInterval(save,5000);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
+try{history.pushState({pk:1},'');addEventListener('popstate',()=>pkGoHome('game'))}catch(e){}
+/* cangkuk ujian */
+window.__mon={get S(){return S},drawMon,curDraw,answer,get Q(){return Q},stageIdx,lvOf,setXP(x){S.form=S.form==='egg'?'baby':S.form;S.xp=x;save();render();checkEvo()},setForm(f){S.form=f;monKey='';save();render()}};
+})();
+</script>
+</body>
+</html>

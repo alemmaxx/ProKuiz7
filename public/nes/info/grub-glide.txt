@@ -1,0 +1,8 @@
+Grub Glide
+by Ethan Hazel
+License: Zlib
+Source: https://github.com/Exetric/GrubGlide
+Website: 
+Listed in the Homebrew Hub database: https://github.com/gbdev/database
+
+

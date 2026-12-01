@@ -1,0 +1,8 @@
+Squishy the Turtle
+by Cppchriscpp
+License: MIT
+Source: https://github.com/potatolain/SquishyTheTurtle
+Website: 
+Listed in the Homebrew Hub database: https://github.com/gbdev/database
+
+

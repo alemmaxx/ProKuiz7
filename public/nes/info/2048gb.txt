@@ -1,0 +1,8 @@
+2048gb
+by Sanqui
+License: Zlib
+Source: https://github.com/Sanqui/2048-gb
+Website: 
+Listed in the Homebrew Hub database: https://github.com/gbdev/database
+
+

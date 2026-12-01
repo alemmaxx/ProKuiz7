@@ -1,0 +1,8 @@
+Deep Scan for GBC
+by TeamKNOx
+License: MIT
+Source: https://gitlab.com/teamknox/gbcdeepscan
+Website: http://home.att.ne.jp/gamma/TeamKNOx/gameboy/gb_softe.html
+Listed in the Homebrew Hub database: https://github.com/gbdev/database
+
+

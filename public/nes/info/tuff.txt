@@ -1,0 +1,8 @@
+Tuff
+by BonsaiDen
+License: MIT
+Source: https://github.com/BonsaiDen/Tuff.gb
+Website: 
+Listed in the Homebrew Hub database: https://github.com/gbdev/database
+
+

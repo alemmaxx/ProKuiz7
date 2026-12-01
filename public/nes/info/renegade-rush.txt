@@ -1,0 +1,8 @@
+Renegade Rush
+by quinnp
+License: MIT
+Source: https://github.com/QuinnPainter/Renegade-Rush
+Website: https://quinnp.itch.io/renegade-rush
+Listed in the Homebrew Hub database: https://github.com/gbdev/database
+
+
