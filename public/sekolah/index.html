@@ -15,7 +15,6 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script src="data.js"></script>
 <script src="gen.js"></script>
 <style>
@@ -118,9 +117,6 @@ button{font-family:inherit;cursor:pointer;border:0}
 #advVeh{position:fixed;right:18px;bottom:calc(30px + env(safe-area-inset-bottom));width:74px;height:74px;border-radius:22px;background:#fff;font-size:38px;box-shadow:var(--sh);z-index:8}
 #advZoom{position:fixed;right:10px;top:calc(var(--top) + 180px + env(safe-area-inset-top));width:124px;display:flex;gap:8px;z-index:8}
 #advZoom button{flex:1;height:44px;border-radius:14px;background:#fff;color:#17213a;font-size:26px;font-weight:700;box-shadow:var(--sh)}
-#advChat{position:fixed;right:18px;bottom:calc(116px + env(safe-area-inset-bottom));width:64px;height:64px;border-radius:20px;background:#fff;font-size:32px;box-shadow:var(--sh);z-index:8}
-#chatBox{position:fixed;right:10px;bottom:calc(190px + env(safe-area-inset-bottom));width:min(300px,calc(100% - 170px));min-width:180px;background:#fff;border-radius:18px;padding:8px;box-shadow:var(--sh);z-index:9;display:flex;flex-wrap:wrap;gap:5px}
-#chatBox button{flex:1 1 auto;padding:7px 9px;border-radius:12px;background:#eef2f8;color:#17213a;font-weight:700;font-size:14px}#chatBox button.em{font-size:24px;padding:3px 6px;flex:0 0 auto}
 @media (pointer:fine){#joy{opacity:.55}}
 .advcard{width:100%;margin-bottom:12px;border-radius:18px;padding:14px;color:#fff;font-weight:700;font-size:19px;text-align:left;background:linear-gradient(120deg,#16a34a,#0ea5e9);box-shadow:inset 0 -5px 0 rgba(0,0,0,.18);display:flex;align-items:center;gap:12px}
 .advcard .em{font-size:40px}.advcard small{display:block;font-size:12.5px;font-weight:600;opacity:.92}
@@ -154,13 +150,11 @@ button{font-family:inherit;cursor:pointer;border:0}
   <button id="go" class="hide">TERUSKAN ▶</button>
 </div>
 <div id="advUI" class="hide">
-  <div id="advTop"><button class="xb" id="advX">✕</button><span class="pill w" id="advZone">🗺️</span><span style="flex:1"></span><button class="pill" id="advMp" style="border:0">👥 …</button><span class="pill" id="advCoin">🪙 0</span></div>
+  <div id="advTop"><button class="xb" id="advX">✕</button><span class="pill w" id="advZone">🗺️</span><span style="flex:1"></span><span class="pill" id="advCoin">🪙 0</span></div>
   <canvas id="advMap" width="260" height="260"></canvas>
   <div id="advZoom"><button id="zIn" aria-label="Zoom masuk">＋</button><button id="zOut" aria-label="Zoom keluar">－</button></div>
   <div id="joy"><i id="joyK"></i></div>
   <button id="advVeh" class="hide">🚲</button>
-  <button id="advChat" class="hide">💬</button>
-  <div id="chatBox" class="hide"></div>
 </div>
 <div id="banner"></div>
 <div id="toast"></div>
@@ -192,7 +186,7 @@ const kidCount=()=>Object.keys(ST.kids).length;
 const keepLocal=()=>{try{localStorage.setItem(KEY2,JSON.stringify(ST))}catch(e){}};
 const save=()=>{if(ST.cur){SV.upd=Date.now();ST.kids[ST.cur]=SV;cloudPush(ST.cur)}keepLocal()};
 /* ---------- Firebase (akaun ibu bapa) ---------- */
-const FBCFG={apiKey:"AIzaSyAshtGsmVpGWbYb5LA5aCublkeaUS0up9Q",authDomain:"prokuiz-aplikasi-b518a.firebaseapp.com",projectId:"prokuiz-aplikasi-b518a",storageBucket:"prokuiz-aplikasi-b518a.firebasestorage.app",messagingSenderId:"93799126702",databaseURL:"https://prokuiz-aplikasi-b518a-default-rtdb.asia-southeast1.firebasedatabase.app"};
+const FBCFG={apiKey:"AIzaSyAshtGsmVpGWbYb5LA5aCublkeaUS0up9Q",authDomain:"prokuiz-aplikasi-b518a.firebaseapp.com",projectId:"prokuiz-aplikasi-b518a",storageBucket:"prokuiz-aplikasi-b518a.firebasestorage.app",messagingSenderId:"93799126702"};
 let UID='',DB=null;const pushT={};
 function cloudPush(id){if(!UID||!DB)return;clearTimeout(pushT[id]);pushT[id]=setTimeout(()=>{const k=ST.kids[id];if(!k)return;DB.doc('sekolah/'+UID+'/kids/'+id).set(JSON.parse(JSON.stringify(k))).catch(e=>console.warn('simpan awan',e&&e.code))},1200)}
 function cloudDel(id){if(UID&&DB)DB.doc('sekolah/'+UID+'/kids/'+id).delete().catch(()=>{})}
@@ -354,7 +348,6 @@ let downAt=null;
 cv.addEventListener('pointerdown',e=>{downAt=[e.clientX,e.clientY,performance.now()]});
 cv.addEventListener('pointerup',e=>{if(!downAt)return;const [x,y,t]=downAt;downAt=null;if(Math.hypot(e.clientX-x,e.clientY-y)>12||performance.now()-t>600)return;
   if(mode!=='lobby'&&mode!=='adv')return;if(mode==='adv'&&(!ADV||ADV.asking))return;ray.setFromCamera({x:e.clientX/innerWidth*2-1,y:-(e.clientY/innerHeight)*2+1},cam);
-  if(mode==='adv'){ray.camera=cam;const ks=Object.values(MP.others).filter(o=>o.k).map(o=>o.k);const hit=ks.length&&ray.intersectObjects(ks,true).find(h=>!h.object.isSprite||h.object.parent&&h.object.parent.userData.isMp);if(hit){let o=hit.object;while(o&&!o.userData.isMp)o=o.parent;if(o){sTap();return paneMpWho(o.userData.isMp)}}}
   const p=new THREE.Vector3();if(ray.ray.intersectPlane(pl,p)){if(mode==='lobby'){p.x=Math.max(-30,Math.min(30,p.x));p.z=Math.max(-8,Math.min(30,p.z))}target=p;sTap()}});
 /* zoom Adventure: butang ＋/－, cubit dua jari, roda tetikus (0.4x–2.4x, disimpan) */
 let ZOOM=1;try{ZOOM=+localStorage.getItem('pk_advzoom')||1}catch(e){}
@@ -696,7 +689,7 @@ function poiQuestion(P){for(let g=0;g<12;g++){const t=pick(P[8]);
 let ADV=null;
 function startAdv(){if(!ST.cur)return paneName(true);if(!canPlay())return lockPane();
   closePane();$('sheet').classList.add('hide');$('lobbyTop').classList.add('hide');$('advUI').classList.remove('hide');document.body.classList.add('play');tell({k:'play',on:1});
-  buildAdv();mode='adv';advHud();mpHud();toast('🗺️ '+b('Selamat datang ke Pekan ProKuiz!','Welcome to ProKuiz Town!'))}
+  buildAdv();mode='adv';advHud();toast('🗺️ '+b('Selamat datang ke Pekan ProKuiz!','Welcome to ProKuiz Town!'))}
 /* tekstur tanah sebenar (kanvas, berulang) */
 const gTexC={};
 function gTex(k){if(gTexC[k])return gTexC[k];const R=(s=>()=>(s=(s*16807)%2147483647)/2147483647)(k.length*977+7);
@@ -828,7 +821,6 @@ function updAdv(dt){
   if(zk!==ADV.zone){ADV.zone=zk;$('advZone').textContent=Z?Z.e+' '+Z.n[EN?1:0]:'🌳 '+b('Jalan-jalan','Exploring');if(Z)banner(Z.e+' '+Z.n[EN?1:0])}
   /* kamera tetap dari selatan */
   const port=innerHeight>innerWidth,zm=ZOOM,want=new THREE.Vector3(me.position.x,(port?21:16)/zm,me.position.z+(port?21:19)/zm);cam.position.lerp(want,Math.min(1,dt*6));cam.lookAt(me.position.x,1.4-1.4/zm,me.position.z-(port?7:5)/zm);
-  mpTick(dt);
   ADV.mmT-=dt;if(ADV.mmT<=0){ADV.mmT=.15;drawMap($('advMap'),false)}
 }
 /* peta kecil & peta penuh */
@@ -841,10 +833,9 @@ function drawMap(cv2,full){const W=cv2.width,x=cv2.getContext('2d'),s=W/(2*MAPH)
     if(full){x.font='600 11px Fredoka,system-ui';x.fillStyle='#17213a';x.textAlign='center';x.fillText(o.P[3],X(o.x),X(o.z)-9)}}
   if(full){x.font='700 14px Fredoka,system-ui';x.textAlign='center';for(const Z of ZONES){x.fillStyle='rgba(23,33,58,.85)';x.fillText(Z.e+' '+Z.n[EN?1:0],X(Z.x),X(Z.z)+Z.r*s-8)}}
   x.fillStyle='rgba(55,65,81,.55)';for(const o of ADV.bots){x.fillRect(X(o.k.position.x)-1.5,X(o.k.position.z)-1.5,3,3)}
-  x.fillStyle='#2563eb';x.strokeStyle='#fff';x.lineWidth=1.5;for(const p in MP.others){const o=MP.others[p];if(!o.k)continue;x.beginPath();x.arc(X(o.x),X(o.z),full?6:3.5,0,7);x.fill();x.stroke()}
   const mx=X(me.position.x),mz=X(me.position.z);x.save();x.translate(mx,mz);x.rotate(-me.rotation.y+Math.PI);x.fillStyle='#ef4444';x.strokeStyle='#fff';x.lineWidth=2;x.beginPath();x.moveTo(0,-8);x.lineTo(6,6);x.lineTo(-6,6);x.closePath();x.fill();x.stroke();x.restore()}
 function paneMap(){pane(`<h2>🗺️ ${b('Peta Pekan ProKuiz','ProKuiz Town Map')}<button class="x">✕</button></h2><canvas id="fullMap" width="680" height="680" style="width:100%;border-radius:16px"></canvas>
-  <p class="muted">❗ ${b('Kuning = ada soalan. Kelabu = tunggu sebentar.','Yellow = question ready. Grey = wait a bit.')} 🔒 ${b('Pintu ungu = adventure akan datang.','Purple gates = adventures coming soon.')} 🔵 ${b('Biru = pemain lain.','Blue = other players.')}</p>`);drawMap($('fullMap'),true)}
+  <p class="muted">❗ ${b('Kuning = ada soalan. Kelabu = tunggu sebentar.','Yellow = question ready. Grey = wait a bit.')} 🔒 ${b('Pintu ungu = adventure akan datang.','Purple gates = adventures coming soon.')}</p>`);drawMap($('fullMap'),true)}
 /* soalan di tempat */
 function askPoi(o){const q=poiQuestion(o.P);if(!q){ADV.cool[o.id]=Date.now()+60000;return}ADV.asking=true;target=null;sTap();
   const P=o.P,sh=q.show||{};
@@ -869,98 +860,7 @@ const JOY={x:0,y:0};
   j.addEventListener('pointerdown',e=>{id=e.pointerId;j.setPointerCapture(id);const r=j.getBoundingClientRect();cx=r.left+r.width/2;cy=r.top+r.height/2;mv(e)});
   const mv=e=>{if(e.pointerId!==id)return;let dx=e.clientX-cx,dy=e.clientY-cy;const d=Math.hypot(dx,dy),m=46;if(d>m){dx=dx/d*m;dy=dy/d*m}k.style.transform=`translate(${dx}px,${dy}px)`;JOY.x=dx/m;JOY.y=dy/m};
   j.addEventListener('pointermove',mv);const up=e=>{if(e.pointerId!==id)return;id=null;JOY.x=JOY.y=0;k.style.transform=''};j.addEventListener('pointerup',up);j.addEventListener('pointercancel',up)})();
-/* ---------- PEMAIN LAIN SECARA LANGSUNG (Realtime Database) ----------
-   pekan/{petak}/{uid_anak}: petak 110m x 110m; kita langgan petak sendiri + 8 jiran, lukis yang dalam 100m sahaja.
-   Hantar ~3x sesaat. Tiada chat bebas: hanya kod emoji/ayat tetap (MP_CHAT). Robot kekal tanpa nama. */
-const MP_CELL=110,MP_SEE=100,MP_MAX=24,MP_SEND=.33,MP_STALE=20000;
-const MP_CHAT=['👋','😀','😂','👍','❤️','🎉','⭐','😮',['Hai!','Hi!'],['Jom!',"Let's go!"],['Bagus!','Great!'],['Terima kasih!','Thank you!'],['Ikut saya!','Follow me!'],['Tunggu saya!','Wait for me!'],['Tahniah!','Well done!'],['Jumpa lagi!','See you!']];
-const chatTxt=c=>{const v=MP_CHAT[c];return v==null?'':typeof v==='string'?v:v[EN?1:0]};
-const MP_WHY=[['Nama tidak sopan','Rude name'],['Mengganggu','Annoying'],['Lain-lain','Other']];
-const MP={on:false,ref:null,pid:'',cell:'',subs:{},others:{},sendT:0,beat:0,last:'',chat:-1,cs:0,chatAt:0,off:0,err:0};
-let RDB=null;
-const cellOf=(x,z)=>Math.max(0,Math.min(4,Math.floor((x+MAPH)/MP_CELL)))+'_'+Math.max(0,Math.min(4,Math.floor((z+MAPH)/MP_CELL)));
-const HEX=/^#[0-9a-fA-F]{6}$/;
-const lookStr=L=>[L.g,L.tud?1:0,L.tudC,L.skin,L.shirt,L.pants,L.hair,L.hat||'',L.pet||''].join('|');
-function lookParse(s){const a=String(s||'').split('|'),c=(v,d)=>HEX.test(v)?v:d,D=DEF.look;
-  return {g:a[0]==='p'?'p':'l',tud:a[1]==='1'?1:0,tudC:c(a[2],D.tudC),skin:c(a[3],D.skin),shirt:c(a[4],D.shirt),pants:c(a[5],D.pants),hair:c(a[6],D.hair),hat:HATS.some(h=>h[0]===a[7])?a[7]:'',pet:PETS.some(p=>p[0]===a[8])?a[8]:''}}
-const mpWant=()=>!!(ADV&&UID&&ST.cur&&!SV.mpOff&&window.firebase&&firebase.database);
-const mpHidden=pid=>!!(SV.mpHide&&SV.mpHide[pid]);
-function mpStart(){if(MP.on||!mpWant())return;
-  try{RDB=RDB||firebase.database();MP.pid=UID+'_'+ST.cur;MP.on=true;MP.cell='';MP.sendT=0;MP.beat=0;MP.last='';
-    RDB.ref('.info/serverTimeOffset').once('value',s=>{MP.off=s.val()||0}).catch(()=>{})}catch(e){console.warn('pekan',e);MP.on=false;MP.err=1}}
-function mpStop(){if(!MP.on)return;MP.on=false;
-  try{if(MP.ref){MP.ref.onDisconnect().cancel();MP.ref.remove()}}catch(e){}MP.ref=null;MP.cell='';
-  for(const c in MP.subs){try{MP.subs[c].off()}catch(e){}}MP.subs={};
-  for(const p in MP.others)mpDrop(p);MP.others={};mpHud()}
-function mpCells(c){const [cx,cz]=c.split('_').map(Number),out=[];for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){const a=cx+i,bb=cz+j;if(a>=0&&a<=4&&bb>=0&&bb<=4)out.push(a+'_'+bb)}return out}
-function mpSub(cells){for(const c in MP.subs)if(!cells.includes(c)){try{MP.subs[c].off()}catch(e){}delete MP.subs[c];for(const p in MP.others)if(MP.others[p].cell===c)mpDrop(p)}
-  for(const c of cells)if(!MP.subs[c]){const r=RDB.ref('pekan/'+c);MP.subs[c]=r;const up=s=>mpUpsert(s.key,s.val(),c);
-    r.on('child_added',up,e=>{console.warn('pekan baca',e&&e.code);MP.err=1;mpHud()});r.on('child_changed',up);r.on('child_removed',s=>{const o=MP.others[s.key];if(o&&o.cell===c)mpDrop(s.key)})}}
-function mpUpsert(pid,d,cell){if(!d||pid===MP.pid||!MP.on)return;let o=MP.others[pid];
-  if(!o)o=MP.others[pid]={pid,k:null,x:+d.x||0,z:+d.z||0,r:+d.r||0,cs:d.cs||0,bub:null};
-  o.cell=cell;o.d=d;o.tx=+d.x||0;o.tz=+d.z||0;o.tr=+d.r||0;o.seen=Date.now();
-  if(o.k&&(o.d.l!==o.lk||o.d.n!==o.nm)){world.remove(o.k);o.k=null}
-  if(d.cs&&d.cs!==o.cs){o.cs=d.cs;if(typeof d.c==='number')o.say=d.c}}
-function mpDrop(pid){const o=MP.others[pid];if(!o)return;if(o.k&&world)world.remove(o.k);delete MP.others[pid]}
-function mpBubble(k,c){const u=k.userData;if(u.bub)k.remove(u.bub);const t=chatTxt(c);if(!t)return;const em=typeof MP_CHAT[c]==='string';
-  const s=label(t,{h:em?1.1:.6,bg:'#ffffff',fg:'#17213a'});s.position.y=em?5.2:4.8;k.add(s);u.bub=s;u.bubT=4}
-function mpTick(dt){
-  if(!MP.on){if(mpWant()&&!MP.err)mpStart();return}
-  if(!mpWant())return mpStop();
-  const x=me.position.x,z=me.position.z,c=cellOf(x,z),now=Date.now()+MP.off;
-  if(c!==MP.cell){if(MP.ref){try{MP.ref.onDisconnect().cancel();MP.ref.remove()}catch(e){}}
-    MP.cell=c;MP.ref=RDB.ref('pekan/'+c+'/'+MP.pid);MP.ref.onDisconnect().remove().catch(()=>{});MP.last='';mpSub(mpCells(c))}
-  MP.sendT-=dt;MP.beat-=dt;
-  if(MP.sendT<=0){MP.sendT=MP_SEND;
-    const st=[x.toFixed(1),z.toFixed(1),me.rotation.y.toFixed(2),ADV.ride?1:0,MP.cs].join();
-    if(st!==MP.last||MP.beat<=0){MP.last=st;MP.beat=5;
-      const d={n:String(SV.name||'').slice(0,14),l:lookStr(SV.look),x:Math.round(x*10)/10,z:Math.round(z*10)/10,r:Math.round(me.rotation.y*100)/100,v:ADV.ride?String(SV.look.veh||''):'',c:MP.chat,cs:MP.cs,t:firebase.database.ServerValue.TIMESTAMP};
-      MP.ref.set(d).catch(e=>{console.warn('pekan tulis',e&&e.code);MP.err=1;mpStop()})}}
-  /* lukis pemain lain yang berdekatan */
-  let shown=0;const list=Object.values(MP.others).map(o=>(o.dd=Math.hypot(o.tx-x,o.tz-z),o)).sort((a,c2)=>a.dd-c2.dd);
-  for(const o of list){const d=o.d,stale=d.t&&now-d.t>MP_STALE;
-    const vis=!stale&&!mpHidden(o.pid)&&o.dd<MP_SEE&&shown<MP_MAX;
-    if(!vis){if(o.k){world.remove(o.k);o.k=null}if(stale&&now-d.t>MP_STALE*3)mpDrop(o.pid);continue}
-    shown++;
-    if(!o.k){o.lk=d.l;o.nm=d.n;o.k=makeKid(lookParse(d.l),String(d.n||'').slice(0,14)||'…');o.x=o.tx;o.z=o.tz;o.k.userData.isMp=o.pid;
-      o.bike=new THREE.Group();box(.2,.9,1.6,'#111827',0,.45,0,o.bike);box(.35,.35,1.9,d.v==='skuter'?'#22c55e':'#ef4444',0,.9,0,o.bike);box(.9,.12,.12,'#9ca3af',0,1.45,.8,o.bike);o.k.add(o.bike);world.add(o.k)}
-    const k=o.k,dx=o.tx-o.x,dz=o.tz-o.z,dist=Math.hypot(dx,dz);
-    if(dist>20){o.x=o.tx;o.z=o.tz}else{const f=Math.min(1,dt*8);o.x+=dx*f;o.z+=dz*f}
-    let dr=o.tr-k.rotation.y;dr=Math.atan2(Math.sin(dr),Math.cos(dr));k.rotation.y+=dr*Math.min(1,dt*10);
-    k.position.set(o.x,0,o.z);const ride=!!d.v;o.bike.visible=ride;
-    animKid(k,dt,dist>.15&&!ride,1);if(ride){k.userData.legL.rotation.x=-1;k.userData.legR.rotation.x=-1;k.userData.hip.position.y=1.35}
-    if(o.say!=null){mpBubble(k,o.say);o.say=null}
-    const u=k.userData;if(u.bub){u.bubT-=dt;if(u.bubT<=0){k.remove(u.bub);u.bub=null}}}
-  const mu=me.userData;if(mu.bub){mu.bubT-=dt;if(mu.bubT<=0){me.remove(mu.bub);mu.bub=null}}
-  MP.shown=shown;MP.hudT=(MP.hudT||0)-dt;if(MP.hudT<=0){MP.hudT=.5;mpHud()}}
-function mpHud(){const e=$('advMp');if(!e)return;e.textContent=SV.mpOff?'👥 ✕':'👥 '+(MP.on?(MP.shown||0):'…');$('advChat').classList.toggle('hide',!!SV.mpOff||!MP.on)}
-function mpSay(c){if(!MP.on||Date.now()-MP.chatAt<1500)return toast('⏳');MP.chatAt=Date.now();MP.chat=c;MP.cs=(MP.cs%1e6)+1;MP.sendT=0;mpBubble(me,c);sTap();$('chatBox').classList.add('hide')}
-function paneMp(){const nh=Object.keys(SV.mpHide||{}).length;
-  pane(`<h2>👥 ${b('Pemain lain','Other players')}<button class="x">✕</button></h2>
-  <p class="muted">${b('Kanak-kanak lain yang sedang bermain di Pekan ProKuiz akan kelihatan dengan nama mereka. Tiada chat bebas — hanya emoji & ayat tetap.','Other kids exploring ProKuiz Town appear with their names. No free chat — only emoji & set phrases.')}</p>
-  <button class="big ${SV.mpOff?'':'g'}" id="mpTog">${SV.mpOff?'👥 '+b('Hidupkan pemain lain','Turn on other players'):'🙈 '+b('Main seorang (sembunyi semua)','Play alone (hide everyone)')}</button>
-  ${nh?`<button class="big g" id="mpUnhide">👀 ${b('Tunjuk semula','Show again')} (${nh})</button>`:''}
-  <p class="muted">${b('Ketik pemain lain untuk sembunyi atau lapor.','Tap another player to hide or report them.')}</p>`);
-  $('mpTog').onclick=()=>{SV.mpOff=SV.mpOff?0:1;save();if(SV.mpOff)mpStop();else MP.err=0;closePane();mpHud()};
-  if(nh)$('mpUnhide').onclick=()=>{SV.mpHide={};save();closePane();toast('👀')}}
-function paneMpWho(pid){const o=MP.others[pid];if(!o)return;const nm=String(o.d.n||'…').slice(0,14);ADV.asking=true;
-  const done=()=>{$('pane').onclick=null;closePane();if(ADV)ADV.asking=false};
-  pane(`<h2>👤 ${esc(nm)}<button class="x" id="mwX">✕</button></h2>
-  <div class="row" style="flex-wrap:wrap;gap:6px">${MP_CHAT.slice(0,8).map((e,i)=>`<button class="lv" style="font-size:26px;padding:6px 10px" data-say="${i}">${e}</button>`).join('')}</div>
-  <button class="big g" id="mwHide">🙈 ${b('Sembunyi pemain ini','Hide this player')}</button>
-  <button class="big y" id="mwRep">🚩 ${b('Lapor','Report')}</button><div id="mwWhy"></div>`);
-  $('mwX').onclick=e=>{e.stopPropagation();done()};$('pane').onclick=e=>{if(e.target.id==='pane')done()};
-  $('pbox').querySelectorAll('[data-say]').forEach(x=>x.onclick=()=>{done();mpSay(+x.dataset.say)});
-  const hide=()=>{SV.mpHide=SV.mpHide||{};const ks=Object.keys(SV.mpHide);if(ks.length>=50)delete SV.mpHide[ks[0]];SV.mpHide[pid]=1;save()};
-  $('mwHide').onclick=()=>{hide();done();toast('🙈 '+b('Disembunyikan','Hidden'))};
-  $('mwRep').onclick=()=>{$('mwWhy').innerHTML=`<p class="muted">${b('Kenapa?','Why?')}</p>${MP_WHY.map((w,i)=>`<button class="big b" data-why="${i}">${w[EN?1:0]}</button>`).join('')}`;
-    $('pbox').querySelectorAll('[data-why]').forEach(x=>x.onclick=()=>{
-      if(DB&&UID)DB.collection('sekolah_lapor').add({by:UID,kid:ST.cur,who:pid,name:nm,why:+x.dataset.why,at:firebase.firestore.FieldValue.serverTimestamp()}).catch(e=>console.warn('lapor',e&&e.code));
-      hide();done();toast('🚩 '+b('Terima kasih, laporan dihantar','Thanks, report sent'))})}}
-(function(){const box2=$('chatBox');box2.innerHTML=MP_CHAT.map((v,i)=>`<button data-c="${i}" class="${typeof v==='string'?'em':''}">${chatTxt(i)}</button>`).join('');
-  box2.onclick=e=>{const t=e.target.closest('[data-c]');if(t)mpSay(+t.dataset.c)};
-  $('advChat').onclick=()=>{sTap();box2.classList.toggle('hide')};$('advMp').onclick=()=>{sTap();box2.classList.add('hide');paneMp()}})();
-$('advX').onclick=()=>{sTap();mpStop();$('chatBox').classList.add('hide');$('pane').onclick=null;ADV=null;cam.far=400;cam.updateProjectionMatrix();$('advUI').classList.add('hide');toLobby()};
+$('advX').onclick=()=>{sTap();$('pane').onclick=null;ADV=null;cam.far=400;cam.updateProjectionMatrix();$('advUI').classList.add('hide');toLobby()};
 $('advMap').onclick=()=>{sTap();paneMap()};
 $('zIn').onclick=()=>{sTap();setZoom(ZOOM*1.25)};$('zOut').onclick=()=>{sTap();setZoom(ZOOM/1.25)};
 $('advVeh').onclick=()=>{sTap();ADV.ride=!ADV.ride;advHud();toast(ADV.ride?VEH.find(v=>v[0]===SV.look.veh)[1]+' '+b('Laju!','Fast!'):'🚶')};
@@ -978,7 +878,7 @@ buildLobby();cam.position.set(0,12,20);
 $('load').remove();$('lobbyTop').classList.remove('hide');openSheet({k:'home'});
 setTimeout(()=>profilesReady(false),300);fbStart();
 loop();tell({k:'ready'});
-window.__sk={get MP(){return MP},get cam(){return cam},get me(){return me},get ADV(){return ADV},startAdv,get SV(){return SV},get ST(){return ST},get RD(){return RD},startRound,toLobby,G};
+window.__sk={get cam(){return cam},get me(){return me},get ADV(){return ADV},startAdv,get SV(){return SV},get ST(){return ST},get RD(){return RD},startRound,toLobby,G};
 })();
 </script>
 </body>
