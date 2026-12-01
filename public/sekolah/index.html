@@ -1152,7 +1152,7 @@ function askLeaveZoo(){ADV.asking=true;target=null;pane(`<h2>🚪 ${b('Keluar da
   $('lzGo').onclick=()=>{done();leaveZoo()}}
 function leaveZoo(){const A=ADV;if(!A||!A.zoo)return;const S=A.saved;world.add(me);world.add(pet);scene.remove(A.ZW);A.ZW.traverse(x=>{if(x.geometry&&x.geometry!==BOX)x.geometry.dispose()});A.ZW=null;
   A.pois=S.pois;A.cols=S.cols;A.bots=S.bots;A.gates=S.gates;A.zoo=false;A.Z=null;A.lim=0;A.zone='';A.gateMsg='zoo';world.visible=true;
-  me.position.set(0,0,-238);me.rotation.y=0;pet.position.set(1.5,0,-236);$('advPass').classList.add('hide');advHud();toast('🏙️ '+b('Kembali ke pekan','Back in town'))}
+  me.position.set(0,0,-232);me.rotation.y=0;pet.position.set(1.5,0,-230);$('advPass').classList.add('hide');advHud();toast('🏙️ '+b('Kembali ke pekan','Back in town'))}
 function zooQuestion(i){const a=ZOO_A[i],ops=EN?a[9]:a[8],o=shufA(ops);return {kind:'pick',p:['📋 '+a[4]+'\n\n'+a[6],'📋 '+a[5]+'\n\n'+a[7]],show:{e:a[1]},opts:o.map(t=>({t})),a:o.indexOf(ops[0]),sk:'sn',exp:EN?a[5]:a[4]}}
 function zooAns(i,ok){const Z=zooSV(),a=ZOO_A[i];
   if(!ok){ADV.cool['zoo'+i]=Date.now()+15000;return}
