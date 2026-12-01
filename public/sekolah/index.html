@@ -847,7 +847,10 @@ function buildPoi(P,rr){const [id,nm,en,e,x,z,kind,col]=P,g=new THREE.Group();g.
   const sg=label(e+' '+(EN?en:nm),{h:1.3});sg.position.set(0,h+2.2,0);g.add(sg);
   const mk=INSIDE[id]?label('🚪',{h:2.4,bg:'#22c55e'}):label('❗',{h:2.4,bg:'#facc15',fg:'#17213a'});mk.position.set(0,h+5,0);g.add(mk);
   if(r)ADV.cols.push({x,z,r:r*1.6});
-  return {P,id,g,mk,x,z,h,r:r*1.6}}
+  /* titik pencetus di depan pintu (bangunan menghadap pusat kawasan) */
+  const rc=r*1.6,fa=g.rotation.y,tx=x+Math.sin(fa)*rc,tz=z+Math.cos(fa)*rc;
+  if(r){const dm=box(3.6,.1,2.6,INSIDE[id]?'#22c55e':'#facc15',tx-Math.sin(fa)*.6,.14,tz-Math.cos(fa)*.6,world);dm.rotation.y=fa;box(.5,.12,.9,'#ffffff',tx-Math.sin(fa)*.6,.16,tz-Math.cos(fa)*.6,world).rotation.y=fa}
+  return {P,id,g,mk,x,z,h,r:rc,tx,tz,rch:r?4.5:7}}
 const poiActive=o=>o.act?o.act():(ADV.cool[o.id]||0)<Date.now();
 function advHud(){$('advCoin').textContent='🪙 '+SV.coins;const own=VEH.filter(v=>SV.own[v[0]]);const vb=$('advVeh');vb.classList.toggle('hide',!own.length||!!(ADV&&ADV.zoo));if(own.length){const v=SV.look.veh&&SV.own[SV.look.veh]?SV.look.veh:own[0][0];SV.look.veh=v;vb.textContent=ADV&&ADV.ride?'🚶':VEH.find(x=>x[0]===v)[1]}}
 function updAdv(dt){
@@ -873,8 +876,8 @@ function updAdv(dt){
   /* penanda ❗ */
   let near=null,nd=1e9;
   for(const o of ADV.pois){const act=poiActive(o)||inPoi(o.id);o.mk.visible=act;if(act)o.mk.position.y=o.h+5+Math.sin(ADV.t*3)*.25;
-    const d=Math.hypot(o.x-me.position.x,o.z-me.position.z);if(d<nd){nd=d;near=o}}
-  const reach=near&&nd<(near.r?near.r+7:22);
+    const d=Math.hypot((o.tx!=null?o.tx:o.x)-me.position.x,(o.tz!=null?o.tz:o.z)-me.position.z)-(o.rch||8.5);if(d<nd){nd=d;near=o}}
+  const reach=near&&nd<0;
   if(reach&&!ADV.asking&&ADV.snooze!==near.id){if(near.fn)near.fn(near);else if(inPoi(near.id))askEnter(near);else if(poiActive(near))askPoi(near)}
   if(!reach||(near&&ADV.snooze&&near.id!==ADV.snooze))ADV.snooze=reach?ADV.snooze:null;
   for(const gt of ADV.gates){const gd=Math.hypot(gt.x-me.position.x,gt.z-me.position.z);if(gd<10&&ADV.gateMsg!==gt.g[0]&&!ADV.asking){ADV.gateMsg=gt.g[0];if(gt.g[0]==='zoo')askZoo();else toast(gt.g[1]+' '+(EN?gt.g[3]:gt.g[2])+': '+b('akan datang!','coming soon!'))}else if(gd>16&&ADV.gateMsg===gt.g[0])ADV.gateMsg=''}
