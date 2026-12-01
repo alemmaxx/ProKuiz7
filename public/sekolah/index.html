@@ -137,6 +137,9 @@ button{font-family:inherit;cursor:pointer;border:0}
 .qp{white-space:pre-line}
 .pass{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}.stamp{border:3px dashed #cbd5e1;border-radius:16px;padding:8px 4px;text-align:center;color:#94a3b8}.stamp .em{font-size:34px;display:block}.stamp b{display:block;font-size:13px}.stamp small{font-size:15px}.stamp.on{border:3px solid #16a34a;background:#f0fdf4;color:#166534;transform:rotate(-3deg)}
 #advPass{flex:none}
+#inBox .ab{font-size:15px;line-height:1.15;word-break:normal;overflow-wrap:normal;hyphens:manual;padding:8px 6px}
+.ordl{display:grid;gap:4px;margin:6px 0}.ordl div{background:#f1f5f9;border-radius:10px;padding:6px 10px;font-weight:700;font-size:14px;color:#94a3b8}.ordl div.on{background:#dcfce7;color:#166534}.ordl b{display:inline-block;width:22px}
+.ordb{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.ordb button{background:#fef3c7;color:#17213a;border-radius:12px;padding:9px 12px;font-weight:700;font-size:14px;box-shadow:0 3px 0 #e5c76b}.ordb button.used{opacity:.25;pointer-events:none}.ordb button.bad{background:#fecaca}
 .chip2{display:inline-block;background:#eef2f8;border-radius:99px;padding:4px 10px;margin:3px 4px 3px 0;font-size:13px;font-weight:600}
 .scale{background:#f1f5f9;border-radius:14px;padding:8px;text-align:center;font-size:26px;margin:6px 0}.scale b{font-size:28px}
 .slots{display:flex;justify-content:center;gap:5px;margin:8px 0}.slots span{width:38px;height:44px;border-bottom:4px solid #94a3b8;font-size:28px;font-weight:700;text-align:center;color:#16a34a}.slots span.on{border-color:#16a34a}
@@ -534,7 +537,8 @@ function paneReport(){const tot=SUBJ.map(s=>{const st=SV.stat[s.k]||{n:0,ok:0,t:
   <div class="rep"><b>${b('Keseluruhan','Overall')}: ${all.n?Math.round(all.ok/all.n*100):0}% ${b('betul','correct')}</b> <span class="muted">(${all.ok}/${all.n})</span><div class="bar"><i style="width:${all.n?all.ok/all.n*100:0}%"></i></div></div>
   ${tot.map(x=>`<div class="rep"><b>${x.s.e} ${x.s.n[EN?1:0]}</b> <span class="muted">· ${x.st.ok}/${x.st.n} ${b('betul','correct')} · ⭐ ${subjStars(x.s.k)}/18</span><div class="bar"><i style="width:${x.p}%;background:${x.s.c}"></i></div></div>`).join('')}
   <div class="lab">🏙️ ${b('Pekan ProKuiz','ProKuiz Town')}</div>
-  <div class="rep" style="padding:10px 12px">${['runcit','roti','pasar','kbuku','dataran','bank'].map(k=>{const P=POIS.find(x=>x[0]===k);return `<span class="chip2">${P[3]} ${EN?P[2]:P[1]}: <b>${(SV.act||{})[k]||0}</b></span>`}).join('')}
+  <div class="rep" style="padding:10px 12px">${['runcit','roti','pasar','kbuku','dataran','bank','kafa'].map(k=>{const P=POIS.find(x=>x[0]===k);return `<span class="chip2">${P[3]} ${EN?P[2]:P[1]}: <b>${(SV.act||{})[k]||0}</b></span>`}).join('')}<span class="chip2">🕌 ${b('Masjid','Mosque')}: <b>${(SV.act||{}).masjid||0}</b></span>
+   <div class="muted" style="margin-top:6px">🕌 ${b('Pendidikan Islam','Islamic Education')}: ${(SV.stat.ag||{}).ok||0}/${(SV.stat.ag||{}).n||0} ${b('betul','correct')}</div>
    <div class="muted" style="margin-top:6px">❗ ${b('Soalan di pekan','Town questions')}: ${Object.values(SV.adv||{}).reduce((a,c)=>a+c,0)} · 🏦 ${b('Simpanan','Savings')}: ${(SV.bank||{}).b||0} 🪙 · 📒 ${b('Pelekat','Stickers')}: ${Object.keys(SV.stk||{}).length} · 🎯 ${b('Hari misi lengkap','Full mission days')}: ${SV.misDays||0} · 🚦 ${b('Peraturan jalan','Road rules')}: 👍 ${(SV.rules||{}).ok||0} · 🚓 ${(SV.rules||{}).bad||0} (${b('soalan betul','questions right')} ${(SV.rules||{}).qok||0}/${(SV.rules||{}).qn||0}) · 🛂 ${b('Pasport Zoo','Zoo passport')}: ${Object.keys((SV.zoo||{}).st||{}).length}/6${(SV.zoo||{}).badge?' 🏅':''}</div></div>
   <div class="lab">${b('Perlu diulang kaji','Needs revision')}</div>
   ${SV.wrong.length?SV.wrong.slice(-8).reverse().map(w=>`<div class="rep" style="margin-top:6px;padding:9px 12px"><b>${(SUBJ.find(s=>s.k===w.sk)||{e:''}).e}</b> <span class="${/[؀-ۿ]/.test(w.x)?'jw':''}" style="font-size:15px">${esc(w.x)}</span></div>`).join(''):`<p class="muted">${b('Tiada lagi. Hebat! 🎉','Nothing yet. Great! 🎉')}</p>`}`)}
@@ -733,6 +737,7 @@ const POIS=[
   ['pustaka','Perpustakaan','Library','📚',-121,121,'bld','#7c3aed',['bm:5','bi:5']],
   ['sekolah','Sekolah','School','🏫',-179,121,'school','#ef4444',['bm:4','bi:3','mt:2']],
   ['jawi','Rumah Tok Guru Jawi','Jawi Teacher\'s House','✒️',-126,212,'house','#a16207',['jw:0','jw:1','jw:2','jw:3','jw:4','jw:5']],
+  ['kafa','Kelas Agama (KAFA)','Religious Class (KAFA)','🤲',-185,196,'house','#16a34a',['c:health']],
   ['makmal','Makmal Sains','Science Lab','🔬',-208,172,'bld','#0ea5e9',['sn:3','sn:5','sn:4']],
   ['bunga','Taman Bunga','Flower Garden','🌸',-100,179,'garden','#f9a8d4',['sn:2','bi:2']],
   ['stesen','Stesen Keretapi','Train Station','🚉',174,108,'station','#0f766e',['mt:5','bi:4']],
@@ -747,7 +752,7 @@ const CQ={fire:[['Nombor kecemasan di Malaysia ialah…','999','111','123','☎�
   health:[['Kita mencuci tangan sebelum…','makan','tidur siang','menonton TV','🧼'],['Doktor mengukur suhu badan dengan…','termometer','pembaris','gunting','🌡️'],['Makanan seimbang ada sayur dan…','buah-buahan','gula-gula sahaja','air bergas','🥗'],['Kita patut tidur awal supaya…','badan sihat','cepat lapar','mengantuk di sekolah','😴'],['Bila batuk, tutup mulut dengan…','siku atau tisu','tangan kawan','buku','🤧'],['Minum air kosong baik untuk…','kesihatan badan','merosakkan gigi','membuat gemuk','💧']]};
 const shufA=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 function poiQuestion(P){if(String(P[8][0]).startsWith('z:'))return zooQuestion(+P[8][0].slice(2));for(let g=0;g<12;g++){const t=pick(P[8]);
-    if(t.startsWith('c:')){const x=pick(CQ[t.slice(2)]),o=shufA([x[1],x[2],x[3]]);return {kind:'pick',p:[x[0],x[0]],show:{e:x[4]},opts:o.map(v=>({t:v})),a:o.indexOf(x[1]),sk:'sn',exp:x[0].replace(/\s*…\s*/,' '+x[1]+' ').trim()}}
+    if(t.startsWith('c:')){const x0=pick(CQ[t.slice(2)]),x=EN&&x0[5]?[x0[5][0],x0[5][1],x0[5][2],x0[5][3],x0[4]]:x0,o=shufA([x[1],x[2],x[3]]);return {kind:'pick',p:[x[0],x[0]],show:{e:x[4]},opts:o.map(v=>({t:v})),a:o.indexOf(x[1]),sk:'sn',exp:x[0].replace(/\s*…\s*/,' '+x[1]+' ').replace(/\?$/,': '+x[1]).trim()}}
     const [sk,w]=t.split(':'),q=G.make(sk,+w,SV.lvl,1,EN)[0];if(q&&q.kind==='pick')return q}return null}
 let ADV=null;
 function startAdv(){if(!ST.cur)return paneName(true);if(!canPlay())return lockPane();
@@ -905,7 +910,7 @@ function drawMap(cv2,full){if(ADV&&ADV.zoo)return drawZooMap(cv2,full);const W=c
   x.fillStyle='#475569';for(const c of TCL)for(const [dx,dz] of [[-8,-8],[8,-8],[-8,8],[8,8]])x.fillRect(X(c[0]+dx)-5*s*2,X(c[1]+dz)-5*s*2,10*s*2,10*s*2);
   for(const L of LANDS){x.fillStyle={stadium:'#22c55e',tasik:'#38bdf8',bukit:'#3f7f32',masjid:'#eab308'}[L.k];x.beginPath();x.arc(X(L.x),X(L.z),L.r*s,0,7);x.fill();if(full){x.font='15px system-ui';x.textAlign='center';x.fillText(L.e,X(L.x),X(L.z)+5)}}
   for(const g of GATES){x.fillStyle=g[0]==='zoo'?'#16a34a':'#7c3aed';x.fillRect(X(g[4])-4,X(g[5])-4,8,8);if(full){x.font='600 12px Fredoka,system-ui';x.fillStyle='#17213a';x.textAlign=g[4]<-200?'left':g[4]>200?'right':'center';x.fillText(g[1]+' '+(EN?g[3]:g[2])+(g[0]==='zoo'?' 🎟️':' 🔒'),X(g[4])+(g[4]<-200?4:g[4]>200?-4:0),X(g[5])+(g[5]>0?-10:g[5]<0?18:-10))}}
-  for(const o of ADV.pois){const a=poiActive(o);x.fillStyle=inPoi(o.id)?'#22c55e':a?'#facc15':'#94a3b8';x.strokeStyle='#17213a';x.lineWidth=1;x.beginPath();x.arc(X(o.x),X(o.z),full?6:3,0,7);x.fill();x.stroke();
+  for(const o of ADV.pois){if(o.coin)continue;const a=poiActive(o);x.fillStyle=inPoi(o.id)?'#22c55e':a?'#facc15':'#94a3b8';x.strokeStyle='#17213a';x.lineWidth=1;x.beginPath();x.arc(X(o.x),X(o.z),full?6:3,0,7);x.fill();x.stroke();
     if(full){x.font='600 11px Fredoka,system-ui';x.fillStyle='#17213a';x.textAlign='center';x.fillText(o.P[3],X(o.x),X(o.z)-9)}}
   if(full){x.font='700 14px Fredoka,system-ui';x.textAlign='center';for(const Z of ZONES){x.fillStyle='rgba(23,33,58,.85)';x.fillText(Z.e+' '+Z.n[EN?1:0],X(Z.x),X(Z.z)+Z.r*s-8)}}
   x.fillStyle='rgba(55,65,81,.55)';for(const o of ADV.bots){x.fillRect(X(o.k.position.x)-1.5,X(o.k.position.z)-1.5,3,3)}
@@ -938,6 +943,8 @@ const INSIDE={runcit:{wall:'#fde68a',floor:'#d6a35c',desc:['Beli barang dalam se
   bank:{wall:'#dbeafe',floor:'#94a3b8',desc:['Simpan syiling & dapat faedah setiap hari','Save your coins & earn interest every day']},
   pasar:{wall:'#dcfce7',floor:'#a8a29e',desc:['Timbang buah dengan dacing & teka namanya','Weigh fruit on the scale & name it']},
   kbuku:{wall:'#ede9fe',floor:'#b45309',desc:['Eja perkataan dari gambar & kumpul pelekat','Spell words from pictures & collect stickers']},
+  masjid:{wall:'#ecfdf5',floor:'#d6d3d1',desc:['Belajar Pendidikan Islam bersama ustaz','Learn Islamic Education with the ustaz']},
+  kafa:{wall:'#f0fdf4',floor:'#b45309',desc:['Kelas Agama: susun Rukun Islam, Rukun Iman & waktu solat','Religious class: order the Pillars of Islam, Faith & prayer times']},
   dataran:{wall:'#bae6fd',floor:'#cbd5e1',desc:['Pentas Teka-Teki: teka bayang-bayang!','Puzzle Stage: guess the shadow!']}};
 const FRUIT=[['🍎','Epal','Apple',200],['🍌','Pisang','Banana',100],['🍐','Pir','Pear',250],['🥭','Mangga','Mango',500],['🍊','Oren','Orange',150],['🍇','Anggur','Grapes',300]];
 const GW=g=>g>=1000&&g%100===0?(g/1000)+' kg':g+' g';
@@ -966,11 +973,15 @@ function enterIn(o){const I=INSIDE[o.id],R=new THREE.Group();scene.add(R);world.
   else if(o.id==='pasar'){for(let i=0;i<3;i++){box(3.6,1.2,2.2,'#a16207',-5+i*3.9,.6,-4.6,R);const s=label(FRUIT[i*2][0]+FRUIT[i*2+1][0],{h:.9,bg:'rgba(0,0,0,0)'});s.position.set(-5+i*3.9,1.7,-4.6);R.add(s)}box(5,1.4,1.6,'#16a34a',0,.7,-1.5,R);box(5.2,.15,1.8,'#fef3c7',0,1.45,-1.5,R);box(1.4,.5,1.1,'#e5e7eb',1.5,1.75,-1.5,R);box(1.8,.08,1.4,'#94a3b8',1.5,2.05,-1.5,R)}
   else if(o.id==='kbuku'){const BC=['#ef4444','#3b82f6','#22c55e','#f59e0b','#a855f7','#ec4899'];for(const x of [-5,5])for(let r=0;r<3;r++){box(4.4,.18,1.1,'#78350f',x,1+r*1.5,-5.2,R);for(let i=0;i<9;i++)box(.36,1,.8,BC[(i+r+(x>0?3:0))%6],x-1.9+i*.47,1.6+r*1.5,-5.1,R)}box(5,1.4,1.6,'#7c3aed',0,.7,-1.5,R);box(5.2,.15,1.8,'#f5f3ff',0,1.45,-1.5,R);const s=label('📚',{h:.9,bg:'rgba(0,0,0,0)'});s.position.set(-1.5,2,-1.5);R.add(s)}
   else if(o.id==='dataran'){box(12,1,4,'#7c3aed',0,.5,-4,R);for(const x of [-6.2,6.2])box(1.2,7,.6,'#dc2626',x,3.5,-5.5,R);box(13.6,1,.6,'#dc2626',0,7,-5.5,R);for(let i=0;i<5;i++){const s=label('⭐',{h:.7,bg:'rgba(0,0,0,0)'});s.position.set(-4+i*2,6,-5.3);R.add(s)}const q=label('❓',{h:2,bg:'rgba(0,0,0,0)'});q.position.set(0,2.6,-4.4);R.add(q)}
+  else if(o.id==='masjid'){for(let i=-3;i<=3;i++)box(15.6,.06,1.6,i%2?'#166534':'#15803d',0,.05,i*1.7-1,R);box(4,6,.5,'#065f46',0,3,-5.7,R);box(3,4.6,.55,'#fef3c7',0,2.3,-5.6,R);const dm=new THREE.Mesh(new THREE.SphereGeometry(1.5,12,6,0,Math.PI*2,0,Math.PI/2),mat('#eab308'));dm.position.set(0,6,-5.6);R.add(dm);
+    box(1.2,.8,.8,'#92400e',-3.2,.4,-3,R);const qb=label('📖',{h:.8,bg:'rgba(0,0,0,0)'});qb.position.set(-3.2,1.2,-3);R.add(qb);for(const x of [-6,6]){const lm=label('🪔',{h:.8,bg:'rgba(0,0,0,0)'});lm.position.set(x,5,-5.5);R.add(lm)}}
+  else if(o.id==='kafa'){box(7,3,.2,'#f8fafc',0,3.4,-5.8,R);box(7.4,.2,.3,'#a16207',0,1.85,-5.7,R);const t=label('بسم الله',{h:1,bg:'rgba(0,0,0,0)',fg:'#065f46'});t.position.set(0,3.6,-5.6);R.add(t);
+    for(const x of [-4.5,-1.5,1.5,4.5])for(const z of [-.6,2.2]){box(2.2,.15,1.2,'#a16207',x,1.1,z,R);box(.15,1.1,.15,'#78350f',x-.9,.55,z,R);box(.15,1.1,.15,'#78350f',x+.9,.55,z,R)}}
   else{box(14,1.6,1.4,'#1e3a8a',0,.8,-2.5,R);box(14.2,.15,1.6,'#e2e8f0',0,1.65,-2.5,R);for(const x of [-4,0,4]){box(.1,1.6,1.6,'#93c5fd',x,2.5,-2.5,R)}box(2.4,3.4,1.6,'#64748b',5.8,1.7,-5,R);const s=label('🏦',{h:1.2,bg:'rgba(0,0,0,0)'});s.position.set(5.8,4,-5);R.add(s)}
-  const keeper=makeKid({g:Math.random()<.5?'p':'l',tud:1,tudC:'#0ea5e9',skin:pick(['#f2c79b','#e0ac69','#c68642']),shirt:o.id==='bank'?'#1e3a8a':'#f8fafc',pants:'#334155',hair:'#111827',hat:o.id==='roti'?'cef':o.id==='dataran'?'koboi':''},'');keeper.position.set(o.id==='dataran'?-3:0,o.id==='dataran'?1:0,-3.6);R.add(keeper);
+  const keeper=makeKid({g:o.id==='masjid'?'l':o.id==='kafa'?'p':Math.random()<.5?'p':'l',tud:1,tudC:o.id==='kafa'?'#f8fafc':'#0ea5e9',skin:pick(['#f2c79b','#e0ac69','#c68642']),shirt:o.id==='bank'?'#1e3a8a':'#f8fafc',pants:'#334155',hair:'#111827',hat:o.id==='roti'?'cef':o.id==='dataran'?'koboi':''},'');keeper.position.set(o.id==='dataran'?-3:0,o.id==='dataran'?1:0,-3.6);if(o.id==='masjid')box(.86,.26,.86,'#f8fafc',0,.92,0,keeper.userData.head);R.add(keeper);
   const kid=makeKid(SV.look,SV.name||b('Saya','Me'));kid.position.set(2.8,0,.9);kid.rotation.y=Math.atan2(-2.8,-4.5);R.add(kid);IN.keeper=keeper;IN.kid=kid;
   $('advUI').classList.add('hide');$('inUI').classList.remove('hide');$('inName').textContent=o.P[3]+' '+(EN?o.P[2]:o.P[1]);inHud();
-  ({runcit:actShop,roti:actBake,bank:actBank,pasar:actMarket,kbuku:actBook,dataran:actShadow})[o.id]()}
+  ({runcit:actShop,roti:actBake,bank:actBank,pasar:actMarket,kbuku:actBook,dataran:actShadow,masjid:actMosque,kafa:actKafa})[o.id]()}
 function exitIn(){if(!IN)return;scene.remove(IN.R);IN.R.traverse(x=>{if(x.geometry&&x.geometry!==BOX)x.geometry.dispose()});scene.background=IN.bg;scene.fog=IN.fog;cam.far=IN.far;cam.updateProjectionMatrix();world.visible=true;IN=null;
   $('inUI').classList.add('hide');$('advUI').classList.remove('hide');if(ADV){ADV.asking=false;advHud()}}
 function inHud(){$('inCoin').textContent='🪙 '+SV.coins}
@@ -1231,6 +1242,17 @@ function buildTown(rr){const A=ADV,st=m=>{m.matrixAutoUpdate=false;m.updateMatri
     else if(L.k==='masjid'){box(14,6,14,'#f8fafc',0,3,0,G);box(15,.6,15,'#e2e8f0',0,6.3,0,G);box(7,2,7,'#f8fafc',0,7.6,0,G);const d=new THREE.Mesh(new THREE.SphereGeometry(4,16,8,0,Math.PI*2,0,Math.PI/2),mat('#eab308'));d.position.y=8.6;G.add(d);
       box(2,17,2,'#f8fafc',8.5,8.5,8.5,G);const d2=new THREE.Mesh(new THREE.SphereGeometry(1.3,10,6,0,Math.PI*2,0,Math.PI/2),mat('#eab308'));d2.position.set(8.5,17,8.5);G.add(d2);for(const x of [-4,0,4])box(2.2,3.4,.2,'#0f766e',x,1.7,7.05,G);lh=14}
     const lb=label(L.e+' '+L.n[EN?1:0],{h:1.4});lb.position.set(0,lh+3,0);G.add(lb);A.cols.push({x:L.x,z:L.z,r:L.k==='masjid'?11:L.r})}
+  /* mercu tanda: soalan ❗ (Stadium, Tasik, Bukit) & Masjid boleh dimasuki */
+  for(const L of LANDS){const ty={stadium:'c:sport',tasik:'c:water',bukit:'c:geo'}[L.k],ins=L.k==='masjid',h={stadium:8,tasik:5,bukit:17,masjid:14}[L.k],tx=L.x,tz=L.z+(ins?12:L.r+1.5);
+    const mk=ins?label('🚪',{h:2.4,bg:'#22c55e'}):label('❗',{h:2.4,bg:'#facc15',fg:'#17213a'});mk.position.set(L.x,h+5,L.z);world.add(mk);
+    box(3.6,.1,2.6,ins?'#22c55e':'#facc15',tx,.14,tz-.6,world);
+    A.pois.push({P:[L.k,L.n[0],L.n[1],L.e,L.x,L.z,'land','#fff',ty?[ty]:[]],id:L.k,g:null,mk,x:L.x,z:L.z,h,r:L.r,tx,tz,rch:4.5})}
+  /* syiling soalan di kaki lima */
+  {const doors=A.pois.map(o=>[o.tx!=null?o.tx:o.x,o.tz!=null?o.tz:o.z]);let ci=0;const SKS=['bm','bi','mt','sn'];
+   for(const v of ROADS)for(let t=-240;t<=240;t+=40)for(const ax of ['x','z']){if(ROADS.some(u=>Math.abs(t-u)<16)||ZEB.some(q=>q.v===v&&Math.abs(q.t-t)<6))continue;const sd=(Math.abs(t/40)+(ax==='x'?0:1))%2===0?1:-1;
+     const x=ax==='x'?t:v+sd*6.2,z=ax==='x'?v+sd*6.2:t;if(GATES.some(g=>Math.hypot(x-g[4],z-g[5])<28)||doors.some(d=>Math.hypot(x-d[0],z-d[1])<10))continue;
+     const mk=label('🪙',{h:1.4,bg:'rgba(0,0,0,0)'});mk.position.set(x,1.4,z);world.add(mk);
+     const P=['coin'+ci,'Syiling Soalan','Coin Question','🪙',x,z,'coin','#facc15',SKS.map(s2=>s2+':'+Math.floor(rr()*6))];A.pois.push({P,id:P[0],g:null,mk,x,z,h:-3.6,r:0,tx:x,tz:z,rch:1.8,coin:1});ci++}}
   /* lampu jalan (InstancedMesh) */
   const LP=[];for(const v of ROADS)for(let t=-250;t<=250;t+=22){if(ROADS.some(u=>Math.abs(t-u)<14))continue;for(const sd of [-1,1]){LP.push([t,v+sd*7,sd,'x']);LP.push([v+sd*7,t,sd,'z'])}}
   const pole=new THREE.InstancedMesh(BOX,mat('#475569'),LP.length),head=new THREE.InstancedMesh(BOX,new THREE.MeshBasicMaterial({color:'#fef9c3'}),LP.length),M4=new THREE.Matrix4(),Q=new THREE.Quaternion(),S=new THREE.Vector3(),V=new THREE.Vector3();
@@ -1316,6 +1338,62 @@ function ruleBroken(kind){const A=ADV,R=rulesSV();R.bad++;A.asking=true;target=n
     if(ok){sOk();SV.coins+=1;sCoin()}else sNo();
     $('ruFb').innerHTML=`<div class="fb ${ok?'ok':'no'}">${ok?b('Betul! Ingat peraturan ini ya.','Correct! Remember this rule.')+' +1 🪙':b('Jawapan','Answer')+': '+esc(ops[0])}</div>`;save();advHud();$('ruGo').classList.remove('hide')});
   const fin=()=>{$('pane').onclick=null;closePane();toSidewalk();A.ruleCd=3;A.asking=false};$('ruGo').onclick=fin;$('pane').onclick=e=>{if(e.target.id==='pane')fin()}}
+/* ---------- AGAMA: Masjid (Pendidikan Islam) & Kelas Agama KAFA; soalan mercu tanda; syiling soalan tepi jalan ---------- */
+/* [soalan BM, soalan EN, [betul,salah,salah] BM, EN, fakta BM, fakta EN, tahap minimum] */
+const ISQ=[
+  ['Berapakah bilangan Rukun Islam?','How many Pillars of Islam are there?',['5','6','4'],['5','6','4'],'Rukun Islam ada 5 perkara.','There are 5 Pillars of Islam.',0],
+  ['Berapakah bilangan Rukun Iman?','How many Pillars of Faith (Rukun Iman) are there?',['6','5','7'],['6','5','7'],'Rukun Iman ada 6 perkara.','There are 6 Pillars of Faith.',0],
+  ['Rukun Islam yang pertama ialah…','The first Pillar of Islam is…',['mengucap dua kalimah syahadah','berpuasa','menunaikan haji'],['declaring the shahadah','fasting','performing the hajj'],'Rukun Islam pertama ialah mengucap dua kalimah syahadah.','The first pillar is declaring the shahadah.',0],
+  ['Berapa kali kita wajib solat dalam sehari?','How many times must we pray each day?',['5 kali','3 kali','7 kali'],['5 times','3 times','7 times'],'Solat fardu ada 5 waktu: Subuh, Zohor, Asar, Maghrib dan Isyak.','There are 5 daily prayers: Subuh, Zohor, Asar, Maghrib and Isyak.',0],
+  ['Sebelum solat, kita perlu mengambil…','Before praying, we must perform…',['wuduk','sarapan','gambar'],['wudhu (ablution)','breakfast','a photo'],'Kita berwuduk sebelum solat.','We perform wudhu before praying.',0],
+  ['Kita berpuasa pada bulan…','We fast in the month of…',['Ramadan','Syawal','Muharam'],['Ramadan','Syawal','Muharram'],'Umat Islam berpuasa pada bulan Ramadan.','Muslims fast in the month of Ramadan.',0],
+  ['Hari raya selepas bulan Ramadan ialah…','The festival after Ramadan is…',['Hari Raya Aidilfitri','Hari Raya Aidiladha','Maulidur Rasul'],['Eid al-Fitr','Eid al-Adha','the Prophet\'s Birthday'],'Hari Raya Aidilfitri disambut pada 1 Syawal.','Eid al-Fitr is celebrated on 1 Syawal.',0],
+  ['Apabila bertemu kawan, kita memberi salam…','When we meet a friend, we greet with…',['Assalamualaikum','Selamat tinggal','Terima kasih'],['Assalamualaikum','Goodbye','Thank you'],'Kita memberi salam "Assalamualaikum" dan menjawab "Waalaikumussalam".','We say "Assalamualaikum" and reply "Waalaikumussalam".',0],
+  ['Sebelum makan, kita membaca…','Before eating, we say…',['Bismillah','Alhamdulillah','Subhanallah'],['Bismillah','Alhamdulillah','Subhanallah'],'Kita mula makan dengan "Bismillah" dan selepas makan kita ucap "Alhamdulillah".','We start eating with "Bismillah" and say "Alhamdulillah" after.',0],
+  ['Kita masuk ke masjid dengan kaki…','We enter the mosque with our…',['kanan dahulu','kiri dahulu','melompat'],['right foot first','left foot first','a jump'],'Masuk masjid dengan kaki kanan, keluar dengan kaki kiri.','Enter the mosque with the right foot and leave with the left.',1],
+  ['Kitab suci al-Quran diturunkan kepada…','The Quran was revealed to…',['Nabi Muhammad SAW','Nabi Musa AS','Nabi Isa AS'],['Prophet Muhammad (pbuh)','Prophet Musa','Prophet Isa'],'Al-Quran diturunkan kepada Nabi Muhammad SAW.','The Quran was revealed to Prophet Muhammad (pbuh).',1],
+  ['Surah pertama dalam al-Quran ialah…','The first surah in the Quran is…',['Al-Fatihah','An-Nas','Al-Ikhlas'],['Al-Fatihah','An-Nas','Al-Ikhlas'],'Surah Al-Fatihah ialah surah pertama dalam al-Quran.','Al-Fatihah is the first surah of the Quran.',1],
+  ['Berapakah bilangan surah dalam al-Quran?','How many surahs are in the Quran?',['114','30','100'],['114','30','100'],'Al-Quran mempunyai 114 surah dan 30 juzuk.','The Quran has 114 surahs and 30 juz.',2],
+  ['Malaikat yang menyampaikan wahyu kepada para nabi ialah…','The angel who brought revelation to the prophets is…',['Jibril','Mikail','Israfil'],['Jibril (Gabriel)','Mikail','Israfil'],'Malaikat Jibril menyampaikan wahyu.','Angel Jibril brought the revelation.',2],
+  ['Nabi Muhammad SAW dilahirkan di…','Prophet Muhammad (pbuh) was born in…',['Makkah','Madinah','Mesir'],['Makkah','Madinah','Egypt'],'Nabi Muhammad SAW dilahirkan di Makkah.','Prophet Muhammad (pbuh) was born in Makkah.',1],
+  ['Solat Subuh mempunyai berapa rakaat?','How many rakaat does the Subuh prayer have?',['2','4','3'],['2','4','3'],'Subuh 2 rakaat, Maghrib 3 rakaat, Zohor, Asar dan Isyak 4 rakaat.','Subuh has 2 rakaat, Maghrib 3, and Zohor, Asar and Isyak 4.',2],
+  ['Ketika solat, kita menghadap ke arah…','When praying, we face towards the…',['kiblat (Kaabah di Makkah)','matahari','pintu rumah'],['qibla (the Kaabah in Makkah)','sun','front door'],'Kiblat ialah arah Kaabah di Makkah.','The qibla is the direction of the Kaabah in Makkah.',1],
+  ['Kitab Taurat diturunkan kepada…','The Taurat was revealed to…',['Nabi Musa AS','Nabi Daud AS','Nabi Isa AS'],['Prophet Musa','Prophet Daud','Prophet Isa'],'Taurat kepada Nabi Musa, Zabur kepada Nabi Daud, Injil kepada Nabi Isa, al-Quran kepada Nabi Muhammad.','Taurat to Musa, Zabur to Daud, Injil to Isa, the Quran to Muhammad.',3],
+  ['Zakat diberikan kepada…','Zakat is given to…',['orang yang memerlukan','kedai','kawan yang kaya'],['people in need','shops','rich friends'],'Zakat membantu orang yang memerlukan.','Zakat helps people in need.',2],
+  ['Ibadah haji ditunaikan di…','The hajj is performed in…',['Makkah','Kuala Lumpur','Melaka'],['Makkah','Kuala Lumpur','Melaka'],'Haji ditunaikan di Makkah pada bulan Zulhijjah.','The hajj is performed in Makkah in the month of Zulhijjah.',1]];
+/* susun mengikut urutan (Kelas Agama) */
+const ORDS=[
+  {t:['Susun Rukun Islam ikut urutan','Put the Pillars of Islam in order'],min:0,i:[['Mengucap dua kalimah syahadah','Declaring the shahadah'],['Solat fardu lima waktu','Praying five times a day'],['Berpuasa di bulan Ramadan','Fasting in Ramadan'],['Membayar zakat','Paying zakat'],['Menunaikan haji','Performing the hajj']]},
+  {t:['Susun waktu solat dari pagi hingga malam','Order the prayer times from morning to night'],min:0,i:[['Subuh','Subuh'],['Zohor','Zohor'],['Asar','Asar'],['Maghrib','Maghrib'],['Isyak','Isyak']]},
+  {t:['Susun Rukun Iman ikut urutan','Put the Pillars of Faith in order'],min:1,i:[['Beriman kepada Allah','Belief in Allah'],['Beriman kepada malaikat','Belief in the angels'],['Beriman kepada kitab-kitab','Belief in the holy books'],['Beriman kepada rasul-rasul','Belief in the messengers'],['Beriman kepada hari akhirat','Belief in the Last Day'],['Beriman kepada qada\' dan qadar','Belief in divine decree']]}];
+/* soalan mercu tanda (BM & BI) */
+Object.assign(CQ,{
+  sport:[['Berapakah pemain bola sepak bagi satu pasukan di padang?','11','5','20','⚽',['How many players does a football team have on the pitch?','11','5','20']],['Sebelum bersukan, kita perlu…','memanaskan badan','tidur','makan banyak','🤸',['Before playing sport, we should…','warm up','sleep','eat a lot']],['Selepas bersukan, minuman terbaik ialah…','air kosong','air bergas','kopi pekat','💧',['After sport, the best drink is…','plain water','fizzy drink','strong coffee']],['Badminton dimainkan dengan…','raket dan bulu tangkis','kayu hoki','bola keranjang','🏸',['Badminton is played with…','a racket and shuttlecock','a hockey stick','a basketball']],['Bersenam membuatkan badan kita…','sihat dan kuat','lemah','mengantuk','💪',['Exercise makes our body…','healthy and strong','weak','sleepy']]],
+  water:[['Ikan bernafas di dalam air menggunakan…','insang','paru-paru','hidung','🐟',['Fish breathe in water using…','gills','lungs','a nose']],['Air menjadi ais apabila…','disejukkan','dipanaskan','dikacau','🧊',['Water turns into ice when it is…','cooled','heated','stirred']],['Air yang dididihkan akan menjadi…','wap','batu','pasir','♨️',['Boiling water turns into…','steam','stone','sand']],['Itik pandai berenang kerana kakinya…','berselaput','berbulu','berkuku panjang','🦆',['Ducks swim well because their feet are…','webbed','furry','long-clawed']],['Kita tidak boleh membuang sampah ke dalam…','tasik','tong sampah','tong kitar semula','🚯',['We must not throw rubbish into the…','lake','rubbish bin','recycling bin']]],
+  geo:[['Gunung tertinggi di Malaysia ialah…','Gunung Kinabalu','Bukit Bendera','Gunung Ledang','⛰️',['The highest mountain in Malaysia is…','Mount Kinabalu','Penang Hill','Mount Ledang']],['Ibu negara Malaysia ialah…','Kuala Lumpur','Ipoh','Johor Bahru','🏙️',['The capital city of Malaysia is…','Kuala Lumpur','Ipoh','Johor Bahru']],['Bendera Malaysia dipanggil…','Jalur Gemilang','Sang Saka','Union Jack','🇲🇾',['The Malaysian flag is called…','Jalur Gemilang','Sang Saka','Union Jack']],['Bunga kebangsaan Malaysia ialah…','bunga raya','bunga mawar','bunga tulip','🌺',['Malaysia\'s national flower is the…','hibiscus','rose','tulip']],['Berapakah bilangan negeri di Malaysia?','13','10','16','🗺️',['How many states does Malaysia have?','13','10','16']],['Sungai terpanjang di Malaysia ialah…','Sungai Rajang','Sungai Klang','Sungai Pahang','🏞️',['The longest river in Malaysia is the…','Rajang River','Klang River','Pahang River']],['Lagu kebangsaan Malaysia ialah…','Negaraku','Rasa Sayang','Jalur Gemilang','🎵',['Malaysia\'s national anthem is…','Negaraku','Rasa Sayang','Jalur Gemilang']]]});
+/* Masjid: 5 soalan Pendidikan Islam ikut tahap */
+function actMosque(){const l=SV.lvl,qs=shufA(ISQ.filter(q=>q[6]<=l+1)).slice(0,5);let qi=0,sc=0;
+  const one=()=>{const Q=qs[qi],ops=EN?Q[3]:Q[2],o=shufA(ops);
+    choose(`🕌 (${qi+1}/5) · ⭐ ${sc}<br>${esc(Q[EN?1:0])}`,ops[0],o,v=>esc(v),()=>{},'','ag');
+    /* choose() hanya teruskan bila betul; kita mahu tunjuk fakta & teruskan walaupun salah */
+    const btns=$('inBox').querySelectorAll('[data-o]');let done=false;
+    btns.forEach(x=>x.onclick=()=>{if(done)return;done=true;const v=o[+x.dataset.o],ok=v===ops[0];inStat(ok,'ag');if(ok){sc++;sOk();IN.kid.userData.cheer=.8}else{sNo();IN.kid.userData.sad=.6}
+      btns.forEach(y=>{y.disabled=true;y.classList.toggle('ok',o[+y.dataset.o]===ops[0]);y.classList.toggle('dim',o[+y.dataset.o]!==ops[0]&&y!==x)});
+      $('chFb').innerHTML=`<div class="fb ${ok?'ok':'no'}">${ok?b('Betul!','Correct!'):b('Jawapan','Answer')+': '+esc(ops[0])}<small>💡 ${esc(Q[EN?5:4])}</small></div><button class="big" id="nxQ">${qi<4?b('Seterusnya','Next')+' ▶':b('Lihat markah','See score')}</button>`;
+      $('nxQ').onclick=()=>{qi++;qi<5?one():fin()}})};
+  const fin=()=>{const r=sc>=3?inReward(5):'';box3(`<div class="fb ${sc>=3?'ok':'no'}">🕌 ${b('Markah','Score')}: ${sc}/5 ${'⭐'.repeat(sc)}${sc>=3?r:' — '+b('dapat 3 untuk ganjaran!','get 3 for a reward!')}</div><button class="big" id="agn">🔁 ${b('Belajar lagi','Learn again')}</button><button class="big g" id="out">🚪 ${b('Keluar','Leave')}</button>`);$('agn').onclick=actMosque;$('out').onclick=exitIn};
+  one()}
+/* Kelas Agama: susun ikut urutan + 1 soalan */
+function actKafa(){const l=SV.lvl,set=pick(ORDS.filter(o=>o.min<=l)),items=set.i.map((x,i)=>({t:x[EN?1:0],i})),sh=shufA(items);let pos=0,miss=0;
+  const draw=()=>{box3(`<div class="qp">🤲 ${set.t[EN?1:0]}</div>
+    <div class="ordl">${items.map((x,i)=>`<div class="${i<pos?'on':''}"><b>${i+1}</b> ${i<pos?esc(x.t):'…'}</div>`).join('')}</div>
+    <div class="ordb">${sh.map((x,k)=>`<button data-k="${k}" class="${x.i<pos?'used':''}">${esc(x.t)}</button>`).join('')}</div><div id="kfFb"></div>`);
+    $('inBox').querySelectorAll('[data-k]').forEach(x=>x.onclick=()=>{const it=sh[+x.dataset.k];if(it.i<pos)return;
+      if(it.i===pos){pos++;sTap();if(pos>=items.length){inStat(!miss,'ag');sOk();IN.kid.userData.cheer=1;IN.keeper.userData.cheer=1;setTimeout(quiz,500)}draw()}
+      else{miss++;sNo();x.classList.add('bad');setTimeout(()=>x.classList.remove('bad'),350)}})};
+  const quiz=()=>{const Q=pick(ISQ.filter(q=>q[6]<=l+1)),ops=EN?Q[3]:Q[2];choose(`📖 ${esc(Q[EN?1:0])}`,ops[0],shufA(ops),v=>esc(v),()=>{const r=inReward(5);
+    box3(`<div class="fb ok">🤲 ${b('Hebat! Kamu sudah belajar dengan baik.','Great! You learned well.')}<small>💡 ${esc(Q[EN?5:4])}</small>${r}</div><button class="big" id="agn">🔁 ${b('Belajar lagi','Learn again')}</button><button class="big g" id="out">🚪 ${b('Keluar','Leave')}</button>`);$('agn').onclick=actKafa;$('out').onclick=exitIn},esc(Q[EN?5:4]),'ag')};
+  draw()}
 /* kayu bedik (joystick) */
 const JOY={x:0,y:0};
 (function(){const j=$('joy'),k=$('joyK');let id=null,cx=0,cy=0;
@@ -1343,7 +1421,7 @@ buildLobby();cam.position.set(0,12,20);
 $('load').remove();$('lobbyTop').classList.remove('hide');openSheet({k:'home'});
 setTimeout(()=>profilesReady(false),300);fbStart();
 loop();tell({k:'ready'});
-window.__sk={get IN(){return IN},enterIn,get cam(){return cam},get me(){return me},get ADV(){return ADV},startAdv,get SV(){return SV},get ST(){return ST},get RD(){return RD},startRound,toLobby,G};
+window.__sk={get IN(){return IN},ORDS,enterIn,get cam(){return cam},get me(){return me},get ADV(){return ADV},startAdv,get SV(){return SV},get ST(){return ST},get RD(){return RD},startRound,toLobby,G};
 })();
 </script>
 </body>
