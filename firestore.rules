@@ -6,10 +6,10 @@ service cloud.firestore {
     // Tukar password: ubah 'prokuiz2026' di bawah (SATU tempat sahaja), kemudian Publish.
     function adminPassword() { return 'prokuiz2026'; }
 
-    // Admin portal: wujud dokumen admins/{uid} (dicipta manual di Console)
+    // Admin portal: SUPERADMIN sahaja (ikut emel akaun). Dokumen admins/{uid} tidak lagi memberi kuasa admin.
     function isAdmin() {
       return request.auth != null
-        && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+        && request.auth.token.email == 'kukusanlegacy@gmail.com';
     }
 
     // Tetapan app (musim ranking) — 'app' = ProSudoku, 'chess' = ProChess, 'fight' = ProFighter, 'strike' = ProStrike

@@ -368,6 +368,12 @@ dialog{background:#082228;border-color:var(--line)}
 }
 @media(max-width:600px){.tabs{display:flex;grid-template-columns:none}.tab{padding:8px 13px;font-size:13px}}
 
+/* dialog langganan */
+#sbBtns{display:flex;flex-direction:column;gap:8px}#sbBtns>button{width:100%}
+.sbFoot{display:flex;gap:8px;margin-top:4px}.sbFoot button{flex:1}
+.plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin:0 0 12px}
+.plan{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 8px;border-radius:12px;background:transparent;border:1px solid var(--line);color:var(--tx);cursor:pointer}
+.plan b{font-size:18px;color:var(--ac)}.plan.on{border:2px solid var(--ac);background:rgba(62,242,201,.12)}
 /* ===== Menu ☰ (semua butang header) ===== */
 header{position:sticky}
 .menuBtn{width:42px;height:42px;border-radius:12px;font-size:20px;line-height:1;padding:0;display:grid;place-items:center;background:rgba(255,255,255,.08);border:1px solid var(--line);color:var(--tx);cursor:pointer;margin-left:auto}
@@ -456,7 +462,7 @@ body.homeTown #mascot{display:none!important}
   <p id="mErr" style="color:var(--bad);margin:4px 0 10px"></p>
   <div style="display:flex;gap:8px;justify-content:flex-end"><button class="ghost" id="mNo"></button><button id="mGo"></button></div></dialog>
 <dialog id="subDlg"><h2 id="sbT"></h2><div id="sbBody"></div>
-  <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap" id="sbBtns"></div></dialog>
+  <div id="sbBtns"></div></dialog>
 <dialog id="exitDlg"><div style="font-size:40px;text-align:center">👋</div><h2 id="exT" style="text-align:center"></h2><p id="exB" style="color:var(--mut);margin:0 0 16px;text-align:center"></p>
   <div style="display:flex;gap:8px;justify-content:center"><button class="ghost" id="exNo"></button><button id="exYes"></button></div></dialog>
 <dialog id="cfm"><h2 id="cfT"></h2><p id="cfB" style="color:var(--mut);margin:0 0 16px"></p>
@@ -827,53 +833,26 @@ const fld=(id,l,type,v,ph)=>`<label>${l}<input id="${id}" type="${type||'text'}"
 function renderSettings(){
   $('main').innerHTML=`<h1>${b('Tetapan Admin','Admin Settings')}</h1>
   <section class="box"><h2>⭐ ${b('Langganan','Subscription')}</h2>
-    <label class="chk"><input id="sbOn" type="checkbox" ${subOn()?'checked':''}> ${b('Hidupkan langganan (jika dimatikan, SEMUA game percuma)','Turn on subscriptions (when off, EVERY game is free)')}</label>
-    ${subOn()?`<div style="background:#0f2b2c;border:1px solid var(--teal);border-radius:12px;padding:10px 12px;margin:0 0 10px">✅ <b>${b('Langganan HIDUP','Subscriptions ON')}</b> · ${b('game di luar kuota percuma terkunci.','games beyond the free quota are locked.')}</div>`:`<div style="background:#2a0d12;border:1px solid #e5322d;border-radius:12px;padding:10px 12px;margin:0 0 10px">⚠️ <b>${b('Langganan MATI','Subscriptions OFF')}</b> · ${b('semua game percuma kepada semua orang.','every game is free for everyone.')}<br><button class="sm" data-act="subOn" style="margin-top:8px">${b('Hidupkan sekarang','Turn on now')}</button></div>`}
+    <label class="chk"><input id="sbOn" type="checkbox" ${subOn()?'checked':''}> ${b('Hidupkan langganan (jika dimatikan, Sekolah Pintar percuma untuk semua)','Turn on subscriptions (when off, Smart School is free for everyone)')}</label>
+    ${subOn()?`<div style="background:#0f2b2c;border:1px solid var(--teal);border-radius:12px;padding:10px 12px;margin:0 0 10px">✅ <b>${b('Langganan HIDUP','Subscriptions ON')}</b> · ${b('Sekolah Pintar untuk pelanggan sahaja.','Smart School is for subscribers only.')}</div>`:`<div style="background:#2a0d12;border:1px solid #e5322d;border-radius:12px;padding:10px 12px;margin:0 0 10px">⚠️ <b>${b('Langganan MATI','Subscriptions OFF')}</b> · ${b('semua game percuma kepada semua orang.','every game is free for everyone.')}<br><button class="sm" data-act="subOn" style="margin-top:8px">${b('Hidupkan sekarang','Turn on now')}</button></div>`}
     <div style="font-size:12px;color:var(--mut);margin:0 0 6px">${b('Harga langganan (RM). Letak 0 untuk sembunyikan pelan itu.','Subscription prices (RM). Enter 0 to hide that plan.')}</div>
     <div class="f2">${fld('sbP1',b('Sebulan','1 month'),'number',(planList().find(x=>x.k==='m1')||{}).rm||0)}${fld('sbP6',b('6 bulan','6 months'),'number',(planList().find(x=>x.k==='m6')||{}).rm||0)}${fld('sbP12',b('Setahun','1 year'),'number',(planList().find(x=>x.k==='y1')||{}).rm||0)}</div>
-    ${(!subOn()||!planList().length)?`<div style="color:#ff6b6b;font-size:13px;margin:4px 0">⚠️ ${!subOn()?b('Langganan DIMATIKAN: semua game percuma kepada semua orang.','Subscriptions are OFF: every game is free for everyone.'):b('Tiada pelan berharga: tiada siapa boleh melanggan.','No priced plan: nobody can subscribe.')}</div>`:''}
-    <div style="font-size:12px;color:var(--mut);margin:4px 0 6px">${b('Bilangan game PERCUMA dalam setiap tab (dikira dari atas). 0 = semua berkunci.','Number of FREE games in each tab (counted from the top). 0 = all locked.')}</div>
-    <button class="ghost sm" data-act="chkFree" style="margin:0 0 6px">🔍 ${b('Semak senarai percuma','Check free list')}</button><div id="freeDiag" style="font-size:13px;color:var(--mut);margin:0 0 8px"></div>
-    <div class="f2" style="grid-template-columns:repeat(3,1fr)">${fld('sbFg','📚 '+b('Belajar','Learn'),'number',freeN('game'))}${fld('sbFs','⭐ Special','number',freeN('special'))}${fld('sbFa','🕹️ Arcade','number',freeN('arcade'))}${fld('sbFp','🎱 Pinball','number',freeN('pinball'))}</div>
+    ${(!subOn()||!planList().length)?`<div style="color:#ff6b6b;font-size:13px;margin:4px 0">⚠️ ${!subOn()?b('Langganan DIMATIKAN: Sekolah Pintar percuma kepada semua orang.','Subscriptions are OFF: Smart School is free for everyone.'):b('Tiada pelan berharga: tiada siapa boleh melanggan.','No priced plan: nobody can subscribe.')}</div>`:''}
     <label>${b('Cara bayaran','Payment method')}<select id="sbMode"><option value="toyyib" ${payAuto()?'selected':''}>💳 ToyyibPay ${b('automatik (aktif serta-merta)','automatic (instant)')}</option><option value="manual" ${payAuto()?'':'selected'}>✋ Manual (${b('admin aktifkan','admin activates')})</option></select></label>
-    <label class="chk"><input id="sbPromo" type="checkbox" ${promoFree()?'checked':''}> ${b('Item 🎁 Promosi yang ada pautan atau butang emel adalah percuma','🎁 Promotion items with a link or email button are free')}</label>
+    <details style="margin:0 0 10px"><summary style="cursor:pointer;color:var(--mut);font-size:13px">✋ ${b('Tetapan bayaran manual (jika tidak guna ToyyibPay)','Manual payment settings (if not using ToyyibPay)')}</summary>
     <h3 style="margin:4px 0 8px;font-size:15px">💳 ${b('Bayaran langganan','Subscription payment')} (${PRICE}/${b(PERIOD_MS,PERIOD_EN)})</h3>
     <label>${b('Arahan bayaran (cth. nama bank & no. akaun / DuitNow)','Payment instructions (e.g. bank name & account no. / DuitNow)')}<textarea id="sPayText" rows="3">${esc(SET.payText||'')}</textarea></label>
     <div class="f2">${fld('sPayUrl',b('Pautan bayaran (pilihan, cth. ToyyibPay)','Payment link (optional, e.g. ToyyibPay)'),'text',SET.payUrl||'')}${fld('sWa',b('No. WhatsApp untuk bukti bayaran (cth. 60123456789)','WhatsApp number for payment proof (e.g. 60123456789)'),'text',SET.waNum||'')}</div>
     <div style="display:flex;gap:10px;align-items:center;margin:0 0 12px;font-size:13px;color:var(--mut)">${b('Gambar QR bayaran','Payment QR image')} ${SET.payQr?`<img class="prev" src="${esc(SET.payQr)}">`:''}<label class="btnlike">${b('Pilih gambar','Choose image')}<input id="payQrFile" type="file" accept="image/*" hidden></label>${SET.payQr?`<button class="ghost sm" data-act="rmPayQr">${b('Buang','Remove')}</button>`:''}</div>
+    </details>
     <button data-act="saveSub">${b('Simpan langganan','Save subscription')}</button> <span class="ok" id="sbMsg"></span></section>
 
-  <section class="box"><h2>${b('Umum','General')}</h2>
-    ${fld('sMailUrl',b('URL skrip emel (Google Apps Script) untuk butang "Hantar aplikasi ke emel"','Email script URL (Google Apps Script) for the "Send app to email" button'),'text',SET.mailUrl||'')}
-    <div style="font-size:12px;color:var(--mut);margin:4px 0 6px">${b('Teks butang pada kad (ikut kategori)','Card button text (per category)')}</div>
-    <div class="f2">${['game','arcade','pinball','promotion'].map(k=>fld('bt_'+k+'_ms',CL[k][0]+' (BM)','text',btnTxt(k,'ms'))+fld('bt_'+k+'_en',CL[k][1]+' (EN)','text',btnTxt(k,'en'))).join('')}</div>
-    <div style="font-size:12px;color:var(--mut);margin:4px 0 6px">${b('Warna tulisan pada kad','Card text colors')}</div>
-    <div class="f2"><label>${b('Tajuk','Title')}<input id="cTitleCol" type="color" value="${(SET.colors&&SET.colors.title)||'#ffffff'}"></label>
-      <label>${b('Keterangan','Description')}<input id="cDescCol" type="color" value="${(SET.colors&&SET.colors.desc)||'#8aa0b4'}"></label>
-      <label>${b('Kategori','Category')}<input id="cCatCol" type="color" value="${(SET.colors&&SET.colors.cat)||'#ff8a1f'}"></label></div>
-    <button class="ghost sm" data-act="resetColors" style="margin:0 0 12px">${b('Set semula warna asal','Reset to default colors')}</button>
-    <label>${b('Mesej maskot BM (satu mesej setiap baris, kosongkan untuk guna mesej asal)','Mascot messages BM (one per line, leave empty for defaults)')}<textarea id="mMs" rows="4">${esc(((SET.mascot||{}).ms||[]).join('\n'))}</textarea></label>
-    <label>${b('Mesej maskot EN','Mascot messages EN')}<textarea id="mEn" rows="4">${esc(((SET.mascot||{}).en||[]).join('\n'))}</textarea></label>
-    <div class="logoRow" id="logoRow">${logoRow()}</div>
-    <button data-act="saveSet">${b('Simpan','Save')}</button> <span class="ok" id="sMsg"></span></section>
+  <section class="box"><h2>🖼️ ${b('Logo portal','Portal logo')}</h2><div class="logoRow" id="logoRow">${logoRow()}</div></section>
 
   <section class="box"><h2>👥 ${b('Pelanggan','Subscribers')}</h2>
     <p class="mut" style="margin:0 0 10px">${b('Pelanggan diaktifkan secara automatik selepas bayar melalui ToyyibPay. Tarikh bayar dan tarikh tamat ditetapkan oleh sistem dan tidak boleh diubah di sini. Jika pelanggan hantar slip, semak slip itu kemudian tekan ✅ Approve. Tarikh tamat dikira automatik.','Subscribers are activated automatically after paying through ToyyibPay. Payment and end dates are set by the system and cannot be edited here. If a user sends a slip, check it then press ✅ Approve. The end date is calculated automatically.')}</p>
     <input id="subQ" class="srch" type="search" placeholder="🔍 ${b('Cari emel…','Search email…')}" style="max-width:100%">
     <div id="subList"></div></section>
-  <section class="box"><h2>Items (game / arcade / pinball / promotion)</h2><div id="itemList"></div>
-    <h3 style="margin:16px 0 8px;font-size:15px">${b('Tambah / edit item','Add / edit item')}</h3><input id="iId" type="hidden">
-    <div class="f2">${fld('iTitle',b('Tajuk','Title'))}
-      <label>${b('Kategori','Category')}<select id="iCat">${CATS.filter(k=>k!=='fav').map(k=>`<option value="${k}">${CL[k][lang==='ms'?0:1]}</option>`).join('')}</select></label>
-      ${fld('iPath',b('Pautan (cth /prostrike/ atau https://...)','Link (e.g. /prostrike/ or https://...)'))}
-      <div style="margin:0 0 10px"><div style="font-size:12px;color:var(--mut);margin-bottom:4px">${b('Gambar','Picture')}</div><div style="display:flex;gap:10px;align-items:center"><img id="iPrev" class="prev" style="display:none"><label class="btnlike">${b('Pilih gambar','Choose image')}<input id="iImgFile" type="file" accept="image/*" hidden></label><button class="ghost sm" data-act="rmImg">${b('Buang','Remove')}</button></div></div>
-      ${fld('iDesc',b('Keterangan BM','Description (BM)'))}${fld('iDescEn',b('Keterangan EN','Description (EN)'))}
-      ${fld('iOrder',b('Susunan (nombor)','Order (number)'),'number',10)}</div>
-    <div class="f2"><label>${b('Pautan Android (Google Drive). Satu fail satu baris: Nama fail | pautan','Android links (Google Drive). One file per line: File name | link')}<textarea id="iAndroid" rows="3" placeholder="Contoh: ProKuiz v1.2 (Android 10+) | https://drive.google.com/..."></textarea></label><label>${b('Pautan Manual PDF (Google Drive). Satu fail satu baris: Nama fail | pautan','PDF manual links (Google Drive). One file per line: File name | link')}<textarea id="iManual" rows="3" placeholder="Contoh: Manual Pengguna BM | https://drive.google.com/..."></textarea></label></div>
-    <label class="chk"><input id="iMail" type="checkbox"> ${b('Papar butang "Hantar aplikasi ke emel" pada kad (aplikasi dan manual dihantar ke emel yang ditaip pengunjung)','Show the "Send app to email" button on the card (app and manual go to the email the visitor types)')}</label>
-    <label class="chk"><input id="iPub" type="checkbox" checked> ${b('Papar di portal','Show on portal')}</label>
-    <label class="chk"><input id="iLock" type="checkbox"> 🔒 ${b('Pelanggan sahaja (kunci item ini; hanya pelanggan boleh buka)','Subscribers only (locks this item; only subscribers can open it)')}</label>
-    <button data-act="saveItem">${b('Simpan item','Save item')}</button> <button class="ghost" data-act="clearItem">${b('Kosongkan borang','Clear form')}</button> <span class="ok" id="iMsg"></span></section>
 
   <section class="box"><h2>${b('Pengumuman / Maintenance','Announcement / Maintenance')}</h2>
     <p class="mut" style="margin:0 0 10px">${b('Mesej ini muncul di bahagian atas portal untuk SEMUA pengguna (juga di dalam halaman game).','This message appears at the top of the portal for EVERYONE (also inside game pages).')}</p>
@@ -977,7 +956,7 @@ $('dGo').onclick=()=>{$('dlg').close();auth.signOut()};
 $('eye').onclick=()=>{const p=$('aPass'),s=p.type==='password';p.type=s?'text':'password';$('eye').textContent=s?'🙈':'👁'};
 $('aGo').onclick=async()=>{
   const e=$('aEmail').value.trim(),p=$('aPass').value;$('aErr').textContent='';
-  $('aGo').disabled=true;try{if(authMode==='reg'){await auth.createUserWithEmailAndPassword(e,p)}else{const c=await auth.signInWithEmailAndPassword(e,p);if(authMode==='admin'){const ad=await db.collection('admins').doc(c.user.uid).get().catch(()=>null);if(!ad||!ad.exists){await auth.signOut();throw{code:'notadmin'}}}}$('authDlg').close();$('aPass').value='';if(authMode!=='admin'&&pendingSub){pendingSub=false;setTimeout(subDialog,600)}}
+  $('aGo').disabled=true;try{if(authMode==='reg'){await auth.createUserWithEmailAndPassword(e,p)}else{const c=await auth.signInWithEmailAndPassword(e,p);if(authMode==='admin'){if(!(await isSuperUser(c.user))){await auth.signOut();throw{code:'notadmin'}}}}$('authDlg').close();$('aPass').value='';if(authMode!=='admin'&&pendingSub){pendingSub=false;setTimeout(subDialog,600)}}
   catch(err){$('aErr').textContent=aerr(err)}finally{$('aGo').disabled=false}
 };
 $('aPass').onkeydown=e=>{if(e.key==='Enter')$('aGo').click()};
@@ -993,18 +972,19 @@ function subDialog(){
   if(!user){pendingSub=true;return login('user')}
   const paid=subUntil()>Date.now(),free=!subOn(),on=paid||free,auto=payAuto();$('sbT').textContent=on?b('Akaun saya','My account'):b('Langganan ProKuiz','ProKuiz subscription');
   const steps=auto?[b('Tekan "Bayar dengan ToyyibPay".','Tap "Pay with ToyyibPay".'),b('Bayar dengan FPX (online banking) atau DuitNow QR.','Pay with FPX (online banking) or DuitNow QR.'),b('Langganan aktif SERTA-MERTA selepas bayaran berjaya.','Your subscription activates INSTANTLY after a successful payment.')]
-    :[b('Bayar '+PRICE+' (1 '+PERIOD_MS+') menggunakan cara di bawah.','Pay '+PRICE+' (1 '+PERIOD_EN+') using the method below.'),b('Tekan "Saya sudah bayar" dan hantar bukti bayaran.','Tap "I have paid" and send the payment proof.'),b('Admin akan aktifkan akaun anda. Semua game terus dibuka.','The admin will activate your account. Every game unlocks right away.')];
+    :[b('Bayar '+PRICE+' (1 '+PERIOD_MS+') menggunakan cara di bawah.','Pay '+PRICE+' (1 '+PERIOD_EN+') using the method below.'),b('Tekan "Saya sudah bayar" dan hantar bukti bayaran.','Tap "I have paid" and send the payment proof.'),b('Admin akan aktifkan akaun anda. Sekolah Pintar terus dibuka.','The admin will activate your account. Smart School unlocks right away.')];
   const manualInfo=`${SET.payQr?`<img class="qr" src="${esc(SET.payQr)}" alt="QR">`:''}${SET.payText?`<div class="pay">${esc(SET.payText)}</div>`:''}${SET.payUrl?`<p style="text-align:center;margin:0 0 10px"><a class="wa" style="background:var(--ac);color:#1a0f00" href="${esc(SET.payUrl)}" target="_blank" rel="noopener">💳 ${b('Bayar sekarang','Pay now')}</a></p>`:''}${!SET.payQr&&!SET.payText&&!SET.payUrl?`<div class="pay">${b('Cara bayaran belum ditetapkan. Sila hubungi admin.','Payment method not set yet. Please contact the admin.')}</div>`:''}${slipPending&&!on?`<p class="ok" style="margin:0 0 8px">⏳ ${b('Permintaan dihantar. Menunggu admin mengaktifkan.','Request sent. Waiting for the admin to activate.')}</p>`:''}`;
-  const PL=planList();if(!PL.find(x=>x.k===selPlan))selPlan=(PL[0]||{}).k||'';const sp=PL.find(x=>x.k===selPlan)||{},planBtns=PL.length>1?'<div style="display:grid;gap:8px;margin:0 0 10px">'+PL.map(x=>`<button class="ghost ${x.k===selPlan?'on':''}" data-sb="plan" data-k="${x.k}" style="display:flex;justify-content:space-between"><span>⏱️ ${b(x.ms,x.en)}</span><b>RM${x.rm}</b></button>`).join('')+'</div>':'';
+  const PL=planList();if(!PL.find(x=>x.k===selPlan))selPlan=(PL[0]||{}).k||'';const sp=PL.find(x=>x.k===selPlan)||{},planBtns=PL.length>1?'<div class="plans">'+PL.map(x=>`<button class="plan ${x.k===selPlan?'on':''}" data-sb="plan" data-k="${x.k}"><span>⏱️ ${b(x.ms,x.en)}</span><b>RM${x.rm}</b></button>`).join('')+'</div>':'';
 const billInfo=BILL?`<p style="text-align:center;margin:0 0 6px;font-size:14px">${b('Imbas QR ini dengan telefon lain, atau tekan butang di bawah:','Scan this QR with another phone, or tap the button below:')}</p>${BILL.qr?`<img class="qr" src="${esc(BILL.qr)}" alt="QR ToyyibPay">`:''}<p style="text-align:center;margin:0 0 10px"><a class="wa" style="background:var(--ac);color:#1a0f00" href="${esc(BILL.url)}" target="_blank" rel="noopener">💳 ${b('Buka halaman bayaran','Open payment page')} (RM${esc(BILL.rm)})</a></p>`:'';
   $('sbBody').innerHTML=`<p style="margin:0 0 8px;color:var(--mut);font-size:14px">👤 ${esc(user.email||'')}<br><small style="opacity:.7;user-select:all">ID: ${esc(user.uid)}</small>${adminErr?`<br><small style="color:var(--bad)">${b('Semakan admin gagal','Admin check failed')}: ${esc(adminErr)}</small>`:''}</p>
-   ${free?`<div class="subbar" style="margin:0 0 12px">🎉 <span>${b('Semua game percuma buat masa ini.','Every game is free right now.')}</span></div>`:on?`<div class="subbar" style="margin:0 0 12px">✅ <span>${b('Aktif sehingga','Active until')} <b>${fmtD(subUntil())}</b></span></div><p style="color:var(--mut);font-size:14px;margin:0 0 10px">${b('Mahu sambung? Bayar sebelum tarikh tamat, masa akan ditambah.','Want to renew? Pay before it ends and time is added.')}</p>`:`<div class="price">${sp.rm?'RM'+sp.rm:''}<small style="font-size:15px;color:var(--mut)"> / ${sp.ms?b(sp.ms,sp.en):''}</small></div><p style="text-align:center;margin:0 0 10px;font-size:14px">${b('Buka semua game Belajar, Arcade dan Pinball.','Unlock every Learn, Arcade and Pinball game.')}</p><ol>${steps.map(x=>`<li>${x}</li>`).join('')}</ol>`}
+   ${free?`<div class="subbar" style="margin:0 0 12px">🎉 <span>${b('Semua kandungan percuma buat masa ini.','Everything is free right now.')}</span></div>`:on?`<div class="subbar" style="margin:0 0 12px">✅ <span>${b('Aktif sehingga','Active until')} <b>${fmtD(subUntil())}</b></span></div><p style="color:var(--mut);font-size:14px;margin:0 0 10px">${b('Mahu sambung? Bayar sebelum tarikh tamat, masa akan ditambah.','Want to renew? Pay before it ends and time is added.')}</p>`:`<div class="price">${sp.rm?'RM'+sp.rm:''}<small style="font-size:15px;color:var(--mut)"> / ${sp.ms?b(sp.ms,sp.en):''}</small></div><p style="text-align:center;margin:0 0 10px;font-size:14px">${b('Buka Sekolah Pintar: Pekan ProKuiz, kedai, Zoo & soalan ikut tahun anak (sehingga 6 anak).','Unlock Smart School: ProKuiz Town, shops, the Zoo & questions for your child\'s school year (up to 6 children).')}</p>${planBtns}<ol>${steps.map(x=>`<li>${x}</li>`).join('')}</ol>`}
    ${free?'':auto?billInfo+(slipPending&&!on?`<p class="ok" style="margin:0 0 8px">⏳ ${b('Slip dihantar. Menunggu admin meluluskan.','Slip sent. Waiting for the admin to approve.')}</p>`:''):manualInfo}
    ${payMsg?`<p class="ok" style="margin:0 0 8px;color:${/✅/.test(payMsg)?'var(--ok)':'var(--ac)'}">${esc(payMsg)}</p>`:''}`;
-  const bt=[`<button class="ghost" data-sb="out">${b('Log keluar','Log out')}</button>`,`<button class="ghost" data-sb="close">${b('Tutup','Close')}</button>`];
-  if(!free){if(auto){if(BILL)bt.push(`<button class="ghost" data-sb="check" ${payBusy?'disabled':''}>🔄 ${b('Semak bayaran','Check payment')}</button>`);bt.push(planBtns+`<button data-sb="toyyib" ${payBusy?'disabled':''}>💳 ${payBusy?b('Sila tunggu…','Please wait…'):on?b('Sambung dengan ToyyibPay','Renew with ToyyibPay'):b('Bayar dengan ToyyibPay','Pay with ToyyibPay')}</button>`)}
+  const bt=[];
+  if(!free){if(auto){bt.push(`<button data-sb="toyyib" ${payBusy?'disabled':''}>💳 ${payBusy?b('Sila tunggu…','Please wait…'):on?b('Sambung dengan ToyyibPay','Renew with ToyyibPay'):b('Bayar dengan ToyyibPay','Pay with ToyyibPay')}</button>`);if(BILL)bt.push(`<button class="ghost" data-sb="check" ${payBusy?'disabled':''}>🔄 ${b('Semak bayaran','Check payment')}</button>`)}
     else bt.push(`<button data-sb="paid">✅ ${b('Sudah bayar? Sila tekan','Paid? Please tap')}</button>`);
     if(auto&&!on)bt.push(`<button class="ghost" data-sb="paid">✅ ${b('Sudah bayar? Sila tekan','Paid? Please tap')}</button>`)}
+  bt.push(`<div class="sbFoot"><button class="ghost" data-sb="out">${b('Log keluar','Log out')}</button><button class="ghost" data-sb="close">${b('Tutup','Close')}</button></div>`);
   $('sbBtns').innerHTML=bt.join('');
   if(!$('subDlg').open)$('subDlg').showModal();
 }
@@ -1016,6 +996,7 @@ async function payCheck(code,quiet){
   catch(e){payMsg=fnErr(e)}
   payBusy=false;subDialog();
 }
+$('sbBody').onclick=e=>{const t=e.target.closest('[data-sb="plan"]');if(!t)return;selPlan=t.dataset.k;BILL=null;subDialog()};
 $('sbBtns').onclick=async e=>{const t=e.target.closest('[data-sb]');if(!t)return;const a=t.dataset.sb;
   if(a==='close')return $('subDlg').close();
   if(a==='plan'){selPlan=t.dataset.k;BILL=null;return subDialog()}
@@ -1066,8 +1047,8 @@ async function act(a,id){
     }
   }
   else if(a==='saveSub'){const pn=x=>Math.max(0,+$(x).value||0),n=x=>Math.max(0,Math.round(+$(x).value||0));
-    if(!$('sbOn').checked&&!confirm(b('Langganan akan DIMATIKAN: semua game percuma kepada semua orang. Teruskan simpan?','Subscriptions will be OFF: every game is free for everyone. Save anyway?')))return;
-    await db.doc('settings/portal').set({subOn:$('sbOn').checked,plans:{m1:pn('sbP1'),m6:pn('sbP6'),y1:pn('sbP12')},subPrice:'RM'+pn('sbP1'),subFree:{game:n('sbFg'),arcade:n('sbFa'),pinball:n('sbFp'),special:n('sbFs')},promoFree:$('sbPromo').checked,payMode:$('sbMode').value,
+    if(!$('sbOn').checked&&!confirm(b('Langganan akan DIMATIKAN: Sekolah Pintar percuma kepada semua orang. Teruskan simpan?','Subscriptions will be OFF: Smart School is free for everyone. Save anyway?')))return;
+    await db.doc('settings/portal').set({subOn:$('sbOn').checked,plans:{m1:pn('sbP1'),m6:pn('sbP6'),y1:pn('sbP12')},subPrice:'RM'+pn('sbP1'),payMode:$('sbMode').value,
       payText:$('sPayText').value.trim(),payUrl:$('sPayUrl').value.trim(),waNum:$('sWa').value.trim()},{merge:true});flash('sbMsg')}
   else if(a==='subDate'){const v=($('sd_'+id)||{}).value;if(!v)return alert(b('Pilih tarikh dahulu.','Pick a date first.'));
     await db.collection('users').doc(id).set({subUntil:TS.fromDate(new Date(v+'T23:59:59')),email:(PROFS[id]||{}).email||''},{merge:true});
@@ -1145,14 +1126,13 @@ auth.onAuthStateChanged(u=>{authReady=true;
   checkAdmin();
 });
 let adminErr='';
+/* superadmin sahaja (emel disemak melalui cincangan SHA-256; peraturan Firestore menguatkuasakan yang sama) */
+const SUPER_H='713c46cb358ff114fc8beb6f50450159461e901a42afd79ad727fc05700095d3';
+async function isSuperUser(u){u=u||user;try{if(!u||!u.email||!crypto.subtle)return false;const d=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(u.email.trim().toLowerCase()));return [...new Uint8Array(d)].map(x=>x.toString(16).padStart(2,'0')).join('')===SUPER_H}catch(e){return false}}
 async function checkAdmin(){
   if(!user)return false;
-  for(let i=0;i<3;i++){
-    try{const d=await db.collection('admins').doc(user.uid).get({source:'server'});adminErr='';
-      if(d.exists){if(!isAdmin){isAdmin=true;startAdmin();renderAll()}return true}return false}
-    catch(e){adminErr=e.code||String(e);await new Promise(r=>setTimeout(r,800*(i+1)))}
-  }
-  return false;
+  if(!(await isSuperUser()))return false;
+  if(!isAdmin){isAdmin=true;adminErr='';startAdmin();renderAll()}return true;
 }
 function startAdmin(){
   unsubs.push(db.collection('profiles').onSnapshot(s=>{PROFS={};s.docs.forEach(d=>PROFS[d.id]=d.data());listSubs()},()=>{}));
