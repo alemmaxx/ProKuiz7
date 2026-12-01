@@ -438,7 +438,7 @@ function renderSheet(){
   const s=$('sheet'),v=sheetView,lvN=D.LEVELS[SV.lvl][EN?1:0];
   $('lvlName').textContent=lvN;$('coinL').textContent=$('coinB').textContent=$('coinK').textContent='🪙 '+SV.coins;
   if(v.k==='home'){
-    s.innerHTML=`<div class="grab" data-a="tog"></div><div class="sh-h"><h2>${b('Hai','Hi')}, ${esc(SV.name||b('kawan','friend'))}! 👋</h2><button class="ib" data-a="name">✏️</button></div>
+    s.innerHTML=`<div class="grab" data-a="tog"></div><div class="sh-h"><h2>${b('Hai','Hi')}, ${esc(SV.name||b('kawan','friend'))}! 👋</h2><button class="ib" data-a="parent" title="${b('Ibu bapa','Parents')}">👨‍👩‍👧</button><button class="ib" data-a="name">✏️</button></div>
     <p class="sh-p">${b('Belajar sambil menjelajah. Jawab soalan, masuk kedai & kumpul syiling!','Learn while you explore. Answer questions, visit shops & collect coins!')} ${b('Tekan watak kamu untuk buka beg 🎒.','Tap your character to open your bag 🎒.')}</p>
     <button class="advcard" data-a="adv" style="padding:20px 16px"><span class="em" style="font-size:48px">🗺️</span><span style="font-size:22px">${b('Jom jelajah!','Let\'s explore!')}<small>${b('Pekan ProKuiz · soalan ikut','ProKuiz Town · questions for')} ${D.LEVELS[SV.lvl][EN?1:0]}</small></span></button>`;
   }else if(v.k==='subj'){
@@ -455,6 +455,7 @@ $('sheet').addEventListener('click',e=>{const t=e.target.closest('[data-a],[data
   if(t.dataset.a==='back')return openSheet({k:'home'});
   if(t.dataset.a==='name')return paneName();
   if(t.dataset.a==='adv')return startAdv();
+  if(t.dataset.a==='parent')return pinGate(paneTeacher);
   if(t.dataset.a==='mis')return paneMis();
   if(t.dataset.lv!=null){SV.lvl=+t.dataset.lv;save();return renderSheet()}
   if(t.dataset.sk)return openSheet({k:'subj',sk:t.dataset.sk});
@@ -517,7 +518,7 @@ function profilesReady(fromCloud){const n=kidCount();
 /* pop-up: jom jelajah dunia (peta = tempat belajar) */
 function paneGo(){if(mode!=='lobby'||!ST.cur)return;pane(`<div class="res"><div class="stars" style="font-size:64px">🌍</div>
   <h2>${b('Hai','Hi')} ${esc(SV.name||'')}! ${b('Jom jelajah dunia yang seronok?','Ready to explore a fun world?')}</h2>
-  <p class="muted">🎒 ${D.LEVELS[SV.lvl][EN?1:0]} · ${b('Jawab soalan ❗, masuk kedai, ke Zoo & kumpul syiling. Semua soalan ikut tahun kamu.','Answer ❗ questions, visit shops, the Zoo & collect coins. All questions match your school year.')}</p>
+  <p class="muted">🎒 ${D.LEVELS[SV.lvl][EN?1:0]}${timeLeft()!==Infinity?' · ⏰ '+Math.max(0,Math.ceil(timeLeft()/60))+' '+b('minit lagi','min left'):''} · ${b('Jawab soalan ❗, masuk kedai, ke Zoo & kumpul syiling. Semua soalan ikut tahun kamu.','Answer ❗ questions, visit shops, the Zoo & collect coins. All questions match your school year.')}</p>
   <button class="big" id="goAdv" style="font-size:22px;padding:18px">🗺️ ${b('Ya, jom jelajah!','Yes, let\'s explore!')}</button>
   ${kidCount()>1?`<button class="big g" id="goWho">👥 ${b('Tukar anak','Switch child')}</button>`:''}</div>`);
   $('goAdv').onclick=()=>{closePane();startAdv()};const w=$('goWho');if(w)w.onclick=()=>paneWho(false)}
@@ -566,7 +567,11 @@ function paneReport(){const tot=SUBJ.map(s=>{const st=SV.stat[s.k]||{n:0,ok:0,t:
    <div class="muted" style="margin-top:6px">❗ ${b('Soalan di pekan','Town questions')}: ${Object.values(SV.adv||{}).reduce((a,c)=>a+c,0)} · 🏦 ${b('Simpanan','Savings')}: ${(SV.bank||{}).b||0} 🪙 · 📒 ${b('Pelekat','Stickers')}: ${Object.keys(SV.stk||{}).length} · 🎯 ${b('Hari misi lengkap','Full mission days')}: ${SV.misDays||0} · 🚦 ${b('Peraturan jalan','Road rules')}: 👍 ${(SV.rules||{}).ok||0} · 🚓 ${(SV.rules||{}).bad||0} (${b('soalan betul','questions right')} ${(SV.rules||{}).qok||0}/${(SV.rules||{}).qn||0}) · 🛂 ${b('Pasport Zoo','Zoo passport')}: ${Object.keys((SV.zoo||{}).st||{}).length}/6${(SV.zoo||{}).badge?' 🏅':''}</div></div>
   <div class="lab">${b('Perlu diulang kaji','Needs revision')}</div>
   ${SV.wrong.length?SV.wrong.slice(-8).reverse().map(w=>`<div class="rep" style="margin-top:6px;padding:9px 12px"><b>${(SUBJ.find(s=>s.k===w.sk)||{e:''}).e}</b> <span class="${/[؀-ۿ]/.test(w.x)?'jw':''}" style="font-size:15px">${esc(w.x)}</span></div>`).join(''):`<p class="muted">${b('Tiada lagi. Hebat! 🎉','Nothing yet. Great! 🎉')}</p>`}`)}
-function paneTeacher(){pane(`<h2>🧑‍🏫 ${b('Guru & ibu bapa','Teacher & parents')}<button class="x">✕</button></h2>
+function paneTeacher(){const TL=[0,15,30,45,60,90,120],tu=timeUse(),lim=SV.tlim||0;pane(`<h2>👨‍👩‍👧 ${b('Ibu bapa & guru','Parents & teachers')}: ${esc(SV.name||'')}<button class="x">✕</button></h2>
+  <div class="lab">⏰ ${b('Had masa main sehari','Daily play-time limit')}</div><div class="row" style="flex-wrap:wrap">${TL.map(m=>`<button class="lv" style="background:${m===lim?'#ffd43b':'#eef2f8'};color:#17213a" data-tl="${m}">${m?m+' '+b('minit','min'):b('Tiada had','No limit')}</button>`).join('')}</div>
+  <p class="muted">${b('Hari ini','Today')}: ${Math.floor(tu.s/60)} ${b('minit dimain','min played')}${lim?` · ${b('baki','left')} ${Math.max(0,Math.ceil(timeLeft()/60))} ${b('minit','min')}${tu.extra?` (+${tu.extra} ${b('minit tambahan','extra min')})`:''}`:''}. ${b('Bila masa habis, anak dibawa ke lobi dan tidak boleh main sehingga esok.','When time is up, your child returns to the lobby and cannot play until tomorrow.')}</p>
+  ${lim?`<button class="big g" id="tAdd">➕ ${b('Tambah 15 minit untuk hari ini','Add 15 minutes for today')}</button>`:''}
+  <div class="row" style="margin-top:10px"><button class="big b" id="tRep" style="margin:0">📊 ${b('Laporan','Report')}</button><button class="big g" id="tWho" style="margin:0">👥 ${b('Tukar anak','Switch child')}</button></div>
   <div class="lab">${b('Tahap murid','Pupil level')}</div><div class="row">${D.LEVELS.map((l,i)=>`<button class="lv" style="background:${i===SV.lvl?'#ffd43b':'#eef2f8'};color:#17213a" data-l="${i}">${l[EN?1:0]}</button>`).join('')}</div>
   <p class="muted">${b('Soalan menyesuaikan dengan tahap yang dipilih. Bintang disimpan berasingan untuk setiap tahap.','Questions adapt to the chosen level. Stars are kept separately per level.')}</p>
   <div class="lab">${b('Bunyi','Sound')}</div><button class="big g" id="tSnd">${SV.snd?'🔊 '+b('Hidup','On'):'🔇 '+b('Senyap','Off')}</button>
@@ -577,6 +582,9 @@ function paneTeacher(){pane(`<h2>🧑‍🏫 ${b('Guru & ibu bapa','Teacher & pa
   if($('tPinX'))$('tPinX').onclick=()=>{ST.pin='';keepLocal();cloudMeta();toast(b('PIN dibuang','PIN removed'));paneTeacher()};
   $('pbox').querySelectorAll('[data-l]').forEach(x=>x.onclick=()=>{SV.lvl=+x.dataset.l;save();renderSheet();paneTeacher()});
   $('tSnd').onclick=()=>{$('sndB').click();paneTeacher()};
+  $('pbox').querySelectorAll('[data-tl]').forEach(x=>x.onclick=()=>{SV.tlim=+x.dataset.tl;save();sTap();toast('⏰ '+(SV.tlim?SV.tlim+' '+b('minit sehari','min a day'):b('Tiada had','No limit')));paneTeacher()});
+  if($('tAdd'))$('tAdd').onclick=()=>{const u=timeUse();u.extra=(u.extra||0)+15;save();sOk();toast('➕ 15 '+b('minit','min'));paneTeacher()};
+  $('tRep').onclick=()=>paneReport();$('tWho').onclick=()=>paneWho(false);
   $('tRst').onclick=()=>{if(!confirm(b('Padam semua laporan dan bintang? Syiling dan barang kedai kekal.','Clear all reports and stars? Coins and shop items stay.')))return;SV.stars={};SV.stat={};SV.wrong=[];SV.played=0;save();renderSheet();paneTeacher()}}
 /* ---------- PUSINGAN ---------- */
 let RD=null;
@@ -708,6 +716,19 @@ function updPlay(dt){
   cam.lookAt(me.position.x*.3,port?-.2:1,me.position.z-(port?9:8));
 }
 function updParts(dt){for(const m of parts){m.userData.life-=dt;m.userData.v.y-=14*dt;m.position.addScaledVector(m.userData.v,dt);m.rotation.x+=dt*8;m.rotation.y+=dt*6;if(m.userData.life<=0&&m.parent)m.parent.remove(m)}parts=parts.filter(m=>m.userData.life>0)}
+/* ---------- HAD MASA MAIN (pilihan ibu bapa, sehari, ikut tarikh Malaysia) ---------- */
+function timeUse(){const d=todayMY();if(!SV.tuse||SV.tuse.d!==d)SV.tuse={d,s:0,extra:0};return SV.tuse}
+const timeLeft=()=>{const lim=SV.tlim||0;if(!lim)return Infinity;const u=timeUse();return (lim+(u.extra||0))*60-u.s};
+let tSave=0,tWarn='';
+function timeTick(dt){if(!ST.cur)return;const u=timeUse();u.s+=dt;tSave+=dt;if(tSave>20){tSave=0;save()}
+  const L=timeLeft();if(L===Infinity)return;
+  if(L<=300&&L>60&&tWarn!==u.d+'5'){tWarn=u.d+'5';toast('⏰ '+b('Tinggal 5 minit lagi','5 minutes left'))}
+  else if(L<=60&&L>0&&tWarn!==u.d+'1'){tWarn=u.d+'1';toast('⏰ '+b('Tinggal 1 minit lagi','1 minute left'))}
+  if(L<=0)timeUp()}
+function timeUp(){save();if(mode==='adv'){if(IN)exitIn();$('pane').classList.add('hide');$('advX').onclick()}else if(mode==='play')toLobby();setTimeout(paneTimeUp,350)}
+function paneTimeUp(){pane(`<div class="res"><div class="stars" style="font-size:64px">⏰</div><h2>${b('Masa main habis untuk hari ini','Play time is over for today')}</h2>
+  <p class="muted">${b('Hebat, '+esc(SV.name||'')+'! Rehat dulu ya. Jumpa esok! 👋','Great job, '+esc(SV.name||'')+'! Time to rest. See you tomorrow! 👋')}</p>
+  <button class="big g" id="tuP">👨‍👩‍👧 ${b('Ibu bapa: tambah masa','Parents: add time')}</button></div>`);$('tuP').onclick=()=>pinGate(paneTeacher)}
 /* ---------- MISI HARIAN (3 sehari, ikut tarikh Malaysia) ---------- */
 const MIS=[['round','Main 1 pusingan dunia subjek','Play 1 subject world round',1,'🏫'],['q','Jawab 3 soalan ❗ di pekan','Answer 3 ❗ questions in town',3,'❗'],
   ['shop','Selesaikan 2 aktiviti dalam kedai','Finish 2 activities inside shops',2,'🏪'],['save','Simpan 10 🪙 di bank','Save 10 🪙 at the bank',10,'🏦'],
@@ -779,7 +800,7 @@ function poiQuestion(P){if(String(P[8][0]).startsWith('z:'))return zooQuestion(+
     if(t.startsWith('c:')){const x0=pick(CQ[t.slice(2)]),x=EN&&x0[5]?[x0[5][0],x0[5][1],x0[5][2],x0[5][3],x0[4]]:x0,o=shufA([x[1],x[2],x[3]]);return {kind:'pick',p:[x[0],x[0]],show:{e:x[4]},opts:o.map(v=>({t:v})),a:o.indexOf(x[1]),sk:'sn',exp:x[0].replace(/\s*…\s*/,' '+x[1]+' ').replace(/\?$/,': '+x[1]).trim()}}
     const [sk,w]=t.split(':'),q=G.make(sk,+w,SV.lvl,1,EN)[0];if(q&&q.kind==='pick')return q}return null}
 let ADV=null;
-function startAdv(){if(!ST.cur)return paneName(true);if(!canPlay())return lockPane();
+function startAdv(){if(!ST.cur)return paneName(true);if(!canPlay())return lockPane();if(timeLeft()<=0)return paneTimeUp();
   closePane();$('sheet').classList.add('hide');$('lobbyTop').classList.add('hide');$('advUI').classList.remove('hide');document.body.classList.add('play');tell({k:'play',on:1});
   buildAdv();mode='adv';advHud();misHud();hungerTick(0);toast('🗺️ '+b('Selamat datang ke Pekan ProKuiz!','Welcome to ProKuiz Town!'))}
 /* tekstur tanah sebenar (kanvas, berulang) */
@@ -1504,6 +1525,7 @@ $('advVeh').onclick=()=>{sTap();ADV.ride=!ADV.ride;advHud();toast(ADV.ride?VEH.f
 let visible=true;
 addEventListener('message',e=>{if(e.origin!==location.origin||!e.data)return;if(e.data.pkTown==='vis')visible=!!e.data.v});
 function loop(){requestAnimationFrame(loop);const dt=Math.min(.05,clock.getDelta());if(!visible||document.hidden)return;
+  if(mode==='adv'||mode==='play')timeTick(dt);
   if(mode==='lobby')updLobby(dt);else if(mode==='play')updPlay(dt);else if(mode==='adv'&&ADV){if(IN)updInside(dt);else updAdv(dt)}
   for(const p of props){if(p.userData.spin)p.userData.spin.rotation.z+=dt;if(p.userData.spin2)p.userData.spin2.rotation.z+=dt;if(p.userData.wheel)p.userData.wheel.rotation.z+=dt*.5}
   updParts(dt);R3.render(scene,cam)}
