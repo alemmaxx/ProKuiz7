@@ -1138,13 +1138,13 @@ function enterZoo(){const A=ADV;A.saved={pois:A.pois,cols:A.cols,bots:A.bots,gat
       const P=['zoo'+i,a[2],a[3],a[1],x,z,'zoo','#fff',['z:'+i]];
       const o={P,id:P[0],g:G2,mk,x,z,h:2.6,r:6.5,spr,zi:i,act:()=>!zooSV().ok[i]&&(ADV.cool[P[0]]||0)<Date.now(),onAns:ok=>zooAns(i,ok)};A.pois.push(o);A.cols.push({x,z,r:5.4})})}
   /* pintu keluar di selatan */
-  const EG=new THREE.Group();EG.position.set(0,0,80);ZW.add(EG);box(1.2,8,1.2,'#16a34a',-6,4,0,EG);box(1.2,8,1.2,'#16a34a',6,4,0,EG);box(14,1.4,1.4,'#22c55e',0,8.6,0,EG);
-  const el=label('🚪 '+b('Keluar ke pekan','Back to town'),{h:1.4,bg:'#16a34a'});el.position.set(0,10.6,0);EG.add(el);
-  A.pois.push({P:['zoo_exit',b('Keluar','Exit'),'Exit','🚪',0,80],id:'zoo_exit',g:EG,mk:el,x:0,z:80,h:8,r:1,act:()=>true,fn:askLeaveZoo});
+  const EG=new THREE.Group();EG.position.set(0,0,84);ZW.add(EG);box(1.2,8,1.2,'#16a34a',-6,4,0,EG);box(1.2,8,1.2,'#16a34a',6,4,0,EG);box(14,1.4,1.4,'#22c55e',0,8.6,0,EG);
+  const el=label('🚪 '+b('Keluar ke pekan','Back to town'),{h:1,bg:'#16a34a'});el.position.set(0,10.2,0);EG.add(el);
+  A.pois.push({P:['zoo_exit',b('Keluar','Exit'),'Exit','🚪',0,84],id:'zoo_exit',g:EG,mk:el,x:0,z:84,h:8,r:1,act:()=>true,fn:askLeaveZoo});
   const TP=[];for(let i=0;i<500;i++){const a=rr()*6.283,d=92+rr()*90;TP.push([Math.cos(a)*d,Math.sin(a)*d,1+rr()*.8])}
   for(let i=0;i<160;i++){const x=(rr()-.5)*170,z=(rr()-.5)*170;if(Math.hypot(x,z)<20||ZOO_Z.some(Z=>Math.hypot(x-Z.x,z-Z.z)<Z.r+3)||Math.abs(x)<6&&z>0)continue;TP.push([x,z,.8+rr()*.5])}
   const keep=world;world=ZW;instTrees(TP,rr);world=keep;
-  me.position.set(0,0,72);me.rotation.y=Math.PI;pet.position.set(1.5,0,74);cam.position.set(0,14,90);
+  me.position.set(0,0,56);me.rotation.y=Math.PI;pet.position.set(1.5,0,58);cam.position.set(0,14,74);
   $('advPass').classList.remove('hide');$('advVeh').classList.add('hide');A.ride=false;
   toast('🦁 '+b('Selamat datang ke Zoo ProKuiz!','Welcome to ProKuiz Zoo!'));sOk()}
 function askLeaveZoo(){ADV.asking=true;target=null;pane(`<h2>🚪 ${b('Keluar dari zoo?','Leave the zoo?')}<button class="x" id="lzX">✕</button></h2><p class="muted">${b('Tiket kamu masih sah hari ini.','Your ticket is still valid today.')}</p><button class="big" id="lzGo">🏙️ ${b('Kembali ke pekan','Back to town')}</button>`);
