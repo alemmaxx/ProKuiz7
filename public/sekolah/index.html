@@ -777,6 +777,7 @@ function gTex(k){if(gTexC[k])return gTexC[k];const R=(s=>()=>(s=(s*16807)%214748
     else if(k==='stone')tiles('#a8a29e',['#b8b2ac','#a9a39c','#c2bdb6','#9f9891'],8,'rgba(70,64,58,.45)');
     else if(k==='stone2')tiles('#d6c3a5',['#dccaa9','#cfb995','#e3d4b8','#c8b28d'],8,'rgba(110,88,60,.45)');
     else if(k==='concrete'){x.fillStyle='#c9cdd2';x.fillRect(0,0,w,h);for(let i=0;i<2500;i++){const v=R();x.fillStyle=v<.5?'rgba(0,0,0,.06)':'rgba(255,255,255,.12)';x.fillRect(R()*w,R()*h,1+R()*2,1+R()*2)}x.strokeStyle='rgba(60,64,70,.35)';x.lineWidth=2;x.strokeRect(1,1,w-2,h-2);x.beginPath();x.moveTo(w/2,0);x.lineTo(w/2,h);x.moveTo(0,h/2);x.lineTo(w,h/2);x.stroke()}
+    else if(k==='path')tiles('#d6b98c',['#e2c79c','#d9bb8e','#cfae80','#e8d2ad'],5,'rgba(120,90,50,.35)');
     else if(k==='walk')tiles('#d4d4d8',['#e4e4e7','#d4d4d8','#dcdce0'],4,'rgba(90,90,100,.4)');
     else if(k==='asphalt'||k==='asphaltX'){x.fillStyle='#4b5058';x.fillRect(0,0,w,h);for(let i=0;i<4000;i++){const v=R();x.fillStyle=v<.5?'rgba(0,0,0,.18)':'rgba(255,255,255,.08)';x.fillRect(R()*w,R()*h,1+R()*2,1+R()*2)}
       if(k==='asphalt'){x.fillStyle='#f8fafc';x.fillRect(w/2-4,h*.1,8,h*.45);x.fillRect(10,0,6,h);x.fillRect(w-16,0,6,h)}}
@@ -821,7 +822,7 @@ function buildAdv(){
   for(let i=0;i<900;i++){const a=rr()*6.283,d=275+rr()*80;TP.push([Math.cos(a)*d,Math.sin(a)*d,1+rr()*.9])}
   for(const v of ROADS)for(let t=-255;t<=255;t+=16){for(const sd of [-1,1]){const x=t,z=v+sd*11,x2=v+sd*11,z2=t;if(Math.abs(t)%150<14||Math.abs(t)%150>136)continue;if(!ZONES.some(Z=>Math.hypot(x-Z.x,z-Z.z)<Z.r-10)&&freeSpot(x,z))TP.push([x,z,1]);if(!ZONES.some(Z=>Math.hypot(x2-Z.x,z2-Z.z)<Z.r-10)&&freeSpot(x2,z2))TP.push([x2,z2,1])}}
   instTrees(TP,rr);
-  for(const Z of ZONES)for(let i=0;i<26;i++){const a=rr()*6.28,d=Z.r*(.55+rr()*.4),x=Z.x+Math.cos(a)*d,z=Z.z+Math.sin(a)*d;if(onRoad(x,z)||POIS.some(P=>Math.hypot(P[4]-x,P[5]-z)<20))continue;props.push(prop(Z.k==='kampung'?(rr()<.5?'house':'tree'):rr()<.5?'flower':'tree',x,z,world,rr))}
+  for(const Z of ZONES)for(let i=0;i<26;i++){const a=rr()*6.28,d=Z.r*(.55+rr()*.4),x=Z.x+Math.cos(a)*d,z=Z.z+Math.sin(a)*d;if(onRoad(x,z)||POIS.some(P=>Math.hypot(P[4]-x,P[5]-z)<20)||nearPath(x,z,4))continue;props.push(prop(Z.k==='kampung'?(rr()<.5?'house':'tree'):rr()<.5?'flower':'tree',x,z,world,rr))}
   for(let i=0;i<10;i++){const a=rr()*6.28,d=(60+rr()*60)*.72,x=-150+Math.cos(a)*d*1.4,z=-150+Math.sin(a)*d*1.4;if(onRoad(x,z)||Math.abs(x)>LIM||Math.abs(z)>LIM||!freeSpot(x,z))continue;props.push(prop('house',x,z,world,rr))}
   /* robot (tanpa nama) */
   const NODES=[];for(const x of ROADS)for(const z of ROADS)NODES.push([x,z]);
@@ -917,6 +918,7 @@ function drawMap(cv2,full){if(ADV&&ADV.zoo)return drawZooMap(cv2,full);const W=c
   x.fillStyle='#86d36f';x.fillRect(0,0,W,W);
   for(const Z of ZONES){x.fillStyle=Z.c;x.beginPath();x.arc(X(Z.x),X(Z.z),Z.r*s,0,7);x.fill()}
   x.strokeStyle='#4b5058';x.lineWidth=Math.max(2,10*s);for(const v of ROADS){x.beginPath();x.moveTo(X(-MAPH),X(v));x.lineTo(X(MAPH),X(v));x.moveTo(X(v),X(-MAPH));x.lineTo(X(v),X(MAPH));x.stroke()}
+  x.strokeStyle='#d6b98c';x.lineWidth=Math.max(1.5,4.4*s);for(const P of PATHS){x.beginPath();P.pts.forEach((q,i)=>i?x.lineTo(X(q.x),X(q.z)):x.moveTo(X(q.x),X(q.z)));x.stroke()}
   x.fillStyle='#475569';for(const c of TCL)for(const [dx,dz] of [[-8,-8],[8,-8],[-8,8],[8,8]])x.fillRect(X(c[0]+dx)-5*s*2,X(c[1]+dz)-5*s*2,10*s*2,10*s*2);
   for(const L of LANDS){x.fillStyle={stadium:'#22c55e',tasik:'#38bdf8',bukit:'#3f7f32',masjid:'#eab308'}[L.k];x.beginPath();x.arc(X(L.x),X(L.z),L.r*s,0,7);x.fill();if(full){x.font='15px system-ui';x.textAlign='center';x.fillText(L.e,X(L.x),X(L.z)+5)}}
   for(const g of GATES){x.fillStyle=g[0]==='zoo'?'#16a34a':'#7c3aed';x.fillRect(X(g[4])-4,X(g[5])-4,8,8);if(full){x.font='600 12px Fredoka,system-ui';x.fillStyle='#17213a';x.textAlign=g[4]<-200?'left':g[4]>200?'right':'center';x.fillText(g[1]+' '+(EN?g[3]:g[2])+(g[0]==='zoo'?' 🎟️':' 🔒'),X(g[4])+(g[4]<-200?4:g[4]>200?-4:0),X(g[5])+(g[5]>0?-10:g[5]<0?18:-10))}}
@@ -1221,7 +1223,11 @@ function drawZooMap(cv2,full){const W=cv2.width,x=cv2.getContext('2d'),s=W/(2*90
 const TCL=[[38,112],[-38,112],[38,-112],[-38,-112]];
 const LANDS=[{k:'stadium',x:112,z:38,r:18,e:'🏟️',n:['Stadium','Stadium']},{k:'tasik',x:-112,z:38,r:18,e:'🦆',n:['Tasik','Lake']},
   {k:'bukit',x:112,z:-38,r:18,e:'⛰️',n:['Bukit Pemandangan','Lookout Hill']},{k:'masjid',x:-112,z:-38,r:16,e:'🕌',n:['Masjid','Mosque']}];
-const freeSpot=(x,z)=>!LANDS.some(L=>Math.hypot(x-L.x,z-L.z)<L.r+5)&&!TCL.some(c=>Math.hypot(x-c[0],z-c[1])<24);
+/* laluan pejalan kaki berliku (jalan pintas) — satu setiap suku pekan */
+const PATHW=[[8.5,46],[24,57],[56,64],[84,82],[78,102],[92,124],[118,141.5]];
+const PATHS=[[1,1],[-1,1],[1,-1],[-1,-1]].map(([sx,sz])=>{const c=new THREE.CatmullRomCurve3(PATHW.map(([x,z])=>new THREE.Vector3(x*sx,0,z*sz)));return {c,pts:c.getSpacedPoints(90)}});
+const nearPath=(x,z,d)=>PATHS.some(P=>P.pts.some(q=>Math.abs(q.x-x)<d&&Math.abs(q.z-z)<d&&Math.hypot(q.x-x,q.z-z)<d));
+const freeSpot=(x,z)=>!LANDS.some(L=>Math.hypot(x-L.x,z-L.z)<L.r+5)&&!TCL.some(c=>Math.hypot(x-c[0],z-c[1])<24)&&!nearPath(x,z,4);
 /* lampu isyarat: kitaran 16s; paksi x hijau dulu, kemudian paksi z (setiap simpang berbeza sedikit) */
 const IX=[];for(const u of ROADS)for(const v of ROADS)IX.push({x:u,z:v});
 function lightState(i,ax){const t=((ADV?ADV.t:0)+i*2.3)%16;return ax==='x'?(t<6.5?'g':t<8?'y':'r'):(t<8?'r':t<14.5?'g':'y')}
@@ -1263,6 +1269,13 @@ function buildTown(rr){const A=ADV,st=m=>{m.matrixAutoUpdate=false;m.updateMatri
      const x=ax==='x'?t:v+sd*6.2,z=ax==='x'?v+sd*6.2:t;if(GATES.some(g=>Math.hypot(x-g[4],z-g[5])<28)||doors.some(d=>Math.hypot(x-d[0],z-d[1])<10))continue;
      const mk=label('🪙',{h:1.4,bg:'rgba(0,0,0,0)'});mk.position.set(x,1.4,z);world.add(mk);
      const P=['coin'+ci,'Syiling Soalan','Coin Question','🪙',x,z,'coin','#facc15',SKS.map(s2=>s2+':'+Math.floor(rr()*6))];A.pois.push({P,id:P[0],g:null,mk,x,z,h:-3.6,r:0,tx:x,tz:z,rch:1.8,coin:1});ci++}}
+  /* bina laluan berliku: reben bertekstur + tepi + bangku + papan tanda */
+  for(const P of PATHS){const pts=P.pts,n=pts.length,pos=[],uv=[],idx=[],W=2.2;let len=0;
+    for(let i=0;i<n;i++){const t=P.c.getTangentAt(i/(n-1)),nx=-t.z,nz=t.x;if(i)len+=pts[i].distanceTo(pts[i-1]);pos.push(pts[i].x+nx*W,.07,pts[i].z+nz*W,pts[i].x-nx*W,.07,pts[i].z-nz*W);uv.push(0,len/3.6,1,len/3.6);if(i)idx.push(2*i-2,2*i-1,2*i,2*i-1,2*i+1,2*i)}
+    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();
+    const m=new THREE.Mesh(g,new THREE.MeshLambertMaterial({map:gTex('path'),side:THREE.DoubleSide,depthWrite:false}));m.renderOrder=-1925;world.add(m);
+    for(let i=12;i<n-6;i+=17){const q=pts[i],t=P.c.getTangentAt(i/(n-1)),sd=(i/17)%2?1:-1,bx=q.x-t.z*sd*3,bz=q.z+t.x*sd*3,bc=box(2.2,.5,.7,'#92400e',bx,.55,bz,world);bc.rotation.y=Math.atan2(t.x,t.z);box(2.2,.6,.15,'#78350f',bx-t.z*sd*.35,.95,bz+t.x*sd*.35,world).rotation.y=bc.rotation.y}
+    const sg=label('🚶 '+b('Jalan pintas','Shortcut'),{h:.8,bg:'#16a34a'});sg.position.set(pts[2].x,2.4,pts[2].z);world.add(sg)}
   /* lampu jalan (InstancedMesh) */
   const LP=[];for(const v of ROADS)for(let t=-250;t<=250;t+=22){if(ROADS.some(u=>Math.abs(t-u)<14))continue;for(const sd of [-1,1]){LP.push([t,v+sd*7,sd,'x']);LP.push([v+sd*7,t,sd,'z'])}}
   const pole=new THREE.InstancedMesh(BOX,mat('#475569'),LP.length),head=new THREE.InstancedMesh(BOX,new THREE.MeshBasicMaterial({color:'#fef9c3'}),LP.length),M4=new THREE.Matrix4(),Q=new THREE.Quaternion(),S=new THREE.Vector3(),V=new THREE.Vector3();
@@ -1431,7 +1444,7 @@ buildLobby();cam.position.set(0,12,20);
 $('load').remove();$('lobbyTop').classList.remove('hide');openSheet({k:'home'});
 setTimeout(()=>profilesReady(false),300);fbStart();
 loop();tell({k:'ready'});
-window.__sk={get IN(){return IN},ORDS,enterIn,get cam(){return cam},get me(){return me},get ADV(){return ADV},startAdv,get SV(){return SV},get ST(){return ST},get RD(){return RD},startRound,toLobby,G};
+window.__sk={get IN(){return IN},ORDS,PATHS,enterIn,get cam(){return cam},get me(){return me},get ADV(){return ADV},startAdv,get SV(){return SV},get ST(){return ST},get RD(){return RD},startRound,toLobby,G};
 })();
 </script>
 </body>
