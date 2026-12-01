@@ -463,6 +463,7 @@ body.homeTown #mascot{display:none!important}
   <div style="display:flex;gap:8px;justify-content:flex-end"><button class="ghost" id="mNo"></button><button id="mGo"></button></div></dialog>
 <dialog id="subDlg"><h2 id="sbT"></h2><div id="sbBody"></div>
   <div id="sbBtns"></div></dialog>
+<dialog id="coinDlg"><h2>🪙 <span id="cnT"></span></h2><div id="cnBody"></div><div id="cnBtns"></div></dialog>
 <dialog id="exitDlg"><div style="font-size:40px;text-align:center">👋</div><h2 id="exT" style="text-align:center"></h2><p id="exB" style="color:var(--mut);margin:0 0 16px;text-align:center"></p>
   <div style="display:flex;gap:8px;justify-content:center"><button class="ghost" id="exNo"></button><button id="exYes"></button></div></dialog>
 <dialog id="cfm"><h2 id="cfT"></h2><p id="cfB" style="color:var(--mut);margin:0 0 16px"></p>
@@ -838,6 +839,8 @@ function renderSettings(){
     <div style="font-size:12px;color:var(--mut);margin:0 0 6px">${b('Harga langganan (RM). Letak 0 untuk sembunyikan pelan itu.','Subscription prices (RM). Enter 0 to hide that plan.')}</div>
     <div class="f2">${fld('sbP1',b('Sebulan','1 month'),'number',(planList().find(x=>x.k==='m1')||{}).rm||0)}${fld('sbP6',b('6 bulan','6 months'),'number',(planList().find(x=>x.k==='m6')||{}).rm||0)}${fld('sbP12',b('Setahun','1 year'),'number',(planList().find(x=>x.k==='y1')||{}).rm||0)}</div>
     ${(!subOn()||!planList().length)?`<div style="color:#ff6b6b;font-size:13px;margin:4px 0">⚠️ ${!subOn()?b('Langganan DIMATIKAN: Sekolah Pintar percuma kepada semua orang.','Subscriptions are OFF: Smart School is free for everyone.'):b('Tiada pelan berharga: tiada siapa boleh melanggan.','No priced plan: nobody can subscribe.')}</div>`:''}
+    <div style="font-size:12px;color:var(--mut);margin:8px 0 6px">🪙 ${b('Pek syiling Sekolah Pintar (harga RM). Letak 0 untuk sembunyikan pek itu.','Smart School coin packs (price in RM). Enter 0 to hide a pack.')}</div>
+    <div class="f2" style="grid-template-columns:repeat(3,1fr)">${COINPK.map(n=>fld('cp'+n,n+' 🪙','number',(SET.coinPacks||{})[n]||0)).join('')}</div>
     <label>${b('Cara bayaran','Payment method')}<select id="sbMode"><option value="toyyib" ${payAuto()?'selected':''}>💳 ToyyibPay ${b('automatik (aktif serta-merta)','automatic (instant)')}</option><option value="manual" ${payAuto()?'':'selected'}>✋ Manual (${b('admin aktifkan','admin activates')})</option></select></label>
     <details style="margin:0 0 10px"><summary style="cursor:pointer;color:var(--mut);font-size:13px">✋ ${b('Tetapan bayaran manual (jika tidak guna ToyyibPay)','Manual payment settings (if not using ToyyibPay)')}</summary>
     <h3 style="margin:4px 0 8px;font-size:15px">💳 ${b('Bayaran langganan','Subscription payment')} (${PRICE}/${b(PERIOD_MS,PERIOD_EN)})</h3>
@@ -1009,6 +1012,34 @@ $('sbBtns').onclick=async e=>{const t=e.target.closest('[data-sb]');if(!t)return
     payBusy=false;return subDialog()}
   if(a==='check')return payCheck();
   if(a==='paid')return openSlip()};
+/* ---------- beli syiling Sekolah Pintar (ToyyibPay) ---------- */
+const COINPK=[50,100,200,300,500,1000];let CN={kid:'',name:'',pack:0,bill:null,msg:'',busy:false};
+const coinList=()=>COINPK.filter(n=>+((SET.coinPacks||{})[n])>0).map(n=>({n,rm:+SET.coinPacks[n]}));
+function coinDialog(){if(!user){pendingSub=false;return login('user')}
+  const L=coinList();if(!L.find(x=>x.n===CN.pack))CN.pack=(L[0]||{}).n||0;const sel=L.find(x=>x.n===CN.pack)||{};
+  $('cnT').textContent=b('Beli syiling','Buy coins');
+  $('cnBody').innerHTML=!L.length?`<p class="mut">${b('Pek syiling belum dibuka oleh admin.','Coin packs are not available yet.')}</p>`:
+   `<p style="margin:0 0 8px;color:var(--mut);font-size:14px">👤 ${esc(user.email||'')}${CN.name?`<br>🧒 ${b('Untuk','For')}: <b style="color:var(--tx)">${esc(CN.name)}</b>`:''}</p>
+   <div class="plans">${L.map(x=>`<button class="plan ${x.n===CN.pack?'on':''}" data-cp="${x.n}"><span>🪙 ${x.n}</span><b>RM${x.rm}</b></button>`).join('')}</div>
+   ${CN.bill&&CN.bill.url?`<p style="text-align:center;margin:0 0 6px;font-size:14px">${b('Imbas QR ini dengan telefon lain, atau tekan butang di bawah:','Scan this QR with another phone, or tap the button below:')}</p>${CN.bill.qr?`<img class="qr" src="${esc(CN.bill.qr)}" alt="QR">`:''}<p style="text-align:center;margin:0 0 10px"><a class="wa" style="background:var(--ac);color:#1a0f00" href="${esc(CN.bill.url)}" target="_blank" rel="noopener">💳 ${b('Buka halaman bayaran','Open payment page')} (RM${CN.bill.rm})</a></p>`:''}
+   <ol style="font-size:14px"><li>${b('Pilih pek & tekan "Bayar dengan ToyyibPay".','Pick a pack & tap "Pay with ToyyibPay".')}</li><li>${b('Bayar dengan FPX atau DuitNow QR.','Pay with FPX or DuitNow QR.')}</li><li>${b('Syiling masuk ke akaun anak serta-merta selepas bayaran berjaya.','Coins go into your child\'s account right after a successful payment.')}</li></ol>
+   ${CN.msg?`<p class="ok" style="margin:0 0 8px;color:${/✅/.test(CN.msg)?'var(--ok)':'var(--ac)'}">${esc(CN.msg)}</p>`:''}`;
+  const bt=[];if(L.length){bt.push(`<button data-cn="pay" ${CN.busy||!sel.n?'disabled':''}>💳 ${CN.busy?b('Sila tunggu…','Please wait…'):b('Bayar dengan ToyyibPay','Pay with ToyyibPay')}${sel.n?' · RM'+sel.rm:''}</button>`);if(CN.bill)bt.push(`<button class="ghost" data-cn="check" ${CN.busy?'disabled':''}>🔄 ${b('Semak bayaran','Check payment')}</button>`)}
+  bt.push(`<div class="sbFoot"><button class="ghost" data-cn="close">${b('Tutup','Close')}</button></div>`);$('cnBtns').innerHTML=bt.join('');
+  if(!$('coinDlg').open)$('coinDlg').showModal()}
+$('cnBody').onclick=e=>{const t=e.target.closest('[data-cp]');if(!t)return;CN.pack=+t.dataset.cp;CN.bill=null;CN.msg='';coinDialog()};
+$('cnBtns').onclick=async e=>{const t=e.target.closest('[data-cn]');if(!t)return;const a=t.dataset.cn;
+  if(a==='close')return $('coinDlg').close();
+  if(a==='pay'){if(!FN){CN.msg=fnErr('not-found');return coinDialog()}if(!CN.kid){CN.msg=b('Buka Kedai dalam Sekolah Pintar dan tekan "Beli syiling".','Open the Shop in Smart School and tap "Buy coins".');return coinDialog()}
+    CN.busy=true;CN.msg='';coinDialog();
+    try{const r=await FN.httpsCallable('createCoinBill')({pack:CN.pack,kid:CN.kid});CN.bill=r.data;try{sessionStorage.setItem('pk_cbill',JSON.stringify({code:CN.bill.code,kid:CN.kid,name:CN.name}))}catch(_){}
+      CN.msg=b('Bil sedia. Selepas bayar, anda akan kembali ke ProKuiz secara automatik.','Bill ready. After paying you will come back to ProKuiz automatically.');const w=window.open(CN.bill.url,'_blank');if(!w)location.href=CN.bill.url}
+    catch(err){CN.msg=fnErr(err)}CN.busy=false;return coinDialog()}
+  if(a==='check')return coinCheck(CN.bill&&CN.bill.code)};
+async function coinCheck(code){if(!FN||!user||!code)return;CN.busy=true;CN.msg=b('Menyemak bayaran…','Checking payment…');coinDialog();
+  try{const r=await FN.httpsCallable('checkPayment')({billCode:code});CN.msg=r.data&&r.data.paid?'✅ '+b('Bayaran berjaya! '+r.data.coins+' syiling masuk ke akaun anak.','Payment successful! '+r.data.coins+' coins added to your child\'s account.'):b('Bayaran belum diterima. Jika sudah bayar, tunggu sebentar dan tekan Semak bayaran.','Payment not received yet. If you have paid, wait a moment and tap Check payment.');
+    if(r.data&&r.data.paid){CN.bill=null;confetti();sfx('win');try{sessionStorage.removeItem('pk_cbill')}catch(_){}}}
+  catch(e){CN.msg=fnErr(e)}CN.busy=false;coinDialog()}
 function lockedTap(){toast('🔒 '+b('Game ini untuk pelanggan. Langgan '+PRICE+'/'+PERIOD_MS+' untuk buka semua.','This game is for subscribers. Subscribe for '+PRICE+'/'+PERIOD_EN+' to unlock all.'));setTimeout(subDialog,350)}
 
 /* ---------- tindakan ---------- */
@@ -1048,7 +1079,7 @@ async function act(a,id){
   }
   else if(a==='saveSub'){const pn=x=>Math.max(0,+$(x).value||0),n=x=>Math.max(0,Math.round(+$(x).value||0));
     if(!$('sbOn').checked&&!confirm(b('Langganan akan DIMATIKAN: Sekolah Pintar percuma kepada semua orang. Teruskan simpan?','Subscriptions will be OFF: Smart School is free for everyone. Save anyway?')))return;
-    await db.doc('settings/portal').set({subOn:$('sbOn').checked,plans:{m1:pn('sbP1'),m6:pn('sbP6'),y1:pn('sbP12')},subPrice:'RM'+pn('sbP1'),payMode:$('sbMode').value,
+    await db.doc('settings/portal').set({subOn:$('sbOn').checked,plans:{m1:pn('sbP1'),m6:pn('sbP6'),y1:pn('sbP12')},subPrice:'RM'+pn('sbP1'),coinPacks:Object.fromEntries(COINPK.map(n=>[n,pn('cp'+n)])),payMode:$('sbMode').value,
       payText:$('sPayText').value.trim(),payUrl:$('sPayUrl').value.trim(),waNum:$('sWa').value.trim()},{merge:true});flash('sbMsg')}
   else if(a==='subDate'){const v=($('sd_'+id)||{}).value;if(!v)return alert(b('Pilih tarikh dahulu.','Pick a date first.'));
     await db.collection('users').doc(id).set({subUntil:TS.fromDate(new Date(v+'T23:59:59')),email:(PROFS[id]||{}).email||''},{merge:true});
@@ -1192,7 +1223,10 @@ async function addSub(id,months){const cur=ms((SUBS[id]||{}).subUntil),base=Math
     setTimeout(()=>{leaving=false;try{window.close()}catch(e){}setTimeout(()=>toast(b('Tekan butang Back sekali lagi untuk keluar','Press Back once more to leave')),150)},500)};
 })();
 renderAll();mascotInit();checkBadges();
-{const q=new URLSearchParams(location.search);if(q.get('bayar')){const code=q.get('billcode')||(()=>{try{return sessionStorage.getItem('pk_bill')}catch(e){return''}})()||'',st=q.get('status_id');
+{const q=new URLSearchParams(location.search);if(q.get('bayar')==='syiling'){let sv={};try{sv=JSON.parse(sessionStorage.getItem('pk_cbill')||'{}')}catch(e){}const code=q.get('billcode')||sv.code||'',st=q.get('status_id');
+  try{history.replaceState(history.state,'','/')}catch(e){}CN.kid=sv.kid||'';CN.name=sv.name||'';
+  const go=()=>{if(!authReady||!user)return setTimeout(go,700);CN.bill=code?{code,url:'',rm:''}:null;CN.msg=st==='3'?b('Bayaran tidak berjaya. Sila cuba lagi.','Payment failed. Please try again.'):'';coinDialog();if(st!=='3'&&code)coinCheck(code)};setTimeout(go,900)}
+else if(q.get('bayar')){const code=q.get('billcode')||(()=>{try{return sessionStorage.getItem('pk_bill')}catch(e){return''}})()||'',st=q.get('status_id');
   try{history.replaceState(history.state,'','/')}catch(e){}
   const go=()=>{if(!authReady||!user)return setTimeout(go,700);BILL=BILL||{code};payMsg=st==='3'?b('Bayaran tidak berjaya. Sila cuba lagi.','Payment failed. Please try again.'):'';subDialog();if(st!=='3')payCheck(code)};setTimeout(go,900)}}
 if(new URLSearchParams(location.search).get('sub')){try{history.replaceState(history.state,'','/')}catch(e){}setTimeout(subDialog,1200)}
@@ -1241,6 +1275,7 @@ if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('
     const f=document.getElementById('townF');if(!f||e.source!==f.contentWindow)return;
     const m=e.data.pkTown;
     if(m==='sub')subDialog();
+    else if(m==='coins'){CN.kid=String(e.data.kid||'').slice(0,40);CN.name=String(e.data.name||'').slice(0,20);CN.bill=null;CN.msg='';coinDialog()}
     else if(m==='play')document.body.classList.toggle('skPlay',!!e.data.on);
     else if(m==='full'){const t=document.getElementById('town');try{document.fullscreenElement?document.exitFullscreen():(t.requestFullscreen||t.webkitRequestFullscreen).call(t)}catch(_){}}
     else if(m==='ready'&&'IntersectionObserver' in window){if(io)io.disconnect();io=new IntersectionObserver(en=>{try{f.contentWindow.postMessage({pkTown:'vis',v:en[0].isIntersecting},location.origin)}catch(_){}},{threshold:.05});io.observe(f)}

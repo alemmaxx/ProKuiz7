@@ -255,6 +255,15 @@ service cloud.firestore {
     // Sekolah Pintar: profil anak (sehingga 6) & PIN ibu bapa — pemilik akaun sahaja
     match /sekolah/{uid} {
       allow read, write: if request.auth != null && request.auth.uid == uid;
+      // Peti syiling (pek syiling dibeli melalui ToyyibPay): dicipta oleh Cloud Functions sahaja; pemilik hanya boleh tandakan sudah dituntut
+      match /coinbox/{billId} {
+        allow read: if request.auth != null && request.auth.uid == uid;
+        allow update: if request.auth != null && request.auth.uid == uid
+                      && resource.data.claimed == false
+                      && request.resource.data.claimed == true
+                      && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['claimed', 'claimedAt']);
+        allow create, delete: if false;
+      }
       match /kids/{kidId} {
         allow read, delete: if request.auth != null && request.auth.uid == uid;
         allow create, update: if request.auth != null && request.auth.uid == uid
