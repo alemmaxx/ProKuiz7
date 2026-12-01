@@ -403,6 +403,20 @@ body.catView .catbar h2{margin:0;font-size:clamp(20px,5vw,30px);letter-spacing:.
 .homeBtn:active{transform:translateY(2px);box-shadow:0 2px 0 #0f9b88}
 body.catView .hero-row,body.catView .stats,body.catView .meta,body.catView .subbar,body.catView .navbar,body.catView .kbch,body.catView #mascot{display:none!important}
 body.skPlay header,body.skPlay .hero-row>div:nth-child(2),body.skPlay #mascot{display:none!important}
+/* cip pelan di kiri jam petak */
+.pchip{display:none}
+body.homeTown:not(.skPlay) .hero-row>div:nth-child(2){display:flex!important;align-items:center;gap:6px}
+body.homeTown .pchip{display:inline-flex;align-items:center;pointer-events:auto;cursor:pointer;height:32px;padding:0 10px;border-radius:99px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.14);color:#fff;font:700 12px/1 Inter,system-ui,sans-serif;white-space:nowrap;max-width:46vw;overflow:hidden;text-overflow:ellipsis}
+body.homeTown .pchip.pro{background:rgba(250,204,21,.2);border-color:rgba(250,204,21,.65);color:#fde68a}
+body.homeTown .pchip.free{background:#f97316;border-color:#fb923c;color:#fff}
+body.homeTown .pchip .pcS,body.homeTown .pchip .pcI{display:none}
+@media(max-width:379px){body.homeTown .pchip .pcL{display:none}body.homeTown .pchip .pcS{display:inline}body.homeTown .pchip{padding:0 8px;font-size:11.5px}}
+body.homeTown.pcf1 .pchip .pcL{display:none}body.homeTown.pcf1 .pchip .pcS{display:inline}body.homeTown.pcf1 .pchip{padding:0 8px;font-size:11.5px}
+body.homeTown.pcf2 .clock .cdt{display:none!important}
+body.homeTown.pcf3 #hdr .logo{font-size:16px;letter-spacing:.05em}body.homeTown.pcf3 #hdr .logo img{height:22px;margin-right:5px}
+body.homeTown.pcf3 .hero-row>div:nth-child(2) .clock{padding:5px 7px!important}body.homeTown.pcf3 .clock .ctx{font-size:14px!important}body.homeTown.pcf3 .hero-row>div:nth-child(2){gap:4px}body.homeTown.pcf3 .pchip{padding:0 7px}
+body.homeTown.pcf4 #hdr .logo{font-size:13.5px;letter-spacing:.02em}
+body.homeTown.pcf5 .pchip .pcS{display:none}body.homeTown.pcf5 .pchip .pcI{display:inline}body.homeTown.pcf5 .pchip{padding:0 9px;font-size:15px}
 /* jam petak kecil dalam header (Sekolah Pintar) */
 body.homeTown .hero-row{z-index:auto!important}
 @media(max-width:380px){body.homeTown .clock .cdt{display:none!important}}
@@ -552,6 +566,21 @@ function applyLocks(){
   try{localStorage.setItem('pk_acc',JSON.stringify({free,sub:(isAdmin||!subOn())?9e15:subUntil(),t:Date.now()}))}catch(e){}
 }
 const canOpen=()=>true;
+/* ---------- cip pelan (bar atas, mod Utama) ---------- */
+function planChip(){let c='',L,S;const u=subUntil();
+  if(!user){L='👤 '+b('Log masuk','Log in');S='👤 '+b('Masuk','Log in')}
+  else if(isAdmin){L=S='👑 Admin'}
+  else if(!subOn())return '';
+  else if(u>Date.now()){const d=Math.max(1,Math.ceil((u-Date.now())/864e5)),dd=d+' '+b('hari','days'),dt=new Date(u).toLocaleDateString(lang==='ms'?'ms-MY':'en-GB',{timeZone:'Asia/Kuala_Lumpur',day:'numeric',month:'short',year:'numeric'});
+    c='pro';L=`⭐ PRO · ${b('tamat','ends')} ${dt} · ${dd}`;S='⭐ '+dd}
+  else{c='free';L='🔒 '+b('Percuma','Free')+' · '+b('Langgan','Subscribe');S='🔒 '+b('Langgan','Subscribe')}
+  setTimeout(fitChip,0);
+  return `<button class="pchip ${c}" id="planChip" title="${esc(L)}"><span class="pcL">${esc(L)}</span><span class="pcS">${esc(S)}</span><span class="pcI">${[...S][0]==='\u2b50'?'⭐':S.split(' ')[0]}</span></button>`}
+/* elak bertindih dengan logo: ringkas → tanpa tarikh jam → logo kecil → ikon sahaja */
+function fitChip(){const B=document.body,c=$('planChip'),l=document.querySelector('#hdr .logo'),L=['pcf1','pcf2','pcf3','pcf4','pcf5'];B.classList.remove(...L);
+  if(!c||!l||!B.classList.contains('homeTown'))return;for(let i=0;i<=L.length;i++){if(c.getBoundingClientRect().left>=l.getBoundingClientRect().right+6)return;if(i<L.length)B.classList.add(L[i])}}
+addEventListener('resize',()=>fitChip());try{document.fonts.ready.then(()=>fitChip())}catch(e){}
+setInterval(()=>{const e=$('planChip');if(e&&document.body.classList.contains('homeTown'))e.outerHTML=planChip()},60000);
 /* ---------- jam Malaysia ---------- */
 function myTime(){
   const d=new Date(),P={};new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Kuala_Lumpur',hour:'numeric',minute:'numeric',second:'numeric',hourCycle:'h23'}).formatToParts(d).forEach(p=>P[p.type]=+p.value);
@@ -780,7 +809,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-hn],[data-
 function renderPortal0(){
   const list=items();
   const H=homeMode(),nG=(window.PK_NES||[]).length+(window.PK_PIN||[]).length+(window.PK_PA||[]).length+(window.PK_EDU||[]).length+list.length;
-  $('main').innerHTML=`${H?'':`<div class="catbar"><button class="homeBtn" data-k="home">🏠 ${b('Utama','Home')}</button><h2>${TABI[cat]?TABI[cat]+' ':''}${esc((TABN[cat]||CL[cat]||[cat,cat])[lang==='ms'?0:1])}</h2></div>`}<div class="hero-row"><div class="hero-left">${H?`<div class="town" id="town"><iframe id="townF" src="/sekolah/?embed=1" title="${b('Sekolah Pintar ProKuiz','ProKuiz Smart School')}" allow="fullscreen" allowfullscreen loading="eager"></iframe></div>`:`<div class="hero chero" id="cHero"><div class="htx"><span class="hk">ProKuiz+</span><h2>${TABI[cat]?TABI[cat]+' ':''}${esc((TABN[cat]||CL[cat]||[cat,cat])[lang==='ms'?0:1])}</h2><p id="cCnt"></p></div><div class="cart" id="cArt"></div></div>`}</div><div>${clockHTML()}</div></div>
+  $('main').innerHTML=`${H?'':`<div class="catbar"><button class="homeBtn" data-k="home">🏠 ${b('Utama','Home')}</button><h2>${TABI[cat]?TABI[cat]+' ':''}${esc((TABN[cat]||CL[cat]||[cat,cat])[lang==='ms'?0:1])}</h2></div>`}<div class="hero-row"><div class="hero-left">${H?`<div class="town" id="town"><iframe id="townF" src="/sekolah/?embed=1" title="${b('Sekolah Pintar ProKuiz','ProKuiz Smart School')}" allow="fullscreen" allowfullscreen loading="eager"></iframe></div>`:`<div class="hero chero" id="cHero"><div class="htx"><span class="hk">ProKuiz+</span><h2>${TABI[cat]?TABI[cat]+' ':''}${esc((TABN[cat]||CL[cat]||[cat,cat])[lang==='ms'?0:1])}</h2><p id="cCnt"></p></div><div class="cart" id="cArt"></div></div>`}</div><div>${planChip()}${clockHTML()}</div></div>
   ${H?`<div class="stats"><div class="st"><b>${nG}+</b><span>${b('Game & aktiviti','Games & activities')}</span></div><div class="st"><b>${(window.PK_EDU||[]).length}</b><span>${b('Game belajar','Learning games')}</span></div><div style="display:none"><b></b><span>${b('Aktiviti belajar','Learning activities')}</span></div><div class="st"><b>5</b><span>${b('Kategori','Categories')}</span></div><div class="st"><b>BM·EN</b><span>${b('Dwibahasa','Bilingual')}</span></div></div>`:''}
   <div class="navbar"><div class="tabs">${TABS.map(k=>`<button class="tab ${k===cat?'on':''}" data-k="${k}">${TABI[k]?TABI[k]+' ':''}${(TABN[k]||CL[k])[lang==='ms'?0:1]}</button>`).join('')}</div><input id="q" class="srch" type="search" value="${esc(qv)}" placeholder="🔍 ${b('Cari game…','Search games…')}"></div>
   <div class="meta">${STREAK>0?`<div class="streak">🔥 ${b(`${STREAK} hari berturut-turut`,`${STREAK}-day streak`)}</div>`:''}<div class="badges">${BADGES.map(x=>`<button class="bdg ${x.ok()?'':'off'}" data-bd="${x.k}" title="${esc(x.n[lang==='ms'?0:1])}">${x.e}</button>`).join('')}</div></div>
@@ -1069,6 +1098,7 @@ $('main').onclick=e=>{if(e.target.type==='date'&&e.target.showPicker){try{e.targ
   const t=e.target.closest('button');if(!t)return;
   if(t.dataset.v)return goView(t.dataset.v);
   if(t.id==='clockBtn')return clockTap();
+  if(t.id==='planChip')return user?subDialog():login('user');
   if(t.dataset.sub||t.dataset.acct)return subDialog();
   {const lk=t.closest('.plock');if(lk&&!t.dataset.f)return lockedTap()}
   if(t.dataset.k){cat='home';view='portal';anim=true;renderAll()}
