@@ -213,7 +213,7 @@ const DEF={name:'',look:{g:'l',tud:0,tudC:'#ec4899',skin:'#f2c79b',shirt:'#3b82f
 /* profil anak: satu akaun boleh ada sehingga 6 anak; disimpan dalam telefon + Firebase (sekolah/{uid}/kids/{id}) */
 const KEY2='pk_sekolah2',MAXK=6;
 const fresh=()=>JSON.parse(JSON.stringify(DEF));
-const norm=o=>{o=Object.assign(fresh(),o||{});o.look=Object.assign({},DEF.look,o.look||{});return o};
+const norm=o=>{o=Object.assign(fresh(),o||{});delete o.t;o.look=Object.assign({},DEF.look,o.look||{});return o};
 const newId=()=>'k'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 let ST=null;try{ST=JSON.parse(localStorage.getItem(KEY2)||'null')}catch(e){}
 if(!ST||!ST.kids){ST={uid:'',cur:'',pin:'',kids:{}};let old=null;try{old=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
@@ -227,7 +227,14 @@ const save=()=>{if(ST.cur){SV.upd=Date.now();ST.kids[ST.cur]=SV;cloudPush(ST.cur
 /* ---------- Firebase (akaun ibu bapa) ---------- */
 const FBCFG={apiKey:"AIzaSyAshtGsmVpGWbYb5LA5aCublkeaUS0up9Q",authDomain:"prokuiz-aplikasi-b518a.firebaseapp.com",projectId:"prokuiz-aplikasi-b518a",storageBucket:"prokuiz-aplikasi-b518a.firebasestorage.app",messagingSenderId:"93799126702"};
 let UID='',DB=null;const pushT={};
-function cloudPush(id){if(!UID||!DB)return;clearTimeout(pushT[id]);pushT[id]=setTimeout(()=>{const k=ST.kids[id];if(!k)return;DB.doc('sekolah/'+UID+'/kids/'+id).set(JSON.parse(JSON.stringify(k))).catch(e=>console.warn('simpan awan',e&&e.code))},1200)}
+/* simpan ke awan dengan cap masa pelayan (peraturan Firestore mengunci kadar syiling) */
+const kidDoc=k=>{const d=JSON.parse(JSON.stringify(k));delete d.t;d.t=firebase.firestore.FieldValue.serverTimestamp();return d};
+function cloudPush(id){if(!UID||!DB)return;clearTimeout(pushT[id]);pushT[id]=setTimeout(()=>{const k=ST.kids[id];if(!k)return;DB.doc('sekolah/'+UID+'/kids/'+id).set(kidDoc(k)).catch(e=>{console.warn('simpan awan',e&&e.code);if(e&&e.code==='permission-denied')cloudRestore(id)})},1200)}
+/* pelayan menolak (cth. syiling diubah di luar permainan): pulihkan dari akaun di pelayan */
+let restoreTry={};
+async function cloudRestore(id){if(!UID||!DB)return;try{const d=await DB.doc('sekolah/'+UID+'/kids/'+id).get();
+  if(d.exists){const c=norm(d.data());ST.kids[id]=c;if(id===ST.cur){SV=c;if(mode==='lobby')rebuildMe()}keepLocal();renderSheet();if(ADV)advHud();toast('🔒 '+b('Syiling diselaraskan dengan akaun','Coins synced with your account'));return}
+  if(restoreTry[id])return;restoreTry[id]=1;const k=ST.kids[id];if(!k)return;k.coins=Math.min(k.coins,300);if(k.bank)k.bank.b=0;keepLocal();renderSheet();cloudPush(id)}catch(e){console.warn('pulih',e&&e.code)}}
 function cloudDel(id){if(UID&&DB)DB.doc('sekolah/'+UID+'/kids/'+id).delete().catch(()=>{})}
 function cloudMeta(){if(UID&&DB)DB.doc('sekolah/'+UID).set({pin:ST.pin||''},{merge:true}).catch(()=>{})}
 function fbStart(){try{if(!window.firebase||!firebase.initializeApp)return;if(!firebase.apps.length)firebase.initializeApp(FBCFG);DB=firebase.firestore();firebase.auth().onAuthStateChanged(u=>onUser(u).catch(e=>console.warn('profil',e&&e.code)))}catch(e){console.warn(e)}}
@@ -1475,8 +1482,9 @@ function paneBag(){const inAdv=mode==='adv'&&ADV;if(inAdv)ADV.asking=true;const 
 let coinUnsub=null;
 function coinboxWatch(uid){if(coinUnsub){coinUnsub();coinUnsub=null}if(!uid||!DB)return;
   coinUnsub=DB.collection('sekolah/'+uid+'/coinbox').where('claimed','==',false).onSnapshot(qs=>qs.forEach(d=>{
-    DB.runTransaction(async T=>{const s2=await T.get(d.ref);if(!s2.exists||s2.data().claimed)return null;T.update(d.ref,{claimed:true,claimedAt:Date.now()});return s2.data()}).then(v=>{if(!v)return;
-      const id=ST.kids[v.kid]?v.kid:ST.cur;if(!id||!ST.kids[id])return;const n=Math.max(0,Math.min(100000,+v.coins||0));ST.kids[id].coins+=n;ST.kids[id].upd=Date.now();cloudPush(id);keepLocal();
+    const v=d.data();if(!v||v.claimed)return;const id=ST.kids[v.kid]?v.kid:ST.cur;if(!id||!ST.kids[id])return;const n=Math.max(0,Math.min(100000,+v.coins||0)),k=ST.kids[id];
+    const nk=Object.assign(kidDoc(k),{coins:k.coins+n,claim:d.id,upd:Date.now()}),bt=DB.batch();bt.update(d.ref,{claimed:true,claimedAt:Date.now()});bt.set(DB.doc('sekolah/'+uid+'/kids/'+id),nk);
+    bt.commit().then(()=>{k.coins+=n;k.claim=d.id;k.upd=nk.upd;keepLocal();
       sCoin();banner('🪙 +'+n);toast('🪙 '+n+' '+b('syiling masuk untuk','coins added for')+' '+(ST.kids[id].name||''));renderSheet();if(ADV)advHud();if(IN)inHud()}).catch(e=>console.warn('coinbox',e&&e.code))}),e=>console.warn('coinbox',e&&e.code))}
 /* kayu bedik (joystick) */
 const JOY={x:0,y:0};
@@ -1506,7 +1514,7 @@ buildLobby();cam.position.set(0,12,20);
 $('load').remove();$('lobbyTop').classList.remove('hide');openSheet({k:'home'});
 setTimeout(()=>profilesReady(false),300);fbStart();
 loop();tell({k:'ready'});
-window.__sk={get IN(){return IN},ORDS,PATHS,enterIn,get cam(){return cam},get me(){return me},get ADV(){return ADV},startAdv,get SV(){return SV},get ST(){return ST},get RD(){return RD},startRound,toLobby,G};
+window.__sk={get IN(){return IN},ORDS,PATHS,saveKid:()=>save(),enterIn,get cam(){return cam},get me(){return me},get ADV(){return ADV},startAdv,get SV(){return SV},get ST(){return ST},get RD(){return RD},startRound,toLobby,G};
 })();
 </script>
 </body>

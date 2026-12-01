@@ -264,12 +264,40 @@ service cloud.firestore {
                       && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['claimed', 'claimedAt']);
         allow create, delete: if false;
       }
+      // Profil anak. SYILING DIKUNCI: jumlah syiling + simpanan bank hanya boleh naik pada kadar bermain biasa
+      // (maks 60 + 2 sesaat sejak simpanan lepas, had 600 setiap kali) + faedah bank ikut hari sebenar.
+      // Syiling yang DIBELI hanya masuk bersama tuntutan peti syiling yang sah (coinbox: false -> true dalam batch yang sama).
+      // Nota: superadmin di Firebase Console tidak tertakluk pada peraturan ini.
       match /kids/{kidId} {
+        function tot(d) { return d.get('coins', 0) + d.get('bank', {}).get('b', 0); }
+        function secsSince() { return resource.data.get('t', null) == null ? 600 : (request.time - resource.data.t).seconds(); }
+        // faedah bank: dikira ikut tarikh faedah bank (bank.t) yang hanya boleh bergerak ke hadapan & tidak melepasi masa pelayan
+        function bankT(d) { return d.get('bank', {}).get('t', 0); }
+        function lo(a, b) { return a < b ? a : b; }
+        function bankDays() { return math.floor(lo(30, (bankT(request.resource.data) - bankT(resource.data)) / 86400000)); }
+        function earnOK(dlt) {
+          let days = bankDays();
+          return dlt <= lo(600, 60 + secsSince() * 2) + resource.data.get('bank', {}).get('b', 0) * 0.03 * days + days;
+        }
+        function claimOK(dlt) {
+          let c = request.resource.data.get('claim', '');
+          let box = /databases/$(database)/documents/sekolah/$(uid)/coinbox/$(c);
+          return c is string && c.size() > 0 && c.size() < 60 && c != resource.data.get('claim', '')
+            && exists(box) && get(box).data.claimed == false && getAfter(box).data.claimed == true
+            && dlt <= get(box).data.coins + 600;
+        }
+        function baseOK() {
+          return kidId.size() < 40
+            && request.resource.data.name is string && request.resource.data.name.size() <= 14
+            && request.resource.data.t == request.time
+            && bankT(request.resource.data) is number && bankT(request.resource.data) <= request.time.toMillis() + 600000
+            && request.resource.data.get('coins', 0) is number && request.resource.data.get('coins', 0) >= 0;
+        }
         allow read, delete: if request.auth != null && request.auth.uid == uid;
-        allow create, update: if request.auth != null && request.auth.uid == uid
-                              && kidId.size() < 40
-                              && request.resource.data.name is string
-                              && request.resource.data.name.size() <= 14;
+        allow create: if request.auth != null && request.auth.uid == uid && baseOK() && tot(request.resource.data) <= 300;
+        allow update: if request.auth != null && request.auth.uid == uid && baseOK()
+                      && bankT(request.resource.data) >= bankT(resource.data)
+                      && (earnOK(tot(request.resource.data) - tot(resource.data)) || claimOK(tot(request.resource.data) - tot(resource.data)));
       }
     }
     match /promoCodes/{code} { allow read, write: if isAdmin(); }
