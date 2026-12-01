@@ -1074,10 +1074,10 @@ function actShadow(){const l=SV.lvl,mx=l<=1?1:l<=3?2:9,NOSH='🚪📖📕📚�
    Zoo ialah dunia kecil (±88m) yang menggantikan pekan buat sementara; pekan disimpan dan dipulihkan bila keluar. */
 const ZOO_TICKET=20,ZLIM=84;
 const ZOO_Z=[
-  {k:'hutan',n:['Hutan Malaysia','Malaysian Rainforest'],e:'🌴',c:'#3f8f3a',tex:'park',a:-90},
-  {k:'savana',n:['Savana','Savanna'],e:'🌾',c:'#e9c46a',tex:'meadow',a:-30},
-  {k:'kutub',n:['Kutub','Polar'],e:'❄️',c:'#e0f2fe',tex:'concrete',a:30},
-  {k:'akuatik',n:['Akuatik','Aquatic'],e:'🌊',c:'#7dd3fc',tex:'concrete',a:90},
+  {k:'hutan',n:['Hutan Malaysia','Malaysian Rainforest'],e:'🌴',c:'#3f8f3a',tex:'park',a:-150},
+  {k:'savana',n:['Savana','Savanna'],e:'🌾',c:'#e9c46a',tex:'meadow',a:-90},
+  {k:'kutub',n:['Kutub','Polar'],e:'❄️',c:'#e0f2fe',tex:'concrete',a:-30},
+  {k:'akuatik',n:['Akuatik','Aquatic'],e:'🌊',c:'#7dd3fc',tex:'concrete',a:30},
   {k:'burung',n:['Taman Burung','Bird Park'],e:'🪶',c:'#bbf7d0',tex:'park',a:150},
   {k:'reptilia',n:['Reptilia','Reptiles'],e:'🦎',c:'#d6c3a5',tex:'stone2',a:210}];
 ZOO_Z.forEach(Z=>{const r=Z.a*Math.PI/180;Z.x=Math.round(Math.cos(r)*52);Z.z=Math.round(Math.sin(r)*52);Z.r=26});
