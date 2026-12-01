@@ -1074,13 +1074,13 @@ function actShadow(){const l=SV.lvl,mx=l<=1?1:l<=3?2:9,NOSH='🚪📖📕📚�
    Zoo ialah dunia kecil (±88m) yang menggantikan pekan buat sementara; pekan disimpan dan dipulihkan bila keluar. */
 const ZOO_TICKET=20,ZLIM=84;
 const ZOO_Z=[
-  {k:'hutan',n:['Hutan Malaysia','Malaysian Rainforest'],e:'🌴',c:'#3f8f3a',tex:'park',a:-150},
-  {k:'savana',n:['Savana','Savanna'],e:'🌾',c:'#e9c46a',tex:'meadow',a:-90},
-  {k:'kutub',n:['Kutub','Polar'],e:'❄️',c:'#e0f2fe',tex:'concrete',a:-30},
-  {k:'akuatik',n:['Akuatik','Aquatic'],e:'🌊',c:'#7dd3fc',tex:'concrete',a:30},
-  {k:'burung',n:['Taman Burung','Bird Park'],e:'🪶',c:'#bbf7d0',tex:'park',a:150},
-  {k:'reptilia',n:['Reptilia','Reptiles'],e:'🦎',c:'#d6c3a5',tex:'stone2',a:210}];
-ZOO_Z.forEach(Z=>{const r=Z.a*Math.PI/180;Z.x=Math.round(Math.cos(r)*52);Z.z=Math.round(Math.sin(r)*52);Z.r=26});
+  {k:'hutan',n:['Hutan Malaysia','Malaysian Rainforest'],e:'🌴',c:'#3f8f3a',tex:'park',a:140},
+  {k:'savana',n:['Savana','Savanna'],e:'🌾',c:'#e9c46a',tex:'meadow',a:190},
+  {k:'kutub',n:['Kutub','Polar'],e:'❄️',c:'#e0f2fe',tex:'concrete',a:240},
+  {k:'akuatik',n:['Akuatik','Aquatic'],e:'🌊',c:'#7dd3fc',tex:'concrete',a:290},
+  {k:'burung',n:['Taman Burung','Bird Park'],e:'🪶',c:'#bbf7d0',tex:'park',a:340},
+  {k:'reptilia',n:['Reptilia','Reptiles'],e:'🦎',c:'#d6c3a5',tex:'stone2',a:30}];
+ZOO_Z.forEach(Z=>{const r=Z.a*Math.PI/180;Z.x=Math.round(Math.cos(r)*58);Z.z=Math.round(Math.sin(r)*58);Z.r=22});
 /* [zon, emoji, nama BM, nama EN, fakta BM, fakta EN, soalan BM, soalan EN, [betul BM, salah, salah], [betul EN, salah, salah]] */
 const ZOO_A=[
   ['hutan','🐯','Harimau Malaya','Malayan Tiger','Harimau Malaya ialah haiwan kebangsaan Malaysia. Ia hanya tinggal di hutan Semenanjung Malaysia.','The Malayan tiger is Malaysia\'s national animal. It lives only in the forests of Peninsular Malaysia.','Haiwan kebangsaan Malaysia ialah…','Malaysia\'s national animal is the…',['Harimau Malaya','Kancil','Kucing'],['Malayan tiger','Mouse deer','Cat']],
