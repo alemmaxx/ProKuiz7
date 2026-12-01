@@ -12,6 +12,9 @@
 <script>window.PK_NOAUTOGUARD=true</script>
 <script src="/pk-access.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="data.js"></script>
 <script src="gen.js"></script>
 <style>
@@ -122,6 +125,7 @@ button{font-family:inherit;cursor:pointer;border:0}
       <button class="nb" data-nav="kedai">🛒<span id="t_kedai">Kedai</span></button>
       <button class="nb" data-nav="laporan">📊<span id="t_lap">Laporan</span></button>
       <button class="nb" data-nav="guru">🧑‍🏫<span id="t_guru">Guru</span></button>
+      <button class="nb" data-nav="anak">👥<span id="t_anak">Anak</span></button>
     </div></div>
   <span style="flex:1"></span>
   <div class="row rcol" style="flex-direction:column;align-items:flex-end;gap:6px"><span class="chip" id="coinL">🪙 0</span><button class="chip" id="sndB" style="border:0">🔊</button></div>
@@ -150,9 +154,35 @@ const tell=m=>{if(!EMBED)return;try{parent.postMessage(Object.assign({pkTown:m.k
 /* ---------- simpanan ---------- */
 const KEY='pk_sekolah';
 const DEF={name:'',look:{g:'l',tud:0,tudC:'#ec4899',skin:'#f2c79b',shirt:'#3b82f6',pants:'#1e3a8a',hair:'#3b2416',hat:'',pet:'kucing'},coins:0,own:{kucing:1},lvl:1,stars:{},best:{},stat:{},wrong:[],snd:1,played:0};
-let SV;try{SV=Object.assign({},DEF,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){SV=Object.assign({},DEF)}
-SV.look=Object.assign({},DEF.look,SV.look||{});
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(SV))}catch(e){}};
+/* profil anak: satu akaun boleh ada sehingga 6 anak; disimpan dalam telefon + Firebase (sekolah/{uid}/kids/{id}) */
+const KEY2='pk_sekolah2',MAXK=6;
+const fresh=()=>JSON.parse(JSON.stringify(DEF));
+const norm=o=>{o=Object.assign(fresh(),o||{});o.look=Object.assign({},DEF.look,o.look||{});return o};
+const newId=()=>'k'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+let ST=null;try{ST=JSON.parse(localStorage.getItem(KEY2)||'null')}catch(e){}
+if(!ST||!ST.kids){ST={uid:'',cur:'',pin:'',kids:{}};let old=null;try{old=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
+  if(old&&old.name){const id=newId();ST.kids[id]=norm(old);ST.cur=id}}
+for(const id in ST.kids)ST.kids[id]=norm(ST.kids[id]);
+if(!ST.kids[ST.cur])ST.cur=Object.keys(ST.kids)[0]||'';
+let SV=ST.cur?ST.kids[ST.cur]:norm({});
+const kidCount=()=>Object.keys(ST.kids).length;
+const keepLocal=()=>{try{localStorage.setItem(KEY2,JSON.stringify(ST))}catch(e){}};
+const save=()=>{if(ST.cur){SV.upd=Date.now();ST.kids[ST.cur]=SV;cloudPush(ST.cur)}keepLocal()};
+/* ---------- Firebase (akaun ibu bapa) ---------- */
+const FBCFG={apiKey:"AIzaSyAshtGsmVpGWbYb5LA5aCublkeaUS0up9Q",authDomain:"prokuiz-aplikasi-b518a.firebaseapp.com",projectId:"prokuiz-aplikasi-b518a",storageBucket:"prokuiz-aplikasi-b518a.firebasestorage.app",messagingSenderId:"93799126702"};
+let UID='',DB=null;const pushT={};
+function cloudPush(id){if(!UID||!DB)return;clearTimeout(pushT[id]);pushT[id]=setTimeout(()=>{const k=ST.kids[id];if(!k)return;DB.doc('sekolah/'+UID+'/kids/'+id).set(JSON.parse(JSON.stringify(k))).catch(e=>console.warn('simpan awan',e&&e.code))},1200)}
+function cloudDel(id){if(UID&&DB)DB.doc('sekolah/'+UID+'/kids/'+id).delete().catch(()=>{})}
+function cloudMeta(){if(UID&&DB)DB.doc('sekolah/'+UID).set({pin:ST.pin||''},{merge:true}).catch(()=>{})}
+function fbStart(){try{if(!window.firebase||!firebase.initializeApp)return;if(!firebase.apps.length)firebase.initializeApp(FBCFG);DB=firebase.firestore();firebase.auth().onAuthStateChanged(u=>onUser(u).catch(e=>console.warn('profil',e&&e.code)))}catch(e){console.warn(e)}}
+async function onUser(u){const uid=u?u.uid:'';if(uid===UID)return;UID=uid;if(!uid)return;
+  if(ST.uid&&ST.uid!==uid){ST={uid,cur:'',pin:'',kids:{}}}ST.uid=uid;
+  const [meta,ks]=await Promise.all([DB.doc('sekolah/'+uid).get(),DB.collection('sekolah/'+uid+'/kids').get()]);
+  const cloud={};ks.forEach(d=>{cloud[d.id]=d.data()});
+  for(const id in ST.kids)if(!cloud[id]||(ST.kids[id].upd||0)>(cloud[id].upd||0))cloudPush(id);
+  for(const id in cloud)if(!ST.kids[id]||(cloud[id].upd||0)>=(ST.kids[id].upd||0))ST.kids[id]=norm(cloud[id]);
+  if(meta.exists&&meta.data().pin!=null)ST.pin=meta.data().pin;
+  if(!ST.kids[ST.cur])ST.cur='';keepLocal();profilesReady(true)}
 /* ---------- akses langganan ---------- */
 function canPlay(){let A=null;try{A=JSON.parse(localStorage.getItem('pk_acc')||'null')}catch(e){}return !!(A&&(A.sub||0)>Date.now())}
 /* ---------- bunyi ---------- */
@@ -350,7 +380,7 @@ $('sheet').addEventListener('click',e=>{const t=e.target.closest('[data-a],[data
   if(t.dataset.w!=null)return startRound(sheetView.sk,+t.dataset.w);
 });
 $('lobbyTop').addEventListener('click',e=>{const t=e.target.closest('[data-nav]');if(!t)return;sTap();document.querySelectorAll('.nb').forEach(x=>x.classList.toggle('on',x===t));
-  const k=t.dataset.nav;if(k==='lobi'){closePane();openSheet({k:'home'})}else if(k==='pemain')panePlayer();else if(k==='kedai')paneShop();else if(k==='laporan')paneReport();else paneTeacher()});
+  const k=t.dataset.nav;if(k==='lobi'){closePane();openSheet({k:'home'})}else if(k==='pemain')panePlayer();else if(k==='kedai')paneShop();else if(k==='laporan')pinGate(paneReport);else if(k==='anak')paneWho();else pinGate(paneTeacher)});
 $('sndB').onclick=()=>{SV.snd=SV.snd?0:1;save();$('sndB').textContent=SV.snd?'🔊':'🔇'};
 /* ---------- panel ---------- */
 function pane(html){$('pbox').innerHTML=html;$('pane').classList.remove('hide')}
@@ -366,15 +396,42 @@ function bindGender(again){const P=$('pbox'),keep=()=>{const i=$('nmI');if(i)SV.
   P.querySelectorAll('[data-gd]').forEach(x=>x.onclick=()=>{keep();SV.look.g=x.dataset.gd;if(SV.look.g==='p'&&SV.look.shirt==='#3b82f6')SV.look.shirt='#ec4899';save();rebuildMe();again()});
   P.querySelectorAll('[data-td]').forEach(x=>x.onclick=()=>{keep();SV.look.tud=+x.dataset.td;save();rebuildMe();again()});
   P.querySelectorAll('[data-tc]').forEach(x=>x.onclick=()=>{keep();SV.look.tudC=x.dataset.tc;save();rebuildMe();again()})}
-function paneName(first){pane(`<h2>${first?'👋 '+b('Selamat datang!','Welcome!'):'✏️ '+b('Nama pemain','Player name')}${first?'':'<button class="x">✕</button>'}</h2>
+function paneName(first,undo){pane(`<h2>${first?'👋 '+b('Selamat datang!','Welcome!'):'✏️ '+b('Nama pemain','Player name')}${first&&!undo?'':'<button class="x" id="nmX">✕</button>'}</h2>
   <p class="muted">${b('Tulis nama kamu. Nama ini dipaparkan di atas watak kamu.','Type your name. It is shown above your character.')}</p>
   <input class="inp" id="nmI" maxlength="14" placeholder="${b('Nama','Name')}" value="${esc(SV.name)}">
   <div class="lab">${b('Saya','I am')}</div>${genderHTML()}
   <div class="lab">${b('Tahap kamu','Your level')}</div><div class="row">${D.LEVELS.map((l,i)=>`<button class="lv ${i===SV.lvl?'on':''}" style="background:${i===SV.lvl?'#ffd43b':'#eef2f8'};color:#17213a" data-l="${i}">${l[EN?1:0]}</button>`).join('')}</div>
   <button class="big" id="nmOk">${b('Mula','Start')} ▶</button>`);
   $('pbox').querySelectorAll('[data-l]').forEach(x=>x.onclick=()=>{SV.lvl=+x.dataset.l;$('pbox').querySelectorAll('[data-l]').forEach(y=>{const on=y===x;y.style.background=on?'#ffd43b':'#eef2f8'})});
-  bindGender(()=>paneName(first));
-  $('nmOk').onclick=()=>{const v=$('nmI').value.trim().slice(0,14);if(!v){$('nmI').focus();return toast(b('Tulis nama dahulu','Type a name first'))}SV.name=v;save();closePane();rebuildMe();openSheet({k:'home'})}}
+  bindGender(()=>paneName(first,undo));if(undo&&$('nmX'))$('nmX').onclick=e=>{e.stopPropagation();undo()};
+  $('nmOk').onclick=()=>{const v=$('nmI').value.trim().slice(0,14);if(!v){$('nmI').focus();return toast(b('Tulis nama dahulu','Type a name first'))}SV.name=v;if(!ST.cur){ST.cur=newId();ST.kids[ST.cur]=SV}save();closePane();rebuildMe();openSheet({k:'home'})}}
+/* ---------- siapa main? ---------- */
+const kidIcon=L=>L.g==='p'?(L.tud?'🧕':'👧'):'👦';
+let whoEdit=false;
+function paneWho(start){const ids=Object.keys(ST.kids).sort((a,c)=>(ST.kids[a].made||0)-(ST.kids[c].made||0));
+  pane(`<h2>👥 ${b('Siapa main?','Who is playing?')}${ST.cur?'<button class="x">✕</button>':''}</h2>
+  <div class="shop" style="grid-template-columns:repeat(auto-fill,minmax(120px,1fr))">${ids.map(id=>{const k=ST.kids[id];return `<button class="it ${id===ST.cur?'on':''}" data-kid="${id}" style="position:relative"><span class="em" style="font-size:44px">${kidIcon(k.look)}</span>${esc(k.name||'?')}<small>${D.LEVELS[k.lvl][EN?1:0]} · 🪙 ${k.coins}</small>${whoEdit?`<span data-del="${id}" style="position:absolute;top:4px;right:6px;font-size:18px">🗑️</span>`:''}</button>`}).join('')}
+  ${ids.length<MAXK?`<button class="it" data-add="1"><span class="em" style="font-size:44px">➕</span>${b('Tambah anak','Add child')}<small>${ids.length}/${MAXK}</small></button>`:''}</div>
+  ${ids.length?`<button class="big g" id="whoEd">${whoEdit?'✅ '+b('Siap','Done'):'⚙️ '+b('Urus profil','Manage profiles')}</button>`:''}
+  ${!UID?`<p class="muted">🔐 ${b('Log masuk akaun ProKuiz supaya profil anak disimpan dan boleh dibuka di telefon lain.','Log in to your ProKuiz account so profiles are saved and open on other phones.')}</p>`:''}`);
+  const P=$('pbox');
+  P.querySelectorAll('[data-kid]').forEach(x=>x.onclick=e=>{if(e.target.dataset.del)return;const id=x.dataset.kid;if(id===ST.cur){closePane();return}
+    const go=()=>{useKid(id);closePane();toast('👋 '+ST.kids[id].name)};start?go():pinGate(go)});
+  P.querySelectorAll('[data-del]').forEach(x=>x.onclick=e=>{e.stopPropagation();const id=x.dataset.del;pinGate(()=>{if(!confirm(b('Padam profil '+ST.kids[id].name+'? Semua syiling & laporan anak ini hilang.','Delete '+ST.kids[id].name+"'s profile? All coins & reports are lost.")))return;
+    delete ST.kids[id];cloudDel(id);if(ST.cur===id){ST.cur=Object.keys(ST.kids)[0]||'';SV=ST.cur?ST.kids[ST.cur]:norm({});rebuildMe();renderSheet()}keepLocal();ST.cur?paneWho(start):paneName(true)})});
+  const add=P.querySelector('[data-add]');if(add)add.onclick=()=>{const prev=ST.cur,prevSV=SV;ST.cur='';SV=norm({});SV.made=Date.now();
+    paneName(true,()=>{ST.cur=prev;SV=prevSV;rebuildMe();paneWho(start)})};
+  const ed=$('whoEd');if(ed)ed.onclick=()=>{whoEdit=!whoEdit;paneWho(start)}}
+function useKid(id){ST.cur=id;SV=ST.kids[id];keepLocal();$('sndB').textContent=SV.snd?'🔊':'🔇';if(mode==='lobby')rebuildMe();renderSheet()}
+/* PIN ibu bapa (pilihan) */
+function pinGate(fn){if(!ST.pin)return fn();pane(`<h2>🔒 ${b('PIN ibu bapa','Parent PIN')}<button class="x">✕</button></h2><input class="inp" id="pinI" type="password" inputmode="numeric" maxlength="4" placeholder="••••" style="text-align:center;font-size:28px;letter-spacing:10px"><button class="big" id="pinOk">${b('Buka','Open')}</button>`);
+  const ok=()=>{if($('pinI').value===ST.pin){fn()}else{sNo();$('pinI').value='';toast(b('PIN salah','Wrong PIN'))}};$('pinOk').onclick=ok;$('pinI').onkeydown=e=>{if(e.key==='Enter')ok()};setTimeout(()=>$('pinI').focus(),50)}
+function profilesReady(fromCloud){const n=kidCount();
+  if(mode==='play')return;
+  const paneOpen=!$('pane').classList.contains('hide');
+  if(!n){if(!paneOpen)paneName(true);return}
+  if(!ST.cur)ST.cur=Object.keys(ST.kids)[0];SV=ST.kids[ST.cur];rebuildMe();renderSheet();
+  if(n>1&&(!paneOpen||$('nmI')))paneWho(true);else if(paneOpen&&$('nmI')&&!SV.name)paneWho(true);else if(paneOpen&&$('nmI')&&fromCloud)closePane()}
 const SKIN=['#f7d7b5','#f2c79b','#e0ac69','#c68642','#8d5524'],SHIRT=['#3b82f6','#ef4444','#22c55e','#f59e0b','#a855f7','#ec4899','#14b8a6','#f8fafc'],PANTS=['#1e3a8a','#334155','#7c2d12','#065f46','#111827'],HAIR=['#3b2416','#111827','#6b3f1d','#d4a017','#9ca3af'];
 function panePlayer(){const L=SV.look,sw=(k,arr)=>`<div class="row">${arr.map(c=>`<button class="sw ${L[k]===c?'on':''}" style="background:${c}" data-k="${k}" data-c="${c}"></button>`).join('')}</div>`;
   const ownH=HATS.filter(h=>SV.own[h[0]]),ownP=PETS.filter(p=>SV.own[p[0]]);
@@ -411,13 +468,18 @@ function paneTeacher(){pane(`<h2>🧑‍🏫 ${b('Guru & ibu bapa','Teacher & pa
   <div class="lab">${b('Tahap murid','Pupil level')}</div><div class="row">${D.LEVELS.map((l,i)=>`<button class="lv" style="background:${i===SV.lvl?'#ffd43b':'#eef2f8'};color:#17213a" data-l="${i}">${l[EN?1:0]}</button>`).join('')}</div>
   <p class="muted">${b('Soalan menyesuaikan dengan tahap yang dipilih. Bintang disimpan berasingan untuk setiap tahap.','Questions adapt to the chosen level. Stars are kept separately per level.')}</p>
   <div class="lab">${b('Bunyi','Sound')}</div><button class="big g" id="tSnd">${SV.snd?'🔊 '+b('Hidup','On'):'🔇 '+b('Senyap','Off')}</button>
+  <div class="lab">🔒 ${b('PIN ibu bapa','Parent PIN')}</div><p class="muted">${b('Perlu PIN untuk tukar profil anak, Laporan dan Guru.','PIN needed to switch child, Report and Teacher.')}</p>
+  <div class="row"><input class="inp" id="tPin" type="password" inputmode="numeric" maxlength="4" placeholder="${ST.pin?'••••':b('4 digit','4 digits')}" style="flex:1"><button class="big b" id="tPinS" style="width:auto;margin:0;padding:12px 16px;font-size:16px">💾</button>${ST.pin?`<button class="big g" id="tPinX" style="width:auto;margin:0;padding:12px 16px;font-size:16px">${b('Buang','Remove')}</button>`:''}</div>
   <div class="lab">${b('Kemajuan','Progress')}</div><button class="big g" id="tRst" style="color:#b91c1c">🗑️ ${b('Padam laporan & bintang','Clear report & stars')}</button>`);
+  $('tPinS').onclick=()=>{const v=$('tPin').value.trim();if(!/^\d{4}$/.test(v))return toast(b('PIN mesti 4 nombor','PIN must be 4 digits'));ST.pin=v;keepLocal();cloudMeta();toast('🔒 '+b('PIN disimpan','PIN saved'));paneTeacher()};
+  if($('tPinX'))$('tPinX').onclick=()=>{ST.pin='';keepLocal();cloudMeta();toast(b('PIN dibuang','PIN removed'));paneTeacher()};
   $('pbox').querySelectorAll('[data-l]').forEach(x=>x.onclick=()=>{SV.lvl=+x.dataset.l;save();renderSheet();paneTeacher()});
   $('tSnd').onclick=()=>{$('sndB').click();paneTeacher()};
   $('tRst').onclick=()=>{if(!confirm(b('Padam semua laporan dan bintang? Syiling dan barang kedai kekal.','Clear all reports and stars? Coins and shop items stay.')))return;SV.stars={};SV.stat={};SV.wrong=[];SV.played=0;save();renderSheet();paneTeacher()}}
 /* ---------- PUSINGAN ---------- */
 let RD=null;
 function startRound(sk,w){
+  if(!ST.cur)return paneName(true);
   if(!canPlay())return lockPane();
   const S=SUBJ.find(x=>x.k===sk),wd=S.worlds[w],qs=G.make(sk,w,SV.lvl,8,EN);
   RD={sk,w,S,wd,m:wd[3],qs,i:0,ok:0,coins:0,t0:performance.now(),busy:false,lane:1};
@@ -552,13 +614,13 @@ function loop(){requestAnimationFrame(loop);const dt=Math.min(.05,clock.getDelta
   for(const p of props){if(p.userData.spin)p.userData.spin.rotation.z+=dt;if(p.userData.spin2)p.userData.spin2.rotation.z+=dt;if(p.userData.wheel)p.userData.wheel.rotation.z+=dt*.5}
   updParts(dt);R3.render(scene,cam)}
 /* ---------- mula ---------- */
-['t_lobi','t_pemain','t_kedai','t_lap','t_guru'].forEach((id,i)=>$(id).textContent=[b('Lobi','Lobby'),b('Pemain','Player'),b('Kedai','Shop'),b('Laporan','Report'),b('Guru','Teacher')][i]);
+['t_lobi','t_pemain','t_kedai','t_lap','t_guru','t_anak'].forEach((id,i)=>$(id).textContent=[b('Lobi','Lobby'),b('Pemain','Player'),b('Kedai','Shop'),b('Laporan','Report'),b('Guru','Teacher'),b('Anak','Kids')][i]);
 $('sndB').textContent=SV.snd?'🔊':'🔇';
 buildLobby();cam.position.set(0,12,20);
 $('load').remove();$('lobbyTop').classList.remove('hide');openSheet({k:'home'});
-if(!SV.name)setTimeout(()=>paneName(true),300);
+setTimeout(()=>profilesReady(false),300);fbStart();
 loop();tell({k:'ready'});
-window.__sk={get SV(){return SV},get RD(){return RD},startRound,toLobby,G};
+window.__sk={get SV(){return SV},get ST(){return ST},get RD(){return RD},startRound,toLobby,G};
 })();
 </script>
 </body>
