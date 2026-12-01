@@ -9,7 +9,8 @@ service cloud.firestore {
     // Admin portal: SUPERADMIN sahaja (ikut emel akaun). Dokumen admins/{uid} tidak lagi memberi kuasa admin.
     function isAdmin() {
       return request.auth != null
-        && request.auth.token.email == 'kukusanlegacy@gmail.com';
+        && request.auth.token.email is string
+        && request.auth.token.email.lower() == 'kukusanlegacy@gmail.com';
     }
 
     // Tetapan app (musim ranking) — 'app' = ProSudoku, 'chess' = ProChess, 'fight' = ProFighter, 'strike' = ProStrike

@@ -1160,9 +1160,11 @@ let adminErr='';
 /* superadmin sahaja (emel disemak melalui cincangan SHA-256; peraturan Firestore menguatkuasakan yang sama) */
 const SUPER_H='713c46cb358ff114fc8beb6f50450159461e901a42afd79ad727fc05700095d3';
 async function isSuperUser(u){u=u||user;try{if(!u||!u.email||!crypto.subtle)return false;const d=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(u.email.trim().toLowerCase()));return [...new Uint8Array(d)].map(x=>x.toString(16).padStart(2,'0')).join('')===SUPER_H}catch(e){return false}}
+/* sandaran: tanya pelayan terus (peraturan Firestore hanya benarkan superadmin membaca 'payments') */
+async function serverSuper(){try{await db.collection('payments').limit(1).get({source:'server'});return true}catch(e){return false}}
 async function checkAdmin(){
   if(!user)return false;
-  if(!(await isSuperUser()))return false;
+  if(!(await isSuperUser())&&!(await serverSuper()))return false;
   if(!isAdmin){isAdmin=true;adminErr='';startAdmin();renderAll()}return true;
 }
 function startAdmin(){
