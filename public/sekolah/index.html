@@ -115,8 +115,8 @@ button{font-family:inherit;cursor:pointer;border:0}
 #joy{position:fixed;left:18px;bottom:calc(22px + env(safe-area-inset-bottom));width:128px;height:128px;border-radius:50%;background:rgba(23,33,58,.25);border:3px solid rgba(255,255,255,.6);z-index:8;touch-action:none;display:grid;place-items:center}
 #joy i{width:54px;height:54px;border-radius:50%;background:#fff;box-shadow:0 4px 0 rgba(0,0,0,.2);pointer-events:none}
 #advVeh{position:fixed;right:18px;bottom:calc(30px + env(safe-area-inset-bottom));width:74px;height:74px;border-radius:22px;background:#fff;font-size:38px;box-shadow:var(--sh);z-index:8}
-#advZoom{position:fixed;right:10px;top:calc(var(--top) + 180px + env(safe-area-inset-top));width:124px;display:flex;gap:8px;z-index:8}
-#advZoom button{flex:1;height:44px;border-radius:14px;background:#fff;color:#17213a;font-size:26px;font-weight:700;box-shadow:var(--sh)}
+#advZoom{position:fixed;right:10px;top:calc(var(--top) + 180px + env(safe-area-inset-top));width:124px;flex-wrap:wrap;display:flex;gap:8px;z-index:8}
+#advZoom button{flex:1;height:44px;border-radius:14px;padding:0;background:#fff;color:#17213a;font-size:26px;font-weight:700;box-shadow:var(--sh)}
 @media (pointer:fine){#joy{opacity:.55}}
 #inTop{position:fixed;left:10px;right:10px;top:calc(var(--top) + env(safe-area-inset-top));display:flex;gap:8px;align-items:center;z-index:8}
 #inTop .xb{font-size:20px;background:#16a34a}
@@ -180,7 +180,7 @@ button{font-family:inherit;cursor:pointer;border:0}
 <div id="advUI" class="hide">
   <div id="advTop"><button class="xb" id="advX">✕</button><span class="pill w" id="advZone">🗺️</span><span style="flex:1"></span><button class="pill hide" id="advPass" style="border:0">🛂</button><button class="pill" id="advMis" style="border:0">🎯 0/3</button><span class="pill" id="advCoin">🪙 0</span></div>
   <canvas id="advMap" width="260" height="260"></canvas>
-  <div id="advZoom"><button id="zIn" aria-label="Zoom masuk">＋</button><button id="zOut" aria-label="Zoom keluar">－</button></div>
+  <div id="advZoom"><button id="zIn" aria-label="Zoom masuk">＋</button><button id="zOut" aria-label="Zoom keluar">－</button><button id="zN" aria-label="Utara"><span id="zCmp" style="display:inline-block">🧭</span></button></div>
   <div id="joy"><i id="joyK"></i></div>
   <button id="advVeh" class="hide">🚲</button>
 </div>
@@ -378,15 +378,18 @@ cv.addEventListener('pointerdown',e=>{downAt=[e.clientX,e.clientY,performance.no
 cv.addEventListener('pointerup',e=>{if(!downAt)return;const [x,y,t]=downAt;downAt=null;if(Math.hypot(e.clientX-x,e.clientY-y)>12||performance.now()-t>600)return;
   if(mode!=='lobby'&&mode!=='adv')return;if(mode==='adv'&&(!ADV||ADV.asking||IN))return;ray.setFromCamera({x:e.clientX/innerWidth*2-1,y:-(e.clientY/innerHeight)*2+1},cam);
   const p=new THREE.Vector3();if(ray.ray.intersectPlane(pl,p)){if(mode==='lobby'){p.x=Math.max(-30,Math.min(30,p.x));p.z=Math.max(-8,Math.min(30,p.z))}target=p;sTap()}});
-/* zoom Adventure: butang ＋/－, cubit dua jari, roda tetikus (0.4x–2.4x, disimpan) */
+/* kamera Adventure: zoom (butang ＋/－, cubit, roda; 0.06x–2.4x, disimpan) + pusing 360° (seret satu jari / pusing dua jari / Q-E) */
+let CAMYAW=0,yaw0=0,ang0=0,drag=null;
 let ZOOM=1;try{ZOOM=+localStorage.getItem('pk_advzoom')||1}catch(e){}
-function setZoom(z){ZOOM=Math.max(.4,Math.min(2.4,z));try{localStorage.setItem('pk_advzoom',ZOOM.toFixed(2))}catch(e){}}
+function setZoom(z){ZOOM=Math.max(.06,Math.min(2.4,z));try{localStorage.setItem('pk_advzoom',ZOOM.toFixed(2))}catch(e){}}
 setZoom(ZOOM);
 const PTS=new Map();let pinch0=0,zoom0=1;
-const pDist=()=>{const [a,c]=[...PTS.values()];return Math.hypot(a[0]-c[0],a[1]-c[1])};
-cv.addEventListener('pointerdown',e=>{PTS.set(e.pointerId,[e.clientX,e.clientY]);if(PTS.size===2&&mode==='adv'){pinch0=pDist();zoom0=ZOOM;downAt=null}});
-cv.addEventListener('pointermove',e=>{if(!PTS.has(e.pointerId))return;PTS.set(e.pointerId,[e.clientX,e.clientY]);if(PTS.size===2&&pinch0&&mode==='adv'){setZoom(zoom0*pDist()/pinch0);downAt=null}});
-const pEnd=e=>{PTS.delete(e.pointerId);if(PTS.size<2){if(pinch0)downAt=null;pinch0=0}};
+const pDist=()=>{const [a,c]=[...PTS.values()];return Math.hypot(a[0]-c[0],a[1]-c[1])},pAng=()=>{const [a,c]=[...PTS.values()];return Math.atan2(c[1]-a[1],c[0]-a[0])};
+const camOK=()=>mode==='adv'&&ADV&&!IN&&!ADV.asking;
+cv.addEventListener('pointerdown',e=>{PTS.set(e.pointerId,[e.clientX,e.clientY]);if(PTS.size===1)drag={x:e.clientX,moved:0};if(PTS.size===2&&mode==='adv'){pinch0=pDist();zoom0=ZOOM;ang0=pAng();yaw0=CAMYAW;downAt=null;drag=null}});
+cv.addEventListener('pointermove',e=>{if(!PTS.has(e.pointerId))return;PTS.set(e.pointerId,[e.clientX,e.clientY]);if(PTS.size===2&&pinch0&&mode==='adv'){setZoom(zoom0*pDist()/pinch0);let da=pAng()-ang0;da=Math.atan2(Math.sin(da),Math.cos(da));CAMYAW=yaw0-da;downAt=null}
+  else if(PTS.size===1&&drag&&camOK()){const dx=e.clientX-drag.x;drag.x=e.clientX;drag.moved+=Math.abs(dx);if(drag.moved>10){CAMYAW-=dx*.009;downAt=null}}});
+const pEnd=e=>{PTS.delete(e.pointerId);if(!PTS.size)drag=null;if(PTS.size<2){if(pinch0)downAt=null;pinch0=0}};
 cv.addEventListener('pointerup',pEnd);cv.addEventListener('pointercancel',pEnd);
 cv.addEventListener('wheel',e=>{if(mode!=='adv')return;e.preventDefault();setZoom(ZOOM*Math.exp(-e.deltaY*.0015))},{passive:false});
 /* papan kekunci (laptop) */
@@ -857,6 +860,8 @@ function updAdv(dt){
   ADV.t+=dt;let moving=false;const spd=ADV.ride?(VSPD[SV.look.veh]||10):6;
   let mx=(keys.arrowright||keys.d?1:0)-(keys.arrowleft||keys.a?1:0)+JOY.x,mz=(keys.arrowdown||keys.s?1:0)-(keys.arrowup||keys.w?1:0)+JOY.y;
   if(ADV.asking){mx=mz=0;target=null}
+  if(keys.q)CAMYAW+=dt*1.6;if(keys.e)CAMYAW-=dt*1.6;
+  {const c=Math.cos(CAMYAW),sn=Math.sin(CAMYAW),wx=mx*c+mz*sn,wz=-mx*sn+mz*c;mx=wx;mz=wz}
   const ml=Math.hypot(mx,mz);
   if(ml>.15){target=null;const k=Math.min(1,ml);me.position.x+=mx/ml*k*dt*spd;me.position.z+=mz/ml*k*dt*spd;me.rotation.y=Math.atan2(mx,mz);moving=true}
   else if(target){const dx=target.x-me.position.x,dz=target.z-me.position.z,d=Math.hypot(dx,dz);if(d<.3)target=null;else{const s=Math.min(d,dt*spd);me.position.x+=dx/d*s;me.position.z+=dz/d*s;me.rotation.y=Math.atan2(dx,dz);moving=true}}
@@ -867,7 +872,7 @@ function updAdv(dt){
   if(dd>.3){const f=Math.min(1,dt*(ADV.ride?6:3));pet.position.x+=ddx*f;pet.position.z+=ddz*f;pet.rotation.y=Math.atan2(ddx,ddz);pet.position.y=Math.abs(Math.sin(performance.now()/90))*.15}else pet.position.y=0;
   if(dd>25){pet.position.set(px,0,pz)}
   /* robot */
-  for(const o of ADV.bots){const k=o.k;if(Math.abs(k.position.x-me.position.x)>120||Math.abs(k.position.z-me.position.z)>120){k.visible=false}else k.visible=true;
+  for(const o of ADV.bots){const k=o.k;if(Math.abs(k.position.x-me.position.x)>(ADV.viewR||120)||Math.abs(k.position.z-me.position.z)>(ADV.viewR||120)){k.visible=false}else k.visible=true;
     if(o.still||o.wait>0){if(!o.still)o.wait-=dt;if(k.visible)animKid(k,dt,false);continue}
     if(o.waitAx){if(lightState(ixAt(o.from[0],o.from[1]),o.waitAx)!=='r'){if(k.visible)animKid(k,dt,false);continue}o.waitAx=null;o.crossing=true}
     const tx=o.to[0]+o.ox,tz=o.to[1]+o.oz,dx=tx-k.position.x,dz=tz-k.position.z,d=Math.hypot(dx,dz);
@@ -885,7 +890,10 @@ function updAdv(dt){
   const Z=(ADV.Z||ZONES).find(z=>Math.hypot(z.x-me.position.x,z.z-me.position.z)<z.r);const zk=Z?Z.k:'';
   if(zk!==ADV.zone){ADV.zone=zk;if(zk)misi('zone',zk);$('advZone').textContent=Z?Z.e+' '+Z.n[EN?1:0]:'🌳 '+b('Jalan-jalan','Exploring');if(Z)banner(Z.e+' '+Z.n[EN?1:0])}
   /* kamera tetap dari selatan */
-  const port=innerHeight>innerWidth,zm=ZOOM,want=new THREE.Vector3(me.position.x,(port?21:16)/zm,me.position.z+(port?21:19)/zm);cam.position.lerp(want,Math.min(1,dt*6));cam.lookAt(me.position.x,1.4-1.4/zm,me.position.z-(port?7:5)/zm);
+  const port=innerHeight>innerWidth,zm=ZOOM,fr=Math.max(0,Math.min(1,(1/zm-1)/6)),dist=(port?29.7:24.8)/zm,pr=((port?45:40)+(port?36:32)*fr)*Math.PI/180,hd=Math.cos(pr)*dist,sy=Math.sin(CAMYAW),cy=Math.cos(CAMYAW);
+  const want=new THREE.Vector3(me.position.x+sy*hd,Math.sin(pr)*dist,me.position.z+cy*hd);cam.position.lerp(want,Math.min(1,dt*6));const lk=Math.min(12,(port?7:5)/zm)*(1-fr);cam.lookAt(me.position.x-sy*lk,Math.max(-2,1.4-1.4/zm),me.position.z-cy*lk);
+  ADV.viewR=Math.max(120,dist*2.2);if(scene.fog){scene.fog.near=140+dist*.8;scene.fog.far=620+dist*1.8}const cf=Math.max(760,dist*2.5+650);if(Math.abs(cam.far-cf)>40){cam.far=cf;cam.updateProjectionMatrix()}
+  {const cb=$('zCmp');if(cb)cb.style.transform=`rotate(${CAMYAW}rad)`}
   if(!ADV.zoo&&ADV.veh)updTown(dt);
   ADV.mmT-=dt;if(ADV.mmT<=0){ADV.mmT=.15;drawMap($('advMap'),false)}
 }
@@ -1265,7 +1273,7 @@ function updTown(dt){const A=ADV;
     if(why==='me'&&v.spd<.5){v.stopT+=dt;if(v.stopT>1.2&&A.honkT<=0){A.honkT=3;tone(392,.14,'square',.05);tone(392,.14,'square',.05,.2)}if(v.stopT>1.2&&A.tipT<=0&&!A.asking){A.tipT=25;toast('🚸 '+b('Hati-hati! Lintas di lintasan zebra.','Careful! Cross at the zebra crossing.'))}}else v.stopT=0;
     if(v.p*dir>MAPH+6)v.p=-dir*(MAPH+6);
     const x=ax==='x'?v.p:ln.c,z=ax==='x'?ln.c:v.p;v.g.position.set(x,0,z);v.g.rotation.y=ax==='x'?(dir>0?Math.PI/2:-Math.PI/2):(dir>0?0:Math.PI);
-    v.g.visible=Math.abs(x-me.position.x)<150&&Math.abs(z-me.position.z)<150}
+    v.g.visible=Math.abs(x-me.position.x)<(A.viewR||150)+30&&Math.abs(z-me.position.z)<(A.viewR||150)+30}
   A.honkT-=dt;A.tipT-=dt;ruleTick(dt)}
 /* ---------- PERATURAN JALAN RAYA: langgar → polis trafik tanya soalan; patuh → pujian + syiling ---------- */
 const ZEB=[];for(const v of ROADS)for(const t of [-225,-75,75,225]){ZEB.push({ax:'x',v,t},{ax:'z',v,t})}
@@ -1319,7 +1327,7 @@ $('advMap').onclick=()=>{sTap();paneMap()};
 $('advMis').onclick=()=>{sTap();paneMis()};
 $('advPass').onclick=()=>{sTap();panePass()};
 $('inX').onclick=()=>{sTap();exitIn()};
-$('zIn').onclick=()=>{sTap();setZoom(ZOOM*1.25)};$('zOut').onclick=()=>{sTap();setZoom(ZOOM/1.25)};
+$('zIn').onclick=()=>{sTap();setZoom(ZOOM*1.25)};$('zN').onclick=()=>{sTap();CAMYAW=0};$('zOut').onclick=()=>{sTap();setZoom(ZOOM/1.25)};
 $('advVeh').onclick=()=>{sTap();ADV.ride=!ADV.ride;advHud();toast(ADV.ride?VEH.find(v=>v[0]===SV.look.veh)[1]+' '+b('Laju!','Fast!'):'🚶')};
 /* ---------- gelung ---------- */
 let visible=true;
