@@ -386,17 +386,17 @@ cv.addEventListener('pointerdown',e=>{downAt=[e.clientX,e.clientY,performance.no
 cv.addEventListener('pointerup',e=>{if(!downAt)return;const [x,y,t]=downAt;downAt=null;if(Math.hypot(e.clientX-x,e.clientY-y)>12||performance.now()-t>600)return;
   if(mode!=='lobby'&&mode!=='adv')return;if(mode==='adv'&&(!ADV||ADV.asking||IN))return;ray.setFromCamera({x:e.clientX/innerWidth*2-1,y:-(e.clientY/innerHeight)*2+1},cam);
   const p=new THREE.Vector3();if(ray.ray.intersectPlane(pl,p)){if(mode==='lobby'){p.x=Math.max(-30,Math.min(30,p.x));p.z=Math.max(-8,Math.min(30,p.z))}target=p;sTap()}});
-/* kamera Adventure: zoom (butang ＋/－, cubit, roda; 0.06x–2.4x, disimpan) + pusing 360° (seret satu jari / pusing dua jari / Q-E) */
-let CAMYAW=0,yaw0=0,ang0=0,drag=null;
+/* kamera Adventure: zoom (butang ＋/－, cubit, roda; 0.06x–2.4x, disimpan) + pusing 360° (seret ke tepi / pusing dua jari / Q-E) + condong atas-bawah (seret ke atas-bawah / R-F) */
+let CAMYAW=0,CAMPITCH=null,yaw0=0,ang0=0,drag=null;
 let ZOOM=1;try{ZOOM=+localStorage.getItem('pk_advzoom')||1}catch(e){}
 function setZoom(z){ZOOM=Math.max(.06,Math.min(2.4,z));try{localStorage.setItem('pk_advzoom',ZOOM.toFixed(2))}catch(e){}}
 setZoom(ZOOM);
 const PTS=new Map();let pinch0=0,zoom0=1;
 const pDist=()=>{const [a,c]=[...PTS.values()];return Math.hypot(a[0]-c[0],a[1]-c[1])},pAng=()=>{const [a,c]=[...PTS.values()];return Math.atan2(c[1]-a[1],c[0]-a[0])};
 const camOK=()=>mode==='adv'&&ADV&&!IN&&!ADV.asking;
-cv.addEventListener('pointerdown',e=>{PTS.set(e.pointerId,[e.clientX,e.clientY]);if(PTS.size===1)drag={x:e.clientX,moved:0};if(PTS.size===2&&mode==='adv'){pinch0=pDist();zoom0=ZOOM;ang0=pAng();yaw0=CAMYAW;downAt=null;drag=null}});
+cv.addEventListener('pointerdown',e=>{PTS.set(e.pointerId,[e.clientX,e.clientY]);if(PTS.size===1)drag={x:e.clientX,y:e.clientY,moved:0};if(PTS.size===2&&mode==='adv'){pinch0=pDist();zoom0=ZOOM;ang0=pAng();yaw0=CAMYAW;downAt=null;drag=null}});
 cv.addEventListener('pointermove',e=>{if(!PTS.has(e.pointerId))return;PTS.set(e.pointerId,[e.clientX,e.clientY]);if(PTS.size===2&&pinch0&&mode==='adv'){setZoom(zoom0*pDist()/pinch0);let da=pAng()-ang0;da=Math.atan2(Math.sin(da),Math.cos(da));CAMYAW=yaw0-da;downAt=null}
-  else if(PTS.size===1&&drag&&camOK()){const dx=e.clientX-drag.x;drag.x=e.clientX;drag.moved+=Math.abs(dx);if(drag.moved>10){CAMYAW-=dx*.009;downAt=null}}});
+  else if(PTS.size===1&&drag&&camOK()){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.x=e.clientX;drag.y=e.clientY;drag.moved+=Math.abs(dx)+Math.abs(dy);if(drag.moved>10){CAMYAW-=dx*.009;if(dy){if(CAMPITCH==null)CAMPITCH=ADV.autoPitch||45;CAMPITCH=Math.max(4,Math.min(88,CAMPITCH+dy*.3))}downAt=null}}});
 const pEnd=e=>{PTS.delete(e.pointerId);if(!PTS.size)drag=null;if(PTS.size<2){if(pinch0)downAt=null;pinch0=0}};
 cv.addEventListener('pointerup',pEnd);cv.addEventListener('pointercancel',pEnd);
 cv.addEventListener('wheel',e=>{if(mode!=='adv')return;e.preventDefault();setZoom(ZOOM*Math.exp(-e.deltaY*.0015))},{passive:false});
@@ -780,7 +780,11 @@ function gTex(k){if(gTexC[k])return gTexC[k];const R=(s=>()=>(s=(s*16807)%214748
     else if(k==='walk')tiles('#d4d4d8',['#e4e4e7','#d4d4d8','#dcdce0'],4,'rgba(90,90,100,.4)');
     else if(k==='asphalt'||k==='asphaltX'){x.fillStyle='#4b5058';x.fillRect(0,0,w,h);for(let i=0;i<4000;i++){const v=R();x.fillStyle=v<.5?'rgba(0,0,0,.18)':'rgba(255,255,255,.08)';x.fillRect(R()*w,R()*h,1+R()*2,1+R()*2)}
       if(k==='asphalt'){x.fillStyle='#f8fafc';x.fillRect(w/2-4,h*.1,8,h*.45);x.fillRect(10,0,6,h);x.fillRect(w-16,0,6,h)}}
-  });t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=1;gTexC[k]=t;return t}
+  });t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=Math.min(4,R3.capabilities.getMaxAnisotropy());gTexC[k]=t;return t}
+/* lapisan lantai rata: lukis ikut ketinggian tanpa tulis kedalaman → tiada z-fighting (jalur/bintik) bila zoom jauh */
+function flatGround(root){root.updateMatrixWorld(true);const wp=new THREE.Vector3(),wq=new THREE.Quaternion(),n=new THREE.Vector3();
+  root.traverse(o=>{if(!o.isMesh||o.isInstancedMesh||!o.geometry||!/Plane|Circle|Ring/.test(o.geometry.type))return;o.getWorldPosition(wp);if(wp.y>.6)return;
+    n.set(0,0,1).applyQuaternion(o.getWorldQuaternion(wq));if(Math.abs(n.y)<.9)return;o.material=o.material.clone();o.material.depthWrite=false;o.renderOrder=Math.round(-2000+wp.y*1000)})}
 function gMat(k,rx,ry){const t=gTex(k).clone();t.needsUpdate=true;t.repeat.set(rx,ry);return new THREE.MeshLambertMaterial({map:t})}
 function buildAdv(){
   clearWorld();scene.background=new THREE.Color('#a9dcf7');scene.fog=new THREE.Fog('#a9dcf7',140,620);cam.far=760;cam.updateProjectionMatrix();
@@ -829,7 +833,7 @@ function buildAdv(){
   me=makeKid(SV.look,SV.name||b('Saya','Me'));me.position.set(9,0,20);world.add(me);
   pet=makePet(SV.look.pet||'kucing');pet.position.set(10.5,0,22);world.add(pet);
   ADV.bike=new THREE.Group();box(.2,.9,1.6,'#111827',0,.45,0,ADV.bike);box(.35,.35,1.9,SV.look.veh==='skuter'?'#22c55e':'#ef4444',0,.9,0,ADV.bike);box(.9,.12,.12,'#9ca3af',0,1.45,.8,ADV.bike);ADV.bike.visible=false;me.add(ADV.bike);
-  target=null;cam.position.set(0,14,34);
+  flatGround(world);target=null;cam.position.set(0,14,34);
 }
 function instTrees(TP,rr){const n=TP.length,tr=new THREE.InstancedMesh(BOX,mat('#8b5a2b'),n),cn=new THREE.InstancedMesh(BOX,new THREE.MeshLambertMaterial({color:'#ffffff'}),n),cn2=new THREE.InstancedMesh(BOX,new THREE.MeshLambertMaterial({color:'#ffffff'}),n),M=new THREE.Matrix4(),Q=new THREE.Quaternion(),S=new THREE.Vector3(),V=new THREE.Vector3(),C=new THREE.Color();
   TP.forEach(([x,z,k],i)=>{Q.setFromAxisAngle(new THREE.Vector3(0,1,0),rr()*3);S.set(.6*k,3*k,.6*k);V.set(x,1.5*k,z);M.compose(V,Q,S);tr.setMatrixAt(i,M);
@@ -870,7 +874,7 @@ function updAdv(dt){
   ADV.t+=dt;let moving=false;const spd=ADV.ride?(VSPD[SV.look.veh]||10):6;
   let mx=(keys.arrowright||keys.d?1:0)-(keys.arrowleft||keys.a?1:0)+JOY.x,mz=(keys.arrowdown||keys.s?1:0)-(keys.arrowup||keys.w?1:0)+JOY.y;
   if(ADV.asking){mx=mz=0;target=null}
-  if(keys.q)CAMYAW+=dt*1.6;if(keys.e)CAMYAW-=dt*1.6;
+  if(keys.q)CAMYAW+=dt*1.6;if(keys.e)CAMYAW-=dt*1.6;if(keys.r||keys.f){if(CAMPITCH==null)CAMPITCH=ADV.autoPitch||45;CAMPITCH=Math.max(4,Math.min(88,CAMPITCH+(keys.f?50:-50)*dt))}
   {const c=Math.cos(CAMYAW),sn=Math.sin(CAMYAW),wx=mx*c+mz*sn,wz=-mx*sn+mz*c;mx=wx;mz=wz}
   const ml=Math.hypot(mx,mz);
   if(ml>.15){target=null;const k=Math.min(1,ml);me.position.x+=mx/ml*k*dt*spd;me.position.z+=mz/ml*k*dt*spd;me.rotation.y=Math.atan2(mx,mz);moving=true}
@@ -900,9 +904,10 @@ function updAdv(dt){
   const Z=(ADV.Z||ZONES).find(z=>Math.hypot(z.x-me.position.x,z.z-me.position.z)<z.r);const zk=Z?Z.k:'';
   if(zk!==ADV.zone){ADV.zone=zk;if(zk)misi('zone',zk);$('advZone').textContent=Z?Z.e+' '+Z.n[EN?1:0]:'🌳 '+b('Jalan-jalan','Exploring');if(Z)banner(Z.e+' '+Z.n[EN?1:0])}
   /* kamera tetap dari selatan */
-  const port=innerHeight>innerWidth,zm=ZOOM,fr=Math.max(0,Math.min(1,(1/zm-1)/6)),dist=(port?29.7:24.8)/zm,pr=((port?45:40)+(port?36:32)*fr)*Math.PI/180,hd=Math.cos(pr)*dist,sy=Math.sin(CAMYAW),cy=Math.cos(CAMYAW);
-  const want=new THREE.Vector3(me.position.x+sy*hd,Math.sin(pr)*dist,me.position.z+cy*hd);cam.position.lerp(want,Math.min(1,dt*6));const lk=Math.min(12,(port?7:5)/zm)*(1-fr);cam.lookAt(me.position.x-sy*lk,Math.max(-2,1.4-1.4/zm),me.position.z-cy*lk);
-  ADV.viewR=Math.max(120,dist*2.2);if(scene.fog){scene.fog.near=140+dist*.8;scene.fog.far=620+dist*1.8}const cf=Math.max(760,dist*2.5+650);if(Math.abs(cam.far-cf)>40){cam.far=cf;cam.updateProjectionMatrix()}
+  const port=innerHeight>innerWidth,zm=ZOOM,fr=Math.max(0,Math.min(1,(1/zm-1)/6)),dist=(port?29.7:24.8)/zm,apd=(port?45:40)+(port?36:32)*fr,pd=CAMPITCH==null?apd:CAMPITCH,pr=pd*Math.PI/180,hd=Math.cos(pr)*dist,sy=Math.sin(CAMYAW),cy=Math.cos(CAMYAW);
+  ADV.autoPitch=apd;const low=Math.max(0,Math.min(1,(35-pd)/30));/* 0 = pandangan atas biasa, 1 = paras mata */
+  const want=new THREE.Vector3(me.position.x+sy*hd,Math.max(1.3,Math.sin(pr)*dist+low*2),me.position.z+cy*hd);cam.position.lerp(want,Math.min(1,dt*6));const lk=Math.min(12,(port?7:5)/zm)*(1-fr)*(1-low);cam.lookAt(me.position.x-sy*lk,Math.max(-2,1.4-1.4/zm)*(1-low)+2.2*low,me.position.z-cy*lk);
+  ADV.viewR=Math.max(120,dist*2.2);if(scene.fog){scene.fog.near=140+dist*.8;scene.fog.far=620+dist*1.8}const cf=Math.max(760,dist*2.5+650),cn=Math.max(.1,Math.min(6,dist*.02));if(Math.abs(cam.far-cf)>40||Math.abs(cam.near-cn)>.05){cam.far=cf;cam.near=cn;cam.updateProjectionMatrix()}
   {const cb=$('zCmp');if(cb)cb.style.transform=`rotate(${CAMYAW}rad)`}
   if(!ADV.zoo&&ADV.veh)updTown(dt);
   ADV.mmT-=dt;if(ADV.mmT<=0){ADV.mmT=.15;drawMap($('advMap'),false)}
@@ -968,7 +973,7 @@ function askEnter(o){ADV.asking=true;target=null;sTap();const P=o.P,I=INSIDE[o.i
   $('enX').onclick=e=>{e.stopPropagation();ADV.snooze=o.id;done()};$('pane').onclick=e=>{if(e.target.id==='pane'){ADV.snooze=o.id;done()}};
   $('enGo').onclick=()=>{ADV.snooze=o.id;done();enterIn(o)}}
 function enterIn(o){const I=INSIDE[o.id],R=new THREE.Group();scene.add(R);world.visible=false;
-  IN={o,id:o.id,R,t:0,bg:scene.background,fog:scene.fog,far:cam.far};scene.background=new THREE.Color(I.wall);scene.fog=null;
+  IN={o,id:o.id,R,t:0,bg:scene.background,fog:scene.fog,far:cam.far};cam.near=.1;cam.updateProjectionMatrix();scene.background=new THREE.Color(I.wall);scene.fog=null;
   const fl=new THREE.Mesh(new THREE.PlaneGeometry(16,12),gMat('walk',4,3));fl.material.color=new THREE.Color(I.floor);fl.rotation.x=-Math.PI/2;R.add(fl);
   box(16,8,.3,I.wall,0,4,-6,R);box(.3,8,12,I.wall,-8,4,0,R);box(.3,8,12,I.wall,8,4,0,R);box(16,.4,.4,'#ffffff',0,7.8,-5.8,R);
   const sign=label(o.P[3]+' '+(EN?o.P[2]:o.P[1]),{h:.9});sign.position.set(0,6.6,-5.6);R.add(sign);
@@ -1182,7 +1187,7 @@ function enterZoo(){const A=ADV;A.saved={pois:A.pois,cols:A.cols,bots:A.bots,gat
   for(let i=0;i<160;i++){const x=(rr()-.5)*170,z=(rr()-.5)*170;if(Math.hypot(x,z)<20||ZOO_Z.some(Z=>Math.hypot(x-Z.x,z-Z.z)<Z.r+3)||Math.abs(x)<6&&z>0)continue;TP.push([x,z,.8+rr()*.5])}
   const keep=world;world=ZW;instTrees(TP,rr);world=keep;
   me.position.set(0,0,56);me.rotation.y=Math.PI;pet.position.set(1.5,0,58);cam.position.set(0,14,74);
-  $('advPass').classList.remove('hide');$('advVeh').classList.add('hide');A.ride=false;
+  flatGround(ZW);$('advPass').classList.remove('hide');$('advVeh').classList.add('hide');A.ride=false;
   toast('🦁 '+b('Selamat datang ke Zoo ProKuiz!','Welcome to ProKuiz Zoo!'));sOk()}
 function askLeaveZoo(){ADV.asking=true;target=null;pane(`<h2>🚪 ${b('Keluar dari zoo?','Leave the zoo?')}<button class="x" id="lzX">✕</button></h2><p class="muted">${b('Tiket kamu masih sah hari ini.','Your ticket is still valid today.')}</p><button class="big" id="lzGo">🏙️ ${b('Kembali ke pekan','Back to town')}</button>`);
   const done=()=>{$('pane').onclick=null;closePane();if(ADV)ADV.asking=false};$('lzX').onclick=e=>{e.stopPropagation();ADV.snooze='zoo_exit';done()};$('pane').onclick=e=>{if(e.target.id==='pane'){ADV.snooze='zoo_exit';done()}};
@@ -1405,12 +1410,12 @@ const JOY={x:0,y:0};
   j.addEventListener('pointerdown',e=>{id=e.pointerId;j.setPointerCapture(id);const r=j.getBoundingClientRect();cx=r.left+r.width/2;cy=r.top+r.height/2;mv(e)});
   const mv=e=>{if(e.pointerId!==id)return;let dx=e.clientX-cx,dy=e.clientY-cy;const d=Math.hypot(dx,dy),m=46;if(d>m){dx=dx/d*m;dy=dy/d*m}k.style.transform=`translate(${dx}px,${dy}px)`;JOY.x=dx/m;JOY.y=dy/m};
   j.addEventListener('pointermove',mv);const up=e=>{if(e.pointerId!==id)return;id=null;JOY.x=JOY.y=0;k.style.transform=''};j.addEventListener('pointerup',up);j.addEventListener('pointercancel',up)})();
-$('advX').onclick=()=>{sTap();if(ADV&&ADV.zoo)leaveZoo();$('pane').onclick=null;ADV=null;cam.far=400;cam.updateProjectionMatrix();$('advUI').classList.add('hide');toLobby()};
+$('advX').onclick=()=>{sTap();if(ADV&&ADV.zoo)leaveZoo();$('pane').onclick=null;ADV=null;cam.far=400;cam.near=.1;cam.updateProjectionMatrix();$('advUI').classList.add('hide');toLobby()};
 $('advMap').onclick=()=>{sTap();paneMap()};
 $('advMis').onclick=()=>{sTap();paneMis()};
 $('advPass').onclick=()=>{sTap();panePass()};
 $('inX').onclick=()=>{sTap();exitIn()};
-$('zIn').onclick=()=>{sTap();setZoom(ZOOM*1.25)};$('zN').onclick=()=>{sTap();CAMYAW=0};$('zOut').onclick=()=>{sTap();setZoom(ZOOM/1.25)};
+$('zIn').onclick=()=>{sTap();setZoom(ZOOM*1.25)};$('zN').onclick=()=>{sTap();CAMYAW=0;CAMPITCH=null};$('zOut').onclick=()=>{sTap();setZoom(ZOOM/1.25)};
 $('advVeh').onclick=()=>{sTap();ADV.ride=!ADV.ride;advHud();toast(ADV.ride?VEH.find(v=>v[0]===SV.look.veh)[1]+' '+b('Laju!','Fast!'):'🚶')};
 /* ---------- gelung ---------- */
 let visible=true;
