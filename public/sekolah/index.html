@@ -527,7 +527,7 @@ function paneReport(){const tot=SUBJ.map(s=>{const st=SV.stat[s.k]||{n:0,ok:0,t:
   ${tot.map(x=>`<div class="rep"><b>${x.s.e} ${x.s.n[EN?1:0]}</b> <span class="muted">· ${x.st.ok}/${x.st.n} ${b('betul','correct')} · ⭐ ${subjStars(x.s.k)}/18</span><div class="bar"><i style="width:${x.p}%;background:${x.s.c}"></i></div></div>`).join('')}
   <div class="lab">🏙️ ${b('Pekan ProKuiz','ProKuiz Town')}</div>
   <div class="rep" style="padding:10px 12px">${['runcit','roti','pasar','kbuku','dataran','bank'].map(k=>{const P=POIS.find(x=>x[0]===k);return `<span class="chip2">${P[3]} ${EN?P[2]:P[1]}: <b>${(SV.act||{})[k]||0}</b></span>`}).join('')}
-   <div class="muted" style="margin-top:6px">❗ ${b('Soalan di pekan','Town questions')}: ${Object.values(SV.adv||{}).reduce((a,c)=>a+c,0)} · 🏦 ${b('Simpanan','Savings')}: ${(SV.bank||{}).b||0} 🪙 · 📒 ${b('Pelekat','Stickers')}: ${Object.keys(SV.stk||{}).length} · 🎯 ${b('Hari misi lengkap','Full mission days')}: ${SV.misDays||0} · 🛂 ${b('Pasport Zoo','Zoo passport')}: ${Object.keys((SV.zoo||{}).st||{}).length}/6${(SV.zoo||{}).badge?' 🏅':''}</div></div>
+   <div class="muted" style="margin-top:6px">❗ ${b('Soalan di pekan','Town questions')}: ${Object.values(SV.adv||{}).reduce((a,c)=>a+c,0)} · 🏦 ${b('Simpanan','Savings')}: ${(SV.bank||{}).b||0} 🪙 · 📒 ${b('Pelekat','Stickers')}: ${Object.keys(SV.stk||{}).length} · 🎯 ${b('Hari misi lengkap','Full mission days')}: ${SV.misDays||0} · 🚦 ${b('Peraturan jalan','Road rules')}: 👍 ${(SV.rules||{}).ok||0} · 🚓 ${(SV.rules||{}).bad||0} (${b('soalan betul','questions right')} ${(SV.rules||{}).qok||0}/${(SV.rules||{}).qn||0}) · 🛂 ${b('Pasport Zoo','Zoo passport')}: ${Object.keys((SV.zoo||{}).st||{}).length}/6${(SV.zoo||{}).badge?' 🏅':''}</div></div>
   <div class="lab">${b('Perlu diulang kaji','Needs revision')}</div>
   ${SV.wrong.length?SV.wrong.slice(-8).reverse().map(w=>`<div class="rep" style="margin-top:6px;padding:9px 12px"><b>${(SUBJ.find(s=>s.k===w.sk)||{e:''}).e}</b> <span class="${/[؀-ۿ]/.test(w.x)?'jw':''}" style="font-size:15px">${esc(w.x)}</span></div>`).join(''):`<p class="muted">${b('Tiada lagi. Hebat! 🎉','Nothing yet. Great! 🎉')}</p>`}`)}
 function paneTeacher(){pane(`<h2>🧑‍🏫 ${b('Guru & ibu bapa','Teacher & parents')}<button class="x">✕</button></h2>
@@ -1225,6 +1225,10 @@ function buildTown(rr){const A=ADV,st=m=>{m.matrixAutoUpdate=false;m.updateMatri
   IX.forEach((q,i)=>{for(const [sx,sz] of [[-1,-1],[1,1]]){const px=q.x+sx*8.6,pz=q.z+sz*8.6;box(.25,5,.25,'#1f2937',px,2.5,pz,world);
     for(const ax of ['x','z']){const hx=px+(ax==='z'?-sx*.9:0),hz=pz+(ax==='x'?-sz*.9:0);box(ax==='x'?.5:.7,1.8,ax==='x'?.7:.5,'#111827',hx,4.6,hz,world);
       const L3={};['r','y','g'].forEach((c,j)=>{L3[c]=box(ax==='x'?.56:.42,.42,ax==='x'?.42:.56,'#000',hx,5.2-j*.55,hz,world);L3[c].material=LM[c][0]});A.lights.push({i,ax,L3,cur:''})}}});
+  /* lintasan zebra di tengah jalan (InstancedMesh) */
+  const zb=new THREE.InstancedMesh(BOX,mat('#f8fafc'),ZEB.length*6),M5=new THREE.Matrix4(),Q5=new THREE.Quaternion(),S5=new THREE.Vector3(),V5=new THREE.Vector3();let zi=0;
+  for(const q of ZEB)for(let k=0;k<6;k++){const off=-4+k*1.6;if(q.ax==='x'){S5.set(2.8,.04,.8);V5.set(q.t,.22,q.v+off)}else{S5.set(.8,.04,2.8);V5.set(q.v+off,.22,q.t)}M5.compose(V5,Q5,S5);zb.setMatrixAt(zi++,M5)}
+  zb.instanceMatrix.needsUpdate=true;zb.frustumCulled=false;world.add(zb);
   /* kenderaan: lorong pandu kiri */
   const LN=[];for(const v of ROADS){LN.push({ax:'x',v,dir:1,c:v-2.5},{ax:'x',v,dir:-1,c:v+2.5},{ax:'z',v,dir:-1,c:v-2.5},{ax:'z',v,dir:1,c:v+2.5})}
   const CC=['#ef4444','#3b82f6','#f8fafc','#111827','#22c55e','#f59e0b','#a855f7','#94a3b8','#0ea5e9'];
@@ -1254,7 +1258,48 @@ function updTown(dt){const A=ADV;
     if(v.p*dir>MAPH+6)v.p=-dir*(MAPH+6);
     const x=ax==='x'?v.p:ln.c,z=ax==='x'?ln.c:v.p;v.g.position.set(x,0,z);v.g.rotation.y=ax==='x'?(dir>0?Math.PI/2:-Math.PI/2):(dir>0?0:Math.PI);
     v.g.visible=Math.abs(x-me.position.x)<150&&Math.abs(z-me.position.z)<150}
-  A.honkT-=dt;A.tipT-=dt}
+  A.honkT-=dt;A.tipT-=dt;ruleTick(dt)}
+/* ---------- PERATURAN JALAN RAYA: langgar → polis trafik tanya soalan; patuh → pujian + syiling ---------- */
+const ZEB=[];for(const v of ROADS)for(const t of [-225,-75,75,225]){ZEB.push({ax:'x',v,t},{ax:'z',v,t})}
+/* [soalan BM, soalan EN, [betul, salah, salah] BM, EN, jenis] z=zebra r=lampu c=umum b=basikal */
+const RULEQ=[
+  ['Di manakah tempat yang selamat untuk melintas jalan?','Where is the safe place to cross the road?',['lintasan zebra','tengah selekoh','belakang bas'],['zebra crossing','middle of a bend','behind a bus'],'z'],
+  ['Sebelum melintas jalan, kita pandang…','Before crossing the road, we look…',['kanan, kiri, kanan semula','ke langit','ke bawah sahaja'],['right, left, then right again','up at the sky','only down'],'z'],
+  ['Ketika melintas jalan, kita patut…','When crossing the road, we should…',['berjalan, jangan berlari','berlari zig-zag','bermain telefon'],['walk, not run','run zig-zag','play on a phone'],'z'],
+  ['Kanak-kanak patut melintas jalan bersama…','Children should cross the road with…',['orang dewasa','kucing','bola'],['an adult','a cat','a ball'],'z'],
+  ['Lampu isyarat merah bermaksud kereta mesti…','A red traffic light means cars must…',['berhenti','memecut','membunyikan hon'],['stop','speed up','honk'],'r'],
+  ['Bila lampu kereta masih hijau, pejalan kaki patut…','When the cars\' light is still green, pedestrians should…',['tunggu di kaki lima','lintas cepat-cepat','berdiri di tengah jalan'],['wait on the pavement','cross quickly','stand in the road'],'r'],
+  ['Lampu isyarat kuning bermaksud…','A yellow traffic light means…',['bersedia untuk berhenti','pergi lebih laju','boleh bermain'],['get ready to stop','go faster','you can play'],'r'],
+  ['Pejalan kaki patut berjalan di…','Pedestrians should walk on the…',['kaki lima','tengah jalan raya','lorong bas'],['pavement','middle of the road','bus lane'],'c'],
+  ['Kita tidak boleh bermain di…','We must not play on the…',['jalan raya','padang permainan','taman'],['road','playground','park'],'c'],
+  ['Semasa menunggang basikal, kita mesti memakai…','When riding a bicycle, we must wear a…',['topi keledar','topi koboi','cermin mata hitam'],['helmet','cowboy hat','sunglasses'],'b']];
+const RULEMSG={z:['Kamu melintas jalan bukan di lintasan zebra!','You crossed the road away from a zebra crossing!'],
+  r:['Kamu melintas semasa lampu kereta masih hijau!','You crossed while the cars\' light was still green!'],
+  c:['Jangan berdiri atau melintas di tengah simpang!','Don\'t stand or cross in the middle of the junction!']};
+const rulesSV=()=>SV.rules=SV.rules||{ok:0,bad:0,qn:0,qok:0};
+/* kelas kedudukan: side (kaki lima/rumput), zebra (lintasan tengah jalan), cross (lintasan di simpang; ax = paksi kereta), center, jay */
+function roadCls(x,z){if(Math.abs(x)>MAPH-2||Math.abs(z)>MAPH-2)return {k:'side'};let H=null,V=null;for(const v of ROADS){if(Math.abs(z-v)<5)H=v;if(Math.abs(x-v)<5)V=v}
+  if(H==null&&V==null)return {k:'side'};if(H!=null&&V!=null)return {k:'center',ix:ixAt(V,H)};
+  const al=H!=null?x:z,road=H!=null?H:V,ax=H!=null?'x':'z',u=ROADS.find(u=>Math.abs(al-u)<11.5);
+  if(u!=null)return {k:'cross',ax,ix:H!=null?ixAt(u,H):ixAt(V,u)};
+  if(ZEB.some(q=>q.ax===ax&&q.v===road&&Math.abs(al-q.t)<2.6))return {k:'zebra'};return {k:'jay'}}
+function ruleTick(dt){const A=ADV;if(A.asking||A.zoo)return;A.ruleCd=(A.ruleCd||0)-dt;const c=roadCls(me.position.x,me.position.z);
+  let bad='';if(c.k==='jay')bad='z';else if(c.k==='center')bad='c';else if(c.k==='cross'){if(A.crossOK!==c.ix+c.ax){if(lightState(c.ix,c.ax)==='r')A.crossOK=c.ix+c.ax;else bad='r'}}
+  if(c.k==='cross'||c.k==='zebra'){if(!bad)A.legalT=(A.legalT||0)+dt}
+  else if(c.k==='side'){A.crossOK=null;if((A.legalT||0)>.4&&(A.praiseCd||0)<=0){A.praiseCd=40;const R=rulesSV();R.ok++;SV.coins+=1;sCoin();toast('👍 '+b('Melintas dengan selamat!','You crossed safely!')+' +1 🪙');save();advHud()}A.legalT=0}
+  A.praiseCd=(A.praiseCd||0)-dt;
+  if(bad&&A.ruleCd<=0){A.badT=(A.badT||0)+dt;if(A.badT>.35){A.badT=0;ruleBroken(bad)}}else A.badT=0}
+function toSidewalk(){const p=me.position;for(const v of ROADS){if(Math.abs(p.z-v)<5.5&&Math.abs(p.x)<MAPH)p.z=v+(p.z>=v?6.6:-6.6);if(Math.abs(p.x-v)<5.5&&Math.abs(p.z)<MAPH)p.x=v+(p.x>=v?6.6:-6.6)}target=null}
+function ruleBroken(kind){const A=ADV,R=rulesSV();R.bad++;A.asking=true;target=null;tone(2600,.12,'sine',.08);tone(2900,.25,'sine',.08,.14);
+  const pool=RULEQ.filter(q=>q[4]===kind||(kind==='c'&&q[4]==='c')||(A.ride&&q[4]==='b')),Q=pick(pool.length?pool:RULEQ),ops=EN?Q[3]:Q[2],o=shufA(ops);
+  pane(`<h2>🚓 ${b('Prit! Polis trafik','Whistle! Traffic police')}</h2><div class="fb no" style="margin-top:0">⚠️ ${RULEMSG[kind][EN?1:0]}</div>
+   <div class="qp">${esc(Q[EN?1:0])}</div><div class="row" id="ruOpts" style="flex-wrap:nowrap;margin-top:8px">${o.map((t,i)=>`<button class="ab c${i}" data-r="${i}" style="min-height:62px">${esc(t)}</button>`).join('')}</div><div id="ruFb"></div>
+   <button class="big hide" id="ruGo">${b('Saya faham, terus berjalan','I understand, keep going')} ▶</button>`);
+  $('pbox').querySelectorAll('[data-r]').forEach(x=>x.onclick=()=>{if(x.disabled)return;const ok=o[+x.dataset.r]===ops[0];R.qn++;if(ok)R.qok++;
+    $('pbox').querySelectorAll('[data-r]').forEach(y=>{y.disabled=true;y.classList.toggle('ok',o[+y.dataset.r]===ops[0]);y.classList.toggle('dim',o[+y.dataset.r]!==ops[0]&&y!==x)});
+    if(ok){sOk();SV.coins+=1;sCoin()}else sNo();
+    $('ruFb').innerHTML=`<div class="fb ${ok?'ok':'no'}">${ok?b('Betul! Ingat peraturan ini ya.','Correct! Remember this rule.')+' +1 🪙':b('Jawapan','Answer')+': '+esc(ops[0])}</div>`;save();advHud();$('ruGo').classList.remove('hide')});
+  const fin=()=>{$('pane').onclick=null;closePane();toSidewalk();A.ruleCd=3;A.asking=false};$('ruGo').onclick=fin;$('pane').onclick=e=>{if(e.target.id==='pane')fin()}}
 /* kayu bedik (joystick) */
 const JOY={x:0,y:0};
 (function(){const j=$('joy'),k=$('joyK');let id=null,cx=0,cy=0;
