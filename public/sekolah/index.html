@@ -3535,7 +3535,7 @@ function klBuild(sk){const ag=sk==='ag'||sk==='jw',rr=(s=>()=>(s=(s*16807)%21474
   ft.wrapS=ft.wrapT=THREE.RepeatWrapping;ft.repeat.set(2*W/2.6,(BK-F)/2.6);
   klPlane(2*W,BK-F,new THREE.MeshLambertMaterial({map:ft}),0,0,(F+BK)/2,0,-Math.PI/2);
   klPlane(8,10,mat('#9ca3af'),W+4,0,-6,0,-Math.PI/2);/* koridor */
-  klPlane(2*W,BK-F,new THREE.MeshBasicMaterial({color:'#e8edf3'}),0,H,(F+BK)/2,0,Math.PI/2);/* siling */world.add(new THREE.AmbientLight('#ffffff',.38));
+  klPlane(2*W,BK-F,new THREE.MeshBasicMaterial({color:'#e8edf3'}),0,H,(F+BK)/2,0,Math.PI/2);/* siling */world.add(new THREE.AmbientLight('#ffffff',.14));
   /* dinding hadapan & belakang (belakang hanya nampak dari dalam) */
   box(2*W,H,.3,WALL,0,H/2,F-.15,world);box(2*W,2.2,.32,DADO,0,1.1,F-.14,world);
   klPlane(2*W,H,mat(WALL),0,H/2,BK,Math.PI);
@@ -3615,7 +3615,7 @@ function klBuild(sk){const ag=sk==='ag'||sk==='jw',rr=(s=>()=>(s=(s*16807)%21474
   const SK=['#f7d7b5','#f2c79b','#e0ac69','#c68642','#8d5524'];
   for(const s of KL.seats){if(s===meSeat||empty.includes(s))continue;
     const girl=rr()<.5,name=girl?nmP[pi++%nmP.length]:nmL[li2++%nmL.length],chin=KL_NL2.includes(name)||KL_NP2.includes(name),tud=girl&&!chin;
-    const k=makeKid({g:girl?'p':'l',tud:tud?1:0,tudC:'#f8fafc',skin:pick(SK),shirt:'#f8fafc',pants:girl?'#1d4ed8':'#1e3a8a',hair:pick(['#111827','#3b2416','#1f1308']),hat:ag&&!girl?'':''},'');
+    const k=makeKid({g:girl?'p':'l',tud:tud?1:0,tudC:'#eef2f6',skin:pick(SK),shirt:'#eef2f6',pants:girl?'#1d4ed8':'#1e3a8a',hair:pick(['#111827','#3b2416','#1f1308']),hat:ag&&!girl?'':''},'');
     if(ag&&!girl)box(.86,.32,.86,'#111827',0,1.0,0,k.userData.head);/* songkok */
     k.position.set(s.x,0,s.z);k.rotation.y=Math.PI;world.add(k);KL.st.push(klStu(k,s,name))}
   me=makeKid(SV.look,'');me.position.set(meSeat.x,0,meSeat.z);me.rotation.y=Math.PI;world.add(me);KL.me=klStu(me,meSeat,SV.name||b('Saya','Me'));KL.me.isMe=1;KL.all=KL.st.concat([KL.me]);
