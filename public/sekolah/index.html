@@ -566,7 +566,7 @@ function paneReport(){const tot=SUBJ.map(s=>{const st=SV.stat[s.k]||{n:0,ok:0,t:
   <div class="lab">🏙️ ${b('Pekan ProKuiz','ProKuiz Town')}</div>
   <div class="rep" style="padding:10px 12px">${['runcit','roti','pasar','kbuku','dataran','bank','kafa'].map(k=>{const P=POIS.find(x=>x[0]===k);return `<span class="chip2">${P[3]} ${EN?P[2]:P[1]}: <b>${(SV.act||{})[k]||0}</b></span>`}).join('')}<span class="chip2">🕌 ${b('Masjid','Mosque')}: <b>${(SV.act||{}).masjid||0}</b></span>
    <div class="muted" style="margin-top:6px">🕌 ${b('Pendidikan Islam','Islamic Education')}: ${(SV.stat.ag||{}).ok||0}/${(SV.stat.ag||{}).n||0} ${b('betul','correct')}</div>
-   <div class="muted" style="margin-top:6px">❗ ${b('Soalan di pekan','Town questions')}: ${Object.values(SV.adv||{}).reduce((a,c)=>a+c,0)} · 🏦 ${b('Simpanan','Savings')}: ${(SV.bank||{}).b||0} 🪙 · 📒 ${b('Pelekat','Stickers')}: ${Object.keys(SV.stk||{}).length} · 🎯 ${b('Hari misi lengkap','Full mission days')}: ${SV.misDays||0} · 🚦 ${b('Peraturan jalan','Road rules')}: 👍 ${(SV.rules||{}).ok||0} · 🚓 ${(SV.rules||{}).bad||0} (${b('soalan betul','questions right')} ${(SV.rules||{}).qok||0}/${(SV.rules||{}).qn||0}) · 🛂 ${b('Pasport Zoo','Zoo passport')}: ${Object.keys((SV.zoo||{}).st||{}).length}/6${(SV.zoo||{}).badge?' 🏅':''}</div></div>
+   <div class="muted" style="margin-top:6px">❗ ${b('Soalan di pekan','Town questions')}: ${Object.values(SV.adv||{}).reduce((a,c)=>a+c,0)} · 🏦 ${b('Simpanan','Savings')}: ${(SV.bank||{}).b||0} 🪙 · 📒 ${b('Pelekat','Stickers')}: ${Object.keys(SV.stk||{}).length} · 🎯 ${b('Hari misi lengkap','Full mission days')}: ${SV.misDays||0} · 🚦 ${b('Peraturan jalan','Road rules')}: 👍 ${(SV.rules||{}).ok||0} · 🚓 ${(SV.rules||{}).bad||0} (${b('soalan betul','questions right')} ${(SV.rules||{}).qok||0}/${(SV.rules||{}).qn||0}) · 🇲🇾 ${b('Pasport Malaysia','Malaysia passport')}: ${Object.keys(((SV.mypass||{}).ok)||{}).length}/${MYL.length+1}${(SV.mypass||{}).badge?' 🏅':''} · 🛂 ${b('Pasport Zoo','Zoo passport')}: ${Object.keys((SV.zoo||{}).st||{}).length}/6${(SV.zoo||{}).badge?' 🏅':''}</div></div>
   <div class="lab">${b('Perlu diulang kaji','Needs revision')}</div>
   ${SV.wrong.length?SV.wrong.slice(-8).reverse().map(w=>`<div class="rep" style="margin-top:6px;padding:9px 12px"><b>${(SUBJ.find(s=>s.k===w.sk)||{e:''}).e}</b> <span class="${/[؀-ۿ]/.test(w.x)?'jw':''}" style="font-size:15px">${esc(w.x)}</span></div>`).join(''):`<p class="muted">${b('Tiada lagi. Hebat! 🎉','Nothing yet. Great! 🎉')}</p>`}`)}
 function paneTeacher(){const TL=[0,15,30,45,60,90,120],tu=timeUse(),lim=SV.tlim||0;pane(`<h2>👨‍👩‍👧 ${b('Ibu bapa & guru','Parents & teachers')}: ${esc(SV.name||'')}<button class="x">✕</button></h2>
@@ -798,7 +798,7 @@ const CQ={fire:[['Nombor kecemasan di Malaysia ialah…','999','111','123','☎�
   safe:[['Kita melintas jalan di…','lintasan zebra','tengah selekoh','belakang bas','🚸'],['Lampu isyarat merah bermaksud…','berhenti','jalan','laju','🚦'],['Lampu isyarat hijau bermaksud…','boleh jalan','berhenti','undur','🟢'],['Semasa menunggang basikal kita memakai…','topi keledar','topi koboi','cermin mata hitam','🚲'],['Jika sesat, minta tolong daripada…','polis atau guru','orang tidak dikenali','sesiapa dalam kereta','👮'],['Dalam kereta, kita mesti memakai…','tali pinggang keledar','kasut sukan','jam tangan','🚗']],
   health:[['Kita mencuci tangan sebelum…','makan','tidur siang','menonton TV','🧼'],['Doktor mengukur suhu badan dengan…','termometer','pembaris','gunting','🌡️'],['Makanan seimbang ada sayur dan…','buah-buahan','gula-gula sahaja','air bergas','🥗'],['Kita patut tidur awal supaya…','badan sihat','cepat lapar','mengantuk di sekolah','😴'],['Bila batuk, tutup mulut dengan…','siku atau tisu','tangan kawan','buku','🤧'],['Minum air kosong baik untuk…','kesihatan badan','merosakkan gigi','membuat gemuk','💧']]};
 const shufA=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-function poiQuestion(P){if(String(P[8][0]).startsWith('z:'))return zooQuestion(+P[8][0].slice(2));for(let g=0;g<12;g++){const t=pick(P[8]);
+function poiQuestion(P){if(String(P[8][0]).startsWith('my:'))return myQuestion(P[8][0].slice(3));if(String(P[8][0]).startsWith('z:'))return zooQuestion(+P[8][0].slice(2));for(let g=0;g<12;g++){const t=pick(P[8]);
     if(t.startsWith('c:')){const x0=pick(CQ[t.slice(2)]),x=EN&&x0[5]?[x0[5][0],x0[5][1],x0[5][2],x0[5][3],x0[4]]:x0,o=shufA([x[1],x[2],x[3]]);return {kind:'pick',p:[x[0],x[0]],show:{e:x[4]},opts:o.map(v=>({t:v})),a:o.indexOf(x[1]),sk:'sn',exp:x[0].replace(/\s*…\s*/,' '+x[1]+' ').replace(/\?$/,': '+x[1]).trim()}}
     const [sk,w]=t.split(':'),q=G.make(sk,+w,SV.lvl,1,EN)[0];if(q&&q.kind==='pick')return q}return null}
 let ADV=null;
@@ -958,7 +958,7 @@ function updAdv(dt){
   ADV.mmT-=dt;if(ADV.mmT<=0){ADV.mmT=.15;drawMap($('advMap'),false)}
 }
 /* peta kecil & peta penuh */
-function drawMap(cv2,full){if(ADV&&ADV.zoo)return drawZooMap(cv2,full);if(ADV&&ADV.isle)return drawIsleMap(cv2,full);const W=cv2.width,x=cv2.getContext('2d'),s=W/(2*MAPH),X=v=>(v+MAPH)*s;
+function drawMap(cv2,full){if(ADV&&ADV.zoo)return drawZooMap(cv2,full);if(ADV&&ADV.isle)return ADV.isle.k==='malaysia'?drawMyMap(cv2,full):drawIsleMap(cv2,full);const W=cv2.width,x=cv2.getContext('2d'),s=W/(2*MAPH),X=v=>(v+MAPH)*s;
   x.fillStyle='#86d36f';x.fillRect(0,0,W,W);
   for(const Z of ZONES){x.fillStyle=Z.c;x.beginPath();x.arc(X(Z.x),X(Z.z),Z.r*s,0,7);x.fill()}
   x.strokeStyle='#4b5058';x.lineWidth=Math.max(2,10*s);for(const v of ROADS){x.beginPath();x.moveTo(X(-MAPH),X(v));x.lineTo(X(MAPH),X(v));x.moveTo(X(v),X(-MAPH));x.lineTo(X(v),X(MAPH));x.stroke()}
@@ -1527,7 +1527,7 @@ function coinboxWatch(uid){if(coinUnsub){coinUnsub();coinUnsub=null}if(!uid||!DB
       sCoin();banner('🪙 +'+n);toast('🪙 '+n+' '+b('syiling masuk untuk','coins added for')+' '+(ST.kids[id].name||''));renderSheet();if(ADV)advHud();if(IN)inHud()}).catch(e=>console.warn('coinbox',e&&e.code))}),e=>console.warn('coinbox',e&&e.code))}
 /* ---------- LAPANGAN TERBANG: beli tiket (syiling) → terbang → dunia lain ----------
    Destinasi sebenar akan dibincangkan; 'pulau' ialah contoh kecil supaya aliran penerbangan boleh diuji dari awal hingga akhir. */
-const DEST=[{k:'pulau',e:'🏝️',n:['Pulau Ilmu (contoh)','Knowledge Island (sample)'],price:30,ready:1},
+const DEST=[{k:'malaysia',e:'🇲🇾',n:['Malaysia Kita','Our Malaysia'],price:40,ready:1},{k:'pulau',e:'🏝️',n:['Pulau Ilmu','Knowledge Island'],price:30,ready:1},
   {k:'tanahtinggi',e:'🏔️',n:['Tanah Tinggi','Highlands'],price:40,ready:0},{k:'bandaraya',e:'🌆',n:['Bandar Raya','Big City'],price:50,ready:0}];
 function actAirport(){box3(`<div class="qp">✈️ ${b('Pilih destinasi','Choose a destination')}</div>
   ${DEST.map((d,i)=>`<div class="dest ${d.ready?'':'off'}"><span class="em">${d.e}</span><div><b>${esc(d.n[EN?1:0])}</b><small>${d.ready?'🎟️ '+d.price+' 🪙 · '+b('pergi & balik','return trip'):'🔜 '+b('Akan datang','Coming soon')}</small></div>${d.ready?`<button class="lv" data-fly="${i}" style="background:#16a34a;color:#fff">${b('Terbang','Fly')}</button>`:''}</div>`).join('')}
@@ -1549,7 +1549,7 @@ function flyStart(d,back){const A=ADV;A.asking=true;target=null;const FG=new THR
 function updFly(dt){const F=ADV.fly;F.t+=dt;const k=Math.min(1,F.t/1.2),pl=F.pl;pl.position.set(Math.sin(F.t*1.3)*1.5,-14+14*k+Math.sin(F.t*2)*.4,-F.t*70);pl.rotation.z=Math.sin(F.t*1.3)*.12;pl.rotation.x=-.18*(1-k);
   cam.position.set(pl.position.x*.5+6,pl.position.y+5,pl.position.z+20);cam.lookAt(pl.position.x,pl.position.y,pl.position.z-6);
   if(F.t>5.2){scene.remove(F.FG);scene.background=F.bg;ADV.fly=null;$('advUI').classList.remove('hide');ADV.asking=false;
-    if(F.back)leaveIsle();else enterIsle(F.d)}}
+    if(F.back)leaveIsle();else if(F.d.k==='malaysia')enterMalaysia(F.d);else enterIsle(F.d)}}
 /* pulau contoh */
 function enterIsle(d){const A=ADV;A.saved=A.saved&&A.isle?A.saved:{pois:A.pois,cols:A.cols,bots:A.bots,gates:A.gates,zone:A.zone,coinIM:A.coinIM};
   const IW=new THREE.Group();scene.add(IW);A.IW=IW;IW.add(me);IW.add(pet);if(A.bike)A.bike.visible=false;A.ride=false;
@@ -1580,7 +1580,7 @@ function askLeaveIsle(){ADV.asking=true;target=null;pane(`<h2>✈️ ${b('Pulang
   const done=()=>{$('pane').onclick=null;closePane();if(ADV)ADV.asking=false};$('liX').onclick=e=>{e.stopPropagation();ADV.snooze='isle_exit';done()};$('pane').onclick=e=>{if(e.target.id==='pane'){ADV.snooze='isle_exit';done()}};
   $('liGo').onclick=()=>{done();flyStart(DEST.find(x=>x.k===ADV.isle.k)||DEST[0],true)}}
 function leaveIsle(){const A=ADV;if(!A||!A.isle)return;const S=A.saved;world.add(me);world.add(pet);if(A.IW){scene.remove(A.IW);A.IW.traverse(x=>{if(x.geometry&&x.geometry!==BOX)x.geometry.dispose()});A.IW=null}
-  A.pois=S.pois;A.cols=S.cols;A.bots=S.bots;A.gates=S.gates;A.coinIM=S.coinIM;A.isle=null;A.Z=null;A.lim=0;A.zone='';A.saved=null;world.visible=true;
+  A.pois=S.pois;A.cols=S.cols;A.bots=S.bots;A.gates=S.gates;A.coinIM=S.coinIM;A.isle=null;$('advPass').classList.add('hide');A.Z=null;A.lim=0;A.zone='';A.saved=null;world.visible=true;
   const ap=A.pois.find(o=>o.id==='lapangan');if(ap){const dx=ap.tx-ap.x,dz=ap.tz-ap.z,dd=Math.hypot(dx,dz)||1;me.position.set(ap.tx+dx/dd*7,0,ap.tz+dz/dd*7);A.snooze='lapangan'}pet.position.copy(me.position).add(new THREE.Vector3(1.4,0,1.4));advHud();toast('🏙️ '+b('Kembali ke pekan','Back in town'))}
 function drawIsleMap(cv2,full){const W=cv2.width,x=cv2.getContext('2d'),R=ADV.isle.R,s=W/(2*R),X=v=>(v+R)*s;x.fillStyle='#0ea5e9';x.fillRect(0,0,W,W);
   x.fillStyle='#fde68a';x.beginPath();x.arc(X(0),X(0),70*s,0,7);x.fill();x.fillStyle='#86c35a';x.beginPath();x.arc(X(0),X(0),48*s,0,7);x.fill();x.fillStyle='#475569';x.fillRect(X(-7),X(35),14*s,34*s);
@@ -1596,6 +1596,129 @@ const _cm=new THREE.Matrix4(),_cq=new THREE.Quaternion(),_ce=new THREE.Euler(),_
 function coinTick(){const im=ADV.coinIM;if(!im)return;const t=ADV.t;
   for(const o of im.userData.list){const on=o.mk.visible;_ce.set(Math.PI/2,0,t*2.4+o.ci,'YXZ');_ce.set(0,t*2.4+o.ci*.7,Math.PI/2);_cq.setFromEuler(_ce);_cs.setScalar(on?1:0);_cv.set(o.x,1.9+Math.sin(t*3+o.ci)*.3,o.z);_cm.compose(_cv,_cq,_cs);im.setMatrixAt(o.ci,_cm)}
   im.instanceMatrix.needsUpdate=true}
+/* ---------- DUNIA 🇲🇾 MALAYSIA KITA: mercu tanda ikonik, papan info, Rukun Negara, Pasport Malaysia ---------- */
+/* [id, emoji, nama BM, nama EN, fakta BM, fakta EN, soalan BM, soalan EN, [betul,salah,salah] BM, EN, model] */
+const MYL=[
+  ['klcc','🏙️','Menara Berkembar Petronas','Petronas Twin Towers','Menara Berkembar Petronas di Kuala Lumpur mempunyai 88 tingkat. Kedua-dua menara disambung oleh jambatan langit di tingkat 41 dan 42.','The Petronas Twin Towers in Kuala Lumpur have 88 floors. The two towers are joined by a skybridge on floors 41 and 42.','Berapakah tingkat Menara Berkembar Petronas?','How many floors do the Petronas Twin Towers have?',['88','50','120'],['88','50','120'],'twin'],
+  ['menarakl','📡','Menara Kuala Lumpur','KL Tower','Menara Kuala Lumpur setinggi 421 meter ialah menara telekomunikasi. Ia mempunyai dek pemerhatian untuk melihat bandar.','The 421-metre KL Tower is a telecommunications tower. It has an observation deck to view the city.','Menara Kuala Lumpur ialah sebuah menara…','KL Tower is a…',['telekomunikasi','sekolah','pasar'],['telecommunications tower','school','market'],'kltower'],
+  ['sultan','🕰️','Bangunan Sultan Abdul Samad','Sultan Abdul Samad Building','Bangunan Sultan Abdul Samad siap pada tahun 1897 dan terletak di hadapan Dataran Merdeka. Di Dataran Merdeka, bendera Tanah Melayu dinaikkan pada malam merdeka 31 Ogos 1957.','The Sultan Abdul Samad Building was completed in 1897 and faces Dataran Merdeka, where the Malayan flag was raised on the night of independence, 31 August 1957.','Tanah Melayu mencapai kemerdekaan pada…','Malaya gained independence on…',['31 Ogos 1957','16 September 1963','1 Januari 1960'],['31 August 1957','16 September 1963','1 January 1960'],'sultan'],
+  ['putra','🕌','Masjid Putra','Putra Mosque','Masjid Putra berkubah merah jambu terletak di tepi Tasik Putrajaya. Putrajaya ialah pusat pentadbiran kerajaan persekutuan.','The pink-domed Putra Mosque stands by Putrajaya Lake. Putrajaya is the federal government\'s administrative centre.','Putrajaya ialah pusat…','Putrajaya is the centre of…',['pentadbiran kerajaan','perlombongan bijih','perikanan'],['government administration','tin mining','fishing'],'putra'],
+  ['istana','👑','Istana Negara','National Palace','Istana Negara ialah kediaman rasmi Yang di-Pertuan Agong, Ketua Utama Negara Malaysia.','Istana Negara is the official residence of the Yang di-Pertuan Agong, Malaysia\'s Supreme Head of State.','Ketua Utama Negara Malaysia ialah…','Malaysia\'s Supreme Head of State is the…',['Yang di-Pertuan Agong','Perdana Menteri','Datuk Bandar'],['Yang di-Pertuan Agong','Prime Minister','Mayor'],'istana'],
+  ['tugu','🎖️','Tugu Negara','National Monument','Tugu Negara dibina untuk mengenang pahlawan yang berkorban mempertahankan negara. Hari Pahlawan disambut pada 31 Julai.','The National Monument honours the heroes who gave their lives defending the country. Warriors\' Day is on 31 July.','Tugu Negara dibina untuk mengenang…','The National Monument honours…',['pahlawan negara','ahli sukan','penyanyi'],['the nation\'s heroes','athletes','singers'],'tugu'],
+  ['famosa','🏰','A Famosa (Melaka)','A Famosa (Melaka)','A Famosa ialah kubu yang dibina oleh Portugis pada tahun 1511 di Melaka. Yang tinggal hari ini ialah pintu gerbang Porta de Santiago.','A Famosa is a fort built by the Portuguese in 1511 in Melaka. Today only its gate, Porta de Santiago, remains.','Kota A Famosa dibina oleh…','The A Famosa fort was built by the…',['Portugis','Jepun','Inggeris'],['Portuguese','Japanese','British'],'famosa'],
+  ['stadthuys','🧱','Stadthuys (Melaka)','Stadthuys (Melaka)','Stadthuys ialah bangunan merah yang dibina oleh Belanda di Melaka. Melaka dan George Town diiktiraf sebagai Tapak Warisan Dunia UNESCO pada tahun 2008.','The Stadthuys is a red building built by the Dutch in Melaka. Melaka and George Town became UNESCO World Heritage Sites in 2008.','Melaka diiktiraf sebagai…','Melaka is recognised as a…',['Tapak Warisan Dunia UNESCO','taman tema','bandar perindustrian'],['UNESCO World Heritage Site','theme park','industrial city'],'stadthuys'],
+  ['batu','🪜','Batu Caves','Batu Caves','Batu Caves di Selangor ialah gua batu kapur. Pengunjung mendaki 272 anak tangga berwarna-warni untuk sampai ke gua.','Batu Caves in Selangor are limestone caves. Visitors climb 272 colourful steps to reach the cave.','Berapakah anak tangga di Batu Caves?','How many steps are there at Batu Caves?',['272','100','500'],['272','100','500'],'batu'],
+  ['pinang','🌉','Jambatan Pulau Pinang','Penang Bridge','Jambatan Pulau Pinang sepanjang 13.5 km dibuka pada tahun 1985. Ia menghubungkan Pulau Pinang dengan Seberang Perai di tanah besar.','The 13.5 km Penang Bridge opened in 1985. It links Penang Island with Seberang Perai on the mainland.','Jambatan Pulau Pinang menghubungkan pulau dengan…','The Penang Bridge links the island with…',['tanah besar Semenanjung','Sabah','Singapura'],['the Peninsula mainland','Sabah','Singapore'],'bridge'],
+  ['kinabalu','🏔️','Gunung Kinabalu','Mount Kinabalu','Gunung Kinabalu di Sabah ialah gunung tertinggi di Malaysia, setinggi 4,095 meter. Taman Kinabalu ialah Tapak Warisan Dunia UNESCO.','Mount Kinabalu in Sabah is Malaysia\'s highest mountain at 4,095 metres. Kinabalu Park is a UNESCO World Heritage Site.','Gunung Kinabalu terletak di negeri…','Mount Kinabalu is in the state of…',['Sabah','Perak','Johor'],['Sabah','Perak','Johor'],'mountain'],
+  ['rumahpanjang','🛖','Rumah Panjang (Sarawak)','Longhouse (Sarawak)','Rumah panjang ialah rumah tradisional masyarakat Iban di Sarawak. Banyak keluarga tinggal bersama di bawah satu bumbung yang panjang.','The longhouse is a traditional home of the Iban people in Sarawak. Many families live together under one long roof.','Dalam rumah panjang, banyak keluarga tinggal…','In a longhouse, many families live…',['di bawah satu bumbung','di atas pokok','di dalam gua'],['under one roof','in trees','in caves'],'longhouse'],
+  ['condong','🗼','Menara Condong Teluk Intan','Leaning Tower of Teluk Intan','Menara Condong Teluk Intan di Perak dibina pada tahun 1885 sebagai menara air. Kini ia terkenal kerana kedudukannya yang condong.','The Leaning Tower of Teluk Intan in Perak was built in 1885 as a water tower. Today it is famous for leaning.','Menara Condong Teluk Intan dahulunya digunakan sebagai…','The Leaning Tower of Teluk Intan was first used as a…',['menara air','rumah api','sekolah'],['water tower','lighthouse','school'],'leaning']];
+/* papan info Malaysia */
+const MYI=[
+  ['jalur','🇲🇾','Jalur Gemilang','Jalur Gemilang','Jalur Gemilang mempunyai 14 jalur merah dan putih yang mewakili 13 negeri dan Wilayah Persekutuan.','The Jalur Gemilang has 14 red and white stripes representing the 13 states and the Federal Territories.','Berapakah jalur pada Jalur Gemilang?','How many stripes does the Jalur Gemilang have?',['14','13','10'],['14','13','10']],
+  ['negaraku','🎵','Lagu Negaraku','National Anthem','Negaraku ialah lagu kebangsaan Malaysia. Kita berdiri tegak semasa lagu ini dimainkan.','Negaraku is Malaysia\'s national anthem. We stand still while it is played.','Semasa lagu Negaraku dimainkan, kita…','While Negaraku is played, we…',['berdiri tegak','berlari','bermain'],['stand still','run','play']],
+  ['bungaraya','🌺','Bunga Raya','Hibiscus','Bunga raya ialah bunga kebangsaan Malaysia. Lima kelopaknya mengingatkan kita kepada lima prinsip Rukun Negara.','The hibiscus is Malaysia\'s national flower. Its five petals remind us of the five principles of the Rukun Negara.','Bunga kebangsaan Malaysia ialah…','Malaysia\'s national flower is the…',['bunga raya','bunga mawar','bunga orkid'],['hibiscus','rose','orchid']],
+  ['harimau','🐯','Harimau Malaya','Malayan Tiger','Harimau Malaya ialah haiwan kebangsaan Malaysia dan terdapat pada jata negara.','The Malayan tiger is Malaysia\'s national animal and appears on the national coat of arms.','Haiwan kebangsaan Malaysia ialah…','Malaysia\'s national animal is the…',['Harimau Malaya','gajah','orang utan'],['Malayan tiger','elephant','orangutan']],
+  ['harimalaysia','🤝','Hari Malaysia','Malaysia Day','Malaysia ditubuhkan pada 16 September 1963 apabila Tanah Melayu, Sabah, Sarawak dan Singapura bergabung. Singapura keluar pada tahun 1965.','Malaysia was formed on 16 September 1963 when Malaya, Sabah, Sarawak and Singapore joined. Singapore left in 1965.','Hari Malaysia disambut pada…','Malaysia Day is celebrated on…',['16 September','31 Ogos','1 Mei'],['16 September','31 August','1 May']],
+  ['negeri','🗺️','13 Negeri','13 States','Malaysia mempunyai 13 negeri dan 3 Wilayah Persekutuan: Kuala Lumpur, Putrajaya dan Labuan.','Malaysia has 13 states and 3 Federal Territories: Kuala Lumpur, Putrajaya and Labuan.','Wilayah Persekutuan yang terletak di Borneo ialah…','The Federal Territory located on Borneo is…',['Labuan','Putrajaya','Kuala Lumpur'],['Labuan','Putrajaya','Kuala Lumpur']]];
+/* Rukun Negara (diisytiharkan pada 31 Ogos 1970) */
+const RUKUN=[['Kepercayaan kepada Tuhan','Belief in God'],['Kesetiaan kepada Raja dan Negara','Loyalty to King and Country'],['Keluhuran Perlembagaan','Supremacy of the Constitution'],['Kedaulatan Undang-undang','Rule of Law'],['Kesopanan dan Kesusilaan','Courtesy and Morality']];
+const RUKS=[['Aminah berdoa sebelum tidur dan menghormati agama kawan-kawannya.','Aminah prays before bed and respects her friends\' religions.',0],
+  ['Kami berdiri tegak semasa lagu Negaraku dimainkan.','We stand still while Negaraku is played.',1],
+  ['Kita mengibarkan Jalur Gemilang pada bulan kemerdekaan.','We fly the Jalur Gemilang in the month of independence.',1],
+  ['Semua rakyat dan pemimpin mesti mematuhi Perlembagaan, undang-undang tertinggi negara.','All citizens and leaders must uphold the Constitution, the highest law of the land.',2],
+  ['Ali mematuhi lampu isyarat dan tidak membuang sampah merata-rata.','Ali obeys traffic lights and does not litter.',3],
+  ['Siti bercakap dengan sopan dan menghormati orang tua.','Siti speaks politely and respects her elders.',4],
+  ['Abu beratur dengan tertib semasa membeli makanan di kantin.','Abu queues patiently to buy food at the canteen.',4]];
+const myPass=()=>{const P=SV.mypass=SV.mypass||{};P.ok=P.ok||{};return P};
+function myStamp(key){const P=myPass();if(P.ok[key])return;P.ok[key]=1;SV.coins+=5;const tot=MYL.length+1,n=Object.keys(P.ok).length;
+  setTimeout(()=>{banner('🇲🇾');toast('🇲🇾 '+b('Cop Pasport Malaysia','Malaysia Passport stamp')+' ('+n+'/'+tot+') +5 🪙')},400);
+  if(n>=tot&&!P.badge){P.badge=1;SV.coins+=30;setTimeout(()=>{banner('🏅');toast('🏅 '+b('Lencana Anak Malaysia!','Young Malaysian badge!')+' +30 🪙')},2600)}save()}
+function myQuestion(k){const L=k[0]==='i'?MYI[+k.slice(1)]:MYL[+k.slice(1)],ops=EN?L[9]:L[8],o=shufA(ops);return {kind:'pick',p:['📋 '+L[4]+'\n\n'+L[6],'📋 '+L[5]+'\n\n'+L[7]],show:{e:L[1]},opts:o.map(t=>({t})),a:o.indexOf(ops[0]),sk:'sn',exp:EN?L[5]:L[4]}}
+function myFlag(){return canvasTex(140,70,(x,w,h)=>{for(let i=0;i<14;i++){x.fillStyle=i%2?'#ffffff':'#dc2626';x.fillRect(0,i*h/14,w,h/14+1)}x.fillStyle='#1e3a8a';x.fillRect(0,0,w*.5,h*8/14);
+  x.fillStyle='#facc15';x.beginPath();x.arc(w*.17,h*.29,h*.2,0,7);x.fill();x.fillStyle='#1e3a8a';x.beginPath();x.arc(w*.2,h*.29,h*.17,0,7);x.fill();x.fillStyle='#facc15';x.beginPath();for(let i=0;i<28;i++){const a=i/28*6.283-Math.PI/2,r=i%2?h*.06:h*.15;x.lineTo(w*.34+Math.cos(a)*r,h*.29+Math.sin(a)*r)}x.fill()})}
+function myModel(kind,G){
+  if(kind==='twin'){for(const s of [-1,1]){for(let i=0;i<6;i++){const w=6-i*.7;box(w,9,w,'#cbd5e1',s*5,4.5+i*9,0,G)}box(.6,10,.6,'#e5e7eb',s*5,59,0,G)}box(7,1.4,1.6,'#94a3b8',0,26,0,G);return 66}
+  if(kind==='kltower'){box(2.4,40,2.4,'#e5e7eb',0,20,0,G);const pod=new THREE.Mesh(new THREE.SphereGeometry(5,14,10),mat('#93c5fd'));pod.scale.set(1,.55,1);pod.position.y=41;G.add(pod);box(.5,14,.5,'#f8fafc',0,51,0,G);box(8,2,8,'#94a3b8',0,1,0,G);return 58}
+  if(kind==='sultan'){box(26,8,8,'#b45309',0,4,0,G);for(let i=-5;i<=5;i++)box(1.2,2.6,.2,'#fef3c7',i*2.2,3.4,4.05,G);box(4,16,4,'#b45309',0,8,0,G);const d=new THREE.Mesh(new THREE.SphereGeometry(2.4,12,8,0,Math.PI*2,0,Math.PI/2),mat('#15803d'));d.position.y=16;G.add(d);box(2.4,2.4,.2,'#f8fafc',0,13,2.05,G);
+    for(const x of [-11,11]){const d2=new THREE.Mesh(new THREE.SphereGeometry(1.8,10,6,0,Math.PI*2,0,Math.PI/2),mat('#15803d'));d2.position.set(x,8,0);G.add(d2)}return 20}
+  if(kind==='putra'){box(16,6,16,'#fde7d3',0,3,0,G);box(9,3,9,'#fde7d3',0,7.5,0,G);const d=new THREE.Mesh(new THREE.SphereGeometry(5,16,10,0,Math.PI*2,0,Math.PI/2),mat('#f472b6'));d.position.y=9;G.add(d);box(2,22,2,'#fde7d3',10,11,10,G);const d2=new THREE.Mesh(new THREE.SphereGeometry(1.3,10,6,0,Math.PI*2,0,Math.PI/2),mat('#f472b6'));d2.position.set(10,22,10);G.add(d2);
+    const w=new THREE.Mesh(new THREE.CircleGeometry(9,24),mat('#38bdf8'));w.rotation.x=-Math.PI/2;w.position.set(0,.06,-14);G.add(w);return 16}
+  if(kind==='istana'){box(24,7,10,'#fef9c3',0,3.5,0,G);for(const x of [-8,0,8]){const d=new THREE.Mesh(new THREE.SphereGeometry(x?2.6:3.6,12,8,0,Math.PI*2,0,Math.PI/2),mat('#eab308'));d.position.set(x,7,0);G.add(d)}box(28,.6,1,'#111827',0,1,8,G);for(let i=-6;i<=6;i++)box(.2,1.8,.2,'#111827',i*2.2,1.3,8,G);return 13}
+  if(kind==='tugu'){box(10,1.4,10,'#d6d3d1',0,.7,0,G);box(6,2,6,'#a8a29e',0,2.4,0,G);for(const [x,z,h] of [[-1.5,0,4],[0,.6,5],[1.5,-.4,4.4],[0,-1.2,3.8]]){box(.9,h,.9,'#713f12',x,3.4+h/2,z,G)}box(.2,4,.2,'#713f12',0,10,.6,G);const f=new THREE.Mesh(new THREE.PlaneGeometry(2.2,1.2),new THREE.MeshLambertMaterial({map:myFlag(),side:THREE.DoubleSide}));f.position.set(1.1,11.3,.6);G.add(f);return 12}
+  if(kind==='famosa'){box(10,7,3,'#a8a29e',0,3.5,0,G);box(4,5,3.2,'#1f2937',0,2.5,0,G);box(10.6,1,3.4,'#78716c',0,7.4,0,G);for(const x of [-6.5,6.5])box(3,4,3,'#a8a29e',x,2,0,G);const c=box(.6,.6,4,'#111827',-6.5,4.4,1.4,G);return 9}
+  if(kind==='stadthuys'){box(20,7,8,'#b91c1c',0,3.5,0,G);const r=box(1,1,1,'#7f1d1d',0,7.6,0,G);r.scale.set(20.5,1.4,8.6);for(let i=-3;i<=3;i++)box(1.2,1.8,.2,'#fef3c7',i*2.7,4,4.05,G);box(3,10,3,'#b91c1c',12,5,2,G);box(2.4,2.4,.2,'#f8fafc',12,8,3.55,G);return 11}
+  if(kind==='batu'){const h=new THREE.Mesh(new THREE.SphereGeometry(1,14,8,0,Math.PI*2,0,Math.PI/2),mat('#78716c'));h.scale.set(14,16,10);h.position.z=-6;G.add(h);const C=['#ef4444','#f59e0b','#22c55e','#3b82f6','#a855f7','#ec4899'];for(let i=0;i<14;i++)box(4,.6,1.2,C[i%6],0,.3+i*.6,8-i*.9,G);box(4,4,.6,'#1c1917',0,10,-2.2,G);return 18}
+  if(kind==='bridge'){const w=new THREE.Mesh(new THREE.PlaneGeometry(40,16),mat('#0ea5e9'));w.rotation.x=-Math.PI/2;w.position.set(0,.06,-10);G.add(w);box(4,.5,40,'#e5e7eb',0,2.4,-10,G);for(const z of [-24,4])box(.8,10,.8,'#94a3b8',0,5,z,G);for(const z of [-24,4])box(4.4,.6,.6,'#94a3b8',0,9.5,z,G);return 12}
+  if(kind==='mountain'){const m=new THREE.Mesh(new THREE.ConeGeometry(14,30,7),mat('#57534e'));m.position.y=15;G.add(m);const s=new THREE.Mesh(new THREE.ConeGeometry(4.5,8,7),mat('#f8fafc'));s.position.y=27;G.add(s);const t=new THREE.Mesh(new THREE.ConeGeometry(16,8,7),mat('#3f7f32'));t.position.y=4;G.add(t);return 32}
+  if(kind==='longhouse'){box(26,1.2,7,'#92400e',0,2.6,0,G);for(let i=-6;i<=6;i++)box(.4,2.6,.4,'#78350f',i*2,1.3,3.2,G);box(26,3.4,6,'#a16207',0,4.9,0,G);const r=box(1,1,1,'#713f12',0,7.4,0,G);r.scale.set(27,1.6,8.4);box(3,.4,5,'#a16207',14,2.4,0,G);return 10}
+  if(kind==='leaning'){const T=new THREE.Group();T.rotation.z=.09;G.add(T);for(let i=0;i<4;i++)box(4.6-i*.5,4.2,4.6-i*.5,i%2?'#fef3c7':'#fde68a',0,2.1+i*4.2,0,T);const d=new THREE.Mesh(new THREE.ConeGeometry(2.4,3,8),mat('#1e3a8a'));d.position.y=18.4;T.add(d);return 21}
+  return 8}
+function enterMalaysia(d){const A=ADV;A.saved=A.saved&&A.isle?A.saved:{pois:A.pois,cols:A.cols,bots:A.bots,gates:A.gates,zone:A.zone,coinIM:A.coinIM};
+  const IW=new THREE.Group();scene.add(IW);A.IW=IW;IW.add(me);IW.add(pet);if(A.bike)A.bike.visible=false;A.ride=false;
+  const R=120;A.pois=[];A.cols=[];A.bots=[];A.gates=[];A.isle={k:d.k,n:d.n,R};A.Z=[{k:'my',n:d.n,e:'🇲🇾',x:0,z:0,r:R,c:'#86c35a'}];A.lim=112;A.zone='';
+  const rr=(s=>()=>(s=(s*16807)%2147483647)/2147483647)(57);
+  const sea=new THREE.Mesh(new THREE.PlaneGeometry(1800,1800),mat('#0ea5e9'));sea.rotation.x=-Math.PI/2;IW.add(sea);
+  const land=new THREE.Mesh(new THREE.CircleGeometry(124,56),gMat('grass',50,50));land.rotation.x=-Math.PI/2;land.position.y=.04;IW.add(land);
+  const plaza=new THREE.Mesh(new THREE.CircleGeometry(20,40),gMat('stone',6,6));plaza.rotation.x=-Math.PI/2;plaza.position.y=.07;IW.add(plaza);
+  /* Dataran Merdeka: monumen Rukun Negara + tiang bendera */
+  box(8,1.2,8,'#e5e7eb',0,.6,0,IW);box(4,7,1.2,'#f8fafc',0,4.6,0,IW);const rl=label('📜 '+b('Rukun Negara','Rukun Negara'),{h:1.4,bg:'#1e3a8a'});rl.position.set(0,10.5,0);IW.add(rl);
+  const rmk=label('❗',{h:2,bg:'#facc15',fg:'#17213a'});rmk.position.set(0,13.5,0);IW.add(rmk);A.cols.push({x:0,z:0,r:5.5});
+  A.pois.push({P:['rukun','Rukun Negara','Rukun Negara','📜',0,0],id:'rukun',g:null,mk:rmk,x:0,z:0,h:8.5,r:5.5,tx:0,tz:8,rch:4,act:()=>true,fn:paneRukun});
+  const flagT=myFlag(),fm=new THREE.MeshLambertMaterial({map:flagT,side:THREE.DoubleSide});
+  for(let i=0;i<8;i++){const a=i/8*6.283,x=Math.cos(a)*17,z=Math.sin(a)*17;box(.25,9,.25,'#e5e7eb',x,4.5,z,IW);const f=new THREE.Mesh(new THREE.PlaneGeometry(3,1.5),fm);f.position.set(x+1.5,8.2,z);IW.add(f)}
+  /* laluan batu dari dataran ke setiap mercu tanda */
+  const N=MYL.length;MYL.forEach((L,i)=>{const a=(-90+28+i*(360-56)/(N-1))*Math.PI/180,x=Math.cos(a)*76,z=Math.sin(a)*76,fa=Math.atan2(-x,-z);
+    const p=new THREE.Mesh(new THREE.PlaneGeometry(4,52),gMat('path',1,10));p.rotation.x=-Math.PI/2;p.rotation.z=-Math.atan2(z,x)+Math.PI/2;p.position.set(x*.6,.06,z*.6);IW.add(p);
+    const G2=new THREE.Group();G2.position.set(x,0,z);G2.rotation.y=fa;IW.add(G2);const h=myModel(L[10],G2);const rc=L[10]==='mountain'?15:L[10]==='batu'?13:L[10]==='bridge'?6:10;
+    const sg=label(L[1]+' '+(EN?L[3]:L[2]),{h:1.4});sg.position.set(0,h+3,0);G2.add(sg);const mk=label('❗',{h:2.2,bg:'#facc15',fg:'#17213a'});mk.position.set(0,h+6,0);G2.add(mk);
+    const tx=x+Math.sin(fa)*(rc+2.5),tz=z+Math.cos(fa)*(rc+2.5);box(3.6,.1,2.6,'#facc15',tx,.14,tz,IW);
+    A.pois.push({P:['my_'+L[0],L[2],L[3],L[1],x,z,'my','#fff',['my:l'+i]],id:'my_'+L[0],g:G2,mk,x,z,h:h+1,r:rc,tx,tz,rch:4.5,onAns:ok=>{if(ok)myStamp(L[0])}});A.cols.push({x,z,r:rc})});
+  /* papan info Malaysia di sekeliling dataran */
+  MYI.forEach((I,i)=>{const a=(i/MYI.length)*6.283+.26,x=Math.cos(a)*34,z=Math.sin(a)*34,G2=new THREE.Group();G2.position.set(x,0,z);G2.rotation.y=Math.atan2(-x,-z);IW.add(G2);
+    box(.3,3,.3,'#78350f',-1.6,1.5,0,G2);box(.3,3,.3,'#78350f',1.6,1.5,0,G2);box(4,2.4,.3,'#1e3a8a',0,3.4,0,G2);const s=label(I[1],{h:1.6,bg:'rgba(0,0,0,0)'});s.position.set(0,3.4,.3);G2.add(s);
+    const sg=label('📋 '+(EN?I[3]:I[2]),{h:.9});sg.position.set(0,5.6,0);G2.add(sg);const mk=label('❗',{h:1.6,bg:'#facc15',fg:'#17213a'});mk.position.set(0,7.6,0);G2.add(mk);
+    const fa=Math.atan2(-x,-z),tx=x+Math.sin(fa)*3,tz=z+Math.cos(fa)*3;A.pois.push({P:['myi_'+I[0],I[2],I[3],I[1],x,z,'myi','#fff',['my:i'+i]],id:'myi_'+I[0],g:G2,mk,x,z,h:2.6,r:1.5,tx,tz,rch:4});A.cols.push({x,z,r:1.6})});
+  /* landasan & kapal terbang pulang (selatan) */
+  box(14,.12,30,'#475569',0,.1,100,IW);for(let i=0;i<4;i++)box(.6,.14,3,'#f8fafc',0,.12,89+i*6,IW);const pl=mkPlane();pl.position.set(0,2.2,104);pl.rotation.y=Math.PI;IW.add(pl);
+  const el=label('✈️ '+b('Pulang ke Pekan','Fly home'),{h:1.1,bg:'#2563eb'});el.position.set(0,6,104);IW.add(el);
+  A.pois.push({P:['isle_exit',b('Kapal terbang','Plane'),'Plane','✈️',0,92],id:'isle_exit',g:pl,mk:el,x:0,z:92,h:1,r:0,tx:0,tz:92,rch:5,act:()=>true,fn:askLeaveIsle});A.cols.push({x:0,z:104,r:5});
+  /* pokok & syiling */
+  const TP=[];for(let i=0;i<420;i++){const a=rr()*6.283,dd=40+rr()*82,x=Math.cos(a)*dd,z=Math.sin(a)*dd;if(A.cols.some(c=>Math.hypot(x-c.x,z-c.z)<c.r+(c.r>=6?14:5))||A.pois.some(o=>Math.hypot(o.tx-x,o.tz-z)<6)||Math.abs(x)<10&&z>80)continue;
+    if(MYL.some((L,j)=>{const a2=(-90+28+j*(360-56)/(N-1))*Math.PI/180,px=Math.cos(a2),pz=Math.sin(a2),t=x*px+z*pz,dist=Math.abs(x*pz-z*px);return t>18&&t<70&&dist<5}))continue;TP.push([x,z,.9+rr()*.6])}
+  const keep=world;world=IW;instTrees(TP,rr);world=keep;
+  {const pts=[];for(let i=0;i<400&&pts.length<30;i++){const a=rr()*6.283,dd=22+rr()*90,x=Math.cos(a)*dd,z=Math.sin(a)*dd;if(A.cols.some(c=>Math.hypot(x-c.x,z-c.z)<c.r+2.5)||A.pois.some(o=>Math.hypot((o.tx??o.x)-x,(o.tz??o.z)-z)<8)||pts.some(q=>Math.hypot(q[0]-x,q[1]-z)<9)||Math.abs(x)<8&&z>84)continue;pts.push([x,z])}A.coinIM=coinField(IW,pts,rr)}
+  flatGround(IW);me.position.set(0,0,82);me.rotation.y=Math.PI;pet.position.set(1.5,0,84);cam.position.set(0,16,104);
+  $('advPass').classList.remove('hide');toast('🇲🇾 '+b('Selamat datang ke Malaysia Kita!','Welcome to Our Malaysia!'));sOk()}
+/* Rukun Negara: susun 5 prinsip, kemudian padankan situasi */
+function paneRukun(){const A=ADV;A.asking=true;target=null;const sh=shufA(RUKUN.map((r,i)=>({t:r[EN?1:0],i})));let pos=0,miss=0;
+  const done=()=>{$('pane').onclick=null;closePane();if(ADV){ADV.asking=false;ADV.snooze='rukun'}};
+  const head=`<h2>📜 Rukun Negara<button class="x" id="rkX">✕</button></h2>`;
+  const draw=()=>{pane(`${head}<p class="muted">${b('Rukun Negara diisytiharkan pada 31 Ogos 1970 untuk menyatupadukan rakyat Malaysia.','The Rukun Negara was proclaimed on 31 August 1970 to unite all Malaysians.')}</p>
+    <div class="qp">${b('Susun 5 prinsip Rukun Negara ikut urutan','Put the 5 principles of the Rukun Negara in order')}</div>
+    <div class="ordl">${RUKUN.map((r,i)=>`<div class="${i<pos?'on':''}"><b>${i+1}</b> ${i<pos?esc(r[EN?1:0]):'…'}</div>`).join('')}</div>
+    <div class="ordb">${sh.map((x,k)=>`<button data-k="${k}" class="${x.i<pos?'used':''}">${esc(x.t)}</button>`).join('')}</div>`);
+    $('rkX').onclick=e=>{e.stopPropagation();done()};$('pane').onclick=e=>{if(e.target.id==='pane')done()};
+    $('pbox').querySelectorAll('[data-k]').forEach(x=>x.onclick=()=>{const it=sh[+x.dataset.k];if(it.i<pos)return;if(it.i===pos){pos++;sTap();if(pos>=5){sOk();setTimeout(()=>quiz(0,0),500)}draw()}else{miss++;sNo();x.classList.add('bad');setTimeout(()=>x.classList.remove('bad'),350)}})};
+  const qs=shufA(RUKS).slice(0,3);
+  const quiz=(qi,sc)=>{const Q=qs[qi],ops=shufA([Q[2]].concat(shufA([0,1,2,3,4].filter(i=>i!==Q[2])).slice(0,2)));
+    pane(`${head}<div class="qp">🤔 (${qi+1}/3) ${esc(Q[EN?1:0])}<br><small>${b('Prinsip Rukun Negara yang manakah?','Which Rukun Negara principle is this?')}</small></div><div class="ordb" style="flex-direction:column">${ops.map(i=>`<button data-r="${i}">${esc(RUKUN[i][EN?1:0])}</button>`).join('')}</div><div id="rkFb"></div>`);
+    $('rkX').onclick=e=>{e.stopPropagation();done()};
+    $('pbox').querySelectorAll('[data-r]').forEach(x=>x.onclick=()=>{const ok=+x.dataset.r===Q[2];$('pbox').querySelectorAll('[data-r]').forEach(y=>{y.disabled=true;if(+y.dataset.r===Q[2])y.style.background='#bbf7d0'});if(ok){sc++;sOk()}else{sNo();x.style.background='#fecaca'}
+      $('rkFb').innerHTML=`<div class="fb ${ok?'ok':'no'}">${ok?b('Betul!','Correct!'):b('Jawapan','Answer')+': '+esc(RUKUN[Q[2]][EN?1:0])}</div><button class="big" id="rkN">${qi<2?b('Seterusnya','Next')+' ▶':b('Selesai','Finish')}</button>`;
+      $('rkN').onclick=()=>{if(qi<2)return quiz(qi+1,sc);const st=SV.stat.sv=SV.stat.sv||{n:0,ok:0,t:0};st.n+=3;st.ok+=sc;if(sc>=2){SV.coins+=5;sCoin();myStamp('rukun')}save();advHud();
+        pane(`${head}<div class="fb ${sc>=2?'ok':'no'}">📜 ${b('Markah','Score')}: ${sc}/3 ${sc>=2?'+5 🪙':'— '+b('dapat 2 untuk cop pasport!','get 2 for a passport stamp!')}</div><p class="muted">🌺 ${b('Lima kelopak bunga raya mengingatkan kita kepada lima prinsip Rukun Negara.','The five hibiscus petals remind us of the five Rukun Negara principles.')}</p><button class="big g" id="rkD">${b('Tutup','Close')}</button>`);$('rkD').onclick=done;$('rkX').onclick=e=>{e.stopPropagation();done()}}})};
+  draw()}
+function paneMyPass(){const P=myPass(),inAdv=mode==='adv'&&ADV;if(inAdv)ADV.asking=true;const all=MYL.map(L=>[L[0],L[1],EN?L[3]:L[2]]).concat([['rukun','📜','Rukun Negara']]);
+  pane(`<h2>🇲🇾 ${b('Pasport Malaysia','Malaysia Passport')}<button class="x" id="mpX2">✕</button></h2>
+  <div class="pass">${all.map(([k,e,n])=>`<div class="stamp ${P.ok[k]?'on':''}"><span class="em">${P.ok[k]?e:'⬜'}</span><b>${esc(n)}</b></div>`).join('')}</div>
+  <p class="qp" style="text-align:center">${P.badge?'🏅 '+b('Lencana Anak Malaysia!','Young Malaysian badge!'):b('Kumpul semua cop untuk lencana 🏅 (+30 🪙)','Collect every stamp for the 🏅 badge (+30 🪙)')} · ${Object.keys(P.ok).length}/${all.length}</p>
+  <p class="muted">${b('Jawab soalan di setiap mercu tanda dan selesaikan Rukun Negara di Dataran Merdeka.','Answer the question at each landmark and complete the Rukun Negara at Dataran Merdeka.')}</p>`);
+  const done=()=>{$('pane').onclick=null;closePane();if(inAdv&&ADV)ADV.asking=false};$('mpX2').onclick=e=>{e.stopPropagation();done()};$('pane').onclick=e=>{if(e.target.id==='pane')done()}}
+function drawMyMap(cv2,full){const W=cv2.width,x=cv2.getContext('2d'),R=ADV.isle.R,s=W/(2*R),X=v=>(v+R)*s;x.fillStyle='#0ea5e9';x.fillRect(0,0,W,W);x.fillStyle='#86c35a';x.beginPath();x.arc(X(0),X(0),124*s,0,7);x.fill();
+  x.fillStyle='#cbd5e1';x.beginPath();x.arc(X(0),X(0),20*s,0,7);x.fill();x.fillStyle='#475569';x.fillRect(X(-7),X(85),14*s,30*s);
+  for(const o of ADV.pois){if(o.coin)continue;const a=poiActive(o);x.fillStyle=o.id==='isle_exit'?'#2563eb':o.id==='rukun'?'#1e3a8a':a?'#facc15':'#22c55e';x.strokeStyle='#17213a';x.lineWidth=1;x.beginPath();x.arc(X(o.x),X(o.z),full?7:3.5,0,7);x.fill();x.stroke();
+    if(full){x.font='15px system-ui';x.textAlign='center';x.fillStyle='#17213a';x.fillText(o.P[3],X(o.x),X(o.z)-10)}}
+  const mx=X(me.position.x),mz=X(me.position.z);x.save();x.translate(mx,mz);x.rotate(-me.rotation.y+Math.PI);x.fillStyle='#ef4444';x.strokeStyle='#fff';x.lineWidth=2;x.beginPath();x.moveTo(0,-8);x.lineTo(6,6);x.lineTo(-6,6);x.closePath();x.fill();x.stroke();x.restore()}
 /* kayu bedik (joystick) */
 const JOY={x:0,y:0};
 (function(){const j=$('joy'),k=$('joyK');let id=null,cx=0,cy=0;
@@ -1606,7 +1729,7 @@ $('advX').onclick=()=>{sTap();if(ADV&&ADV.fly){scene.remove(ADV.fly.FG);scene.ba
 $('advMap').onclick=()=>{sTap();paneMap()};
 $('advMis').onclick=()=>{sTap();paneMis()};
 $('advHun').onclick=()=>{sTap();paneBag()};
-$('advPass').onclick=()=>{sTap();panePass()};
+$('advPass').onclick=()=>{sTap();ADV&&ADV.isle&&ADV.isle.k==='malaysia'?paneMyPass():panePass()};
 $('inX').onclick=()=>{sTap();exitIn()};
 $('zIn').onclick=()=>{sTap();setZoom(ZOOM*1.25)};$('zN').onclick=()=>{sTap();CAMYAW=0;CAMPITCH=null};$('zOut').onclick=()=>{sTap();setZoom(ZOOM/1.25)};
 $('advVeh').onclick=()=>{sTap();ADV.ride=!ADV.ride;advHud();toast(ADV.ride?VEH.find(v=>v[0]===SV.look.veh)[1]+' '+b('Laju!','Fast!'):'🚶')};
@@ -1626,7 +1749,7 @@ buildLobby();cam.position.set(0,12,20);
 $('load').remove();$('lobbyTop').classList.remove('hide');openSheet({k:'home'});
 setTimeout(()=>profilesReady(false),300);fbStart();
 loop();tell({k:'ready'});
-window.__sk={get IN(){return IN},ORDS,PATHS,saveKid:()=>save(),enterIn,get cam(){return cam},get me(){return me},get ADV(){return ADV},startAdv,get SV(){return SV},get ST(){return ST},get RD(){return RD},startRound,toLobby,G};
+window.__sk={get IN(){return IN},ORDS,PATHS,MYL,MYI,saveKid:()=>save(),enterIn,get cam(){return cam},get me(){return me},get ADV(){return ADV},startAdv,get SV(){return SV},get ST(){return ST},get RD(){return RD},startRound,toLobby,G};
 })();
 </script>
 </body>
