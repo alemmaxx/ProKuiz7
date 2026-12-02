@@ -90,3 +90,6 @@ sa.json
 /firebase
 deploy-log.txt
 *.zip
+
+# Nilai bukan rahsia ToyyibPay untuk projek ini (kunci rahsia dalam Secret Manager)
+!functions/.env.prokuiz-aplikasi-b518a
