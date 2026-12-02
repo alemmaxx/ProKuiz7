@@ -1234,7 +1234,7 @@ async function addSub(id,months){const cur=ms((SUBS[id]||{}).subUntil),base=Math
   $('exYes').onclick=()=>{leaving=true;$('exitDlg').close();history.back();
     setTimeout(()=>{leaving=false;try{window.close()}catch(e){}setTimeout(()=>toast(b('Tekan butang Back sekali lagi untuk keluar','Press Back once more to leave')),150)},500)};
 })();
-renderAll();mascotInit();checkBadges();
+renderAll();checkBadges();
 {const q=new URLSearchParams(location.search);if(q.get('bayar')==='syiling'){let sv={};try{sv=JSON.parse(sessionStorage.getItem('pk_cbill')||'{}')}catch(e){}const code=q.get('billcode')||sv.code||'',st=q.get('status_id');
   try{history.replaceState(history.state,'','/')}catch(e){}CN.kid=sv.kid||'';CN.name=sv.name||'';
   const go=()=>{if(!authReady||!user)return setTimeout(go,700);CN.bill=code?{code,url:'',rm:''}:null;CN.msg=st==='3'?b('Bayaran tidak berjaya. Sila cuba lagi.','Payment failed. Please try again.'):'';coinDialog();if(st!=='3'&&code)coinCheck(code)};setTimeout(go,900)}
