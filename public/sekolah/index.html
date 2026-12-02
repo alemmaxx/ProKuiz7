@@ -124,6 +124,9 @@ body.scope #joy,body.scope #advVeh{display:none}
 #scopeUI{position:fixed;inset:0;z-index:7;pointer-events:none}#scopeUI .scV{position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,rgba(0,0,0,0) 38vmin,rgba(0,0,0,.92) 44vmin)}
 #scopeUI p{position:absolute;left:12px;right:12px;bottom:calc(90px + env(safe-area-inset-bottom));text-align:center;color:#fff;font:600 15px Fredoka,system-ui;text-shadow:0 1px 3px #000;margin:0}
 #scX{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(24px + env(safe-area-inset-bottom));pointer-events:auto;border:0;border-radius:999px;padding:12px 22px;font:700 17px Fredoka,system-ui;background:#facc15;color:#17213a}
+body.trip #joy,body.trip #advVeh{display:none}
+#tripUI{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(22px + env(safe-area-inset-bottom));width:min(92vw,420px);z-index:9;background:rgba(255,255,255,.95);border-radius:16px;padding:10px 14px;box-shadow:var(--sh);pointer-events:none;font:600 15px Fredoka,system-ui;color:#17213a}
+#tripUI small{display:block;font-weight:500;font-size:13px;margin-top:4px;color:#3b4a6b}#tripUI .tb{height:6px;border-radius:4px;background:#e2e8f0;margin-top:8px;overflow:hidden}#tripUI .tb i{display:block;height:100%;width:0;background:#16a34a;transition:width .2s}
 #advTop{position:fixed;left:10px;right:10px;top:calc(var(--top) + env(safe-area-inset-top));display:flex;gap:8px;align-items:center;z-index:8}
 #advMap{position:fixed;right:10px;top:calc(var(--top) + 54px + env(safe-area-inset-top));width:118px;height:118px;border-radius:18px;border:3px solid #fff;box-shadow:var(--sh);z-index:8;cursor:pointer}
 #joy{position:fixed;left:18px;bottom:calc(22px + env(safe-area-inset-bottom));width:128px;height:128px;border-radius:50%;background:rgba(23,33,58,.25);border:3px solid rgba(255,255,255,.6);z-index:8;touch-action:none;display:grid;place-items:center}
@@ -208,6 +211,7 @@ body.scope #joy,body.scope #advVeh{display:none}
 <div id="inUI" class="hide"><div id="inTop"><button class="xb" id="inX" title="Keluar">🚪</button><span class="pill w" id="inName"></span><span style="flex:1"></span><span class="pill" id="inCoin">🪙 0</span></div><div id="inBox"></div></div>
 <div id="liftUI" class="hide"><div class="lfB"><div class="lfP"><span id="lfAr">▲</span><b id="lfN">1</b></div><div class="lfD l"></div><div class="lfD r"></div></div></div>
 <div id="scopeUI" class="hide"><div class="scV"></div><p id="scT"></p><button id="scX">✕ 🔭</button></div>
+<div id="tripUI" class="hide"><div id="tripT"></div><div class="tb"><i id="tripBar"></i></div></div>
 <div id="banner"></div>
 <div id="toast"></div>
 <div id="pane" class="pane hide"><div class="pbox" id="pbox"></div></div>
@@ -956,8 +960,9 @@ function updAdv(dt){
   const DK=ADV.deck;if(DK){const m=DK.H-.9;me.position.x=Math.max(DK.x-m,Math.min(DK.x+m,me.position.x));me.position.z=Math.max(DK.z-m,Math.min(DK.z+m,me.position.z));me.position.y=DK.y;for(const c of DK.cols){const dx=me.position.x-c.x,dz=me.position.z-c.z,d=Math.hypot(dx,dz);if(d<c.r+.45&&d>0){me.position.x=c.x+dx/d*(c.r+.45);me.position.z=c.z+dz/d*(c.r+.45)}}}
   else{const LM=ADV.lim||LIM,XM=ADV.lim?LM:(Math.abs(me.position.z)<120||me.position.x>270?XMAX:LIM);me.position.x=Math.max(-LM,Math.min(XM,me.position.x));me.position.z=Math.max(-LM,Math.min(LM,me.position.z));
   for(const c of ADV.cols){const dx=me.position.x-c.x,dz=me.position.z-c.z,d=Math.hypot(dx,dz);if(d<c.r&&d>0){me.position.x=c.x+dx/d*c.r;me.position.z=c.z+dz/d*c.r}}}
-  if(!DK&&ADV.landOK&&!ADV.landOK(me.position.x,me.position.z)){if(ADV.landOK(ox0,oz0)){me.position.x=ox0;me.position.z=oz0}}
-  const BY=DK?DK.y:0;
+  if(!DK&&!ADV.trip&&ADV.landOK&&!ADV.landOK(me.position.x,me.position.z)){if(ADV.landOK(ox0,oz0)){me.position.x=ox0;me.position.z=oz0}}
+  if(ADV.trip)tripTick(dt);
+  const BY=DK?DK.y:ADV.trip?me.position.y:0;
   if(ADV.bike.userData.kind!==SV.look.veh){me.remove(ADV.bike);ADV.bike=mkRide(SV.look.veh);me.add(ADV.bike)}ADV.bike.visible=ADV.ride;animKid(me,dt,moving&&!ADV.ride,1);
   if(ADV.ride){const u=me.userData,B=ADV.bike.userData,dd=moving?spd*dt:0;spinW(ADV.bike,dd);if(B.kind==='skuter'){u.hip.position.y=1.37;u.legL.rotation.x=0;u.legR.rotation.x=moving?Math.sin(ADV.t*7)*.5:0;u.armL.rotation.x=u.armR.rotation.x=-.75}
     else{const ph=B.crank.rotation.x=B.crank.rotation.x+dd/.5;u.hip.position.y=1.4;u.legL.rotation.x=-1.15+Math.sin(ph)*.38;u.legR.rotation.x=-1.15-Math.sin(ph)*.38;u.armL.rotation.x=u.armR.rotation.x=-1.05}}
@@ -1013,7 +1018,7 @@ function drawMap(cv2,full){if(ADV&&ADV.zoo)return drawZooMap(cv2,full);if(ADV&&A
 /* peta penuh: tekan tempat (atau pilih dari senarai) untuk pergi terus ke depan pintunya */
 function mapPlaces(){const A=ADV,L=A.pois.filter(o=>!o.coin&&!(o.lift&&!o.lift.list)).map(o=>({id:o.id,e:o.P[3],n:EN?o.P[2]:o.P[1],x:o.x,z:o.z,tx:o.tx!=null?o.tx:o.x,tz:o.tz!=null?o.tz:o.z,o}));
   if(!A.zoo&&!A.isle)for(const g of GATES)if(g[0]==='zoo')L.push({id:'gate_zoo',e:g[1],n:EN?g[3]:g[2],x:g[4],z:g[5],tx:g[4],tz:g[5]+9,gate:1});return L}
-function goPlace(pl){const A=ADV;if(!A)return;if(A.deck)deckClear();$('pane').onclick=null;closePane();A.asking=false;A.snooze=null;target=null;
+function goPlace(pl){const A=ADV;if(!A)return;if(A.trip){$('pane').onclick=null;closePane();A.asking=true;return toast(b('Sedang dalam perjalanan…','On the way…'))}if(A.deck)deckClear();$('pane').onclick=null;closePane();A.asking=false;A.snooze=null;target=null;
   const o=pl.o;let x=pl.tx,z=pl.tz;if(o&&o.tx!=null&&o.r){const dx=o.tx-o.x,dz=o.tz-o.z,d=Math.hypot(dx,dz)||1;x=o.tx+dx/d*.8;z=o.tz+dz/d*.8}else if(o&&!o.r){x=o.x;z=o.z+(o.rch||8.5)-2}
   if(pl.gate)A.gateMsg='';me.position.set(x,0,z);me.rotation.y=Math.atan2(pl.x-x,pl.z-z);pet.position.set(x+1.2,0,z+1.2);sTap();tone(880,.08,'triangle',.08,.08);toast('🚀 '+pl.e+' '+pl.n)}
 function paneMap(){const A=ADV,inAdv=mode==='adv'&&A;if(inAdv)A.asking=true;const PL=mapPlaces();
@@ -1973,7 +1978,8 @@ function enterSG(d){const A=ADV;A.saved=A.saved&&A.isle?A.saved:{pois:A.pois,col
   toast('🇸🇬 '+b('Selamat datang ke Singapura!','Welcome to Singapore!'));sOk()}
 function sgHop(id,e,nm,to){const A=ADV;A.asking=true;target=null;sTap();pane(`<h2>${e} ${esc(nm)}<button class="x" id="hpX">✕</button></h2><p class="muted">${e==='🚡'?b('Kereta kabel tergantung tinggi di udara merentasi laut.','The cable car hangs high in the air over the sea.'):b('Bot tambang kayu membawa penumpang menyeberangi selat.','Wooden bumboats carry passengers across the strait.')}</p><button class="big" id="hpGo">${e} ${b('Naik','Ride')} · ${b('percuma','free')}</button>`);
   const done=()=>{$('pane').onclick=null;closePane();if(ADV)ADV.asking=false};$('hpX').onclick=ev=>{ev.stopPropagation();A.snooze=id;done()};$('pane').onclick=ev=>{if(ev.target.id==='pane'){A.snooze=id;done()}};
-  $('hpGo').onclick=()=>{done();banner(e);tone(330,.4,'triangle',.05);tone(440,.4,'triangle',.05,.3);const o=A.pois.find(q=>q.id===to[2]);me.position.set(o.tx,0,o.tz);pet.position.set(o.tx+1.2,0,o.tz+1.2);A.snooze=to[2];toast(e+' '+b('Sampai!','Arrived!'))}}
+  $('hpGo').onclick=()=>{done();const o=A.pois.find(q=>q.id===to[2]),fr=A.pois.find(q=>q.id===id),cab=e==='🚡',pts=cab?[[fr.x,fr.z],[o.x,o.z]]:(routeGrid([fr.tx,fr.tz],[o.tx,o.tz],(x,z)=>!sgLandOK(x,z),A.isle.R)||[[fr.tx,fr.tz],[o.tx,o.tz]]);
+    const dn=({sg_cable2:b('Pulau Sentosa','Sentosa Island'),sg_cable1:'HarbourFront',sg_boat2:'Pulau Ubin',sg_boat1:'Changi Point'})[to[2]];startTrip(cab?'cable':'boat',pts,o,tripHTML(e,dn,cab?b('Kereta kabel ke Sentosa tergantung tinggi di atas laut — lihat kapal-kapal di bawah!','The Sentosa cable car hangs high above the sea — look at the ships below!'):b('Pulau Ubin ialah antara tempat terakhir di Singapura yang masih ada kampung.','Pulau Ubin is one of the last places in Singapore with kampung villages.')),dn)}}
 function paneMRT(from){const A=ADV;A.asking=true;target=null;sTap();const S0=SGM.find(s=>s[0]===from),chip=l=>`<span style="display:inline-block;background:${MRTL[l][0]};color:#fff;border-radius:6px;padding:1px 6px;font-size:11px;margin-right:3px">${l}</span>`;
   pane(`<h2>🚇 MRT ${esc(S0[1])}<button class="x" id="mrX">✕</button></h2><p class="muted">${b('Tap kad, pilih stesen dan naik kereta api! Setiap laluan MRT ada warna sendiri.','Tap your card, pick a station and ride the train! Every MRT line has its own colour.')}</p>
   <div style="margin:6px 0">${Object.keys(MRTL).map(l=>`<div style="font-size:13px;margin:2px 0">${chip(l)} ${esc(MRTL[l][EN?2:1])}</div>`).join('')}</div>
@@ -2030,6 +2036,8 @@ function drawSgMap(cv2,full){const W=cv2.width,x=cv2.getContext('2d'),R=ADV.isle
   const mx=X(me.position.x),mz=X(me.position.z);x.save();x.translate(mx,mz);x.rotate(-me.rotation.y+Math.PI);x.fillStyle='#ef4444';x.strokeStyle='#fff';x.lineWidth=2;x.beginPath();x.moveTo(0,-8);x.lineTo(6,6);x.lineTo(-6,6);x.closePath();x.fill();x.stroke();x.restore()}
 /* ---------- 🇮🇩 INDONESIA: kepulauan (Sumatera, Jawa, Bali, Nusa Tenggara, Kalimantan, Sulawesi, Papua). Feri antara pulau, warung Rupiah, Pancasila, pasport ---------- */
 const ID_LAND=[[-170,-30,55,26,'Sumatera','Sumatra'],[-57,55,80,20,'Jawa','Java'],[42,62,16,11,'Bali','Bali'],[100,70,34,13,'Nusa Tenggara','Nusa Tenggara'],[-50,-50,45,38,'Kalimantan','Kalimantan (Borneo)'],[50,-30,18,40,'Sulawesi','Sulawesi'],[185,-10,48,28,'Papua','Papua']];
+/* skala peta Indonesia (lebih luas supaya tidak padat) */
+const ID_K=1.7;ID_LAND.forEach(L=>{for(let i=0;i<4;i++)L[i]*=ID_K});
 const idLandOK=(x,z)=>ID_LAND.some(([cx,cz,rx,rz])=>((x-cx)/rx)**2+((z-cz)/rz)**2<1);
 const IDL=[
  ['monas','🗼','Monumen Nasional (Monas)','National Monument (Monas)','Monas di Jakarta setinggi 132 meter. Puncaknya berbentuk api yang disalut emas, melambangkan semangat perjuangan kemerdekaan Indonesia.','Monas in Jakarta is 132 metres tall. Its top is a flame coated in gold, a symbol of Indonesia\'s struggle for independence.','Puncak Monas berbentuk apa?','What shape is the top of Monas?',['Api','Bintang','Bulan'],['A flame','A star','A moon'],'monas',-120,50],
@@ -2059,9 +2067,12 @@ const IDI=[
  ['bahasa','🗣️','Bahasa Indonesia','Indonesian Language','Bahasa Indonesia ialah bahasa kebangsaan Indonesia dan berasal daripada Bahasa Melayu. Pada Sumpah Pemuda 1928, pemuda berikrar menjunjung satu bahasa persatuan.','Indonesian is the national language of Indonesia and comes from Malay. At the Youth Pledge of 1928, young people vowed to uphold one language of unity.','Bahasa Indonesia berasal daripada bahasa…','Indonesian comes from which language?',['Melayu','Inggeris','Belanda'],['Malay','English','Dutch'],-196,-16],
  ['pulau','🗺️','Negara Kepulauan','Island Nation','Indonesia mempunyai lebih daripada 17,000 pulau dan ialah negara kepulauan terbesar di dunia.','Indonesia has more than 17,000 islands and is the largest archipelagic country in the world.','Indonesia mempunyai lebih daripada berapa pulau?','Indonesia has more than how many islands?',['17,000','170','1,700,000'],['17,000','170','1,700,000'],-74,-62],
  ['garuda','🦅','Garuda Pancasila','Garuda Pancasila','Lambang negara Indonesia ialah Garuda Pancasila. Cogan katanya "Bhinneka Tunggal Ika" bermaksud "Berbeza-beza tetapi tetap satu".','Indonesia\'s national emblem is the Garuda Pancasila. Its motto "Bhinneka Tunggal Ika" means "Unity in diversity".','Apakah maksud "Bhinneka Tunggal Ika"?','What does "Bhinneka Tunggal Ika" mean?',['Berbeza-beza tetapi tetap satu','Selamat datang','Terima kasih'],['Unity in diversity','Welcome','Thank you'],44,-52]];
+IDL.forEach(L=>{L[11]*=ID_K;L[12]*=ID_K});IDI.forEach(I=>{I[10]*=ID_K;I[11]*=ID_K});
 const PANCA=[['Ketuhanan Yang Maha Esa','Belief in the one and only God'],['Kemanusiaan yang adil dan beradab','Just and civilised humanity'],['Persatuan Indonesia','The unity of Indonesia'],['Kerakyatan yang dipimpin oleh hikmat kebijaksanaan','Democracy guided by wisdom'],['Keadilan sosial bagi seluruh rakyat Indonesia','Social justice for all Indonesians']];
 /* pelabuhan feri: [id, pulau BM, pulau EN, x, z] */
 const IDF=[['jawa','Jawa','Java',0,66],['bali','Bali','Bali',42,53],['nusa','Nusa Tenggara','Nusa Tenggara',100,62],['sumatera','Sumatera','Sumatra',-138,-20],['kalimantan','Kalimantan','Kalimantan',-40,-22],['sulawesi','Sulawesi','Sulawesi',48,-12],['papua','Papua','Papua',168,8]];
+IDF.forEach(F=>{F[3]*=ID_K;F[4]*=ID_K});
+const IDFF={jawa:['Pulau Jawa ialah pulau yang paling ramai penduduk di dunia.','Java is the most populated island in the world.'],bali:['Bali digelar "Pulau Dewata" dan terkenal dengan tarian serta kuilnya.','Bali is called the "Island of the Gods" and is famous for its dances and temples.'],nusa:['Nusa Tenggara bermaksud "kepulauan tenggara". Komodo hidup di sini.','Nusa Tenggara means "south-east islands". Komodo dragons live here.'],sumatera:['Sumatera ialah pulau keenam terbesar di dunia.','Sumatra is the sixth-largest island in the world.'],kalimantan:['Kalimantan ialah bahagian Indonesia di Pulau Borneo, pulau ketiga terbesar di dunia.','Kalimantan is Indonesia\'s part of Borneo, the third-largest island in the world.'],sulawesi:['Bentuk Pulau Sulawesi seperti huruf K.','Sulawesi island is shaped like the letter K.'],papua:['Di Papua ada Puncak Jaya (4,884 m), gunung tertinggi di Indonesia.','Papua has Puncak Jaya (4,884 m), the highest mountain in Indonesia.']};
 const idPass=()=>{const P=SV.idpass=SV.idpass||{};P.ok=P.ok||{};return P};
 function idStamp(key){const P=idPass();if(P.ok[key])return;P.ok[key]=1;SV.coins+=5;const tot=IDL.length+1,n=Object.keys(P.ok).length;
   setTimeout(()=>{banner('🇮🇩');toast('🇮🇩 '+b('Cop Pasport Indonesia','Indonesia Passport stamp')+' ('+n+'/'+tot+') +5 🪙')},400);
@@ -2097,16 +2108,16 @@ function idModel(k,G,A){const em=(e,h,x,y,z)=>{const s=label(e,{h,bg:'rgba(0,0,0
   return [6,6]}
 function enterID(d){const A=ADV;A.saved=A.saved&&A.isle?A.saved:{pois:A.pois,cols:A.cols,bots:A.bots,gates:A.gates,zone:A.zone,coinIM:A.coinIM};
   const IW=new THREE.Group();scene.add(IW);A.IW=IW;IW.add(me);IW.add(pet);if(A.bike)A.bike.visible=false;A.ride=false;
-  A.pois=[];A.cols=[];A.bots=[];A.gates=[];A.sgLights=[];A.isle={k:d.k,n:d.n,R:240};A.lim=236;A.zone='';A.landOK=idLandOK;
+  A.pois=[];A.cols=[];A.bots=[];A.gates=[];A.sgLights=[];A.isle={k:d.k,n:d.n,R:240*ID_K};A.lim=236*ID_K;A.zone='';A.landOK=idLandOK;
   A.Z=ID_LAND.map(([cx,cz,rx,rz,bm,en])=>({k:'id_'+bm,n:[bm,en],e:'🏝️',x:cx,z:cz,r:Math.max(rx,rz)+4})).sort((a,c)=>a.r-c.r);
   const rr=(s=>()=>(s=(s*16807)%2147483647)/2147483647)(77);const ok=idLandOK;
   const sea=new THREE.Mesh(new THREE.PlaneGeometry(2200,2200),mat('#0ea5e9'));sea.rotation.x=-Math.PI/2;IW.add(sea);
   for(const [cx,cz,rx,rz] of ID_LAND){const sd=new THREE.Mesh(new THREE.CircleGeometry(1,64),mat('#fde68a'));sd.scale.set(rx+4,rz+4,1);sd.rotation.x=-Math.PI/2;sd.position.set(cx,.03,cz);IW.add(sd);
     const g=new THREE.Mesh(new THREE.CircleGeometry(1,64),gMat('grass',rx/4,rz/4));g.scale.set(rx+1,rz+1,1);g.rotation.x=-Math.PI/2;g.position.set(cx,.06,cz);IW.add(g)}
-  const fm=new THREE.MeshLambertMaterial({map:idFlag(),side:THREE.DoubleSide});for(const [x,z] of [[-92,64],[-62,64],[4,72],[-30,-26]]){if(!ok(x,z))continue;box(.25,8,.25,'#e5e7eb',x,4,z,IW);const f=new THREE.Mesh(new THREE.PlaneGeometry(2.7,1.8),fm);f.position.set(x+1.35,7,z);IW.add(f);A.cols.push({x,z,r:.5})}
+  const fm=new THREE.MeshLambertMaterial({map:idFlag(),side:THREE.DoubleSide});for(let [x,z] of [[-92,64],[-62,64],[4,72],[-30,-26]]){x*=ID_K;z*=ID_K;if(!ok(x,z))continue;box(.25,8,.25,'#e5e7eb',x,4,z,IW);const f=new THREE.Mesh(new THREE.PlaneGeometry(2.7,1.8),fm);f.position.set(x+1.35,7,z);IW.add(f);A.cols.push({x,z,r:.5})}
   /* landasan & kapal terbang (Jakarta) */
-  box(40,.12,9,'#475569',-75,.1,67,IW);for(let i=0;i<6;i++)box(3,.14,.6,'#f8fafc',-92+i*7,.12,67,IW);const pl=mkPlane();pl.position.set(-90,2.2,67);pl.rotation.y=-Math.PI/2;IW.add(pl);
-  const el=label('✈️ '+b('Lapangan Terbang','Airport'),{h:1.1,bg:'#2563eb'});el.position.set(-90,6,67);IW.add(el);A.cols.push({x:-90,z:67,r:6});
+  const RWX=-75*ID_K,RWZ=67*ID_K;box(40,.12,9,'#475569',RWX,.1,RWZ,IW);for(let i=0;i<6;i++)box(3,.14,.6,'#f8fafc',RWX-17+i*7,.12,RWZ,IW);const pl=mkPlane();pl.position.set(RWX-15,2.2,RWZ);pl.rotation.y=-Math.PI/2;IW.add(pl);
+  const el=label('✈️ '+b('Lapangan Terbang','Airport'),{h:1.1,bg:'#2563eb'});el.position.set(RWX-15,6,RWZ);IW.add(el);A.cols.push({x:RWX-15,z:RWZ,r:6});
   /* mercu tanda */
   const BL=IDL.map((L,i)=>{const x=L[11],z=L[12],G2=new THREE.Group();G2.position.set(x,0,z);IW.add(G2);const [h,rc]=idModel(L[10],G2,A);A.cols.push({x,z,r:rc});return [G2,h,rc]});
   IDL.forEach((L,i)=>{const x=L[11],z=L[12],[G2,h,rc]=BL[i];
@@ -2119,31 +2130,31 @@ function enterID(d){const A=ADV;A.saved=A.saved&&A.isle?A.saved:{pois:A.pois,col
     const sg=label('📋 '+(EN?I[3]:I[2]),{h:.9});sg.position.set(0,5.6,0);G2.add(sg);const mk=label('❗',{h:1.6,bg:'#facc15',fg:'#17213a'});mk.position.set(0,7.6,0);G2.add(mk);A.cols.push({x,z,r:1.6});
     const [itx,itz]=landDoor(A,x,z,3,ok);A.pois.push({P:['idi_'+I[0],I[2],I[3],I[1],x,z,'idi','#fff',['id:i'+i]],id:'idi_'+I[0],g:G2,mk,x,z,h:2.6,r:1.5,tx:itx,tz:itz,rch:4})});
   /* Pancasila (Jakarta) & warung */
-  {const x=-128,z=58;box(3,1,3,'#e5e7eb',x,.5,z,IW);box(1,3,2.4,'#b91c1c',x,2.5,z,IW);const gl=label('🦅',{h:2,bg:'rgba(0,0,0,0)'});gl.position.set(x,5,z);IW.add(gl);const mk=label('❗',{h:1.8,bg:'#facc15',fg:'#17213a'});mk.position.set(x,9,z);IW.add(mk);
+  {const x=-128*ID_K,z=58*ID_K;box(3,1,3,'#e5e7eb',x,.5,z,IW);box(1,3,2.4,'#b91c1c',x,2.5,z,IW);const gl=label('🦅',{h:2,bg:'rgba(0,0,0,0)'});gl.position.set(x,5,z);IW.add(gl);const mk=label('❗',{h:1.8,bg:'#facc15',fg:'#17213a'});mk.position.set(x,9,z);IW.add(mk);
     const l=label('📜 Pancasila',{h:1.1,bg:'#b91c1c'});l.position.set(x,7,z);IW.add(l);A.cols.push({x,z,r:2.2});const [tx,tz]=landDoor(A,x,z,4.4,ok);
     A.pois.push({P:['id_panca','Pancasila','Pancasila','📜',x,z],id:'id_panca',g:null,mk,x,z,h:4,r:2.2,tx,tz,rch:3.5,act:()=>true,fn:()=>panePanca()})}
-  {const x=-18,z=63,G2=new THREE.Group();G2.position.set(x,0,z);IW.add(G2);box(9,.3,6,'#e5e7eb',0,.15,0,G2);for(const a of [-4,4])for(const c of [-2.6,2.6])box(.3,3.6,.3,'#78350f',a,1.8,c,G2);box(10,.5,7,'#b45309',0,3.8,0,G2);box(6,1.2,1.4,'#16a34a',0,.6,-1.8,G2);
+  {const x=-18*ID_K,z=63*ID_K,G2=new THREE.Group();G2.position.set(x,0,z);IW.add(G2);box(9,.3,6,'#e5e7eb',0,.15,0,G2);for(const a of [-4,4])for(const c of [-2.6,2.6])box(.3,3.6,.3,'#78350f',a,1.8,c,G2);box(10,.5,7,'#b45309',0,3.8,0,G2);box(6,1.2,1.4,'#16a34a',0,.6,-1.8,G2);
     const s=label('🍳🍜🍢🥗🧊',{h:.9,bg:'rgba(0,0,0,0)'});s.position.set(0,2,-1.8);G2.add(s);const sg=label('🍳 '+b('Warung','Food Stall'),{h:1.1});sg.position.set(0,6,0);G2.add(sg);const mk=label('❗',{h:1.8,bg:'#facc15',fg:'#17213a'});mk.position.set(0,8.4,0);G2.add(mk);A.cols.push({x,z,r:5});
     const [tx,tz]=landDoor(A,x,z,7,ok);A.pois.push({P:['id_warung',b('Warung','Food Stall'),'Food Stall','🍳',x,z],id:'id_warung',g:G2,mk,x,z,h:3.4,r:5,tx,tz,rch:3.5,act:()=>true,fn:()=>paneWarung()})}
   /* pelabuhan feri */
   for(const [id,bm,en,x,z] of IDF){box(5,.6,4,'#a16207',x,.3,z,IW);box(3.6,3,2.4,'#f8fafc',x,2.1,z,IW);const s=label('⛴️ '+b('Pelabuhan','Port')+' '+(EN?en:bm),{h:.9,bg:'#0f172a'});s.position.set(x,5,z);IW.add(s);A.cols.push({x,z,r:2.8});
     const [tx,tz]=landDoor(A,x,z,4,ok),mk=label('⛴️',{h:1.4,bg:'#16a34a'});mk.position.set(tx,0,tz);IW.add(mk);
     A.pois.push({P:['ferry_'+id,b('Feri','Ferry')+' '+bm,'Ferry '+en,'⛴️',x,z],id:'ferry_'+id,g:null,mk,x,z,h:1.6,r:2.6,tx,tz,rch:2.6,act:()=>true,fn:()=>paneFerry(id),mrt:1})}
-  A.pois.push({P:['isle_exit',b('Lapangan Terbang Soekarno-Hatta','Soekarno-Hatta Airport'),'Soekarno-Hatta Airport','✈️',-78,67],id:'isle_exit',g:pl,mk:el,x:-78,z:67,h:1,r:0,tx:-78,tz:67,rch:4,act:()=>true,fn:askLeaveIsle});
+  A.pois.push({P:['isle_exit',b('Lapangan Terbang Soekarno-Hatta','Soekarno-Hatta Airport'),'Soekarno-Hatta Airport','✈️',RWX-3,RWZ],id:'isle_exit',g:pl,mk:el,x:RWX-3,z:RWZ,h:1,r:0,tx:RWX-3,tz:RWZ,rch:4,act:()=>true,fn:askLeaveIsle});
   /* pokok & syiling */
-  const free=(x,z,m)=>ok(x,z)&&!A.cols.some(c=>Math.hypot(x-c.x,z-c.z)<c.r+m)&&!A.pois.some(o=>Math.hypot((o.tx??o.x)-x,(o.tz??o.z)-z)<m+3)&&!(x>-98&&x<-52&&Math.abs(z-67)<7);
-  const TP=[];for(let i=0;i<4000&&TP.length<1100;i++){const x=(rr()-.5)*460,z=(rr()-.5)*240;if(!free(x,z,4))continue;TP.push([x,z,.8+rr()*.8])}
+  const free=(x,z,m)=>ok(x,z)&&!A.cols.some(c=>Math.hypot(x-c.x,z-c.z)<c.r+m)&&!A.pois.some(o=>Math.hypot((o.tx??o.x)-x,(o.tz??o.z)-z)<m+3)&&!(Math.abs(x-RWX)<23&&Math.abs(z-RWZ)<7);
+  const TP=[];for(let i=0;i<7000&&TP.length<1900;i++){const x=(rr()-.5)*460*ID_K,z=(rr()-.5)*240*ID_K;if(!free(x,z,4))continue;TP.push([x,z,.8+rr()*.8])}
   const keep=world;world=IW;instTrees(TP,rr);world=keep;
-  {const pts=[];for(let i=0;i<2000&&pts.length<55;i++){const x=(rr()-.5)*460,z=(rr()-.5)*240;if(!free(x,z,2.5)||pts.some(q=>Math.hypot(q[0]-x,q[1]-z)<10))continue;pts.push([x,z])}A.coinIM=coinField(IW,pts,rr)}
-  flatGround(IW);me.position.set(-70,0,60);me.rotation.y=Math.PI;pet.position.set(-68.5,0,62);cam.position.set(-70,16,82);
+  {const pts=[];for(let i=0;i<4000&&pts.length<60;i++){const x=(rr()-.5)*460*ID_K,z=(rr()-.5)*240*ID_K;if(!free(x,z,2.5)||pts.some(q=>Math.hypot(q[0]-x,q[1]-z)<10))continue;pts.push([x,z])}A.coinIM=coinField(IW,pts,rr)}
+  flatGround(IW);me.position.set(RWX+8,0,RWZ-8);me.rotation.y=Math.PI;pet.position.set(RWX+9.5,0,RWZ-6);cam.position.set(RWX+8,16,RWZ+14);
   $('advPass').textContent='🇮🇩';$('advPass').classList.remove('hide');$('advNight').classList.remove('hide');ADV.nightApplied=null;
   toast('🇮🇩 '+b('Selamat datang ke Indonesia!','Welcome to Indonesia!'));sOk()}
 function paneFerry(from){const A=ADV;A.asking=true;target=null;sTap();const F0=IDF.find(f=>f[0]===from);
   pane(`<h2>⛴️ ${b('Pelabuhan','Port')} ${esc(EN?F0[2]:F0[1])}<button class="x" id="frX">✕</button></h2><p class="muted">${b('Indonesia ada lebih 17,000 pulau — feri menghubungkan pulau-pulau besar. Pilih pulau:','Indonesia has over 17,000 islands — ferries link the big islands. Pick an island:')}</p>
   <div class="mpl">${IDF.filter(f=>f[0]!==from).map(f=>`<button data-fr="${f[0]}">🏝️ ${esc(EN?f[2]:f[1])}</button>`).join('')}</div>`);
   const done=()=>{$('pane').onclick=null;closePane();if(ADV)ADV.asking=false};$('frX').onclick=e=>{e.stopPropagation();A.snooze='ferry_'+from;done()};$('pane').onclick=e=>{if(e.target.id==='pane'){A.snooze='ferry_'+from;done()}};
-  $('pbox').querySelectorAll('[data-fr]').forEach(x=>x.onclick=()=>{const f=IDF.find(q=>q[0]===x.dataset.fr),o=A.pois.find(q=>q.id==='ferry_'+f[0]);done();banner('⛴️');tone(196,.6,'sawtooth',.03);tone(262,.5,'sawtooth',.03,.4);
-    me.position.set(o.tx,0,o.tz);pet.position.set(o.tx+1.2,0,o.tz+1.2);A.snooze=o.id;toast('⛴️ '+b('Tiba di','Arrived at')+' '+(EN?f[2]:f[1]))})}
+  $('pbox').querySelectorAll('[data-fr]').forEach(x=>x.onclick=()=>{const f=IDF.find(q=>q[0]===x.dataset.fr),o=A.pois.find(q=>q.id==='ferry_'+f[0]);done();
+    const fr=A.pois.find(q=>q.id==='ferry_'+from),pts=routeGrid([fr.tx,fr.tz],[o.tx,o.tz],(x,z)=>!idLandOK(x,z),A.isle.R)||[[fr.tx,fr.tz],[o.tx,o.tz]];startTrip('ferry',pts,o,tripHTML('⛴️',EN?f[2]:f[1],(IDFF[f[0]]||[])[EN?1:0]))})}
 function panePanca(){const A=ADV;A.asking=true;target=null;const sh=shufA(PANCA.map((r,i)=>({t:r[EN?1:0],i})));let pos=0;
   const done=()=>{$('pane').onclick=null;closePane();if(ADV){ADV.asking=false;ADV.snooze='id_panca'}};const head=`<h2>📜 Pancasila<button class="x" id="pcX">✕</button></h2>`;
   const draw=()=>{pane(`${head}<p class="muted">${b('Pancasila ialah lima dasar negara Indonesia — seperti Rukun Negara di Malaysia.','Pancasila is the five-principle foundation of Indonesia — like the Rukun Negara in Malaysia.')}</p>
@@ -2174,8 +2185,8 @@ function paneIdPass(){const P=idPass(),inAdv=mode==='adv'&&ADV;if(inAdv)ADV.aski
   <p class="muted">${b('Naik feri ⛴️ ke setiap pulau, jawab soalan di mercu tanda dan susun Pancasila di Jakarta.','Take the ferry ⛴️ to every island, answer the landmark questions and order the Pancasila in Jakarta.')}</p>`);
   const done=()=>{$('pane').onclick=null;closePane();if(inAdv&&ADV)ADV.asking=false};$('mpX2').onclick=e=>{e.stopPropagation();done()};$('pane').onclick=e=>{if(e.target.id==='pane')done()}}
 function drawIdMap(cv2,full){const W=cv2.width,x=cv2.getContext('2d'),R=ADV.isle.R,s=W/(2*R),X=v=>(v+R)*s;x.fillStyle='#0ea5e9';x.fillRect(0,0,W,cv2.height);
-  for(const [cx,cz,rx,rz] of ID_LAND){x.fillStyle='#86c35a';x.beginPath();x.ellipse(X(cx),X(cz),rx*s,rz*s,0,0,7);x.fill()}x.fillStyle='#475569';x.fillRect(X(-95),X(62.5),40*s,9*s);
-  x.setLineDash([4,4]);x.strokeStyle='rgba(15,23,42,.5)';x.lineWidth=1.5;x.beginPath();for(let i=0;i<IDF.length;i++)for(let j=i+1;j<IDF.length;j++){const a=IDF[i],c=IDF[j];if(Math.hypot(a[3]-c[3],a[4]-c[4])<140){x.moveTo(X(a[3]),X(a[4]));x.lineTo(X(c[3]),X(c[4]))}}x.stroke();x.setLineDash([]);
+  for(const [cx,cz,rx,rz] of ID_LAND){x.fillStyle='#86c35a';x.beginPath();x.ellipse(X(cx),X(cz),rx*s,rz*s,0,0,7);x.fill()}x.fillStyle='#475569';x.fillRect(X(-75*ID_K-20),X(67*ID_K-4.5),40*s,9*s);
+  x.setLineDash([4,4]);x.strokeStyle='rgba(15,23,42,.5)';x.lineWidth=1.5;x.beginPath();for(let i=0;i<IDF.length;i++)for(let j=i+1;j<IDF.length;j++){const a=IDF[i],c=IDF[j];if(Math.hypot(a[3]-c[3],a[4]-c[4])<140*ID_K){x.moveTo(X(a[3]),X(a[4]));x.lineTo(X(c[3]),X(c[4]))}}x.stroke();x.setLineDash([]);
   for(const o of ADV.pois){if(o.coin)continue;const a=poiActive(o);x.fillStyle=o.id==='isle_exit'?'#2563eb':o.mrt?'#16a34a':a?'#facc15':'#22c55e';x.strokeStyle='#17213a';x.lineWidth=1;x.beginPath();x.arc(X(o.x),X(o.z),full?5:2.5,0,7);x.fill();x.stroke();
     if(full){x.font='12px system-ui';x.textAlign='center';x.fillStyle='#17213a';x.fillText(o.P[3],X(o.x),X(o.z)-8)}}
   if(full){x.font='700 13px Fredoka,system-ui';x.textAlign='center';x.fillStyle='rgba(23,33,58,.85)';for(const [cx,cz,rx,rz,bm,en] of ID_LAND)x.fillText(EN?en:bm,X(cx),X(cz+rz)+14)}
@@ -2255,8 +2266,10 @@ function enterCountry(C,d){const A=ADV;A.saved=A.saved&&A.isle?A.saved:{pois:A.p
 function paneCHub(C,from){const A=ADV;A.asking=true;target=null;sTap();const H=C.hub,F0=H.stops.find(f=>f[0]===from);
   pane(`<h2>${F0[5]||H.e} ${esc(EN?F0[2]:F0[1])}<button class="x" id="chX">✕</button></h2><p class="muted">${esc(H.d[EN?1:0])}</p><div class="mpl">${H.stops.filter(f=>f[0]!==from).map(f=>`<button data-ch="${f[0]}">${f[5]||H.e} ${esc(EN?f[2]:f[1])}</button>`).join('')}</div>`);
   const done=()=>{$('pane').onclick=null;closePane();if(ADV)ADV.asking=false};$('chX').onclick=e=>{e.stopPropagation();A.snooze='hub_'+from;done()};$('pane').onclick=e=>{if(e.target.id==='pane'){A.snooze='hub_'+from;done()}};
-  $('pbox').querySelectorAll('[data-ch]').forEach(x=>x.onclick=()=>{const f=H.stops.find(q=>q[0]===x.dataset.ch),o=A.pois.find(q=>q.id==='hub_'+f[0]);done();banner(f[5]||H.e);tone(330,.3,'triangle',.05);tone(440,.3,'triangle',.05,.25);
-    me.position.set(o.tx,0,o.tz);pet.position.set(o.tx+1.2,0,o.tz+1.2);A.snooze=o.id;toast((f[5]||H.e)+' '+b('Tiba di','Arrived at')+' '+(EN?f[2]:f[1]))})}
+  $('pbox').querySelectorAll('[data-ch]').forEach(x=>x.onclick=()=>{const f=H.stops.find(q=>q[0]===x.dataset.ch),o=A.pois.find(q=>q.id==='hub_'+f[0]),fr=A.pois.find(q=>q.id==='hub_'+from);done();const ok=cLandOK(C),sea=f[5]==='🚤'||F0[5]==='🚤';
+    let pts=sea?routeGrid([fr.tx,fr.tz],[o.tx,o.tz],(x2,z2)=>!ok(x2,z2),C.R):routeGrid([fr.tx,fr.tz],[o.tx,o.tz],ok,C.R);
+    if(!pts&&!sea)for(const [x1,z1,x2,z2] of C.deco||[])for(const [a1,a2] of [[[x1,z1],[x2,z2]],[[x2,z2],[x1,z1]]]){const r1=routeGrid([fr.tx,fr.tz],a1,ok,C.R),r2=r1&&routeGrid(a2,[o.tx,o.tz],ok,C.R);if(r1&&r2){pts=r1.concat(r2);break}}if(!pts)pts=[[fr.tx,fr.tz],[o.tx,o.tz]];
+    startTrip(sea?'boat':H.e==='🛺'?'tuktuk':'car',pts,o,tripHTML(sea?'🚤':H.e,EN?f[2]:f[1],f[6]?f[6][EN?1:0]:H.d[EN?1:0]))})}
 function paneCSort(C){const A=ADV,S=C.sort;A.asking=true;target=null;const sh=shufA(S.items.map((r,i)=>({t:r[EN?1:0],i})));let pos=0;
   const done=()=>{$('pane').onclick=null;closePane();if(ADV){ADV.asking=false;ADV.snooze='c_sort'}};const head=`<h2>${S.e} ${esc(S.t[EN?1:0])}<button class="x" id="csX">✕</button></h2>`;
   const draw=()=>{pane(`${head}<p class="muted">${esc(S.intro[EN?1:0])}</p><div class="qp">${b('Susun ikut urutan','Put them in order')}</div><div class="ordl">${S.items.map((r,i)=>`<div class="${i<pos?'on':''}"><b>${i+1}</b> ${i<pos?esc(r[EN?1:0]):'…'}</div>`).join('')}</div>
@@ -2311,7 +2324,7 @@ CT.thailand={k:'thailand',e:'🇹🇭',n:['Thailand','Thailand'],R:150,seed:97,b
  stall:{x:20,z:48,e:'🍜',n:['Gerai Makanan Thai','Thai Food Stall'],intro:['Jom makan! Harga dalam baht (฿), mata wang Thailand.','Let\'s eat! Prices are in baht (฿), Thailand\'s currency.'],curNote:['Baht ialah mata wang Thailand.','The baht is Thailand\'s currency.'],
   items:[['🍜','Pad thai','Pad thai',60],['🍲','Tom yam','Tom yam',80],['🥭','Pulut mangga','Mango sticky rice',50],['🥗','Som tam','Som tam',40],['🧋','Teh susu Thai','Thai milk tea',25],['🍢','Sate ayam','Chicken satay',30]],fmt:v=>'฿'+v,step:10,note:100,rate:8},
  hub:{e:'🛺',n:['Tuk-tuk','Tuk-tuk'],d:['Tuk-tuk ialah teksi beroda tiga yang terkenal di Thailand. Ke Pulau Phi Phi kita naik bot.','Tuk-tuks are Thailand\'s famous three-wheeled taxis. To reach Phi Phi we take a boat.'],
-  stops:[['bangkok','Bangkok','Bangkok',6,46],['ayutthaya','Ayutthaya','Ayutthaya',22,-4],['kanchanaburi','Kanchanaburi','Kanchanaburi',-46,4],['chiangmai','Chiang Mai','Chiang Mai',-4,-96],['krabi','Krabi','Krabi',-6,118,'🚤'],['phiphi','Pulau Phi Phi','Phi Phi Island',24,128,'🚤']]},
+  stops:[['bangkok','Bangkok','Bangkok',6,46,'',['Bangkok ialah ibu kota Thailand. Orang Thai memanggilnya "Krung Thep".','Bangkok is Thailand\'s capital. Thais call it "Krung Thep".']],['ayutthaya','Ayutthaya','Ayutthaya',22,-4,'',['Ayutthaya ialah bekas ibu kota Siam yang penuh dengan runtuhan candi.','Ayutthaya is the old capital of Siam, full of temple ruins.']],['kanchanaburi','Kanchanaburi','Kanchanaburi',-46,4,'',['Kanchanaburi terkenal dengan Jambatan Sungai Kwai dan air terjun.','Kanchanaburi is famous for the Bridge on the River Kwai and waterfalls.']],['chiangmai','Chiang Mai','Chiang Mai',-4,-96,'',['Chiang Mai ialah bandar utama di utara Thailand, dikelilingi gunung.','Chiang Mai is the main city of northern Thailand, surrounded by mountains.']],['krabi','Krabi','Krabi',-6,118,'🚤',['Krabi terkenal dengan tebing batu kapur yang tinggi di tepi laut.','Krabi is famous for tall limestone cliffs by the sea.']],['phiphi','Pulau Phi Phi','Phi Phi Island',24,128,'🚤',['Pulau Phi Phi terletak di Laut Andaman.','The Phi Phi Islands are in the Andaman Sea.']]]},
  deck:{lm:'mahanakhon',n:['Puncak Mahanakhon','Mahanakhon Skywalk'],y:40.3,S:18}};
 /* ===== 🇧🇳 BRUNEI ===== */
 CT.brunei={k:'brunei',e:'🇧🇳',n:['Brunei','Brunei'],R:130,seed:53,badge:['Lencana Pengembara Brunei!','Brunei Explorer badge!'],airport:['Lapangan Terbang Antarabangsa Brunei','Brunei International Airport'],board:'#a16207',
@@ -2335,7 +2348,35 @@ CT.brunei={k:'brunei',e:'🇧🇳',n:['Brunei','Brunei'],R:130,seed:53,badge:['L
  stall:{x:34,z:30,e:'🍛',n:['Gerai Makanan Brunei','Brunei Food Stall'],intro:['Jom makan! Harga dalam dolar Brunei (B$).','Let\'s eat! Prices are in Brunei dollars (B$).'],curNote:['Ambuyat dimakan dengan candas, sejenis garpu buluh.','Ambuyat is eaten with a candas, a bamboo fork.'],
   items:[['🥣','Ambuyat','Ambuyat',1200],['🍛','Nasi katok','Nasi katok',200],['🍢','Sate','Satay',500],['🍮','Kuih Melayu','Malay kuih',150],['🧋','Teh tarik','Teh tarik',150],['🥥','Air kelapa','Coconut water',250]],fmt:c=>'B$'+(c/100).toFixed(2),step:50,note:500,conv:'rm',unit:100,rm:3},
  hub:{e:'🚗',n:['Kenderaan','Transport'],d:['Jambatan Temburong menghubungkan Brunei-Muara dengan Temburong. Bot ke Kampong Ayer.','The Temburong Bridge links Brunei-Muara with Temburong. Boats go to Kampong Ayer.'],
-  stops:[['bsb','Bandar Seri Begawan','Bandar Seri Begawan',10,-6],['ayer','Jeti Kampong Ayer','Kampong Ayer Jetty',-22,30,'🚤'],['temburong','Temburong','Temburong',84,14]]}};
+  stops:[['bsb','Bandar Seri Begawan','Bandar Seri Begawan',10,-6,'',['Bandar Seri Begawan ialah ibu kota Brunei.','Bandar Seri Begawan is the capital of Brunei.']],['ayer','Jeti Kampong Ayer','Kampong Ayer Jetty',-22,30,'🚤',['Kampong Ayer ialah perkampungan atas air dengan ribuan penduduk.','Kampong Ayer is a water village with thousands of residents.']],['temburong','Temburong','Temburong',84,14,'',['Temburong ialah daerah hutan hujan yang dihubungkan oleh jambatan panjang.','Temburong is a rainforest district linked by a long bridge.']]]}};
+/* ---------- PERJALANAN SEBENAR: feri / bot / tuk-tuk / kereta / kereta kabel bergerak ikut laluan ke destinasi ---------- */
+function routeGrid(a,b2,pass,R){const cs=Math.max(3,R/50),N=Math.ceil(2*R/cs),ix=v=>Math.max(0,Math.min(N-1,Math.floor((v+R)/cs))),cx=i=>-R+(i+.5)*cs,P=(i,j)=>pass(cx(i),cx(j));
+  const snap=([x,z])=>{const bi=ix(x),bj=ix(z);if(P(bi,bj))return [bi,bj];for(let r=1;r<25;r++)for(let di=-r;di<=r;di++)for(let dj=-r;dj<=r;dj++){if(Math.max(Math.abs(di),Math.abs(dj))!==r)continue;const i=bi+di,j=bj+dj;if(i>=0&&j>=0&&i<N&&j<N&&P(i,j))return [i,j]}return null};
+  const s0=snap(a),e=snap(b2);if(!s0||!e)return null;const key=(i,j)=>i*N+j,g=new Map(),came=new Map(),open=[[0,s0[0],s0[1]]],closed=new Set();g.set(key(...s0),0);let found=false,it=0;
+  while(open.length&&it++<30000){let bi=0;for(let k=1;k<open.length;k++)if(open[k][0]<open[bi][0])bi=k;const [,i,j]=open.splice(bi,1)[0],kk=key(i,j);if(closed.has(kk))continue;closed.add(kk);if(i===e[0]&&j===e[1]){found=true;break}
+    for(const [di,dj] of [[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]){const ni=i+di,nj=j+dj;if(ni<0||nj<0||ni>=N||nj>=N||!P(ni,nj))continue;const ng=g.get(kk)+Math.hypot(di,dj),k2=key(ni,nj);if(ng<(g.has(k2)?g.get(k2):1e9)){g.set(k2,ng);came.set(k2,kk);open.push([ng+Math.hypot(ni-e[0],nj-e[1]),ni,nj])}}}
+  if(!found)return null;let k=key(...e);const pts=[];while(k!==undefined){pts.push([cx(Math.floor(k/N)),cx(k%N)]);k=came.get(k)}pts.reverse();
+  const los=(p,q)=>{const d=Math.hypot(q[0]-p[0],q[1]-p[1]),n=Math.ceil(d/(cs*.5));for(let t=1;t<n;t++)if(!pass(p[0]+(q[0]-p[0])*t/n,p[1]+(q[1]-p[1])*t/n))return false;return true};
+  const out=[pts[0]];let i=0;while(i<pts.length-1){let j=pts.length-1;while(j>i+1&&!los(pts[i],pts[j]))j--;out.push(pts[j]);i=j}return [a].concat(out,[b2])}
+function mkTripVeh(kind){const g=new THREE.Group();let y=0;
+  if(kind==='ferry'){box(4.2,1.4,11,'#f8fafc',0,.7,0,g);box(4.25,.35,11.05,'#dc2626',0,.4,0,g);const bw=box(2.97,1.4,2.97,'#f8fafc',0,.7,5.4,g);bw.rotation.y=Math.PI/4;box(3.4,1.8,4,'#1d4ed8',0,2.3,-2.6,g);box(3.45,.6,4.05,'#bae6fd',0,2.6,-2.6,g);box(.8,1.6,.8,'#f59e0b',0,3.9,-3.6,g);for(const s2 of [-1,1])box(.1,.6,7,'#94a3b8',s2*2.05,1.7,1.4,g);y=1.4}
+  else if(kind==='boat'){box(1.8,.7,4.6,'#a16207',0,.35,0,g);box(1.5,.2,4.3,'#78350f',0,.72,0,g);const bw=box(1.27,.7,1.27,'#a16207',0,.35,2.3,g);bw.rotation.y=Math.PI/4;box(.4,.9,.5,'#334155',0,.8,-2.5,g);box(1.6,.12,1.2,'#e5e7eb',0,1.9,-1,g);for(const s2 of [-1,1])box(.08,1.1,.08,'#64748b',s2*.7,1.35,-1,g);y=.75}
+  else if(kind==='tuktuk'){g.userData.wheels=[mkWheel('car',.32,.22,g,0,.32,1.3),mkWheel('car',.32,.22,g,-.78,.32,-.7),mkWheel('car',.32,.22,g,.78,.32,-.7)];box(1.8,.8,2.4,'#16a34a',0,.85,-.5,g);box(.9,1,.9,'#facc15',0,.95,.95,g);box(2,.15,3.3,'#1e3a8a',0,2.3,-.2,g);for(const [x,z] of [[-.9,-1.6],[.9,-1.6],[-.42,1.2],[.42,1.2]])box(.08,1.4,.08,'#111827',x,1.6,z,g);box(.8,.5,.06,'#93c5fd',0,1.75,1.4,g)}
+  else if(kind==='car'){const c=mkCar('#0ea5e9');g.add(c);g.userData.wheels=c.userData.wheels}
+  else if(kind==='cable'){box(2.6,2.4,2.6,'#ef4444',0,0,0,g);box(2.65,.9,2.65,'#bae6fd',0,.35,0,g);box(.15,1.6,.15,'#334155',0,2,0,g);y=-1.1}
+  return [g,y]}
+const angLerp=(a,b2,t)=>{let d=((b2-a+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;return a+d*t};
+function startTrip(kind,pts,dest,html,dname){const A=ADV,root=A.IW||world;if((kind==='ferry'||kind==='boat')&&pts.length>3)pts=pts.slice(1,-1);$('pane').onclick=null;closePane();A.asking=true;target=null;A.ride=false;
+  const [veh,y]=mkTripVeh(kind);root.add(veh);let L=0;for(let i=1;i<pts.length;i++)L+=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);
+  const sp={ferry:26,boat:28,tuktuk:20,cable:10,car:26}[kind]||24;veh.rotation.y=Math.atan2(pts[1][0]-pts[0][0],pts[1][1]-pts[0][1]);
+  A.trip={kind,pts,L,dur:Math.max(5,Math.min(16,L/sp)),t:0,veh,y,dest,dname,hy:kind==='cable'?9:0};pet.visible=false;me.visible=kind==='ferry'||kind==='boat';
+  $('tripT').innerHTML=html;$('tripBar').style.width='0%';$('tripUI').classList.remove('hide');document.body.classList.add('trip');banner({ferry:'⛴️',boat:'🚤',tuktuk:'🛺',car:'🚗',cable:'🚡'}[kind]);tone(196,.5,'sawtooth',.03);tone(262,.4,'sawtooth',.03,.35)}
+function tripTick(dt){const A=ADV,T=A.trip;T.t+=dt;const k=Math.min(1,T.t/T.dur),ez=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;let d=ez*T.L;
+  for(let i=1;i<T.pts.length;i++){const a=T.pts[i-1],c=T.pts[i],sl=Math.hypot(c[0]-a[0],c[1]-a[1]);if(d<=sl||i===T.pts.length-1){const f=sl?Math.min(1,d/sl):1;
+    T.veh.position.set(a[0]+(c[0]-a[0])*f,T.hy+(T.kind==='ferry'||T.kind==='boat'?Math.sin(T.t*2.2)*.12:0),a[1]+(c[1]-a[1])*f);if(sl>.01)T.veh.rotation.y=angLerp(T.veh.rotation.y,Math.atan2(c[0]-a[0],c[1]-a[1]),Math.min(1,dt*3));break}d-=sl}
+  me.position.set(T.veh.position.x,T.veh.position.y+T.y,T.veh.position.z);me.rotation.y=T.veh.rotation.y;spinW(T.veh,T.L/T.dur*dt);$('tripBar').style.width=Math.round(k*100)+'%';
+  if(k>=1){T.veh.parent.remove(T.veh);A.trip=null;$('tripUI').classList.add('hide');document.body.classList.remove('trip');const o=T.dest;me.position.set(o.tx,0,o.tz);me.visible=true;pet.visible=true;pet.position.set(o.tx+1.2,0,o.tz+1.2);A.snooze=o.id;A.asking=false;sOk();toast('📍 '+b('Tiba di','Arrived at')+' '+(T.dname||(EN?o.P[2]:o.P[1])))}}
+const tripHTML=(e,name,fact)=>`<b>${e} ${b('Menuju','Heading to')} ${esc(name)}</b>${fact?`<small>💡 ${esc(fact)}</small>`:''}`;
 /* Rukun Negara: susun 5 prinsip, kemudian padankan situasi */
 function paneRukun(){const A=ADV;A.asking=true;target=null;const sh=shufA(RUKUN.map((r,i)=>({t:r[EN?1:0],i})));let pos=0,miss=0;
   const done=()=>{$('pane').onclick=null;closePane();if(ADV){ADV.asking=false;ADV.snooze='rukun'}};
@@ -2367,7 +2408,7 @@ const JOY={x:0,y:0};
   j.addEventListener('pointerdown',e=>{id=e.pointerId;j.setPointerCapture(id);const r=j.getBoundingClientRect();cx=r.left+r.width/2;cy=r.top+r.height/2;mv(e)});
   const mv=e=>{if(e.pointerId!==id)return;let dx=e.clientX-cx,dy=e.clientY-cy;const d=Math.hypot(dx,dy),m=46;if(d>m){dx=dx/d*m;dy=dy/d*m}k.style.transform=`translate(${dx}px,${dy}px)`;JOY.x=dx/m;JOY.y=dy/m};
   j.addEventListener('pointermove',mv);const up=e=>{if(e.pointerId!==id)return;id=null;JOY.x=JOY.y=0;k.style.transform=''};j.addEventListener('pointerup',up);j.addEventListener('pointercancel',up)})();
-$('advX').onclick=()=>{sTap();setTimeout(cloudFlush,50);if(ADV&&ADV.deck)deckClear();HEMI.intensity=.85;sun.intensity=.7;$('advNight').classList.add('hide');if(ADV&&ADV.fly){scene.remove(ADV.fly.FG);scene.background=ADV.fly.bg;const bk=ADV.fly.back;ADV.fly=null;$('advUI').classList.remove('hide');if(ADV.IW)ADV.IW.visible=true}if(ADV&&ADV.isle)leaveIsle();if(ADV&&ADV.zoo)leaveZoo();$('pane').onclick=null;ADV=null;cam.far=400;cam.near=.1;cam.updateProjectionMatrix();$('advUI').classList.add('hide');toLobby()};
+$('advX').onclick=()=>{sTap();setTimeout(cloudFlush,50);$('tripUI').classList.add('hide');document.body.classList.remove('trip');if(ADV&&ADV.trip){me.visible=true;pet.visible=true;ADV.trip=null}if(ADV&&ADV.deck)deckClear();HEMI.intensity=.85;sun.intensity=.7;$('advNight').classList.add('hide');if(ADV&&ADV.fly){scene.remove(ADV.fly.FG);scene.background=ADV.fly.bg;const bk=ADV.fly.back;ADV.fly=null;$('advUI').classList.remove('hide');if(ADV.IW)ADV.IW.visible=true}if(ADV&&ADV.isle)leaveIsle();if(ADV&&ADV.zoo)leaveZoo();$('pane').onclick=null;ADV=null;cam.far=400;cam.near=.1;cam.updateProjectionMatrix();$('advUI').classList.add('hide');toLobby()};
 $('advMap').onclick=()=>{sTap();paneMap()};
 $('advMis').onclick=()=>{sTap();paneMis()};
 $('advHun').onclick=()=>{sTap();paneBag()};
