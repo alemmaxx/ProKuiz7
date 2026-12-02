@@ -164,7 +164,7 @@ body.scope #joy,body.scope #advVeh{display:none}
 .shadow{text-align:center;font-size:96px;line-height:1.15;filter:brightness(0);opacity:.85;transition:filter .4s}.shadow.show{filter:none;opacity:1}
 .bk2{background:#dbeafe!important;color:#1e3a8a!important;font-size:15px!important;padding:8px 14px!important}.bk2:disabled{opacity:.35}
 .advcard{width:100%;margin-bottom:12px;border-radius:18px;padding:14px;color:#fff;font-weight:700;font-size:19px;text-align:left;background:linear-gradient(120deg,#16a34a,#0ea5e9);box-shadow:inset 0 -5px 0 rgba(0,0,0,.18);display:flex;align-items:center;gap:12px}
-#advZone{min-width:0;overflow:hidden;text-overflow:ellipsis}#advMis,#advCoin,#advHun{flex:none}#advHun.low{background:#ef4444;color:#fff;animation:hb 1s infinite}@keyframes hb{50%{transform:scale(1.08)}}
+#advZone{min-width:0;flex:none;text-align:center}#advMis,#advCoin,#advHun{flex:none}#advHun.low{background:#ef4444;color:#fff;animation:hb 1s infinite}@keyframes hb{50%{transform:scale(1.08)}}
 .hun{background:#f8fafc;border-radius:14px;padding:10px 12px;margin:4px 0 6px}.hun small{display:block;color:#b91c1c;font-weight:700;margin-top:4px}
 .tabs2{display:flex;gap:6px;overflow-x:auto;margin:0 0 8px;scrollbar-width:none}.tabs2 button{flex:none;padding:8px 12px;border-radius:99px;background:#eef2f8;color:#17213a;font-weight:700;font-size:14px}.tabs2 button.on{background:#17213a;color:#fff}
 .advcard.mis{background:linear-gradient(120deg,#f59e0b,#ec4899)}
@@ -963,7 +963,7 @@ function updAdv(dt){
   if(!DK)for(const gt of ADV.gates){const gd=Math.hypot(gt.x-me.position.x,gt.z-me.position.z);if(gd<10&&ADV.gateMsg!==gt.g[0]&&!ADV.asking){ADV.gateMsg=gt.g[0];if(gt.g[0]==='zoo')askZoo();else toast(gt.g[1]+' '+(EN?gt.g[3]:gt.g[2])+': '+b('akan datang!','coming soon!'))}else if(gd>16&&ADV.gateMsg===gt.g[0])ADV.gateMsg=''}
   /* kawasan */
   const Z=(ADV.Z||ZONES).find(z=>Math.hypot(z.x-me.position.x,z.z-me.position.z)<z.r);const zk=Z?Z.k:'';
-  if(zk!==ADV.zone){ADV.zone=zk;if(zk)misi('zone',zk);$('advZone').textContent=Z?Z.e+' '+Z.n[EN?1:0]:'🌳 '+b('Jalan-jalan','Exploring');if(Z)banner(Z.e+' '+Z.n[EN?1:0])}
+  if(zk!==ADV.zone){ADV.zone=zk;if(zk)misi('zone',zk);{const zn=Z?Z.n[EN?1:0]:b('Jalan-jalan','Exploring'),ze=$('advZone');ze.textContent=Z?Z.e:'🌳';ze.title=zn;ze.setAttribute('aria-label',zn)}if(Z)banner(Z.e+' '+Z.n[EN?1:0])}
   /* kamera tetap dari selatan */
   const port=innerHeight>innerWidth,zm=ZOOM,fr=DK?0:Math.max(0,Math.min(1,(1/zm-1)/6)),dist=DK?Math.min(DK.H*1.9,(port?19:16)/zm):(port?29.7:24.8)/zm,apd=(port?45:40)+(port?36:32)*fr,pd=CAMPITCH==null?apd:CAMPITCH,pr=pd*Math.PI/180,hd=Math.cos(pr)*dist,sy=Math.sin(CAMYAW),cy=Math.cos(CAMYAW);
   ADV.autoPitch=apd;const low=Math.max(0,Math.min(1,(35-pd)/30));/* 0 = pandangan atas biasa, 1 = paras mata */
