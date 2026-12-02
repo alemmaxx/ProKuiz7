@@ -900,7 +900,7 @@ function buildAdv(){
   me=makeKid(SV.look,SV.name||b('Saya','Me'));me.position.set(9,0,20);world.add(me);
   pet=makePet(SV.look.pet||'kucing');pet.position.set(10.5,0,22);world.add(pet);
   ADV.bike=new THREE.Group();box(.2,.9,1.6,'#111827',0,.45,0,ADV.bike);box(.35,.35,1.9,SV.look.veh==='skuter'?'#22c55e':'#ef4444',0,.9,0,ADV.bike);box(.9,.12,.12,'#9ca3af',0,1.45,.8,ADV.bike);ADV.bike.visible=false;me.add(ADV.bike);
-  flatGround(world);target=null;cam.position.set(0,14,34);cam.zoom=1;cam.updateProjectionMatrix();$('advPass').classList.remove('hide');
+  flatGround(world);target=null;cam.position.set(0,14,34);cam.zoom=1;cam.updateProjectionMatrix();$('advPass').classList.remove('hide');$('advNight').classList.remove('hide');
 }
 function instTrees(TP,rr){const n=TP.length,tr=new THREE.InstancedMesh(BOX,mat('#8b5a2b'),n),cn=new THREE.InstancedMesh(BOX,new THREE.MeshLambertMaterial({color:'#ffffff'}),n),cn2=new THREE.InstancedMesh(BOX,new THREE.MeshLambertMaterial({color:'#ffffff'}),n),M=new THREE.Matrix4(),Q=new THREE.Quaternion(),S=new THREE.Vector3(),V=new THREE.Vector3(),C=new THREE.Color();
   TP.forEach(([x,z,k],i)=>{Q.setFromAxisAngle(new THREE.Vector3(0,1,0),rr()*3);S.set(.6*k,3*k,.6*k);V.set(x,1.5*k,z);M.compose(V,Q,S);tr.setMatrixAt(i,M);
@@ -939,6 +939,7 @@ const poiActive=o=>o.act?o.act():(ADV.cool[o.id]||0)<Date.now();
 function advHud(){$('advCoin').textContent='🪙 '+coinTxt();const own=VEH.filter(v=>SV.own[v[0]]);const vb=$('advVeh');vb.classList.toggle('hide',!own.length||!!(ADV&&ADV.zoo));if(own.length){const v=SV.look.veh&&SV.own[SV.look.veh]?SV.look.veh:own[0][0];SV.look.veh=v;vb.textContent=ADV&&ADV.ride?'🚶':VEH.find(x=>x[0]===v)[1]}}
 function updAdv(dt){
   if(ADV.fly){updFly(dt);return}
+  ADV.nT=(ADV.nT||0)-dt;if(ADV.nT<=0){ADV.nT=1;nightTick()}
   const ox0=me.position.x,oz0=me.position.z;
   ADV.t+=dt;hungerTick(dt);let moving=false;const spd=(ADV.ride?(VSPD[SV.look.veh]||10):6)*(hunger()<=0?.55:1);
   let mx=(keys.arrowright||keys.d?1:0)-(keys.arrowleft||keys.a?1:0)+JOY.x,mz=(keys.arrowdown||keys.s?1:0)-(keys.arrowup||keys.w?1:0)+JOY.y;
@@ -1068,7 +1069,7 @@ function askEnter(o){ADV.asking=true;target=null;sTap();const P=o.P,I=INSIDE[o.i
   $('enX').onclick=e=>{e.stopPropagation();ADV.snooze=o.id;done()};$('pane').onclick=e=>{if(e.target.id==='pane'){ADV.snooze=o.id;done()}};
   $('enGo').onclick=()=>{ADV.snooze=o.id;done();enterIn(o)}}
 function enterIn(o){const I=INSIDE[o.id],R=new THREE.Group();scene.add(R);world.visible=false;
-  IN={o,id:o.id,R,t:0,bg:scene.background,fog:scene.fog,far:cam.far};cam.near=.1;cam.updateProjectionMatrix();scene.background=new THREE.Color(I.wall);scene.fog=null;
+  IN={o,id:o.id,R,t:0,bg:scene.background,fog:scene.fog,far:cam.far};HEMI.intensity=.85;sun.intensity=.7;cam.near=.1;cam.updateProjectionMatrix();scene.background=new THREE.Color(I.wall);scene.fog=null;
   const fl=new THREE.Mesh(new THREE.PlaneGeometry(16,12),gMat('walk',4,3));fl.material.color=new THREE.Color(I.floor);fl.rotation.x=-Math.PI/2;R.add(fl);
   box(16,8,.3,I.wall,0,4,-6,R);box(.3,8,12,I.wall,-8,4,0,R);box(.3,8,12,I.wall,8,4,0,R);box(16,.4,.4,'#ffffff',0,7.8,-5.8,R);
   const sign=label(o.P[3]+' '+(EN?o.P[2]:o.P[1]),{h:.9});sign.position.set(0,6.6,-5.6);R.add(sign);
@@ -1090,7 +1091,7 @@ function enterIn(o){const I=INSIDE[o.id],R=new THREE.Group();scene.add(R);world.
   const kid=makeKid(SV.look,SV.name||b('Saya','Me'));kid.position.set(2.8,0,.9);kid.rotation.y=Math.atan2(-2.8,-4.5);R.add(kid);IN.keeper=keeper;IN.kid=kid;
   $('advUI').classList.add('hide');$('inUI').classList.remove('hide');$('inName').textContent=o.P[3]+' '+(EN?o.P[2]:o.P[1]);inHud();
   ({runcit:actShop,roti:actBake,bank:actBank,pasar:actMarket,kbuku:actBook,dataran:actShadow,masjid:actMosque,kafa:actKafa,lapangan:actAirport})[o.id]()}
-function exitIn(){if(!IN)return;scene.remove(IN.R);IN.R.traverse(x=>{if(x.geometry&&x.geometry!==BOX)x.geometry.dispose()});scene.background=IN.bg;scene.fog=IN.fog;cam.far=IN.far;cam.updateProjectionMatrix();world.visible=true;IN=null;
+function exitIn(){if(!IN)return;scene.remove(IN.R);IN.R.traverse(x=>{if(x.geometry&&x.geometry!==BOX)x.geometry.dispose()});scene.background=IN.bg;scene.fog=IN.fog;cam.far=IN.far;cam.updateProjectionMatrix();world.visible=true;IN=null;if(ADV)ADV.nightApplied=null;
   $('inUI').classList.add('hide');$('advUI').classList.remove('hide');if(ADV){ADV.asking=false;advHud()}}
 function inHud(){$('inCoin').textContent='🪙 '+coinTxt()}
 function updInside(dt){IN.t+=dt;animKid(IN.kid,dt,false);animKid(IN.keeper,dt,false);
@@ -1373,7 +1374,7 @@ function buildTown(rr){const A=ADV,st=m=>{m.matrixAutoUpdate=false;m.updateMatri
   const LP=[];for(const v of ROADS)for(let t=-250;t<=250;t+=22){if(ROADS.some(u=>Math.abs(t-u)<14))continue;for(const sd of [-1,1]){LP.push([t,v+sd*7,sd,'x']);LP.push([v+sd*7,t,sd,'z'])}}
   const pole=new THREE.InstancedMesh(BOX,mat('#475569'),LP.length),head=new THREE.InstancedMesh(BOX,new THREE.MeshBasicMaterial({color:'#fef9c3'}),LP.length),M4=new THREE.Matrix4(),Q=new THREE.Quaternion(),S=new THREE.Vector3(),V=new THREE.Vector3();
   LP.forEach(([x,z,sd,ax],i)=>{S.set(.22,5.2,.22);V.set(x,2.6,z);M4.compose(V,Q,S);pole.setMatrixAt(i,M4);S.set(ax==='x'?.5:1.3,.25,ax==='x'?1.3:.5);V.set(ax==='x'?x:x-sd*.6,5.2,ax==='x'?z-sd*.6:z);M4.compose(V,Q,S);head.setMatrixAt(i,M4)});
-  for(const m of [pole,head]){m.instanceMatrix.needsUpdate=true;m.frustumCulled=false;world.add(m)}
+  for(const m of [pole,head]){m.instanceMatrix.needsUpdate=true;m.frustumCulled=false;world.add(m)}A.lampHead=head;
   /* lampu isyarat: 2 tiang setiap simpang, setiap tiang ada kepala untuk paksi x dan z */
   const LM={r:[mat('#3f1d1d'),new THREE.MeshBasicMaterial({color:'#ef4444'})],y:[mat('#3f3a1d'),new THREE.MeshBasicMaterial({color:'#facc15'})],g:[mat('#1d3f26'),new THREE.MeshBasicMaterial({color:'#22c55e'})]};A.LM=LM;
   IX.forEach((q,i)=>{for(const [sx,sz] of [[-1,-1],[1,1]]){const px=q.x+sx*8.6,pz=q.z+sz*8.6;box(.25,5,.25,'#1f2937',px,2.5,pz,world);
@@ -1585,7 +1586,7 @@ function flyStart(d,back){const A=ADV;A.asking=true;target=null;const FG=new THR
   banner('✈️');toast('✈️ '+(back?b('Terbang pulang ke Kampung Halaman…','Flying back to your Hometown…'):b('Terbang ke','Flying to')+' '+d.n[EN?1:0]+'…'));tone(220,1.2,'sawtooth',.03);tone(330,1.4,'sawtooth',.02,.4)}
 function updFly(dt){const F=ADV.fly;F.t+=dt;const k=Math.min(1,F.t/1.2),pl=F.pl;pl.position.set(Math.sin(F.t*1.3)*1.5,-14+14*k+Math.sin(F.t*2)*.4,-F.t*70);pl.rotation.z=Math.sin(F.t*1.3)*.12;pl.rotation.x=-.18*(1-k);
   cam.position.set(pl.position.x*.5+6,pl.position.y+5,pl.position.z+20);cam.lookAt(pl.position.x,pl.position.y,pl.position.z-6);
-  if(F.t>5.2){scene.remove(F.FG);scene.background=F.bg;ADV.fly=null;$('advUI').classList.remove('hide');ADV.asking=false;
+  if(F.t>5.2){scene.remove(F.FG);scene.background=F.bg;ADV.fly=null;ADV.nightApplied=null;$('advUI').classList.remove('hide');ADV.asking=false;
     if(F.back)leaveIsle();else{if(ADV.isle)leaveIsle(true);if(ABROAD[F.d.k]){ABROAD[F.d.k](F.d);SV.loc=F.d.k;save()}else enterIsle(F.d)}}}
 /* pulau contoh */
 function enterIsle(d){const A=ADV;A.saved=A.saved&&A.isle?A.saved:{pois:A.pois,cols:A.cols,bots:A.bots,gates:A.gates,zone:A.zone,coinIM:A.coinIM};
@@ -1623,7 +1624,7 @@ function askLeaveIsle(){const A=ADV;A.asking=true;target=null;const cur=DEST.fin
     <p class="muted">🪙 ${b('Syiling kamu','Your coins')}: ${coinTxt()}</p><div id="liFb"></div>`);bind();
   $('pbox').querySelectorAll('[data-go]').forEach(x=>x.onclick=()=>{const d=opts[+x.dataset.go];if(SV.coins<d.price){sNo();$('liFb').innerHTML=`<div class="fb no">${b('Syiling tidak cukup! Kurang','Not enough coins! You need')} ${d.price-SV.coins} 🪙<small>${b('Teruskan meneroka di sini dan kumpul syiling: jawab soalan ❗ di mercu tanda, papan info & syiling terapung 🪙.','Keep exploring here to collect coins: answer ❗ questions at landmarks, info boards & floating coins 🪙.')}</small></div>`;return}
     SV.coins-=d.price;sCoin();save();advHud();toast('🎟️ '+b('Tiket dibeli!','Ticket bought!'));done();if(d.home)flyStart(cur,true);else flyStart(d,false)})}
-function leaveIsle(silent){const A=ADV;if(!A||!A.isle)return;const S=A.saved;if(SV.loc){SV.loc='';save()}if(A.deck)deckClear();if(A.night)sgNight(false);A.landOK=null;A.sgLights=null;$('advNight').classList.add('hide');$('advPass').textContent='🇲🇾';world.add(me);world.add(pet);if(A.IW){scene.remove(A.IW);A.IW.traverse(x=>{if(x.geometry&&x.geometry!==BOX)x.geometry.dispose()});A.IW=null}
+function leaveIsle(silent){const A=ADV;if(!A||!A.isle)return;const S=A.saved;if(SV.loc){SV.loc='';save()}if(A.deck)deckClear();A.landOK=null;A.sgLights=null;A.nightApplied=null;$('advPass').textContent='🇲🇾';world.add(me);world.add(pet);if(A.IW){scene.remove(A.IW);A.IW.traverse(x=>{if(x.geometry&&x.geometry!==BOX)x.geometry.dispose()});A.IW=null}
   A.pois=S.pois;A.cols=S.cols;A.bots=S.bots;A.gates=S.gates;A.coinIM=S.coinIM;A.isle=null;A.Z=null;A.lim=0;A.zone='';A.saved=null;world.visible=true;
   const ap=A.pois.find(o=>o.id==='lapangan');if(ap){const dx=ap.tx-ap.x,dz=ap.tz-ap.z,dd=Math.hypot(dx,dz)||1;me.position.set(ap.tx+dx/dd*7,0,ap.tz+dz/dd*7);A.snooze='lapangan'}pet.position.copy(me.position).add(new THREE.Vector3(1.4,0,1.4));advHud();if(!silent)toast('🏙️ '+b('Kembali ke kampung halaman','Back in your hometown'))}
 function drawIsleMap(cv2,full){const W=cv2.width,x=cv2.getContext('2d'),R=ADV.isle.R,s=W/(2*R),X=v=>(v+R)*s;x.fillStyle='#0ea5e9';x.fillRect(0,0,W,W);
@@ -1930,7 +1931,7 @@ function enterSG(d){const A=ADV;A.saved=A.saved&&A.isle?A.saved:{pois:A.pois,col
   const keep=world;world=IW;instTrees(TP,rr);world=keep;
   {const pts=[];for(let i=0;i<900&&pts.length<45;i++){const x=(rr()-.5)*330,z=(rr()-.5)*270;if(!free(x,z,2.5)||pts.some(q=>Math.hypot(q[0]-x,q[1]-z)<10))continue;pts.push([x,z])}A.coinIM=coinField(IW,pts,rr)}
   flatGround(IW);me.position.set(146,0,-10);me.rotation.y=Math.PI;pet.position.set(147.5,0,-8);cam.position.set(146,16,12);
-  $('advPass').textContent='🇸🇬';$('advPass').classList.remove('hide');$('advNight').classList.remove('hide');sgNight(false);
+  $('advPass').textContent='🇸🇬';$('advPass').classList.remove('hide');$('advNight').classList.remove('hide');ADV.nightApplied=null;
   toast('🇸🇬 '+b('Selamat datang ke Singapura!','Welcome to Singapore!'));sOk()}
 function sgHop(id,e,nm,to){const A=ADV;A.asking=true;target=null;sTap();pane(`<h2>${e} ${esc(nm)}<button class="x" id="hpX">✕</button></h2><p class="muted">${e==='🚡'?b('Kereta kabel tergantung tinggi di udara merentasi laut.','The cable car hangs high in the air over the sea.'):b('Bot tambang kayu membawa penumpang menyeberangi selat.','Wooden bumboats carry passengers across the strait.')}</p><button class="big" id="hpGo">${e} ${b('Naik','Ride')} · ${b('percuma','free')}</button>`);
   const done=()=>{$('pane').onclick=null;closePane();if(ADV)ADV.asking=false};$('hpX').onclick=ev=>{ev.stopPropagation();A.snooze=id;done()};$('pane').onclick=ev=>{if(ev.target.id==='pane'){A.snooze=id;done()}};
@@ -1976,8 +1977,11 @@ function paneSgPass(){const P=sgPass(),inAdv=mode==='adv'&&ADV;if(inAdv)ADV.aski
   <p class="muted">${b('Jawab soalan di setiap mercu tanda, pesan makanan di pusat penjaja dan lengkapkan Ikrar Singapura.','Answer the question at each landmark, order food at the hawker centre and complete the Singapore Pledge.')}</p>`);
   const done=()=>{$('pane').onclick=null;closePane();if(inAdv&&ADV)ADV.asking=false};$('mpX2').onclick=e=>{e.stopPropagation();done()};$('pane').onclick=e=>{if(e.target.id==='pane')done()}}
 /* siang / malam */
-function sgNight(on){const A=ADV;if(!A)return;A.night=on;scene.background=new THREE.Color(on?'#0b1533':'#a9dcf7');if(scene.fog)scene.fog.color.set(on?'#0b1533':'#a9dcf7');HEMI.intensity=on?.32:.85;sun.intensity=on?.12:.7;
-  for(const m of A.sgLights||[])m.scale.setScalar(on?2.2:1);$('advNight').textContent=on?'☀️':'🌙'}
+/* siang / malam ikut jam telefon (malam 7 ptg – 7 pg); butang 🌙/☀️ boleh tukar sendiri sehingga waktu bertukar */
+const clockNight=()=>{const h=new Date().getHours();return h>=19||h<7};
+function sgNight(on){const A=ADV;if(!A)return;A.night=on;A.nightApplied=on;if(IN)return;scene.background=new THREE.Color(on?'#0b1533':'#a9dcf7');if(scene.fog)scene.fog.color.set(on?'#0b1533':'#a9dcf7');HEMI.intensity=on?.32:.85;sun.intensity=on?.12:.7;
+  for(const m of A.sgLights||[])m.scale.setScalar(on?2.2:1);if(A.lampHead)A.lampHead.material.color.set(on?'#fde047':'#fef9c3');if(A.lampHead)A.lampHead.scale.setScalar(1);$('advNight').textContent=on?'☀️':'🌙'}
+function nightTick(){const A=ADV;if(!A||A.fly)return;const auto=clockNight();if(A.nightAuto!==auto){A.nightAuto=auto;A.nightMan=null}const want=A.nightMan!=null?A.nightMan:auto;if(A.nightApplied!==want)sgNight(want)}
 function drawSgMap(cv2,full){const W=cv2.width,x=cv2.getContext('2d'),R=ADV.isle.R,s=W/(2*R),X=v=>(v+R)*s;x.fillStyle='#0ea5e9';x.fillRect(0,0,W,cv2.height);
   for(const [cx,cz,rx,rz] of SG_LAND){x.fillStyle='#86c35a';x.beginPath();x.ellipse(X(cx),X(cz),rx*s,rz*s,0,0,7);x.fill()}x.fillStyle='#0284c7';x.beginPath();x.arc(X(SG_BAY[0]),X(SG_BAY[1]),SG_BAY[2]*s,0,7);x.fill();
   x.strokeStyle='#4b5058';x.lineWidth=Math.max(1.5,5*s);for(const [x1,z1,x2,z2] of [[-150,-12,150,-12],[-8,-88,-8,88],[-120,40,-20,40]]){x.beginPath();x.moveTo(X(x1),X(z1));x.lineTo(X(x2),X(z2));x.stroke()}
@@ -2094,7 +2098,7 @@ function enterID(d){const A=ADV;A.saved=A.saved&&A.isle?A.saved:{pois:A.pois,col
   const keep=world;world=IW;instTrees(TP,rr);world=keep;
   {const pts=[];for(let i=0;i<2000&&pts.length<55;i++){const x=(rr()-.5)*460,z=(rr()-.5)*240;if(!free(x,z,2.5)||pts.some(q=>Math.hypot(q[0]-x,q[1]-z)<10))continue;pts.push([x,z])}A.coinIM=coinField(IW,pts,rr)}
   flatGround(IW);me.position.set(-70,0,60);me.rotation.y=Math.PI;pet.position.set(-68.5,0,62);cam.position.set(-70,16,82);
-  $('advPass').textContent='🇮🇩';$('advPass').classList.remove('hide');$('advNight').classList.remove('hide');sgNight(false);
+  $('advPass').textContent='🇮🇩';$('advPass').classList.remove('hide');$('advNight').classList.remove('hide');ADV.nightApplied=null;
   toast('🇮🇩 '+b('Selamat datang ke Indonesia!','Welcome to Indonesia!'));sOk()}
 function paneFerry(from){const A=ADV;A.asking=true;target=null;sTap();const F0=IDF.find(f=>f[0]===from);
   pane(`<h2>⛴️ ${b('Pelabuhan','Port')} ${esc(EN?F0[2]:F0[1])}<button class="x" id="frX">✕</button></h2><p class="muted">${b('Indonesia ada lebih 17,000 pulau — feri menghubungkan pulau-pulau besar. Pilih pulau:','Indonesia has over 17,000 islands — ferries link the big islands. Pick an island:')}</p>
@@ -2169,12 +2173,12 @@ const JOY={x:0,y:0};
   j.addEventListener('pointerdown',e=>{id=e.pointerId;j.setPointerCapture(id);const r=j.getBoundingClientRect();cx=r.left+r.width/2;cy=r.top+r.height/2;mv(e)});
   const mv=e=>{if(e.pointerId!==id)return;let dx=e.clientX-cx,dy=e.clientY-cy;const d=Math.hypot(dx,dy),m=46;if(d>m){dx=dx/d*m;dy=dy/d*m}k.style.transform=`translate(${dx}px,${dy}px)`;JOY.x=dx/m;JOY.y=dy/m};
   j.addEventListener('pointermove',mv);const up=e=>{if(e.pointerId!==id)return;id=null;JOY.x=JOY.y=0;k.style.transform=''};j.addEventListener('pointerup',up);j.addEventListener('pointercancel',up)})();
-$('advX').onclick=()=>{sTap();if(ADV&&ADV.deck)deckClear();if(ADV&&ADV.night){HEMI.intensity=.85;sun.intensity=.7}$('advNight').classList.add('hide');if(ADV&&ADV.fly){scene.remove(ADV.fly.FG);scene.background=ADV.fly.bg;const bk=ADV.fly.back;ADV.fly=null;$('advUI').classList.remove('hide');if(ADV.IW)ADV.IW.visible=true}if(ADV&&ADV.isle)leaveIsle();if(ADV&&ADV.zoo)leaveZoo();$('pane').onclick=null;ADV=null;cam.far=400;cam.near=.1;cam.updateProjectionMatrix();$('advUI').classList.add('hide');toLobby()};
+$('advX').onclick=()=>{sTap();if(ADV&&ADV.deck)deckClear();HEMI.intensity=.85;sun.intensity=.7;$('advNight').classList.add('hide');if(ADV&&ADV.fly){scene.remove(ADV.fly.FG);scene.background=ADV.fly.bg;const bk=ADV.fly.back;ADV.fly=null;$('advUI').classList.remove('hide');if(ADV.IW)ADV.IW.visible=true}if(ADV&&ADV.isle)leaveIsle();if(ADV&&ADV.zoo)leaveZoo();$('pane').onclick=null;ADV=null;cam.far=400;cam.near=.1;cam.updateProjectionMatrix();$('advUI').classList.add('hide');toLobby()};
 $('advMap').onclick=()=>{sTap();paneMap()};
 $('advMis').onclick=()=>{sTap();paneMis()};
 $('advHun').onclick=()=>{sTap();paneBag()};
 $('advPass').onclick=()=>{sTap();ADV&&ADV.zoo?panePass():ADV&&ADV.isle&&ADV.isle.k==='singapura'?paneSgPass():ADV&&ADV.isle&&ADV.isle.k==='indonesia'?paneIdPass():paneMyPass()};
-$('advNight').onclick=()=>{sTap();if(ADV&&ADV.isle&&ABROAD[ADV.isle.k])sgNight(!ADV.night)};
+$('advNight').onclick=()=>{sTap();if(ADV){ADV.nightMan=!ADV.night;sgNight(ADV.nightMan);toast(ADV.night?'🌙 '+b('Malam','Night'):'☀️ '+b('Siang','Day'))}};
 $('inX').onclick=()=>{sTap();exitIn()};
 $('zIn').onclick=()=>{sTap();setZoom(ZOOM*1.25)};$('zN').onclick=()=>{sTap();CAMYAW=0;CAMPITCH=null};$('zOut').onclick=()=>{sTap();setZoom(ZOOM/1.25)};
 $('advVeh').onclick=()=>{sTap();ADV.ride=!ADV.ride;advHud();toast(ADV.ride?VEH.find(v=>v[0]===SV.look.veh)[1]+' '+b('Laju!','Fast!'):'🚶')};
@@ -2182,7 +2186,7 @@ $('advVeh').onclick=()=>{sTap();ADV.ride=!ADV.ride;advHud();toast(ADV.ride?VEH.f
 let visible=true;
 addEventListener('message',e=>{if(e.origin!==location.origin||!e.data)return;if(e.data.pkTown==='vis')visible=!!e.data.v;
   if(e.data.pkTown==='parent'){if(mode!=='lobby')return toast(b('Keluar dari permainan dahulu untuk buka tetapan ibu bapa.','Leave the game first to open parent settings.'));if(!ST.cur)return paneName(true);closePane();pinGate(paneTeacher)}});
-function loop(){requestAnimationFrame(loop);const dt=Math.min(.05,clock.getDelta());if(!visible||document.hidden)return;
+function loop(){requestAnimationFrame(loop);const dt=Math.min(.05,clock.getDelta());if(!visible||document.hidden)return;if(mode!=='adv'&&HEMI.intensity!==.85){HEMI.intensity=.85;sun.intensity=.7}
   if(mode==='adv'||mode==='play')timeTick(dt);
   if(mode==='lobby')updLobby(dt);else if(mode==='play')updPlay(dt);else if(mode==='adv'&&ADV){if(IN)updInside(dt);else updAdv(dt)}
   for(const p of props){if(p.userData.spin)p.userData.spin.rotation.z+=dt;if(p.userData.spin2)p.userData.spin2.rotation.z+=dt;if(p.userData.wheel)p.userData.wheel.rotation.z+=dt*.5}
