@@ -250,8 +250,15 @@ async function cloudRestore(id){if(!UID||!DB)return;try{const d=await DB.doc('se
   if(restoreTry[id])return;restoreTry[id]=1;const k=ST.kids[id];if(!k)return;k.coins=Math.min(k.coins,300);if(k.bank)k.bank.b=0;keepLocal();renderSheet();cloudPush(id)}catch(e){console.warn('pulih',e&&e.code)}}
 function cloudDel(id){if(UID&&DB)DB.doc('sekolah/'+UID+'/kids/'+id).delete().catch(()=>{})}
 function cloudMeta(){if(UID&&DB)DB.doc('sekolah/'+UID).set({pin:ST.pin||''},{merge:true}).catch(()=>{})}
+/* superadmin: syiling tanpa had untuk menguji (hanya akaun superadmin; peraturan Firestore juga semak e-mel) */
+const SUPER_H='713c46cb358ff114fc8beb6f50450159461e901a42afd79ad727fc05700095d3';let SUPER=false;
+async function superCheck(u){SUPER=false;try{const e=u&&u.email&&u.email.trim().toLowerCase();if(!e||!crypto.subtle)return;const h=[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(e)))].map(x=>x.toString(16).padStart(2,'0')).join('');SUPER=h===SUPER_H;infTop()}catch(_){}}
+const infOn=()=>{try{return SUPER&&localStorage.getItem('pk_inf')==='1'}catch(e){return false}};
+function infTop(){if(infOn()&&SV&&SV.coins<50000){SV.coins=99999;try{advHud()}catch(e){}}}
+const coinTxt=()=>infOn()?'∞':SV.coins;
+setInterval(infTop,400);
 function fbStart(){try{if(!window.firebase||!firebase.initializeApp)return;if(!firebase.apps.length)firebase.initializeApp(FBCFG);DB=firebase.firestore();firebase.auth().onAuthStateChanged(u=>onUser(u).catch(e=>console.warn('profil',e&&e.code)))}catch(e){console.warn(e)}}
-async function onUser(u){const uid=u?u.uid:'';if(uid===UID)return;UID=uid;if(!uid)return;
+async function onUser(u){superCheck(u);const uid=u?u.uid:'';if(uid===UID)return;UID=uid;if(!uid)return;
   if(ST.uid&&ST.uid!==uid){ST={uid,cur:'',pin:'',kids:{}}}ST.uid=uid;
   const [meta,ks]=await Promise.all([DB.doc('sekolah/'+uid).get(),DB.collection('sekolah/'+uid+'/kids').get()]);
   const cloud={};ks.forEach(d=>{cloud[d.id]=d.data()});
@@ -449,7 +456,7 @@ function starsOf(sk,w){return SV.stars[sk+'_'+w+'_'+SV.lvl]||0}
 function subjStars(sk){let n=0;for(let w=0;w<6;w++)n+=starsOf(sk,w);return n}
 function renderSheet(){
   const s=$('sheet'),v=sheetView,lvN=D.LEVELS[SV.lvl][EN?1:0];
-  $('lvlName').textContent=lvN;$('coinL').textContent=$('coinB').textContent=$('coinK').textContent='🪙 '+SV.coins;
+  $('lvlName').textContent=lvN;$('coinL').textContent=$('coinB').textContent=$('coinK').textContent='🪙 '+coinTxt();
   if(v.k==='home'){
     s.innerHTML=`<div class="grab" data-a="tog"></div><div class="sh-h"><h2>${b('Hai','Hi')}, ${esc(SV.name||b('kawan','friend'))}! 👋</h2><button class="ib" data-a="parent" title="${b('Ibu bapa','Parents')}">👨‍👩‍👧</button><button class="ib" data-a="name">✏️</button></div>
     <p class="sh-p">${b('Belajar sambil menjelajah. Jawab soalan, masuk kedai & kumpul syiling!','Learn while you explore. Answer questions, visit shops & collect coins!')} ${b('Tekan watak kamu untuk buka beg 🎒.','Tap your character to open your bag 🎒.')}</p>
@@ -590,6 +597,7 @@ function paneTeacher(){const TL=[0,15,30,45,60,90,120],tu=timeUse(),lim=SV.tlim|
   <div class="lab">${b('Bunyi','Sound')}</div><button class="big g" id="tSnd">${SV.snd?'🔊 '+b('Hidup','On'):'🔇 '+b('Senyap','Off')}</button>
   <div class="lab">🔒 ${b('PIN ibu bapa','Parent PIN')}</div><p class="muted">${b('Perlu PIN untuk tukar profil anak, Laporan dan Guru.','PIN needed to switch child, Report and Teacher.')}</p>
   <div class="row"><input class="inp" id="tPin" type="password" inputmode="numeric" maxlength="4" placeholder="${ST.pin?'••••':b('4 digit','4 digits')}" style="flex:1"><button class="big b" id="tPinS" style="width:auto;margin:0;padding:12px 16px;font-size:16px">💾</button>${ST.pin?`<button class="big g" id="tPinX" style="width:auto;margin:0;padding:12px 16px;font-size:16px">${b('Buang','Remove')}</button>`:''}</div>
+  ${SUPER?`<div class="lab">♾️ ${b('Superadmin (ujian)','Superadmin (testing)')}</div><button class="big ${infOn()?'':'g'}" id="tInf">${infOn()?'♾️ '+b('Syiling tanpa had: HIDUP','Unlimited coins: ON'):'♾️ '+b('Hidupkan syiling tanpa had','Turn on unlimited coins')}</button><p class="muted">${b('Hanya untuk akaun superadmin di peranti ini. Bila dimatikan, syiling kembali seperti asal.','Only for the superadmin account on this device. When turned off, coins go back to what they were.')}</p>`:''}
   <div class="lab">${b('Kemajuan','Progress')}</div><button class="big g" id="tRst" style="color:#b91c1c">🗑️ ${b('Padam laporan & bintang','Clear report & stars')}</button>`);
   $('tPinS').onclick=()=>{const v=$('tPin').value.trim();if(!/^\d{4}$/.test(v))return toast(b('PIN mesti 4 nombor','PIN must be 4 digits'));ST.pin=v;keepLocal();cloudMeta();toast('🔒 '+b('PIN disimpan','PIN saved'));paneTeacher()};
   if($('tPinX'))$('tPinX').onclick=()=>{ST.pin='';keepLocal();cloudMeta();toast(b('PIN dibuang','PIN removed'));paneTeacher()};
@@ -598,6 +606,7 @@ function paneTeacher(){const TL=[0,15,30,45,60,90,120],tu=timeUse(),lim=SV.tlim|
   $('pbox').querySelectorAll('[data-tl]').forEach(x=>x.onclick=()=>{SV.tlim=+x.dataset.tl;save();sTap();toast('⏰ '+(SV.tlim?SV.tlim+' '+b('minit sehari','min a day'):b('Tiada had','No limit')));paneTeacher()});
   if($('tAdd'))$('tAdd').onclick=()=>{const u=timeUse();u.extra=(u.extra||0)+15;save();sOk();toast('➕ 15 '+b('minit','min'));paneTeacher()};
   $('tRep').onclick=()=>paneReport();$('tWho').onclick=()=>paneWho(false);
+  if($('tInf'))$('tInf').onclick=()=>{const on=!infOn();try{localStorage.setItem('pk_inf',on?'1':'0')}catch(e){}if(on){SV.infBak=SV.coins;infTop()}else{if(SV.infBak!=null)SV.coins=SV.infBak;delete SV.infBak}save();sOk();toast(on?'♾️ '+b('Syiling tanpa had dihidupkan','Unlimited coins on'):b('Syiling kembali asal','Coins back to normal'));try{advHud()}catch(e){}paneTeacher()};
   $('tRst').onclick=()=>{if(!confirm(b('Padam semua laporan dan bintang? Syiling dan barang kedai kekal.','Clear all reports and stars? Coins and shop items stay.')))return;SV.stars={};SV.stat={};SV.wrong=[];SV.played=0;save();renderSheet();paneTeacher()}}
 /* ---------- PUSINGAN ---------- */
 let RD=null;
@@ -651,7 +660,7 @@ function qShowHTML(q){const s=q.show||{};let h='';if(s.e)h+=`<span class="e">${s
   return `<div class="qs ${s.t&&!s.e&&!s.jawi?'t':''} ${s.small?(s.e&&!s.t?'small-e':'sm'):''}">${h}</div>`}
 function showQ(){
   const q=RD.qs[RD.i];RD.busy=false;RD.spell=null;RD.miss=0;
-  $('pRound').textContent=`${RD.wd[2]} ${(EN?RD.wd[1]:RD.wd[0])} ${RD.i+1}/${RD.qs.length}`;$('coinP').textContent='🪙 '+SV.coins;
+  $('pRound').textContent=`${RD.wd[2]} ${(EN?RD.wd[1]:RD.wd[0])} ${RD.i+1}/${RD.qs.length}`;$('coinP').textContent='🪙 '+coinTxt();
   $('go').classList.add('hide');
   const head=`<div class="qh">${RD.S.e} ${RD.S.n[EN?1:0]} · ${D.LEVELS[SV.lvl][EN?1:0]}<button class="say" id="sayB">🔈 ${b('Dengar','Listen')}</button></div>`;
   if(q.kind==='spell'){RD.spell={pos:0,word:q.word.toUpperCase()};
@@ -698,7 +707,7 @@ function tapLetter(i,btn){const sp=RD.spell,c=arena.letters[i];const g=arena.set
 function record(ok,q,spell){const st=SV.stat[RD.sk]=SV.stat[RD.sk]||{n:0,ok:0,t:0};st.n++;
   if(ok){st.ok++;RD.ok++;RD.coins+=3;SV.coins+=3;sCoin()}else{if(spell){RD.coins+=1;SV.coins+=1}
     const x=q.exp||(q.kind==='spell'?q.word:'');if(x){SV.wrong.push({sk:RD.sk,x:(q.show&&q.show.e?q.show.e+' ':'')+x});if(SV.wrong.length>30)SV.wrong.shift()}}
-  $('coinP').textContent='🪙 '+SV.coins;save()}
+  $('coinP').textContent='🪙 '+coinTxt();save()}
 $('go').onclick=()=>{sTap();RD.i++;if(RD.i>=RD.qs.length)return finish();
   if(RD.m==='lari'){/* lari ke hadapan sambil kutip syiling */for(const s of arena.sets)world.remove(s);arena.sets=[];const z=me.position.z-10;spawnCoins(me.position.z-2,z);$('go').classList.add('hide');runTo(0,z,()=>showQ(),9)}
   else{$('go').classList.add('hide');runTo(0,arena.baseZ,()=>{me.rotation.y=Math.PI;showQ()},8)}};
@@ -926,7 +935,7 @@ function buildPoi(P,rr){const [id,nm,en,e,x,z,kind,col]=P,g=new THREE.Group();g.
   if(r){const dm=box(3.6,.1,2.6,INSIDE[id]?'#22c55e':'#facc15',tx-Math.sin(fa)*.6,.14,tz-Math.cos(fa)*.6,world);dm.rotation.y=fa;box(.5,.12,.9,'#ffffff',tx-Math.sin(fa)*.6,.16,tz-Math.cos(fa)*.6,world).rotation.y=fa}
   return {P,id,g,mk,x,z,h,r:rc,tx,tz,rch:r?4.5:7}}
 const poiActive=o=>o.act?o.act():(ADV.cool[o.id]||0)<Date.now();
-function advHud(){$('advCoin').textContent='🪙 '+SV.coins;const own=VEH.filter(v=>SV.own[v[0]]);const vb=$('advVeh');vb.classList.toggle('hide',!own.length||!!(ADV&&ADV.zoo));if(own.length){const v=SV.look.veh&&SV.own[SV.look.veh]?SV.look.veh:own[0][0];SV.look.veh=v;vb.textContent=ADV&&ADV.ride?'🚶':VEH.find(x=>x[0]===v)[1]}}
+function advHud(){$('advCoin').textContent='🪙 '+coinTxt();const own=VEH.filter(v=>SV.own[v[0]]);const vb=$('advVeh');vb.classList.toggle('hide',!own.length||!!(ADV&&ADV.zoo));if(own.length){const v=SV.look.veh&&SV.own[SV.look.veh]?SV.look.veh:own[0][0];SV.look.veh=v;vb.textContent=ADV&&ADV.ride?'🚶':VEH.find(x=>x[0]===v)[1]}}
 function updAdv(dt){
   if(ADV.fly){updFly(dt);return}
   ADV.t+=dt;hungerTick(dt);let moving=false;const spd=(ADV.ride?(VSPD[SV.look.veh]||10):6)*(hunger()<=0?.55:1);
@@ -1080,7 +1089,7 @@ function enterIn(o){const I=INSIDE[o.id],R=new THREE.Group();scene.add(R);world.
   ({runcit:actShop,roti:actBake,bank:actBank,pasar:actMarket,kbuku:actBook,dataran:actShadow,masjid:actMosque,kafa:actKafa,lapangan:actAirport})[o.id]()}
 function exitIn(){if(!IN)return;scene.remove(IN.R);IN.R.traverse(x=>{if(x.geometry&&x.geometry!==BOX)x.geometry.dispose()});scene.background=IN.bg;scene.fog=IN.fog;cam.far=IN.far;cam.updateProjectionMatrix();world.visible=true;IN=null;
   $('inUI').classList.add('hide');$('advUI').classList.remove('hide');if(ADV){ADV.asking=false;advHud()}}
-function inHud(){$('inCoin').textContent='🪙 '+SV.coins}
+function inHud(){$('inCoin').textContent='🪙 '+coinTxt()}
 function updInside(dt){IN.t+=dt;animKid(IN.kid,dt,false);animKid(IN.keeper,dt,false);
   const port=innerHeight>innerWidth;cam.position.set(0,port?8.5:6.5,port?13:10.5);cam.lookAt(0,port?.2:1.6,port?-3.5:-2)}
 function inReward(n,why){const cool=(ADV.cool[IN.id]||0)>Date.now();let r='';if(!cool)r+=giveGift(.4,b('dari penjaga kedai','from the shopkeeper'));SV.act=SV.act||{};SV.act[IN.id]=(SV.act[IN.id]||0)+1;misi('shop');if(IN.id==='kbuku')misi('spell');if(IN.id==='dataran')misi('shadow');

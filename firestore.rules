@@ -295,10 +295,11 @@ service cloud.firestore {
             && request.resource.data.get('coins', 0) is number && request.resource.data.get('coins', 0) >= 0;
         }
         allow read, delete: if request.auth != null && request.auth.uid == uid;
-        allow create: if request.auth != null && request.auth.uid == uid && baseOK() && tot(request.resource.data) <= 300;
+        // superadmin (akaun ujian) boleh guna syiling tanpa had untuk anak sendiri
+        allow create: if request.auth != null && request.auth.uid == uid && baseOK() && (tot(request.resource.data) <= 300 || isAdmin());
         allow update: if request.auth != null && request.auth.uid == uid && baseOK()
                       && bankT(request.resource.data) >= bankT(resource.data)
-                      && (earnOK(tot(request.resource.data) - tot(resource.data)) || claimOK(tot(request.resource.data) - tot(resource.data)));
+                      && (isAdmin() || earnOK(tot(request.resource.data) - tot(resource.data)) || claimOK(tot(request.resource.data) - tot(resource.data)));
       }
     }
     match /promoCodes/{code} { allow read, write: if isAdmin(); }
