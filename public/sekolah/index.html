@@ -475,6 +475,7 @@ function renderSheet(){
   if(v.k==='home'){
     s.innerHTML=`<div class="grab" data-a="tog"></div><div class="sh-h"><h2>${b('Hai','Hi')}, ${esc(SV.name||b('kawan','friend'))}! 👋</h2><button class="ib" data-a="parent" title="${b('Ibu bapa','Parents')}">👨‍👩‍👧</button><button class="ib" data-a="name">✏️</button></div>
     <p class="sh-p">${b('Belajar sambil menjelajah. Jawab soalan, masuk kedai & kumpul syiling!','Learn while you explore. Answer questions, visit shops & collect coins!')} ${b('Tekan watak kamu untuk buka beg 🎒.','Tap your character to open your bag 🎒.')}</p>
+    <button class="advcard" data-a="games" style="padding:14px 16px;background:linear-gradient(120deg,#f59e0b,#ec4899)"><span class="em" style="font-size:40px">🎮</span><span style="font-size:20px">${b('Permainan Terbuka','Open Games')}<small>${b('Larian Pintar & permainan belajar lain','Smart Run & other learning games')}</small></span></button>
     <button class="advcard" data-a="adv" style="padding:20px 16px"><span class="em" style="font-size:48px">🗺️</span><span style="font-size:22px">${b('Jom jelajah!','Let\'s explore!')}<small>${b('Kampung Halaman · soalan ikut','Hometown · questions for')} ${D.LEVELS[SV.lvl][EN?1:0]}</small></span></button>`;
   }else if(v.k==='subj'){
     const S=SUBJ.find(x=>x.k===v.sk);
@@ -490,6 +491,7 @@ $('sheet').addEventListener('click',e=>{const t=e.target.closest('[data-a],[data
   if(t.dataset.a==='back')return openSheet({k:'home'});
   if(t.dataset.a==='name')return paneName();
   if(t.dataset.a==='adv')return startAdv();
+  if(t.dataset.a==='games')return paneGames();
   if(t.dataset.a==='parent')return pinGate(paneTeacher);
   if(t.dataset.a==='mis')return paneMis();
   if(t.dataset.lv!=null){SV.lvl=+t.dataset.lv;save();return renderSheet()}
@@ -554,10 +556,10 @@ function profilesReady(fromCloud){const n=kidCount();
 function paneGo(){if(mode!=='lobby'||!ST.cur)return;pane(`<div class="res"><div class="stars" style="font-size:64px">🌍</div>
   <h2>${b('Hai','Hi')} ${esc(SV.name||'')}! ${b('Jom jelajah dunia yang seronok?','Ready to explore a fun world?')}</h2>
   <p class="muted">🎒 ${D.LEVELS[SV.lvl][EN?1:0]}${timeLeft()!==Infinity?' · ⏰ '+Math.max(0,Math.ceil(timeLeft()/60))+' '+b('minit lagi','min left'):''} · ${b('Jawab soalan ❗, masuk kedai, ke Zoo & kumpul syiling. Semua soalan ikut tahun kamu.','Answer ❗ questions, visit shops, the Zoo & collect coins. All questions match your school year.')}</p>
-  <button class="big y" id="goRun" style="font-size:20px;padding:15px">🏃 ${b('Larian Pintar','Smart Run')}</button>
+  <button class="big y" id="goRun" style="font-size:20px;padding:15px">🎮 ${b('Permainan Terbuka','Open Games')}</button>
   <button class="big" id="goAdv" style="font-size:22px;padding:18px">🗺️ ${b('Ya, jom jelajah!','Yes, let\'s explore!')}</button>
   ${kidCount()>1?`<button class="big g" id="goWho">👥 ${b('Tukar anak','Switch child')}</button>`:''}</div>`);
-  $('goAdv').onclick=()=>{closePane();startAdv()};$('goRun').onclick=()=>{sTap();paneRunPick()};const w=$('goWho');if(w)w.onclick=()=>paneWho(false)}
+  $('goAdv').onclick=()=>{closePane();startAdv()};$('goRun').onclick=()=>{sTap();paneGames()};const w=$('goWho');if(w)w.onclick=()=>paneWho(false)}
 const SKIN=['#f7d7b5','#f2c79b','#e0ac69','#c68642','#8d5524'],SHIRT=['#3b82f6','#ef4444','#22c55e','#f59e0b','#a855f7','#ec4899','#14b8a6','#f8fafc'],PANTS=['#1e3a8a','#334155','#7c2d12','#065f46','#111827'],HAIR=['#3b2416','#111827','#6b3f1d','#d4a017','#9ca3af'];
 function panePlayer(){const L=SV.look,sw=(k,arr)=>`<div class="row">${arr.map(c=>`<button class="sw ${L[k]===c?'on':''}" style="background:${c}" data-k="${k}" data-c="${c}"></button>`).join('')}</div>`;
   const ownH=HATS.filter(h=>SV.own[h[0]]),ownP=PETS.filter(p=>SV.own[p[0]]);
@@ -3019,13 +3021,19 @@ function runFinish(){const n=RD.qs.length,ok=RD.ok,st=ok>=n-1?3:ok>=n*.6?2:ok>=n
     <p class="muted">🏃 ${RD.wd[2]} ${EN?RD.wd[1]:RD.wd[0]} · ${ok}/${n} ${b('betul','correct')}</p><p style="font-size:20px;font-weight:700">🪙 +${RD.coins+bonus+(first3?10:0)} <span class="muted">(${b('bonus bintang','star bonus')} +${bonus})</span></p>
     ${first3?`<div class="fb ok">🏅 ${b('Lencana baharu: Pelari Pintar','New badge: Smart Runner')} — ${RD.wd[2]} ${EN?RD.wd[1]:RD.wd[0]} (+10 🪙)</div>`:''}
     <button class="big" id="rAgain">↻ ${b('Main lagi','Play again')}</button><button class="big b" id="rNext">${b('Dunia seterusnya','Next world')} ➜</button><button class="big g" id="rHome">🏠 ${b('Lobi','Lobby')}</button></div>`);
-  const sk=RD.sk,w=RD.w,f=RD.forced;$('rAgain').onclick=()=>startRun(sk,w,f);$('rNext').onclick=()=>{const S=SUBJ.find(x=>x.k===sk);let nw=(w+1)%6;if(f){let g=0;while(S.worlds[nw][3]==='eja'&&g++<6)nw=(nw+1)%6;startRun(sk,nw,true)}else startRound(sk,nw)};$('rHome').onclick=()=>toLobby(sk)}
+  const sk=RD.sk,w=RD.w,f=RD.forced;$('rAgain').onclick=()=>startRun(sk,w,f);$('rNext').onclick=()=>{const S=SUBJ.find(x=>x.k===sk);let nw=(w+1)%6;if(f){let g=0;while(S.worlds[nw][3]==='eja'&&g++<6)nw=(nw+1)%6;startRun(sk,nw,true)}else startRound(sk,nw)};$('rHome').onclick=()=>toLobby(f?null:sk)}
+/* 🎮 Permainan Terbuka: senarai permainan belajar */
+function paneGames(){if(!ST.cur)return paneName(true);const G2=[['run','🏃',b('Larian Pintar','Smart Run'),b('Lari, lompat halangan & lari melalui pintu jawapan betul','Run, jump obstacles & run through the right answer gate'),1],
+    ['fruit','🍎',b('Tangkap Buah','Catch the Fruit'),b('Akan datang','Coming soon'),0],['monster','👾',b('Tembak Raksasa','Monster Blaster'),b('Akan datang','Coming soon'),0],['shop','🏪',b('Kedai Tycoon','Shop Tycoon'),b('Akan datang','Coming soon'),0]];
+  pane(`<h2>🎮 ${b('Permainan Terbuka','Open Games')}<button class="x" id="pgX">✕</button></h2><p class="muted">${b('Pilih permainan. Semua soalan ikut tahun kamu.','Pick a game. All questions match your school year.')}</p>
+  ${G2.map(g=>`<div class="dest ${g[4]?'':'off'}"><span class="em">${g[1]}</span><div><b>${g[2]}</b><small>${g[3]}</small></div>${g[4]?`<button class="lv" data-gm="${g[0]}" style="background:#16a34a;color:#fff">${b('Main','Play')}</button>`:''}</div>`).join('')}`);
+  $('pgX').onclick=()=>closePane();$('pbox').querySelectorAll('[data-gm]').forEach(x=>x.onclick=()=>{sTap();if(x.dataset.gm==='run')paneRunPick()})}
 /* pilih dunia untuk Larian Pintar */
 function paneRunPick(sk){sk=sk||'bm';const S=SUBJ.find(x=>x.k===sk);
   pane(`<h2>🏃 ${b('Larian Pintar','Smart Run')}<button class="x" id="rpX">✕</button></h2><p class="muted">${b('Lari, lompat halangan dan lari melalui pintu jawapan yang betul!','Run, jump over obstacles and run through the right answer gate!')}</p>
   <div class="row" style="flex-wrap:wrap;gap:6px">${SUBJ.map(s=>`<button class="lv" data-rs="${s.k}" style="background:${s.k===sk?s.c:'#eef2f8'};color:${s.k===sk?'#fff':'#17213a'}">${s.e} ${esc(s.n[EN?1:0])}</button>`).join('')}</div>
   <div class="mpl" style="margin-top:10px">${S.worlds.map((w,i)=>w[3]==='eja'?'':`<button data-rw="${i}">${w[2]} ${esc(EN?w[1]:w[0])} <small>${'⭐'.repeat(starsOf(sk,i))||'☆'}</small></button>`).join('')}</div>`);
-  $('rpX').onclick=()=>closePane();$('pbox').querySelectorAll('[data-rs]').forEach(x=>x.onclick=()=>{sTap();paneRunPick(x.dataset.rs)});
+  $('rpX').onclick=e=>{e.stopPropagation();setTimeout(paneGames,30)};$('pbox').querySelectorAll('[data-rs]').forEach(x=>x.onclick=()=>{sTap();paneRunPick(x.dataset.rs)});
   $('pbox').querySelectorAll('[data-rw]').forEach(x=>x.onclick=()=>{sTap();startRun(sk,+x.dataset.rw,true)})}
 /* ---------- PERJALANAN SEBENAR: feri / bot / tuk-tuk / kereta / kereta kabel bergerak ikut laluan ke destinasi ---------- */
 function routeGrid(a,b2,pass,R){const cs=Math.max(3,R/50),N=Math.ceil(2*R/cs),ix=v=>Math.max(0,Math.min(N-1,Math.floor((v+R)/cs))),cx=i=>-R+(i+.5)*cs,P=(i,j)=>pass(cx(i),cx(j));
@@ -3114,7 +3122,7 @@ buildLobby();cam.position.set(0,12,20);
 $('load').remove();$('lobbyTop').classList.remove('hide');openSheet({k:'home'});
 setTimeout(()=>profilesReady(false),300);fbStart();
 loop();tell({k:'ready'});
-window.__sk={get IN(){return IN},get RN(){return RN},runMove,paneRunPick,runJump,ORDS,PATHS,MYL,MYI,CT,saveKid:()=>save(),enterIn,get cam(){return cam},get me(){return me},get ADV(){return ADV},startAdv,get SV(){return SV},get ST(){return ST},get RD(){return RD},startRound,toLobby,G};
+window.__sk={get IN(){return IN},get RN(){return RN},runMove,paneRunPick,paneGames,runJump,ORDS,PATHS,MYL,MYI,CT,saveKid:()=>save(),enterIn,get cam(){return cam},get me(){return me},get ADV(){return ADV},startAdv,get SV(){return SV},get ST(){return ST},get RD(){return RD},startRound,toLobby,G};
 })();
 </script>
 </body>
