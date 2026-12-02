@@ -460,7 +460,7 @@ function renderSheet(){
   if(v.k==='home'){
     s.innerHTML=`<div class="grab" data-a="tog"></div><div class="sh-h"><h2>${b('Hai','Hi')}, ${esc(SV.name||b('kawan','friend'))}! 👋</h2><button class="ib" data-a="parent" title="${b('Ibu bapa','Parents')}">👨‍👩‍👧</button><button class="ib" data-a="name">✏️</button></div>
     <p class="sh-p">${b('Belajar sambil menjelajah. Jawab soalan, masuk kedai & kumpul syiling!','Learn while you explore. Answer questions, visit shops & collect coins!')} ${b('Tekan watak kamu untuk buka beg 🎒.','Tap your character to open your bag 🎒.')}</p>
-    <button class="advcard" data-a="adv" style="padding:20px 16px"><span class="em" style="font-size:48px">🗺️</span><span style="font-size:22px">${b('Jom jelajah!','Let\'s explore!')}<small>${b('Pekan ProKuiz · soalan ikut','ProKuiz Town · questions for')} ${D.LEVELS[SV.lvl][EN?1:0]}</small></span></button>`;
+    <button class="advcard" data-a="adv" style="padding:20px 16px"><span class="em" style="font-size:48px">🗺️</span><span style="font-size:22px">${b('Jom jelajah!','Let\'s explore!')}<small>${b('Kampung Halaman · soalan ikut','Hometown · questions for')} ${D.LEVELS[SV.lvl][EN?1:0]}</small></span></button>`;
   }else if(v.k==='subj'){
     const S=SUBJ.find(x=>x.k===v.sk);
     s.innerHTML=`<div class="grab" data-a="tog"></div><div class="sh-h"><button class="ib" data-a="back">←</button><h2>${S.e} ${S.n[EN?1:0]}</h2><span class="tag" style="background:${S.c}">${lvN}</span></div>
@@ -581,10 +581,10 @@ function paneReport(){const tot=SUBJ.map(s=>{const st=SV.stat[s.k]||{n:0,ok:0,t:
   <p class="muted">${esc(SV.name||'')} · ${D.LEVELS[SV.lvl][EN?1:0]} · ${b('Pusingan dimain','Rounds played')}: ${SV.played} · ${b('Masa belajar','Learning time')}: ${Math.round(all.t/60)} ${b('minit','min')}</p>
   <div class="rep"><b>${b('Keseluruhan','Overall')}: ${all.n?Math.round(all.ok/all.n*100):0}% ${b('betul','correct')}</b> <span class="muted">(${all.ok}/${all.n})</span><div class="bar"><i style="width:${all.n?all.ok/all.n*100:0}%"></i></div></div>
   ${tot.map(x=>`<div class="rep"><b>${x.s.e} ${x.s.n[EN?1:0]}</b> <span class="muted">· ${x.st.ok}/${x.st.n} ${b('betul','correct')} · ⭐ ${subjStars(x.s.k)}/18</span><div class="bar"><i style="width:${x.p}%;background:${x.s.c}"></i></div></div>`).join('')}
-  <div class="lab">🏙️ ${b('Pekan ProKuiz','ProKuiz Town')}</div>
+  <div class="lab">🏙️ ${b('Kampung Halaman','Hometown')}</div>
   <div class="rep" style="padding:10px 12px">${['runcit','roti','pasar','kbuku','dataran','bank','kafa'].map(k=>{const P=POIS.find(x=>x[0]===k);return `<span class="chip2">${P[3]} ${EN?P[2]:P[1]}: <b>${(SV.act||{})[k]||0}</b></span>`}).join('')}<span class="chip2">🕌 ${b('Masjid','Mosque')}: <b>${(SV.act||{}).masjid||0}</b></span>
    <div class="muted" style="margin-top:6px">🕌 ${b('Pendidikan Islam','Islamic Education')}: ${(SV.stat.ag||{}).ok||0}/${(SV.stat.ag||{}).n||0} ${b('betul','correct')}</div>
-   <div class="muted" style="margin-top:6px">❗ ${b('Soalan di pekan','Town questions')}: ${Object.values(SV.adv||{}).reduce((a,c)=>a+c,0)} · 🏦 ${b('Simpanan','Savings')}: ${(SV.bank||{}).b||0} 🪙 · 📒 ${b('Pelekat','Stickers')}: ${Object.keys(SV.stk||{}).length} · 🎯 ${b('Hari misi lengkap','Full mission days')}: ${SV.misDays||0} · 🚦 ${b('Peraturan jalan','Road rules')}: 👍 ${(SV.rules||{}).ok||0} · 🚓 ${(SV.rules||{}).bad||0} (${b('soalan betul','questions right')} ${(SV.rules||{}).qok||0}/${(SV.rules||{}).qn||0}) · 🇲🇾 ${b('Pasport Malaysia','Malaysia passport')}: ${Object.keys(((SV.mypass||{}).ok)||{}).length}/${MYL.length+1}${(SV.mypass||{}).badge?' 🏅':''} · 🛂 ${b('Pasport Zoo','Zoo passport')}: ${Object.keys((SV.zoo||{}).st||{}).length}/6${(SV.zoo||{}).badge?' 🏅':''}</div></div>
+   <div class="muted" style="margin-top:6px">❗ ${b('Soalan di kampung halaman','Hometown questions')}: ${Object.values(SV.adv||{}).reduce((a,c)=>a+c,0)} · 🏦 ${b('Simpanan','Savings')}: ${(SV.bank||{}).b||0} 🪙 · 📒 ${b('Pelekat','Stickers')}: ${Object.keys(SV.stk||{}).length} · 🎯 ${b('Hari misi lengkap','Full mission days')}: ${SV.misDays||0} · 🚦 ${b('Peraturan jalan','Road rules')}: 👍 ${(SV.rules||{}).ok||0} · 🚓 ${(SV.rules||{}).bad||0} (${b('soalan betul','questions right')} ${(SV.rules||{}).qok||0}/${(SV.rules||{}).qn||0}) · 🇲🇾 ${b('Pasport Malaysia','Malaysia passport')}: ${Object.keys(((SV.mypass||{}).ok)||{}).length}/${MYL.length+1}${(SV.mypass||{}).badge?' 🏅':''} · 🛂 ${b('Pasport Zoo','Zoo passport')}: ${Object.keys((SV.zoo||{}).st||{}).length}/6${(SV.zoo||{}).badge?' 🏅':''}</div></div>
   <div class="lab">${b('Perlu diulang kaji','Needs revision')}</div>
   ${SV.wrong.length?SV.wrong.slice(-8).reverse().map(w=>`<div class="rep" style="margin-top:6px;padding:9px 12px"><b>${(SUBJ.find(s=>s.k===w.sk)||{e:''}).e}</b> <span class="${/[؀-ۿ]/.test(w.x)?'jw':''}" style="font-size:15px">${esc(w.x)}</span></div>`).join(''):`<p class="muted">${b('Tiada lagi. Hebat! 🎉','Nothing yet. Great! 🎉')}</p>`}`)}
 function paneTeacher(){const TL=[0,15,30,45,60,90,120],tu=timeUse(),lim=SV.tlim||0;pane(`<h2>👨‍👩‍👧 ${b('Ibu bapa & guru','Parents & teachers')}: ${esc(SV.name||'')}<button class="x">✕</button></h2>
@@ -752,9 +752,9 @@ function paneTimeUp(){pane(`<div class="res"><div class="stars" style="font-size
   <p class="muted">${b('Hebat, '+esc(SV.name||'')+'! Rehat dulu ya. Jumpa esok! 👋','Great job, '+esc(SV.name||'')+'! Time to rest. See you tomorrow! 👋')}</p>
   <button class="big g" id="tuP">👨‍👩‍👧 ${b('Ibu bapa: tambah masa','Parents: add time')}</button></div>`);$('tuP').onclick=()=>pinGate(paneTeacher)}
 /* ---------- MISI HARIAN (3 sehari, ikut tarikh Malaysia) ---------- */
-const MIS=[['round','Main 1 pusingan dunia subjek','Play 1 subject world round',1,'🏫'],['q','Jawab 3 soalan ❗ di pekan','Answer 3 ❗ questions in town',3,'❗'],
+const MIS=[['round','Main 1 pusingan dunia subjek','Play 1 subject world round',1,'🏫'],['q','Jawab 3 soalan ❗ di kampung halaman','Answer 3 ❗ questions in your hometown',3,'❗'],
   ['shop','Selesaikan 2 aktiviti dalam kedai','Finish 2 activities inside shops',2,'🏪'],['save','Simpan 10 🪙 di bank','Save 10 🪙 at the bank',10,'🏦'],
-  ['spell','Eja perkataan di Kedai Buku','Spell words at the Bookshop',1,'📖'],['zone','Lawati 3 kawasan pekan','Visit 3 town areas',3,'🗺️'],['shadow','Menang Teka Bayang di Dataran','Win Shadow Guess at the Square',1,'🎭']];
+  ['spell','Eja perkataan di Kedai Buku','Spell words at the Bookshop',1,'📖'],['zone','Lawati 3 kawasan kampung halaman','Visit 3 hometown areas',3,'🗺️'],['shadow','Menang Teka Bayang di Dataran','Win Shadow Guess at the Square',1,'🎭']];
 const todayMY=()=>new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Kuala_Lumpur'});
 function misToday(){const d=todayMY();let M=SV.mis;
   if(!M||M.d!==d||M.k.includes('round')){let h=0;for(const c of d+(ST.cur||''))h=(h*31+c.charCodeAt(0))>>>0;const ks=MIS.map(m=>m[0]);for(let i=ks.length-1;i>0;i--){h=(h*1103515245+12345)>>>0;const j=h%(i+1);[ks[i],ks[j]]=[ks[j],ks[i]]}
@@ -772,7 +772,7 @@ function paneMis(){const M=misToday(),inAdv=mode==='adv'&&ADV;if(inAdv)ADV.askin
   ${M.k.map(k=>{const m=MIS.find(x=>x[0]===k),v=M.p[k]||0,ok=v>=m[3];return `<div class="rep"><b>${ok?'✅':m[4]} ${m[EN?2:1]}</b> <span class="muted">· ${v}/${m[3]} · +10 🪙</span><div class="bar"><i style="width:${v/m[3]*100}%;background:${ok?'#22c55e':'#f59e0b'}"></i></div></div>`}).join('')}
   <p class="muted">🏆 ${b('Siapkan ketiga-tiga untuk bonus +10 🪙. Misi baharu setiap hari.','Finish all three for a +10 🪙 bonus. New missions every day.')}${SV.misDays?' · '+b('Hari lengkap','Full days')+': '+SV.misDays:''}</p>`);
   const done=()=>{$('pane').onclick=null;closePane();if(inAdv&&ADV)ADV.asking=false};$('msX').onclick=e=>{e.stopPropagation();done()};$('pane').onclick=e=>{if(e.target.id==='pane')done()}}
-/* ---------- ADVENTURE: Pekan ProKuiz (peta ~530m x 530m) ---------- */
+/* ---------- ADVENTURE: Kampung Halaman (peta ~530m x 530m) ---------- */
 const VEH=[['basikal','🚲',150],['skuter','🛴',250]],VSPD={basikal:11,skuter:15};
 const ZONES=[
   {k:'bandar',n:['Pusat Bandar','Town Centre'],x:0,z:0,r:88,c:'#8f9aab',e:'🏪',tex:'stone'},
@@ -825,7 +825,7 @@ function poiQuestion(P){if(String(P[8][0]).startsWith('my:'))return myQuestion(P
 let ADV=null;
 function startAdv(){if(!ST.cur)return paneName(true);if(!canPlay())return lockPane();if(timeLeft()<=0)return paneTimeUp();
   closePane();$('sheet').classList.add('hide');$('lobbyTop').classList.add('hide');$('advUI').classList.remove('hide');document.body.classList.add('play');tell({k:'play',on:1});
-  buildAdv();mode='adv';advHud();misHud();hungerTick(0);toast('🗺️ '+b('Selamat datang ke Pekan ProKuiz!','Welcome to ProKuiz Town!'));
+  buildAdv();mode='adv';advHud();misHud();hungerTick(0);toast('🗺️ '+b('Selamat datang ke Kampung Halaman!','Welcome to your Hometown!'));
   const dl=SV.loc&&DEST.find(d=>d.k===SV.loc&&d.abroad&&d.ready);if(dl){ABROAD[dl.k](dl);setTimeout(()=>toast(dl.e+' '+b('Kamu masih di '+dl.n[0]+'. Beli tiket di lapangan terbang untuk pulang.','You are still in '+dl.n[1]+'. Buy a ticket at the airport to go home.')),1800)}}
 /* tekstur tanah sebenar (kanvas, berulang) */
 const gTexC={};
@@ -1010,7 +1010,7 @@ function goPlace(pl){const A=ADV;if(!A)return;if(A.deck)deckClear();$('pane').on
   const o=pl.o;let x=pl.tx,z=pl.tz;if(o&&o.tx!=null&&o.r){const dx=o.tx-o.x,dz=o.tz-o.z,d=Math.hypot(dx,dz)||1;x=o.tx+dx/d*.8;z=o.tz+dz/d*.8}else if(o&&!o.r){x=o.x;z=o.z+(o.rch||8.5)-2}
   if(pl.gate)A.gateMsg='';me.position.set(x,0,z);me.rotation.y=Math.atan2(pl.x-x,pl.z-z);pet.position.set(x+1.2,0,z+1.2);sTap();tone(880,.08,'triangle',.08,.08);toast('🚀 '+pl.e+' '+pl.n)}
 function paneMap(){const A=ADV,inAdv=mode==='adv'&&A;if(inAdv)A.asking=true;const PL=mapPlaces();
-  const title=A&&A.zoo?b('Peta Zoo','Zoo Map'):A&&A.isle?b('Peta '+A.isle.n[0],A.isle.n[1]+' Map'):b('Peta Pekan ProKuiz','ProKuiz Town Map');
+  const title=A&&A.zoo?b('Peta Zoo','Zoo Map'):A&&A.isle?b('Peta '+A.isle.n[0],A.isle.n[1]+' Map'):b('Peta Kampung Halaman','Hometown Map');
   pane(`<h2>🗺️ ${title}<button class="x" id="mpX">✕</button></h2><canvas id="fullMap" width="680" height="${A&&!A.zoo&&!A.isle?Math.round(680*2*MAPH/(MX1-MX0)):680}" style="width:100%;border-radius:16px;cursor:pointer"></canvas>
   <p class="muted">👆 ${b('Tekan tempat pada peta atau pilih di bawah untuk pergi terus ke sana.','Tap a place on the map or pick one below to go straight there.')}</p><div id="mpSel"></div>
   <div class="mpl">${PL.map((p,i)=>`<button data-pl="${i}">${p.e} ${esc(p.n)}</button>`).join('')}</div>
@@ -1249,7 +1249,7 @@ function askZoo(){if(ADV.zoo)return;ADV.asking=true;target=null;sTap();const Z=z
   <p class="muted">🛂 ${b('Pasport','Passport')}: ${Object.keys(Z.st).length}/6 ${Z.badge?'· 🏅':''}</p>
   ${has?`<button class="big" id="zGo">🎟️ ${b('Masuk (tiket hari ini)','Go in (today\'s ticket)')}</button>`:
    `<button class="big" id="zGo" ${SV.coins<ZOO_TICKET?'disabled style="opacity:.5"':''}>🎟️ ${b('Beli tiket','Buy ticket')} · ${ZOO_TICKET} 🪙</button>
-    <p class="muted">${SV.coins<ZOO_TICKET?b('Syiling tidak cukup. Jawab soalan ❗ di pekan untuk kumpul syiling!','Not enough coins. Answer ❗ questions in town to collect coins!'):b('Tiket sah sepanjang hari ini.','The ticket is valid for the whole day.')}</p>`}`);
+    <p class="muted">${SV.coins<ZOO_TICKET?b('Syiling tidak cukup. Jawab soalan ❗ di kampung halaman untuk kumpul syiling!','Not enough coins. Answer ❗ questions in your hometown to collect coins!'):b('Tiket sah sepanjang hari ini.','The ticket is valid for the whole day.')}</p>`}`);
   const done=()=>{$('pane').onclick=null;closePane();if(ADV)ADV.asking=false};
   $('zX').onclick=e=>{e.stopPropagation();done()};$('pane').onclick=e=>{if(e.target.id==='pane')done()};
   $('zGo').onclick=()=>{if(!zooTicket()){if(SV.coins<ZOO_TICKET)return;SV.coins-=ZOO_TICKET;Z.tk=todayMY();sCoin();save()}done();enterZoo()}}
@@ -1279,7 +1279,7 @@ function enterZoo(){const A=ADV;A.saved={pois:A.pois,cols:A.cols,bots:A.bots,gat
       const o={P,id:P[0],g:G2,mk,x,z,h:2.6,r:6.5,spr,zi:i,act:()=>!zooSV().ok[i]&&(ADV.cool[P[0]]||0)<Date.now(),onAns:ok=>zooAns(i,ok)};A.pois.push(o);A.cols.push({x,z,r:5.4})})}
   /* pintu keluar di selatan */
   const EG=new THREE.Group();EG.position.set(0,0,84);ZW.add(EG);box(1.2,8,1.2,'#16a34a',-6,4,0,EG);box(1.2,8,1.2,'#16a34a',6,4,0,EG);box(14,1.4,1.4,'#22c55e',0,8.6,0,EG);
-  const el=label('🚪 '+b('Keluar ke pekan','Back to town'),{h:1,bg:'#16a34a'});el.position.set(0,10.2,0);EG.add(el);
+  const el=label('🚪 '+b('Keluar ke kampung halaman','Back to your hometown'),{h:1,bg:'#16a34a'});el.position.set(0,10.2,0);EG.add(el);
   A.pois.push({P:['zoo_exit',b('Keluar','Exit'),'Exit','🚪',0,84],id:'zoo_exit',g:EG,mk:el,x:0,z:84,h:8,r:1,act:()=>true,fn:askLeaveZoo});
   const TP=[];for(let i=0;i<500;i++){const a=rr()*6.283,d=92+rr()*90;TP.push([Math.cos(a)*d,Math.sin(a)*d,1+rr()*.8])}
   for(let i=0;i<160;i++){const x=(rr()-.5)*170,z=(rr()-.5)*170;if(Math.hypot(x,z)<20||ZOO_Z.some(Z=>Math.hypot(x-Z.x,z-Z.z)<Z.r+3)||Math.abs(x)<6&&z>0)continue;TP.push([x,z,.8+rr()*.5])}
@@ -1288,12 +1288,12 @@ function enterZoo(){const A=ADV;A.saved={pois:A.pois,cols:A.cols,bots:A.bots,gat
   me.position.set(0,0,56);me.rotation.y=Math.PI;pet.position.set(1.5,0,58);cam.position.set(0,14,74);
   flatGround(ZW);$('advPass').classList.remove('hide');$('advPass').textContent='🛂';$('advVeh').classList.add('hide');A.ride=false;
   toast('🦁 '+b('Selamat datang ke Zoo ProKuiz!','Welcome to ProKuiz Zoo!'));sOk()}
-function askLeaveZoo(){ADV.asking=true;target=null;pane(`<h2>🚪 ${b('Keluar dari zoo?','Leave the zoo?')}<button class="x" id="lzX">✕</button></h2><p class="muted">${b('Tiket kamu masih sah hari ini.','Your ticket is still valid today.')}</p><button class="big" id="lzGo">🏙️ ${b('Kembali ke pekan','Back to town')}</button>`);
+function askLeaveZoo(){ADV.asking=true;target=null;pane(`<h2>🚪 ${b('Keluar dari zoo?','Leave the zoo?')}<button class="x" id="lzX">✕</button></h2><p class="muted">${b('Tiket kamu masih sah hari ini.','Your ticket is still valid today.')}</p><button class="big" id="lzGo">🏙️ ${b('Kembali ke kampung halaman','Back to your hometown')}</button>`);
   const done=()=>{$('pane').onclick=null;closePane();if(ADV)ADV.asking=false};$('lzX').onclick=e=>{e.stopPropagation();ADV.snooze='zoo_exit';done()};$('pane').onclick=e=>{if(e.target.id==='pane'){ADV.snooze='zoo_exit';done()}};
   $('lzGo').onclick=()=>{done();leaveZoo()}}
 function leaveZoo(){const A=ADV;if(!A||!A.zoo)return;const S=A.saved;world.add(me);world.add(pet);scene.remove(A.ZW);A.ZW.traverse(x=>{if(x.geometry&&x.geometry!==BOX)x.geometry.dispose()});A.ZW=null;
   A.pois=S.pois;A.cols=S.cols;A.bots=S.bots;A.gates=S.gates;A.coinIM=S.coinIM;A.zoo=false;A.Z=null;A.lim=0;A.zone='';A.gateMsg='zoo';world.visible=true;
-  me.position.set(8,0,-232);me.rotation.y=0;pet.position.set(9.5,0,-230);$('advPass').textContent='🇲🇾';advHud();toast('🏙️ '+b('Kembali ke pekan','Back in town'))}
+  me.position.set(8,0,-232);me.rotation.y=0;pet.position.set(9.5,0,-230);$('advPass').textContent='🇲🇾';advHud();toast('🏙️ '+b('Kembali ke kampung halaman','Back in your hometown'))}
 function zooQuestion(i){const a=ZOO_A[i],ops=EN?a[9]:a[8],o=shufA(ops);return {kind:'pick',p:['📋 '+a[4]+'\n\n'+a[6],'📋 '+a[5]+'\n\n'+a[7]],show:{e:a[1]},opts:o.map(t=>({t})),a:o.indexOf(ops[0]),sk:'sn',exp:EN?a[5]:a[4]}}
 function zooAns(i,ok){const Z=zooSV(),a=ZOO_A[i];
   if(!ok){ADV.cool['zoo'+i]=Date.now()+15000;return}
@@ -1582,7 +1582,7 @@ function flyStart(d,back){const A=ADV;A.asking=true;target=null;const FG=new THR
   const pl=mkPlane();pl.rotation.y=Math.PI;FG.add(pl);
   if(A.ZW)A.ZW.visible=false;if(A.IW)A.IW.visible=false;world.visible=false;$('advUI').classList.add('hide');
   A.fly={t:0,d,back,FG,pl,cl,bg:scene.background};scene.background=new THREE.Color('#7dd3fc');
-  banner('✈️');toast('✈️ '+(back?b('Terbang pulang ke Pekan ProKuiz…','Flying home to ProKuiz Town…'):b('Terbang ke','Flying to')+' '+d.n[EN?1:0]+'…'));tone(220,1.2,'sawtooth',.03);tone(330,1.4,'sawtooth',.02,.4)}
+  banner('✈️');toast('✈️ '+(back?b('Terbang pulang ke Kampung Halaman…','Flying back to your Hometown…'):b('Terbang ke','Flying to')+' '+d.n[EN?1:0]+'…'));tone(220,1.2,'sawtooth',.03);tone(330,1.4,'sawtooth',.02,.4)}
 function updFly(dt){const F=ADV.fly;F.t+=dt;const k=Math.min(1,F.t/1.2),pl=F.pl;pl.position.set(Math.sin(F.t*1.3)*1.5,-14+14*k+Math.sin(F.t*2)*.4,-F.t*70);pl.rotation.z=Math.sin(F.t*1.3)*.12;pl.rotation.x=-.18*(1-k);
   cam.position.set(pl.position.x*.5+6,pl.position.y+5,pl.position.z+20);cam.lookAt(pl.position.x,pl.position.y,pl.position.z-6);
   if(F.t>5.2){scene.remove(F.FG);scene.background=F.bg;ADV.fly=null;$('advUI').classList.remove('hide');ADV.asking=false;
@@ -1598,7 +1598,7 @@ function enterIsle(d){const A=ADV;A.saved=A.saved&&A.isle?A.saved:{pois:A.pois,c
   for(let i=0;i<34;i++){const a=i/34*6.283+rr()*.1,dd=52+rr()*12,x=Math.cos(a)*dd,z=Math.sin(a)*dd;if(z>40&&Math.abs(x)<16)continue;prop('palm',x,z,IW,rr)}
   /* landasan & kapal terbang (pintu pulang) */
   box(14,.12,34,'#475569',0,.1,52,IW);for(let i=0;i<5;i++)box(.6,.14,3,'#f8fafc',0,.12,38+i*6,IW);const pl=mkPlane();pl.position.set(0,2.2,58);pl.rotation.y=Math.PI;IW.add(pl);
-  const el=label('✈️ '+b('Pulang ke Pekan','Fly home'),{h:1.1,bg:'#2563eb'});el.position.set(0,6,58);IW.add(el);
+  const el=label('✈️ '+b('Pulang ke Kampung Halaman','Fly home'),{h:1.1,bg:'#2563eb'});el.position.set(0,6,58);IW.add(el);
   A.pois.push({P:['isle_exit',b('Kapal terbang','Plane'),'Plane','✈️',0,46],id:'isle_exit',g:pl,mk:el,x:0,z:46,h:1,r:0,tx:0,tz:46,rch:5,act:()=>true,fn:askLeaveIsle});A.cols.push({x:0,z:58,r:5});
   /* tempat belajar di pulau */
   const SP=[['rumahapi','Rumah Api','Lighthouse','🗼',-30,-28,'tower',['c:geo']],['pantai','Pantai','Beach','🏖️',38,-18,'hut',['c:water']],['karang','Taman Karang','Coral Garden','🪸',34,22,'pool',['c:water','sn:1']],
@@ -1615,9 +1615,9 @@ function enterIsle(d){const A=ADV;A.saved=A.saved&&A.isle?A.saved:{pois:A.pois,c
   toast(d.e+' '+b('Selamat datang ke','Welcome to')+' '+d.n[EN?1:0]+'!');sOk()}
 function askLeaveIsle(){const A=ADV;A.asking=true;target=null;const cur=DEST.find(x=>x.k===A.isle.k)||DEST[0];
   const done=()=>{$('pane').onclick=null;closePane();if(ADV)ADV.asking=false};const bind=()=>{$('liX').onclick=e=>{e.stopPropagation();A.snooze='isle_exit';done()};$('pane').onclick=e=>{if(e.target.id==='pane'){A.snooze='isle_exit';done()}}};
-  if(!cur.abroad){pane(`<h2>✈️ ${b('Pulang ke Pekan ProKuiz?','Fly home to ProKuiz Town?')}<button class="x" id="liX">✕</button></h2><p class="muted">${b('Tiket pergi & balik sudah dibayar.','Your return ticket is already paid.')}</p><button class="big" id="liGo">✈️ ${b('Terbang pulang','Fly home')}</button>`);bind();
+  if(!cur.abroad){pane(`<h2>✈️ ${b('Pulang ke Kampung Halaman?','Fly back to your Hometown?')}<button class="x" id="liX">✕</button></h2><p class="muted">${b('Tiket pergi & balik sudah dibayar.','Your return ticket is already paid.')}</p><button class="big" id="liGo">✈️ ${b('Terbang pulang','Fly home')}</button>`);bind();
     $('liGo').onclick=()=>{done();flyStart(cur,true)};return}
-  const opts=[{home:1,e:'🇲🇾',n:['Malaysia (Pekan ProKuiz)','Malaysia (ProKuiz Town)'],price:cur.price}].concat(DEST.filter(d=>d.abroad&&d.ready&&d.k!==cur.k));
+  const opts=[{home:1,e:'🇲🇾',n:['Malaysia (Kampung Halaman)','Malaysia (Hometown)'],price:cur.price}].concat(DEST.filter(d=>d.abroad&&d.ready&&d.k!==cur.k));
   pane(`<h2>✈️ ${b('Lapangan Terbang','Airport')} · ${cur.e}<button class="x" id="liX">✕</button></h2><p class="muted">🎟️ ${b('Tiket sehala — beli tiket untuk ke destinasi seterusnya.','One-way tickets — buy a ticket to your next destination.')}</p>
     ${opts.map((d,i)=>`<div class="dest"><span class="em">${d.e}</span><div><b>${esc(d.n[EN?1:0])}</b><small>🎟️ ${d.price} 🪙 · ${b('sehala','one way')}</small></div><button class="lv" data-go="${i}" style="background:${SV.coins>=d.price||infOn()?'#16a34a':'#94a3b8'};color:#fff">${b('Terbang','Fly')}</button></div>`).join('')}
     <p class="muted">🪙 ${b('Syiling kamu','Your coins')}: ${coinTxt()}</p><div id="liFb"></div>`);bind();
@@ -1625,7 +1625,7 @@ function askLeaveIsle(){const A=ADV;A.asking=true;target=null;const cur=DEST.fin
     SV.coins-=d.price;sCoin();save();advHud();toast('🎟️ '+b('Tiket dibeli!','Ticket bought!'));done();if(d.home)flyStart(cur,true);else flyStart(d,false)})}
 function leaveIsle(silent){const A=ADV;if(!A||!A.isle)return;const S=A.saved;if(SV.loc){SV.loc='';save()}if(A.deck)deckClear();if(A.night)sgNight(false);A.landOK=null;A.sgLights=null;$('advNight').classList.add('hide');$('advPass').textContent='🇲🇾';world.add(me);world.add(pet);if(A.IW){scene.remove(A.IW);A.IW.traverse(x=>{if(x.geometry&&x.geometry!==BOX)x.geometry.dispose()});A.IW=null}
   A.pois=S.pois;A.cols=S.cols;A.bots=S.bots;A.gates=S.gates;A.coinIM=S.coinIM;A.isle=null;A.Z=null;A.lim=0;A.zone='';A.saved=null;world.visible=true;
-  const ap=A.pois.find(o=>o.id==='lapangan');if(ap){const dx=ap.tx-ap.x,dz=ap.tz-ap.z,dd=Math.hypot(dx,dz)||1;me.position.set(ap.tx+dx/dd*7,0,ap.tz+dz/dd*7);A.snooze='lapangan'}pet.position.copy(me.position).add(new THREE.Vector3(1.4,0,1.4));advHud();if(!silent)toast('🏙️ '+b('Kembali ke pekan','Back in town'))}
+  const ap=A.pois.find(o=>o.id==='lapangan');if(ap){const dx=ap.tx-ap.x,dz=ap.tz-ap.z,dd=Math.hypot(dx,dz)||1;me.position.set(ap.tx+dx/dd*7,0,ap.tz+dz/dd*7);A.snooze='lapangan'}pet.position.copy(me.position).add(new THREE.Vector3(1.4,0,1.4));advHud();if(!silent)toast('🏙️ '+b('Kembali ke kampung halaman','Back in your hometown'))}
 function drawIsleMap(cv2,full){const W=cv2.width,x=cv2.getContext('2d'),R=ADV.isle.R,s=W/(2*R),X=v=>(v+R)*s;x.fillStyle='#0ea5e9';x.fillRect(0,0,W,W);
   x.fillStyle='#fde68a';x.beginPath();x.arc(X(0),X(0),70*s,0,7);x.fill();x.fillStyle='#86c35a';x.beginPath();x.arc(X(0),X(0),48*s,0,7);x.fill();x.fillStyle='#475569';x.fillRect(X(-7),X(35),14*s,34*s);
   for(const o of ADV.pois){if(o.coin)continue;const a=poiActive(o);x.fillStyle=o.id==='isle_exit'?'#2563eb':a?'#facc15':'#22c55e';x.strokeStyle='#17213a';x.lineWidth=1;x.beginPath();x.arc(X(o.x),X(o.z),full?7:3.5,0,7);x.fill();x.stroke();if(full){x.font='15px system-ui';x.textAlign='center';x.fillStyle='#17213a';x.fillText(o.P[3],X(o.x),X(o.z)-10)}}
@@ -1740,7 +1740,7 @@ function deckPaid(T){const d=SV.deckT;return !!(d&&d.d===dayKey()&&d.ok&&d.ok[T.
 function askLift(T){const A=ADV;A.asking=true;target=null;sTap();const fl=Math.round(T.y/3.6),paid=deckPaid(T);
   pane(`<h2>🛗 ${esc(T.n[EN?1:0])}<button class="x" id="lfX">✕</button></h2>
   <p class="qp" style="font-weight:600">🏙️ ${b('Naik lif ke Dek Tinjau di tingkat','Take the lift to the Sky Deck on floor')} ${fl}!</p>
-  <div class="dest"><span class="em">🪟</span><div><b>${b('Lihat pekan dari tingkap kaca','See the town through the glass windows')}</b><small>🔭 ${b('Teropong','Binoculars')} · 🛍️ ${b('Kedai cenderamata','Souvenir shop')} · ❓ ${b('Kuiz Langit = syiling percuma','Sky Quiz = free coins')}</small></div></div>
+  <div class="dest"><span class="em">🪟</span><div><b>${b('Lihat pemandangan dari tingkap kaca','See the view through the glass windows')}</b><small>🔭 ${b('Teropong','Binoculars')} · 🛍️ ${b('Kedai cenderamata','Souvenir shop')} · ❓ ${b('Kuiz Langit = syiling percuma','Sky Quiz = free coins')}</small></div></div>
   <button class="big" id="lfGo">${paid?'🎟️ '+b('Naik (tiket hari ini)','Go up (today\'s ticket)'):'🎟️ '+b('Beli tiket','Buy ticket')+' · '+T.price+' 🪙'}</button><p class="muted">🪙 ${b('Syiling kamu','Your coins')}: ${SV.coins}</p>`);
   const done=()=>{$('pane').onclick=null;closePane();if(ADV)ADV.asking=false};
   $('lfX').onclick=e=>{e.stopPropagation();A.snooze=T.id;done()};$('pane').onclick=e=>{if(e.target.id==='pane'){A.snooze=T.id;done()}};
@@ -1767,7 +1767,7 @@ function deckEnter(T){const A=ADV;if(!A)return;const S=T.S||Math.max((T.w||10)+8
   kio('dt','🔭',b('Teropong','Binoculars'),0,-(H-1.4),'#0f766e',{act:()=>true,fn:()=>scopeOn()});
   if(A.bike)A.ride=false;A.deck={T,x:T.x,z:T.z,y,H,cols,pois,DG,mks,pitch:CAMPITCH,zoom:ZOOM};CAMPITCH=30;ZOOM=1;
   me.position.set(T.x,y,T.z+H-3.8);me.rotation.y=Math.PI;pet.position.set(T.x+1.2,y,T.z+H-3.4);cam.position.set(T.x,y+4,T.z+H+4);
-  A.snooze='dl_'+T.id;A.asking=false;banner('🏙️ '+T.n[EN?1:0]+' · '+b('Tingkat','Floor')+' '+Math.round(y/3.6));toast('🪟 '+b('Leret skrin untuk pusing & lihat pekan!','Drag the screen to turn & look at the town!'));sOk()}
+  A.snooze='dl_'+T.id;A.asking=false;banner('🏙️ '+T.n[EN?1:0]+' · '+b('Tingkat','Floor')+' '+Math.round(y/3.6));toast('🪟 '+b('Leret skrin untuk pusing & lihat pemandangan!','Drag the screen to turn & look at the view!'));sOk()}
 function askDown(){const A=ADV,D=A.deck;A.asking=true;target=null;sTap();pane(`<h2>🛗 ${b('Turun ke bawah?','Go back down?')}<button class="x" id="dnX">✕</button></h2><button class="big" id="dnGo">▼ ${b('Naik lif turun','Take the lift down')}</button>`);
   const done=()=>{$('pane').onclick=null;closePane();if(ADV)ADV.asking=false};$('dnX').onclick=e=>{e.stopPropagation();A.snooze='dl_'+D.T.id;done()};$('pane').onclick=e=>{if(e.target.id==='pane'){A.snooze='dl_'+D.T.id;done()}};
   $('dnGo').onclick=()=>{$('pane').onclick=null;closePane();liftRide(false,Math.round(D.y/3.6),()=>{const T=D.T;deckClear();me.position.set(T.tx,0,T.tz);me.rotation.y=Math.atan2(T.tx-T.x,T.tz-T.z);pet.position.set(T.tx+1.2,0,T.tz+1.2);A.snooze=T.id;A.asking=false})}}
