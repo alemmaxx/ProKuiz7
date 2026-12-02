@@ -825,7 +825,8 @@ function poiQuestion(P){if(String(P[8][0]).startsWith('my:'))return myQuestion(P
 let ADV=null;
 function startAdv(){if(!ST.cur)return paneName(true);if(!canPlay())return lockPane();if(timeLeft()<=0)return paneTimeUp();
   closePane();$('sheet').classList.add('hide');$('lobbyTop').classList.add('hide');$('advUI').classList.remove('hide');document.body.classList.add('play');tell({k:'play',on:1});
-  buildAdv();mode='adv';advHud();misHud();hungerTick(0);toast('🗺️ '+b('Selamat datang ke Pekan ProKuiz!','Welcome to ProKuiz Town!'))}
+  buildAdv();mode='adv';advHud();misHud();hungerTick(0);toast('🗺️ '+b('Selamat datang ke Pekan ProKuiz!','Welcome to ProKuiz Town!'));
+  const dl=SV.loc&&DEST.find(d=>d.k===SV.loc&&d.abroad&&d.ready);if(dl){ABROAD[dl.k](dl);setTimeout(()=>toast(dl.e+' '+b('Kamu masih di '+dl.n[0]+'. Beli tiket di lapangan terbang untuk pulang.','You are still in '+dl.n[1]+'. Buy a ticket at the airport to go home.')),1800)}}
 /* tekstur tanah sebenar (kanvas, berulang) */
 const gTexC={};
 function gTex(k){if(gTexC[k])return gTexC[k];const R=(s=>()=>(s=(s*16807)%2147483647)/2147483647)(k.length*977+7);
@@ -1561,10 +1562,12 @@ function coinboxWatch(uid){if(coinUnsub){coinUnsub();coinUnsub=null}if(!uid||!DB
       sCoin();banner('🪙 +'+n);toast('🪙 '+n+' '+b('syiling masuk untuk','coins added for')+' '+(ST.kids[id].name||''));renderSheet();if(ADV)advHud();if(IN)inHud()}).catch(e=>console.warn('coinbox',e&&e.code))}),e=>console.warn('coinbox',e&&e.code))}
 /* ---------- LAPANGAN TERBANG: beli tiket (syiling) → terbang → dunia lain ----------
    Destinasi sebenar akan dibincangkan; 'pulau' ialah contoh kecil supaya aliran penerbangan boleh diuji dari awal hingga akhir. */
-const DEST=[{k:'singapura',e:'🇸🇬',n:['Singapura','Singapore'],price:10,ready:1},{k:'pulau',e:'🏝️',n:['Pulau Ilmu','Knowledge Island'],price:30,ready:1},
+/* negara luar: tiket SEHALA (balik ke Malaysia pun perlu beli tiket); Pulau Ilmu: pergi & balik */
+const HOME_FARE=60,ABROAD={singapura:d=>enterSG(d)};
+const DEST=[{k:'singapura',e:'🇸🇬',n:['Singapura','Singapore'],price:60,ready:1,abroad:1},{k:'pulau',e:'🏝️',n:['Pulau Ilmu','Knowledge Island'],price:30,ready:1},
   {k:'tanahtinggi',e:'🏔️',n:['Tanah Tinggi','Highlands'],price:40,ready:0},{k:'bandaraya',e:'🌆',n:['Bandar Raya','Big City'],price:50,ready:0},{k:'asia',e:'🌏',n:['Negara lain','More countries'],price:60,ready:0}];
 function actAirport(){box3(`<div class="qp">✈️ ${b('Pilih destinasi','Choose a destination')}</div>
-  ${DEST.map((d,i)=>`<div class="dest ${d.ready?'':'off'}"><span class="em">${d.e}</span><div><b>${esc(d.n[EN?1:0])}</b><small>${d.ready?'🎟️ '+d.price+' 🪙 · '+b('pergi & balik','return trip'):'🔜 '+b('Akan datang','Coming soon')}</small></div>${d.ready?`<button class="lv" data-fly="${i}" style="background:#16a34a;color:#fff">${b('Terbang','Fly')}</button>`:''}</div>`).join('')}
+  ${DEST.map((d,i)=>`<div class="dest ${d.ready?'':'off'}"><span class="em">${d.e}</span><div><b>${esc(d.n[EN?1:0])}</b><small>${d.ready?'🎟️ '+d.price+' 🪙 · '+(d.abroad?b('sehala','one way'):b('pergi & balik','return trip')):'🔜 '+b('Akan datang','Coming soon')}</small></div>${d.ready?`<button class="lv" data-fly="${i}" style="background:#16a34a;color:#fff">${b('Terbang','Fly')}</button>`:''}</div>`).join('')}
   <p class="muted">🪙 ${b('Syiling kamu','Your coins')}: ${SV.coins}</p><button class="big g" id="out">🚪 ${b('Keluar','Leave')}</button>`);
   $('out').onclick=exitIn;
   $('inBox').querySelectorAll('[data-fly]').forEach(x=>x.onclick=()=>{const d=DEST[+x.dataset.fly];if(SV.coins<d.price){sNo();return toast(b('Syiling tidak cukup','Not enough coins'))}
@@ -1583,7 +1586,7 @@ function flyStart(d,back){const A=ADV;A.asking=true;target=null;const FG=new THR
 function updFly(dt){const F=ADV.fly;F.t+=dt;const k=Math.min(1,F.t/1.2),pl=F.pl;pl.position.set(Math.sin(F.t*1.3)*1.5,-14+14*k+Math.sin(F.t*2)*.4,-F.t*70);pl.rotation.z=Math.sin(F.t*1.3)*.12;pl.rotation.x=-.18*(1-k);
   cam.position.set(pl.position.x*.5+6,pl.position.y+5,pl.position.z+20);cam.lookAt(pl.position.x,pl.position.y,pl.position.z-6);
   if(F.t>5.2){scene.remove(F.FG);scene.background=F.bg;ADV.fly=null;$('advUI').classList.remove('hide');ADV.asking=false;
-    if(F.back)leaveIsle();else if(F.d.k==='singapura')enterSG(F.d);else enterIsle(F.d)}}
+    if(F.back)leaveIsle();else{if(ADV.isle)leaveIsle(true);if(ABROAD[F.d.k]){ABROAD[F.d.k](F.d);SV.loc=F.d.k;save()}else enterIsle(F.d)}}}
 /* pulau contoh */
 function enterIsle(d){const A=ADV;A.saved=A.saved&&A.isle?A.saved:{pois:A.pois,cols:A.cols,bots:A.bots,gates:A.gates,zone:A.zone,coinIM:A.coinIM};
   const IW=new THREE.Group();scene.add(IW);A.IW=IW;IW.add(me);IW.add(pet);if(A.bike)A.bike.visible=false;A.ride=false;
@@ -1610,12 +1613,19 @@ function enterIsle(d){const A=ADV;A.saved=A.saved&&A.isle?A.saved:{pois:A.pois,c
   {const pts=[];for(let i=0;i<300&&pts.length<18;i++){const a=rr()*6.283,d=10+rr()*52,x=Math.cos(a)*d,z=Math.sin(a)*d;if(A.cols.some(c=>Math.hypot(x-c.x,z-c.z)<c.r+2.5)||A.pois.some(o=>Math.hypot((o.tx??o.x)-x,(o.tz??o.z)-z)<8)||pts.some(q=>Math.hypot(q[0]-x,q[1]-z)<8)||Math.abs(x)<8&&z>34)continue;pts.push([x,z])}A.coinIM=coinField(IW,pts,rr)}
   flatGround(IW);me.position.set(0,0,40);me.rotation.y=Math.PI;pet.position.set(1.5,0,42);cam.position.set(0,14,60);
   toast(d.e+' '+b('Selamat datang ke','Welcome to')+' '+d.n[EN?1:0]+'!');sOk()}
-function askLeaveIsle(){ADV.asking=true;target=null;pane(`<h2>✈️ ${b('Pulang ke Pekan ProKuiz?','Fly home to ProKuiz Town?')}<button class="x" id="liX">✕</button></h2><p class="muted">${b('Tiket pergi & balik sudah dibayar.','Your return ticket is already paid.')}</p><button class="big" id="liGo">✈️ ${b('Terbang pulang','Fly home')}</button>`);
-  const done=()=>{$('pane').onclick=null;closePane();if(ADV)ADV.asking=false};$('liX').onclick=e=>{e.stopPropagation();ADV.snooze='isle_exit';done()};$('pane').onclick=e=>{if(e.target.id==='pane'){ADV.snooze='isle_exit';done()}};
-  $('liGo').onclick=()=>{done();flyStart(DEST.find(x=>x.k===ADV.isle.k)||DEST[0],true)}}
-function leaveIsle(){const A=ADV;if(!A||!A.isle)return;const S=A.saved;if(A.deck)deckClear();if(A.night)sgNight(false);A.landOK=null;A.sgLights=null;$('advNight').classList.add('hide');$('advPass').textContent='🇲🇾';world.add(me);world.add(pet);if(A.IW){scene.remove(A.IW);A.IW.traverse(x=>{if(x.geometry&&x.geometry!==BOX)x.geometry.dispose()});A.IW=null}
+function askLeaveIsle(){const A=ADV;A.asking=true;target=null;const cur=DEST.find(x=>x.k===A.isle.k)||DEST[0];
+  const done=()=>{$('pane').onclick=null;closePane();if(ADV)ADV.asking=false};const bind=()=>{$('liX').onclick=e=>{e.stopPropagation();A.snooze='isle_exit';done()};$('pane').onclick=e=>{if(e.target.id==='pane'){A.snooze='isle_exit';done()}}};
+  if(!cur.abroad){pane(`<h2>✈️ ${b('Pulang ke Pekan ProKuiz?','Fly home to ProKuiz Town?')}<button class="x" id="liX">✕</button></h2><p class="muted">${b('Tiket pergi & balik sudah dibayar.','Your return ticket is already paid.')}</p><button class="big" id="liGo">✈️ ${b('Terbang pulang','Fly home')}</button>`);bind();
+    $('liGo').onclick=()=>{done();flyStart(cur,true)};return}
+  const opts=[{home:1,e:'🇲🇾',n:['Malaysia (Pekan ProKuiz)','Malaysia (ProKuiz Town)'],price:HOME_FARE}].concat(DEST.filter(d=>d.abroad&&d.ready&&d.k!==cur.k));
+  pane(`<h2>✈️ ${b('Lapangan Terbang','Airport')} · ${cur.e}<button class="x" id="liX">✕</button></h2><p class="muted">🎟️ ${b('Tiket sehala — beli tiket untuk ke destinasi seterusnya.','One-way tickets — buy a ticket to your next destination.')}</p>
+    ${opts.map((d,i)=>`<div class="dest"><span class="em">${d.e}</span><div><b>${esc(d.n[EN?1:0])}</b><small>🎟️ ${d.price} 🪙 · ${b('sehala','one way')}</small></div><button class="lv" data-go="${i}" style="background:${SV.coins>=d.price||infOn()?'#16a34a':'#94a3b8'};color:#fff">${b('Terbang','Fly')}</button></div>`).join('')}
+    <p class="muted">🪙 ${b('Syiling kamu','Your coins')}: ${coinTxt()}</p><div id="liFb"></div>`);bind();
+  $('pbox').querySelectorAll('[data-go]').forEach(x=>x.onclick=()=>{const d=opts[+x.dataset.go];if(SV.coins<d.price){sNo();$('liFb').innerHTML=`<div class="fb no">${b('Syiling tidak cukup! Kurang','Not enough coins! You need')} ${d.price-SV.coins} 🪙<small>${b('Teruskan meneroka di sini dan kumpul syiling: jawab soalan ❗ di mercu tanda, papan info & syiling terapung 🪙.','Keep exploring here to collect coins: answer ❗ questions at landmarks, info boards & floating coins 🪙.')}</small></div>`;return}
+    SV.coins-=d.price;sCoin();save();advHud();toast('🎟️ '+b('Tiket dibeli!','Ticket bought!'));done();if(d.home)flyStart(cur,true);else flyStart(d,false)})}
+function leaveIsle(silent){const A=ADV;if(!A||!A.isle)return;const S=A.saved;if(SV.loc){SV.loc='';save()}if(A.deck)deckClear();if(A.night)sgNight(false);A.landOK=null;A.sgLights=null;$('advNight').classList.add('hide');$('advPass').textContent='🇲🇾';world.add(me);world.add(pet);if(A.IW){scene.remove(A.IW);A.IW.traverse(x=>{if(x.geometry&&x.geometry!==BOX)x.geometry.dispose()});A.IW=null}
   A.pois=S.pois;A.cols=S.cols;A.bots=S.bots;A.gates=S.gates;A.coinIM=S.coinIM;A.isle=null;A.Z=null;A.lim=0;A.zone='';A.saved=null;world.visible=true;
-  const ap=A.pois.find(o=>o.id==='lapangan');if(ap){const dx=ap.tx-ap.x,dz=ap.tz-ap.z,dd=Math.hypot(dx,dz)||1;me.position.set(ap.tx+dx/dd*7,0,ap.tz+dz/dd*7);A.snooze='lapangan'}pet.position.copy(me.position).add(new THREE.Vector3(1.4,0,1.4));advHud();toast('🏙️ '+b('Kembali ke pekan','Back in town'))}
+  const ap=A.pois.find(o=>o.id==='lapangan');if(ap){const dx=ap.tx-ap.x,dz=ap.tz-ap.z,dd=Math.hypot(dx,dz)||1;me.position.set(ap.tx+dx/dd*7,0,ap.tz+dz/dd*7);A.snooze='lapangan'}pet.position.copy(me.position).add(new THREE.Vector3(1.4,0,1.4));advHud();if(!silent)toast('🏙️ '+b('Kembali ke pekan','Back in town'))}
 function drawIsleMap(cv2,full){const W=cv2.width,x=cv2.getContext('2d'),R=ADV.isle.R,s=W/(2*R),X=v=>(v+R)*s;x.fillStyle='#0ea5e9';x.fillRect(0,0,W,W);
   x.fillStyle='#fde68a';x.beginPath();x.arc(X(0),X(0),70*s,0,7);x.fill();x.fillStyle='#86c35a';x.beginPath();x.arc(X(0),X(0),48*s,0,7);x.fill();x.fillStyle='#475569';x.fillRect(X(-7),X(35),14*s,34*s);
   for(const o of ADV.pois){if(o.coin)continue;const a=poiActive(o);x.fillStyle=o.id==='isle_exit'?'#2563eb':a?'#facc15':'#22c55e';x.strokeStyle='#17213a';x.lineWidth=1;x.beginPath();x.arc(X(o.x),X(o.z),full?7:3.5,0,7);x.fill();x.stroke();if(full){x.font='15px system-ui';x.textAlign='center';x.fillStyle='#17213a';x.fillText(o.P[3],X(o.x),X(o.z)-10)}}
@@ -1912,8 +1922,8 @@ function enterSG(d){const A=ADV;A.saved=A.saved&&A.isle?A.saved:{pois:A.pois,col
   hop('sg_boat1','🚤',b('Bot Tambang ke Pulau Ubin','Bumboat to Pulau Ubin'),112,-62,[110,-106,'sg_boat2'],'#0ea5e9');hop('sg_boat2','🚤',b('Bot Tambang ke Changi Point','Bumboat to Changi Point'),112,-114,[112,-54,'sg_boat1'],'#0ea5e9');
   /* landasan & kapal terbang pulang (Changi) */
   box(12,.12,46,'#475569',152,.1,-18,IW);for(let i=0;i<6;i++)box(.6,.14,3,'#f8fafc',152,.12,-36+i*7,IW);const pl=mkPlane();pl.position.set(152,2.2,-34);IW.add(pl);
-  const el=label('✈️ '+b('Pulang ke Pekan','Fly home'),{h:1.1,bg:'#2563eb'});el.position.set(152,6,-34);IW.add(el);
-  A.pois.push({P:['isle_exit',b('Kapal terbang','Plane'),'Plane','✈️',152,-22],id:'isle_exit',g:pl,mk:el,x:152,z:-22,h:1,r:0,tx:152,tz:-22,rch:5,act:()=>true,fn:askLeaveIsle});A.cols.push({x:152,z:-34,r:6});
+  const el=label('✈️ '+b('Lapangan Terbang','Airport'),{h:1.1,bg:'#2563eb'});el.position.set(152,6,-34);IW.add(el);
+  A.pois.push({P:['isle_exit',b('Lapangan Terbang Changi','Changi Airport'),'Changi Airport','✈️',152,-22],id:'isle_exit',g:pl,mk:el,x:152,z:-22,h:1,r:0,tx:152,tz:-22,rch:5,act:()=>true,fn:askLeaveIsle});A.cols.push({x:152,z:-34,r:6});
   /* pokok & syiling */
   const free=(x,z,m)=>sgLandOK(x,z)&&!A.cols.some(c=>Math.hypot(x-c.x,z-c.z)<c.r+m)&&!A.pois.some(o=>Math.hypot((o.tx??o.x)-x,(o.tz??o.z)-z)<m+3)&&!(Math.abs(z+12)<6&&Math.abs(x)<152)&&!(Math.abs(x+8)<6&&Math.abs(z)<90)&&!(Math.abs(z-40)<6&&x>-122&&x<-18);
   const TP=[];for(let i=0;i<2600&&TP.length<900;i++){const x=(rr()-.5)*340,z=(rr()-.5)*280;if(!free(x,z,4)||(x>140&&z>-46&&z<10))continue;TP.push([x,z,.8+rr()*.7])}
