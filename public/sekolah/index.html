@@ -740,7 +740,7 @@ function finish(){const n=RD.qs.length,ok=RD.ok,st=ok>=n-1?3:ok>=n*.6?2:ok>=n*.3
     <button class="big" id="rAgain">↻ ${b('Main lagi','Play again')}</button><button class="big b" id="rNext">${b('Dunia seterusnya','Next world')} ➜</button><button class="big g" id="rHome">🏠 ${b('Lobi','Lobby')}</button></div>`);
   const sk=RD.sk,w=RD.w;$('rAgain').onclick=()=>startRound(sk,w);$('rNext').onclick=()=>startRound(sk,(w+1)%6);$('rHome').onclick=()=>toLobby(sk)}
 function toLobby(sk){setTimeout(cloudFlush,50);RN=null;document.body.classList.remove('runner');$('runUI').classList.add('hide');closePane();RD=null;mode='lobby';$('playUI').classList.add('hide');document.body.classList.remove('play');tell({k:'play',on:0});buildLobby();$('lobbyTop').classList.remove('hide');openSheet(sk?{k:'subj',sk}:{k:'home'})}
-$('quit').onclick=()=>{sTap();toLobby(RD&&RD.sk)};
+$('quit').onclick=()=>{sTap();if(RD&&RD.m==='lari2')return runBack(RD.sk);toLobby(RD&&RD.sk)};
 /* konfeti */
 let parts=[];
 function confetti(p,n){n=n||30;for(let i=0;i<n;i++){const m=box(.18,.18,.04,['#ef4444','#facc15','#22c55e','#3b82f6','#ec4899'][i%5],p.x,p.y+2.5,p.z,world);m.userData.v=new THREE.Vector3((Math.random()-.5)*6,4+Math.random()*5,(Math.random()-.5)*6);m.userData.life=1.6;parts.push(m)}}
@@ -2931,7 +2931,7 @@ const RUN_TH={lava:{n:['Lompat jurang lava!','Jump the lava gaps!'],bg:'#fed7aa'
   jalan:{n:['Ambil pad laju!','Grab the speed pads!'],bg:'#a5f3fc',fog:'#bae6fd',tile:'#4b5058',edge:'#f8fafc',under:'#4ade80',side:'#86efac',haz:'pad',pick:'coin'},
   ladang:{n:['Kutip titisan air, elak lumpur!','Collect water drops, dodge the mud!'],bg:'#bbf7d0',fog:'#d9f99d',tile:'#a3e635',edge:'#65a30d',under:'#713f12',side:'#4d7c0f',haz:'mud',pick:'drop'}};
 const RUN_KEYS=['lava','ais','jalan','ladang'],RUN_PRAISE=[['BAGUS!','GOOD!'],['HEBAT!','GREAT!'],['PANDAI!','CLEVER!'],['SYABAS!','WELL DONE!'],['TERBAIK!','THE BEST!']];
-const LANE_X=[-2.6,0,2.6],RUN_GAP=26,RUN_FIRST=34;
+const LANE_X=[-2.6,0,2.6],RUN_GAP=46,RUN_FIRST=46;
 let RN=null;
 function startRun(sk,w,forced){if(!ST.cur)return paneName(true);if(!canPlay())return lockPane();if(timeLeft()<=0)return paneTimeUp();
   const S=SUBJ.find(x=>x.k===sk),wd=S.worlds[w];let qs=G.make(sk,w,SV.lvl,12,EN).filter(q=>q.kind!=='spell'&&q.opts&&q.opts.length).slice(0,8);
@@ -2942,9 +2942,9 @@ function startRun(sk,w,forced){if(!ST.cur)return paneName(true);if(!canPlay())re
 function buildRun(){clearWorld();const sidx=SUBJ.findIndex(x=>x.k===RD.sk),tk=RUN_KEYS[(sidx+RD.w)%4],T=RUN_TH[tk],rr=(s=>()=>(s=(s*16807)%2147483647)/2147483647)(RD.w*53+sidx*11+7);
   scene.background=new THREE.Color(T.bg);scene.fog=new THREE.Fog(T.fog,30,120);cam.far=200;cam.near=.1;cam.updateProjectionMatrix();
   const N=RD.qs.length,endZ=RUN_FIRST+(N-1)*RUN_GAP+20,rows=Math.ceil(endZ/2)+8;
-  const R={tk,T,z:0,lane:1,x:0,y:0,vy:0,base:Math.min(10.5,7.5+SV.lvl*.45),stun:0,boost:0,slow:0,fall:0,cp:0,endZ,rows,miss:{},haz:[],items:[],gates:[],qShown:-1,judged:-1,fb:0,done:false,swipe:null};RN=R;
+  const R={tk,T,z:0,lane:1,x:0,y:0,vy:0,base:Math.min(7.5,5.2+SV.lvl*.3),stun:0,boost:0,slow:0,fall:0,cp:0,endZ,rows,miss:{},haz:[],items:[],gates:[],qShown:-1,judged:-1,fb:0,done:false,swipe:null};RN=R;
   /* bahaya: antara pintu, kawasan sebelum pintu dibiar kosong */
-  const segs=[[12,RUN_FIRST-12]];for(let k=0;k<N-1;k++)segs.push([RUN_FIRST+k*RUN_GAP+6,RUN_FIRST+(k+1)*RUN_GAP-12]);
+  const segs=[[8,RUN_FIRST-31]];for(let k=0;k<N-1;k++)segs.push([RUN_FIRST+k*RUN_GAP+5,RUN_FIRST+(k+1)*RUN_GAP-31]);
   for(const [a,c] of segs){let z=a+2;while(z<c-1){const t=rr();let ty;
       if(T.haz==='gap')ty=t<.55?'gap':t<.8?'bar':'block';else if(T.haz==='hole')ty=t<.55?'hole':t<.8?'bar':'block';else if(T.haz==='pad')ty=t<.4?'pad':t<.7?'block':'bar';else ty=t<.5?'mud':t<.75?'block':'bar';
       const row=Math.round(z/2);if(ty==='gap'){for(let l=0;l<3;l++)R.miss[row+'_'+l]=1}
@@ -2992,8 +2992,8 @@ function runJump(){const R=RN;if(!R||R.fall>0||R.done)return;if(R.y<.05){R.vy=8.
 function runFall(){const R=RN;R.fall=1.1;sNo();toast('🦘 '+b('Alamak! Lompat bila nampak jurang.','Oops! Jump when you see a gap.'))}
 function updRun(dt){const R=RN;if(!R)return;
   if(R.fall>0){R.fall-=dt;R.y-=dt*9;me.position.y=R.y;me.rotation.z+=dt*4;if(R.fall<=0){R.z=R.cp;R.y=0;R.vy=0;R.lane=1;R.x=0;me.rotation.z=0;R.stun=.6;runCardLane()}}
-  else if(!R.done){const nearGate=R.gates[RD.i]&&R.gates[RD.i].z-R.z<24&&R.gates[RD.i].z-R.z>-1;
-    let sp=R.base*(nearGate?(SV.lvl<=1?.42:SV.lvl<=3?.5:.6):1);if(R.boost>0){R.boost-=dt;sp*=1.6}if(R.slow>0){R.slow-=dt;sp*=.5}if(R.stun>0){R.stun-=dt;sp*=.15}
+  else if(!R.done){const nearGate=R.gates[RD.i]&&R.gates[RD.i].z-R.z<30&&R.gates[RD.i].z-R.z>-1;
+    let sp=R.base*(nearGate?(SV.lvl<=1?.4:SV.lvl<=3?.45:.5):1);if(R.boost>0){R.boost-=dt;sp*=1.6}if(R.slow>0){R.slow-=dt;sp*=.5}if(R.stun>0){R.stun-=dt;sp*=.15}
     R.z+=sp*dt;R.vy-=24*dt;R.y=Math.max(0,R.y+R.vy*dt);if(R.y===0)R.vy=0;
     const row=Math.round(R.z/2);if(R.y<.05&&R.miss[row+'_'+R.lane]&&Math.abs(R.z-row*2)<.7)runFall();
     for(const h of R.haz){const dz=Math.abs(R.z-h.z);if(dz>.7||h.hit)continue;
@@ -3003,7 +3003,7 @@ function updRun(dt){const R=RN;if(!R)return;
       else if(h.ty==='mud'&&h.lane===R.lane&&R.y<.3){h.hit=1;R.slow=1;tone(160,.2,'sawtooth',.04)}}
     const M=new THREE.Matrix4();for(let i=0;i<R.items.length;i++){const o=R.items[i];if(o.got||Math.abs(o.z-R.z)>.9||o.lane!==R.lane||R.y>2.2)continue;o.got=1;M.makeScale(0,0,0);R.itemIM.setMatrixAt(i,M);R.itemIM.instanceMatrix.needsUpdate=true;RD.coins+=1;SV.coins+=1;sCoin();$('coinP').textContent='🪙 '+coinTxt()}
     /* soalan & pintu */
-    const g=R.gates[RD.i];if(g){if(R.qShown!==RD.i&&g.z-R.z<26){R.qShown=RD.i;runCard()}
+    const g=R.gates[RD.i];if(g){if(R.qShown!==RD.i&&g.z-R.z<32){R.qShown=RD.i;runCard()}
       if(R.z>=g.z&&R.judged!==RD.i){R.judged=RD.i;runJudge()}}
     else if(R.z>=R.endZ){R.done=true;setTimeout(()=>{if(RD&&RD.m==='lari2')runFinish()},700)}}
   if(R.fb>0){R.fb-=dt;if(R.fb<=0){RD.i++;if(RD.i<RD.qs.length){$('qcard').innerHTML=`<div class="qp" style="text-align:center">🏃 ${b('Teruskan berlari!','Keep running!')} ${RD.i}/${RD.qs.length}</div>`}else $('qcard').innerHTML=`<div class="qp" style="text-align:center">🏁 ${b('Lari ke garisan penamat!','Run to the finish line!')}</div>`}}
@@ -3022,8 +3022,10 @@ function runFinish(){const n=RD.qs.length,ok=RD.ok,st=ok>=n-1?3:ok>=n*.6?2:ok>=n
   pane(`<div class="res"><div class="stars">${'⭐'.repeat(st)}${'☆'.repeat(3-st)}</div><h2>${b('TAMAT!','FINISHED!')} ${st===3?b('Cemerlang!','Excellent!'):st===2?b('Bagus!','Well done!'):st===1?b('Boleh lagi!','Keep going!'):b('Cuba lagi!','Try again!')}</h2>
     <p class="muted">🏃 ${RD.wd[2]} ${EN?RD.wd[1]:RD.wd[0]} · ${ok}/${n} ${b('betul','correct')}</p><p style="font-size:20px;font-weight:700">🪙 +${RD.coins+bonus+(first3?10:0)} <span class="muted">(${b('bonus bintang','star bonus')} +${bonus})</span></p>
     ${first3?`<div class="fb ok">🏅 ${b('Lencana baharu: Pelari Pintar','New badge: Smart Runner')} — ${RD.wd[2]} ${EN?RD.wd[1]:RD.wd[0]} (+10 🪙)</div>`:''}
-    <button class="big" id="rAgain">↻ ${b('Main lagi','Play again')}</button><button class="big b" id="rNext">${b('Dunia seterusnya','Next world')} ➜</button><button class="big g" id="rHome">🏠 ${b('Lobi','Lobby')}</button></div>`);
-  const sk=RD.sk,w=RD.w,f=RD.forced;$('rAgain').onclick=()=>startRun(sk,w,f);$('rNext').onclick=()=>{const S=SUBJ.find(x=>x.k===sk);let nw=(w+1)%6;if(f){let g=0;while(S.worlds[nw][3]==='eja'&&g++<6)nw=(nw+1)%6;startRun(sk,nw,true)}else startRound(sk,nw)};$('rHome').onclick=()=>toLobby(f?null:sk)}
+    <button class="big" id="rAgain">↻ ${b('Main lagi','Play again')}</button><button class="big b" id="rNext">${b('Dunia seterusnya','Next world')} ➜</button><button class="big g" id="rHome">← ${b('Pilih dunia','Choose a world')}</button></div>`);
+  const sk=RD.sk,w=RD.w,f=RD.forced;$('rAgain').onclick=()=>startRun(sk,w,f);$('rNext').onclick=()=>{const S=SUBJ.find(x=>x.k===sk);let nw=(w+1)%6;if(f){let g=0;while(S.worlds[nw][3]==='eja'&&g++<6)nw=(nw+1)%6;startRun(sk,nw,true)}else startRound(sk,nw)};$('rHome').onclick=()=>runBack(sk)}
+/* keluar dari larian → skrin putih pilih dunia subjek yang sama */
+function runBack(sk){toLobby(null);paneRunWorlds(sk)}
 /* 🎮 Permainan Terbuka: senarai permainan belajar */
 function paneGames(){if(!ST.cur)return paneName(true);const G2=[['run','🏃',b('Larian Pintar','Smart Run'),b('Lari, lompat halangan & lari melalui pintu jawapan betul','Run, jump obstacles & run through the right answer gate'),1],
     ['fruit','🍎',b('Tangkap Buah','Catch the Fruit'),b('Akan datang','Coming soon'),0],['monster','👾',b('Tembak Raksasa','Monster Blaster'),b('Akan datang','Coming soon'),0],['shop','🏪',b('Kedai Tycoon','Shop Tycoon'),b('Akan datang','Coming soon'),0]];
