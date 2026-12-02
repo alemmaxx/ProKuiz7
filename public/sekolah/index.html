@@ -84,6 +84,7 @@ button{font-family:inherit;cursor:pointer;border:0}
 .bar{height:10px;border-radius:9px;background:#e3e9f3;overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;background:linear-gradient(90deg,#22c55e,#86efac)}
 .muted{color:#5b6b8c;font-size:13px;font-weight:500}
 /* ---- permainan ---- */
+.bk{border:0;background:#eef2f8;color:#17213a;border-radius:14px;min-width:46px;height:46px;font:800 24px Fredoka,system-ui;margin-right:10px;flex:none;touch-action:manipulation}
 .gcards{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:8px}.gcard{border:0;border-radius:18px;padding:14px 10px;color:#fff;font:700 17px Fredoka,system-ui;display:flex;flex-direction:column;align-items:center;gap:4px;box-shadow:inset 0 -5px 0 rgba(0,0,0,.2);min-height:108px;touch-action:manipulation}.gcard .ge{font-size:38px;line-height:1}.gcard small{font-size:13px;opacity:.95}.gcard.w{background:#fff;color:#17213a;border:3px solid var(--c);box-shadow:0 5px 0 var(--c)}.gcard:active,.gcard.go{transform:translateY(3px);filter:brightness(.92)}
 #runUI{position:fixed;left:10px;right:10px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:9;display:flex;gap:10px;max-width:560px;margin:0 auto}#runUI.hide{display:none}#runUI button{flex:1;border:0;border-radius:18px;padding:18px 6px;font:800 24px Fredoka,system-ui;color:#fff;background:#2563eb;box-shadow:0 6px 0 #1e3a8a;touch-action:manipulation}#runUI #rJ{flex:1.6;background:#16a34a;box-shadow:0 6px 0 #166534;font-size:20px}
 #qcard .rch{display:flex;gap:6px;margin-top:8px}#qcard .rch .ab{flex:1;min-height:54px;font-size:15px;padding:6px}#qcard .rch .ab.on{outline:4px solid #facc15;outline-offset:1px}
@@ -503,9 +504,9 @@ $('lobbyTop').addEventListener('click',e=>{const t=e.target.closest('[data-nav]'
   const k=t.dataset.nav;if(k==='lobi'){closePane();openSheet({k:'home'})}else if(k==='pemain')panePlayer();else if(k==='kedai')paneShop();else if(k==='laporan')pinGate(paneReport);else if(k==='anak')paneWho();else pinGate(paneTeacher)});
 $('sndB').onclick=()=>{SV.snd=SV.snd?0:1;save();$('sndB').textContent=SV.snd?'🔊':'🔇'};
 /* ---------- panel ---------- */
-function pane(html){$('pbox').innerHTML=html;$('pane').classList.remove('hide')}
+function pane(html){window.__paneT=performance.now();$('pbox').innerHTML=html;$('pane').classList.remove('hide')}
 function closePane(){$('pane').classList.add('hide');document.querySelectorAll('.nb').forEach(x=>x.classList.toggle('on',x.dataset.nav==='lobi'))}
-$('pane').addEventListener('click',e=>{if(e.target.id==='pane'||e.target.closest('.x'))closePane()});
+$('pane').addEventListener('click',e=>{if(performance.now()-(window.__paneT||0)<450)return;if(e.target.id==='pane'||e.target.closest('.x'))closePane()});
 function rebuildMe(){const par=me.parent||world,pp0=pet.parent||world,p=me.position.clone(),r=me.rotation.y,bk=ADV&&ADV.bike;par.remove(me);me=makeKid(SV.look,SV.name||b('Saya','Me'));me.position.copy(p);me.rotation.y=r;par.add(me);if(bk)me.add(bk);const pp=pet.position.clone();pp0.remove(pet);pet=makePet(SV.look.pet);pet.position.copy(pp);pp0.add(pet)}
 const TUD=['#ec4899','#0ea5e9','#a855f7','#22c55e','#f8fafc','#111827','#f59e0b'];
 function genderHTML(){const L=SV.look,on=(c)=>c?'background:#22c55e;color:#fff':'background:#eef2f8;color:#17213a';
@@ -3026,18 +3027,19 @@ function runFinish(){const n=RD.qs.length,ok=RD.ok,st=ok>=n-1?3:ok>=n*.6?2:ok>=n
 /* 🎮 Permainan Terbuka: senarai permainan belajar */
 function paneGames(){if(!ST.cur)return paneName(true);const G2=[['run','🏃',b('Larian Pintar','Smart Run'),b('Lari, lompat halangan & lari melalui pintu jawapan betul','Run, jump obstacles & run through the right answer gate'),1],
     ['fruit','🍎',b('Tangkap Buah','Catch the Fruit'),b('Akan datang','Coming soon'),0],['monster','👾',b('Tembak Raksasa','Monster Blaster'),b('Akan datang','Coming soon'),0],['shop','🏪',b('Kedai Tycoon','Shop Tycoon'),b('Akan datang','Coming soon'),0]];
-  pane(`<h2>🎮 ${b('Permainan Terbuka','Open Games')}<button class="x" id="pgX">✕</button></h2><p class="muted">${b('Pilih permainan. Semua soalan ikut tahun kamu.','Pick a game. All questions match your school year.')}</p>
+  pane(`<h2>${bkBtn('pgX')}🎮 ${b('Permainan Terbuka','Open Games')}</h2><p class="muted">${b('Pilih permainan. Semua soalan ikut tahun kamu.','Pick a game. All questions match your school year.')}</p>
   ${G2.map(g=>`<div class="dest ${g[4]?'':'off'}"><span class="em">${g[1]}</span><div><b>${g[2]}</b><small>${g[3]}</small></div>${g[4]?`<button class="lv" data-gm="${g[0]}" style="background:#16a34a;color:#fff">${b('Main','Play')}</button>`:''}</div>`).join('')}`);
   $('pgX').onclick=backTo(()=>{closePane();if(mode==='lobby')openSheet({k:'home'})});$('pbox').querySelectorAll('[data-gm]').forEach(x=>x.onclick=()=>{sTap();if(x.dataset.gm==='run')paneRunPick()})}
 /* pilih subjek → dunia untuk Larian Pintar (kad besar; ✕ kembali satu langkah) */
-const backTo=fn=>e=>{e&&e.stopPropagation&&e.stopPropagation();setTimeout(fn,30)};
+const backTo=fn=>e=>{if(e){e.stopPropagation();e.preventDefault()}sTap();fn()};
+const bkBtn=id=>`<button class="bk" id="${id}" aria-label="${b('Kembali','Back')}">←</button>`;
 function runSafe(sk,w){try{startRun(sk,w,true)}catch(e){console.error(e);toast('⚠️ '+b('Ralat','Error')+': '+(e&&e.message||e));closePane();toLobby()}}
-function paneRunPick(){pane(`<h2>🏃 ${b('Larian Pintar','Smart Run')}<button class="x" id="rpX">✕</button></h2><p class="muted">${b('Pilih subjek','Choose a subject')}</p>
+function paneRunPick(){pane(`<h2>${bkBtn('rpX')}🏃 ${b('Larian Pintar','Smart Run')}</h2><p class="muted">${b('Pilih subjek','Choose a subject')}</p>
   <div class="gcards">${SUBJ.map(s=>`<button class="gcard" data-rs="${s.k}" style="background:${s.c}"><span class="ge">${s.e}</span><b>${esc(s.n[EN?1:0])}</b><small>${s.worlds.reduce((a,w,i)=>a+starsOf(s.k,i),0)} ⭐</small></button>`).join('')}</div>`);
   $('rpX').onclick=backTo(paneGames);$('pane').onclick=e=>{if(e.target.id==='pane')closePane()};
   $('pbox').querySelectorAll('[data-rs]').forEach(x=>x.onclick=()=>{sTap();paneRunWorlds(x.dataset.rs)})}
 function paneRunWorlds(sk){const S=SUBJ.find(x=>x.k===sk);
-  pane(`<h2>${S.e} ${esc(S.n[EN?1:0])}<button class="x" id="rwX">✕</button></h2><p class="muted">🏃 ${b('Pilih dunia — tekan untuk terus berlari!','Pick a world — tap to start running!')}</p>
+  pane(`<h2>${bkBtn('rwX')}${S.e} ${esc(S.n[EN?1:0])}</h2><p class="muted">🏃 ${b('Pilih dunia — tekan untuk terus berlari!','Pick a world — tap to start running!')}</p>
   <div class="gcards">${S.worlds.map((w,i)=>w[3]==='eja'?'':`<button class="gcard w" data-rw="${i}" style="--c:${S.c}"><span class="ge">${w[2]}</span><b>${esc(EN?w[1]:w[0])}</b><small>${'⭐'.repeat(starsOf(sk,i))+'☆'.repeat(3-starsOf(sk,i))}</small></button>`).join('')}</div>`);
   $('rwX').onclick=backTo(paneRunPick);$('pane').onclick=e=>{if(e.target.id==='pane')closePane()};
   $('pbox').querySelectorAll('[data-rw]').forEach(x=>x.onclick=()=>{sTap();x.classList.add('go');runSafe(sk,+x.dataset.rw)})}
