@@ -87,6 +87,10 @@ button{font-family:inherit;cursor:pointer;border:0}
 .bk{border:0;background:#eef2f8;color:#17213a;border-radius:14px;min-width:46px;height:46px;font:800 24px Fredoka,system-ui;margin-right:10px;flex:none;touch-action:manipulation}
 .gcards{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:8px}.gcard{border:0;border-radius:18px;padding:14px 10px;color:#fff;font:700 17px Fredoka,system-ui;display:flex;flex-direction:column;align-items:center;gap:4px;box-shadow:inset 0 -5px 0 rgba(0,0,0,.2);min-height:108px;touch-action:manipulation}.gcard .ge{font-size:38px;line-height:1}.gcard small{font-size:13px;opacity:.95}.gcard.w{background:#fff;color:#17213a;border:3px solid var(--c);box-shadow:0 5px 0 var(--c)}.gcard:active,.gcard.go{transform:translateY(3px);filter:brightness(.92)}
 #playTop #rSpd{font-size:14px;cursor:pointer}.spdsel{display:flex;gap:8px;margin:4px 0 12px}.spdsel button{flex:1;border:2px solid #e2e8f0;background:#f8fafc;border-radius:14px;padding:10px 4px;font:700 15px Fredoka,system-ui;color:#334155}.spdsel button.on{border-color:#16a34a;background:#dcfce7;color:#166534}
+.pqa{display:flex;gap:8px;margin-top:10px}.pqa .ab{min-height:64px}
+.tfw{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:8px 0}.tf{display:grid;grid-template-columns:repeat(5,34px);grid-template-rows:repeat(2,34px);border:3px solid #17213a;border-radius:6px;overflow:hidden}.tf i{border:1.5px solid #94a3b8;display:flex;align-items:center;justify-content:center;background:#fff}.tf i.on::after{content:'';width:22px;height:22px;border-radius:50%;background:#ef4444}
+.frog{display:flex;align-items:center;justify-content:center;gap:4px;flex-wrap:wrap;font:700 22px Fredoka,system-ui;margin:10px 0}.frog span{background:#dcfce7;border-radius:12px;padding:6px 10px;min-width:40px;text-align:center}.frog span.q{background:#fde68a}.frog b{color:#16a34a}
+.prepRow{display:flex;gap:8px;margin:4px 0 8px}.prepB{flex:1;border:0;border-radius:14px;padding:12px 8px;font:700 15px Fredoka,system-ui;color:#fff;background:#2563eb;box-shadow:0 4px 0 #1e3a8a}.prepB.d{background:#db2777;box-shadow:0 4px 0 #9d174d}
 #mgUI{position:fixed;left:10px;right:10px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:9;display:flex;gap:12px;max-width:560px;margin:0 auto}#mgUI.hide{display:none}#mgUI button{flex:1;border:0;border-radius:18px;padding:20px 6px;font:800 26px Fredoka,system-ui;color:#fff;background:#2563eb;box-shadow:0 6px 0 #1e3a8a;touch-action:none;user-select:none;-webkit-user-select:none}
 #runUI{position:fixed;left:10px;right:10px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:9;display:flex;gap:10px;max-width:560px;margin:0 auto}#runUI.hide{display:none}#runUI button{flex:1;border:0;border-radius:18px;padding:18px 6px;font:800 24px Fredoka,system-ui;color:#fff;background:#2563eb;box-shadow:0 6px 0 #1e3a8a;touch-action:manipulation}#runUI #rJ{flex:1.6;background:#16a34a;box-shadow:0 6px 0 #166534;font-size:20px}
 #qcard .rch{display:flex;gap:6px;margin-top:8px}#qcard .rch .ab{flex:1;min-height:54px;font-size:15px;padding:6px}#qcard .rch .ab.on{outline:4px solid #facc15;outline-offset:1px}
@@ -485,6 +489,7 @@ function renderSheet(){
   }else if(v.k==='subj'){
     const S=SUBJ.find(x=>x.k===v.sk);
     s.innerHTML=`<div class="grab" data-a="tog"></div><div class="sh-h"><button class="ib" data-a="back">←</button><h2>${S.e} ${S.n[EN?1:0]}</h2><span class="tag" style="background:${S.c}">${lvN}</span></div>
+    <div class="prepRow"><button class="prepB" data-a="prep">📘 ${b('Persediaan','Prep')} ${lvN}</button><button class="prepB d" data-a="diag">🩺 ${b('Ujian Diagnostik','Diagnostic Test')}</button></div>
     <p class="sh-p">${b('Pilih dunia. Setiap pusingan ada 8 soalan.','Pick a world. Each round has 8 questions.')}</p>
     <div class="wg">${S.worlds.map((w,i)=>{const st=starsOf(S.k,i);return `<button class="wc" data-w="${i}"><span class="em">${w[2]}</span><b>${EN?w[1]:w[0]}</b><small>${modeName(w[3])}</small><div class="st">${'⭐'.repeat(st)}${'☆'.repeat(3-st)}</div></button>`}).join('')}</div>`;
   }
@@ -497,6 +502,8 @@ $('sheet').addEventListener('click',e=>{const t=e.target.closest('[data-a],[data
   if(t.dataset.a==='name')return paneName();
   if(t.dataset.a==='adv')return startAdv();
   if(t.dataset.a==='games')return paneGames();
+  if(t.dataset.a==='prep')return panePrep(sheetView.sk);
+  if(t.dataset.a==='diag')return diagRun(sheetView.sk);
   if(t.dataset.a==='parent')return pinGate(paneTeacher);
   if(t.dataset.a==='mis')return paneMis();
   if(t.dataset.lv!=null){SV.lvl=+t.dataset.lv;save();return renderSheet()}
@@ -608,6 +615,7 @@ function paneReport(){const tot=SUBJ.map(s=>{const st=SV.stat[s.k]||{n:0,ok:0,t:
   <div class="rep" style="padding:10px 12px">${['runcit','roti','pasar','kbuku','dataran','bank','kafa'].map(k=>{const P=POIS.find(x=>x[0]===k);return `<span class="chip2">${P[3]} ${EN?P[2]:P[1]}: <b>${(SV.act||{})[k]||0}</b></span>`}).join('')}<span class="chip2">🕌 ${b('Masjid','Mosque')}: <b>${(SV.act||{}).masjid||0}</b></span>
    <div class="muted" style="margin-top:6px">🕌 ${b('Pendidikan Islam','Islamic Education')}: ${(SV.stat.ag||{}).ok||0}/${(SV.stat.ag||{}).n||0} ${b('betul','correct')}</div>
    <div class="muted" style="margin-top:6px">❗ ${b('Soalan di kampung halaman','Hometown questions')}: ${Object.values(SV.adv||{}).reduce((a,c)=>a+c,0)} · 🏦 ${b('Simpanan','Savings')}: ${(SV.bank||{}).b||0} 🪙 · 📒 ${b('Pelekat','Stickers')}: ${Object.keys(SV.stk||{}).length} · 🎯 ${b('Hari misi lengkap','Full mission days')}: ${SV.misDays||0} · 🚦 ${b('Peraturan jalan','Road rules')}: 👍 ${(SV.rules||{}).ok||0} · 🚓 ${(SV.rules||{}).bad||0} (${b('soalan betul','questions right')} ${(SV.rules||{}).qok||0}/${(SV.rules||{}).qn||0}) · 🇲🇾 ${b('Pasport Malaysia','Malaysia passport')}: ${Object.keys(((SV.mypass||{}).ok)||{}).length}/${MYL.length+1}${(SV.mypass||{}).badge?' 🏅':''} · 🛂 ${b('Pasport Zoo','Zoo passport')}: ${Object.keys((SV.zoo||{}).st||{}).length}/6${(SV.zoo||{}).badge?' 🏅':''}</div></div>
+  <div class="lab">🩺 ${b('Ujian Diagnostik','Diagnostic Test')}</div>${diagReportHTML()}
   <div class="lab">${b('Perlu diulang kaji','Needs revision')}</div>
   ${SV.wrong.length?SV.wrong.slice(-8).reverse().map(w=>`<div class="rep" style="margin-top:6px;padding:9px 12px"><b>${(SUBJ.find(s=>s.k===w.sk)||{e:''}).e}</b> <span class="${/[؀-ۿ]/.test(w.x)?'jw':''}" style="font-size:15px">${esc(w.x)}</span></div>`).join(''):`<p class="muted">${b('Tiada lagi. Hebat! 🎉','Nothing yet. Great! 🎉')}</p>`}`)}
 function paneTeacher(){const TL=[0,15,30,45,60,90,120],tu=timeUse(),lim=SV.tlim||0;pane(`<h2>👨‍👩‍👧 ${b('Ibu bapa & guru','Parents & teachers')}: ${esc(SV.name||'')}<button class="x">✕</button></h2>
@@ -3335,6 +3343,78 @@ function paneShopTy(){SV.shopB=SV.shopB||{};SV.shops=SV.shops||{};
 /* kedai siap dipamerkan di lobi */
 function lobbyShops(){const S=SV.shops||{},pos=[[-21,0,Math.PI/2],[21,0,-Math.PI/2],[-21,13,Math.PI/2],[21,13,-Math.PI/2]];let i=0;
   for(const k of Object.keys(SHOP_T)){if(!S[k])continue;const g=new THREE.Group(),p=pos[i++];g.position.set(p[0],0,p[1]);g.rotation.y=p[2];g.scale.setScalar(.85);world.add(g);shopModel(k,g)}}
+/* ===== 📘 PERSEDIAAN [TAHUN] · 🩺 UJIAN DIAGNOSTIK · item pelajaran baharu ===== */
+const JSND={alif:'a',ba:'b',ta:'t',sa:'s',jim:'j',ca:'c',kha:'kh',dal:'d',zal:'z',ra:'r',zai:'z',sin:'s',syin:'sy',sad:'s',dad:'d',ain:'‘a',ghain:'gh',nga:'ng',fa:'f',pa:'p',qaf:'q',kaf:'k',ga:'g',lam:'l',mim:'m',nun:'n',wau:'w',va:'v',hamzah:'’',ya:'y',nya:'ny'};
+const NEWI={jw:[['kenal','🅰️',['Kenal Huruf Jawi','Know Jawi Letters']],['bunyi','🔊',['Bunyi Huruf Jawi','Jawi Letter Sounds']]],
+  mt:[['katak','🐸',['Katak Lompat','Frog Jump']],['bingkai','🔟',['Bingkai Sepuluh','Ten Frame']],['padan','🔗',['Padan Nombor','Match Numbers']]]};
+const NW_BM=['kosong','satu','dua','tiga','empat','lima','enam','tujuh','lapan','sembilan','sepuluh','sebelas'],NW_EN=['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen'],NW_ENT=['','','twenty','thirty','forty','fifty','sixty','seventy','eighty','ninety'];
+function numBM(n){if(n<12)return NW_BM[n];if(n<20)return NW_BM[n-10]+' belas';if(n<100){const t=Math.floor(n/10),u=n%10;return (t===1?'sepuluh':NW_BM[t]+' puluh')+(u?' '+NW_BM[u]:'')}
+  if(n<1000){const h=Math.floor(n/100),r=n%100;return (h===1?'seratus':NW_BM[h]+' ratus')+(r?' '+numBM(r):'')}const k=Math.floor(n/1000),r=n%1000;return (k===1?'seribu':numBM(k)+' ribu')+(r?' '+numBM(r):'')}
+function numEN(n){if(n<20)return NW_EN[n];if(n<100)return NW_ENT[Math.floor(n/10)]+(n%10?'-'+NW_EN[n%10]:'');if(n<1000)return NW_EN[Math.floor(n/100)]+' hundred'+(n%100?' and '+numEN(n%100):'');return numEN(Math.floor(n/1000))+' thousand'+(n%1000?' '+numEN(n%1000):'')}
+function pqMC(p,show,ans,wrongs,extra){const seen=new Set(),set=[];for(const o of [ans,...wrongs]){if(seen.has(o.t))continue;seen.add(o.t);set.push(o);if(set.length===3)break}
+  const opts=set.slice().sort(()=>Math.random()-.5);return Object.assign({kind:'pick',p,show,opts,a:opts.indexOf(set[0])},extra||{})}
+const pqNum=(ans,sp,min)=>{const s=new Set([ans]);let g=0;while(s.size<3&&g++<60){const v=ans+(1+Math.floor(Math.random()*3))*sp*(Math.random()<.5?-1:1);if(v>=(min||0))s.add(v)}let k=1;while(s.size<3)s.add(ans+sp*k++);return [...s].slice(1)};
+function tenFrame(n){const f=k=>`<div class="tf">${Array.from({length:10},(_,i)=>`<i class="${i<k?'on':''}"></i>`).join('')}</div>`;return `<div class="tfw">${n>10?f(10)+f(n-10):f(n)}</div>`}
+function qNew(k,L){const R=(a,b2)=>a+Math.floor(Math.random()*(b2-a+1)),JL=D.JL;
+  if(k==='kenal'){const x=pick(JL),wr=JL.filter(y=>y!==x).sort(()=>Math.random()-.5).slice(0,2);
+    return Math.random()<.6?pqMC(['Apakah nama huruf Jawi ini?','What is this Jawi letter called?'],{t:x[1],jawi:1},{t:x[0]},wr.map(y=>({t:y[0]})),{exp:x[1]+' = '+x[0],say:x[0]})
+      :pqMC(['Cari huruf "'+x[0]+'".','Find the letter "'+x[0]+'".'],{t:x[0]},{t:x[1],jawi:1},wr.map(y=>({t:y[1],jawi:1})),{exp:x[0]+' = '+x[1],say:x[0]})}
+  if(k==='bunyi'){const x=pick(JL),s=JSND[x[0]],wr=JL.filter(y=>JSND[y[0]]!==s).sort(()=>Math.random()-.5).filter((y,i,A)=>A.findIndex(z=>JSND[z[0]]===JSND[y[0]])===i).slice(0,2),eg=(D.JW.find(w=>w[1][0]===x[1])||[])[0];
+    return Math.random()<.5?pqMC(['Huruf ini berbunyi apa?','What sound does this letter make?'],{t:x[1],jawi:1},{t:'/'+s+'/'},wr.map(y=>({t:'/'+JSND[y[0]]+'/'})),{exp:x[1]+' ('+x[0]+') = /'+s+'/'+(eg?' · '+eg:''),say:x[0]})
+      :pqMC(['Huruf mana berbunyi /'+s+'/?','Which letter makes the /'+s+'/ sound?'],{t:'/'+s+'/'},{t:x[1],jawi:1},wr.map(y=>({t:y[1],jawi:1})),{exp:'/'+s+'/ = '+x[1]+' ('+x[0]+')'})}
+  if(k==='katak'){const st=L<=0?1:L===1?pick([1,2]):L===2?pick([2,5,10]):L===3?pick([2,3,4,5,10,100]):pick([3,4,6,7,8,9,25,50,100,1000]),down=L>=2&&Math.random()<.35;
+    const len=5,mx=L<=0?10:L===1?30:L===2?100:L===3?1000:10000,s0=down?R(st*(len-1),mx):R(0,Math.max(0,mx-st*(len-1)));const seq=Array.from({length:len},(_,i)=>down?s0-i*st:s0+i*st),mi=R(1,len-2),ans=seq[mi];
+    return pqMC(['Katak lompat ikut urutan. Nombor apa yang hilang?','The frog jumps in order. Which number is missing?'],null,{t:ans.toLocaleString('en-US')},pqNum(ans,st===1?1:st,0).map(v=>({t:v.toLocaleString('en-US')})),
+      {exp:seq.map(v=>v.toLocaleString('en-US')).join(', ')+' ('+(down?'−':'+')+st+')',html:`<div class="frog">${seq.map((v,i)=>`<span class="${i===mi?'q':''}">${i===mi?'🐸 ?':v.toLocaleString('en-US')}</span>`).join('<b>›</b>')}</div>`})}
+  if(k==='bingkai'){const two=L>=1&&Math.random()<.5,n=two?R(11,20):R(1,10);
+    if(L>=1&&!two&&Math.random()<.5){const need=10-n;return pqMC(['Berapa titik lagi untuk jadi 10?','How many more dots make 10?'],null,{t:String(need)},pqNum(need,1,0).map(v=>({t:String(v)})),{exp:n+' + '+need+' = 10',html:tenFrame(n)})}
+    return pqMC(['Kira titik dalam bingkai sepuluh.','Count the dots in the ten frame.'],null,{t:String(n)},pqNum(n,1,1).map(v=>({t:String(v)})),{exp:n>10?'10 + '+(n-10)+' = '+n:n+' '+b('titik','dots'),html:tenFrame(n)})}
+  /* padan nombor */
+  const mx=L<=0?10:L===1?20:L===2?100:L===3?1000:9999,n=R(L<=0?1:0,mx),nw=v=>EN?numEN(v):numBM(v),t=Math.random();
+  if(L<=0&&t<.4){const e=pick(['🍎','⭐','🐟','🚗','🎈']);return pqMC(['Padankan bilangan dengan nombor.','Match the amount to the number.'],{e:e.repeat(n)},{t:String(n)},pqNum(n,1,1).map(v=>({t:String(v)})),{exp:n+' = '+nw(n)})}
+  const near=pqNum(n,mx<=20?1:mx<=100?pick([1,10]):pick([1,10,100]),0);
+  if(t<.7)return pqMC(['Padankan perkataan dengan nombor.','Match the word to the number.'],{t:nw(n)},{t:n.toLocaleString('en-US')},near.map(v=>({t:v.toLocaleString('en-US')})),{exp:nw(n)+' = '+n})
+  return pqMC(['Padankan nombor dengan perkataan.','Match the number to the word.'],{t:n.toLocaleString('en-US')},{t:nw(n)},near.map(v=>({t:nw(v)})),{exp:n+' = '+nw(n)})}
+/* enjin kuiz dalam panel putih */
+function pqRecord(sk,ok,q){const st=SV.stat[sk]=SV.stat[sk]||{n:0,ok:0,t:0};st.n++;if(ok){st.ok++;SV.coins+=2;sCoin()}else{const x=q.exp||'';if(x){SV.wrong.push({sk,x:(q.show&&q.show.e&&q.show.e.length<4?q.show.e+' ':'')+x});if(SV.wrong.length>30)SV.wrong.shift()}}save()}
+function pqRun(o){if(!canPlay())return lockPane();if(timeLeft()<=0)return paneTimeUp();const S=SUBJ.find(x=>x.k===o.sk);let i=0,ok=0,busy=false;const res=[],t0=performance.now();
+  const show=()=>{const q=o.qs[i];busy=false;const cols=['c0','c1','c2'];
+    pane(`<h2>${bkBtn('pqX')}${o.icon} ${esc(o.title)}</h2><div class="muted" style="font-weight:700">${S.e} ${i+1}/${o.qs.length}</div><div class="bar" style="height:8px;margin:6px 0 10px"><i style="width:${i/o.qs.length*100}%;background:${S.c}"></i></div>
+      <div class="qp">${esc(q.p[EN?1:0]||q.p[0])} <button class="say" id="pqS" style="border:0;background:#eef2f8;border-radius:10px;padding:4px 8px">🔈</button></div>${q.html||''}${q.show?qShowHTML(q):''}
+      <div class="pqa">${q.opts.map((a,j)=>`<button class="ab ${cols[j]}" data-pq="${j}">${a.big?`<span class="em">${a.t}</span>`:a.jawi?`<span class="jw">${esc(a.t)}</span>`:esc(a.t)}</button>`).join('')}</div><div id="pqfb"></div>`);
+    $('pqX').onclick=backTo(o.back);$('pane').onclick=null;
+    $('pqS').onclick=()=>say(q.say||q.p[EN?1:0]||q.p[0],o.sk==='bi'||EN?'en':'ms');
+    $('pbox').querySelectorAll('[data-pq]').forEach(x=>x.onclick=()=>{if(busy)return;busy=true;const j=+x.dataset.pq,g=j===q.a;pqRecord(o.sk,g,q);res.push({q,ok:g});if(g){ok++;sOk();x.style.outline='4px solid #22c55e'}else{sNo();x.style.opacity=.45;$('pbox').querySelector(`[data-pq="${q.a}"]`).style.outline='4px solid #22c55e'}
+      const a=q.opts[q.a];$('pqfb').innerHTML=g?`<div class="fb ok">✅ ${pick(RUN_PRAISE)[EN?1:0]} +2 🪙</div>`:`<div class="fb no">${b('Jawapan betul','Right answer')}: <b class="${a.jawi?'jw':''}">${esc(a.t)}</b>${q.exp?`<small>${esc(q.exp)}</small>`:''}</div>`;
+      setTimeout(()=>{if(!$('pqfb'))return;i++;if(i<o.qs.length)show();else{(SV.stat[o.sk]=SV.stat[o.sk]||{n:0,ok:0,t:0}).t+=(performance.now()-t0)/1000;SV.played++;save();o.done(ok,res)}},g?1100:2600)})};
+  show()}
+function newItemRun(sk,k){const it=NEWI[sk].find(x=>x[0]===k),qs=[];let g=0;const seen=new Set();while(qs.length<8&&g++<60){const q=qNew(k,SV.lvl),key=JSON.stringify([q.p,q.show,q.html]);if(seen.has(key))continue;seen.add(key);qs.push(q)}
+  pqRun({sk,qs,icon:it[1],title:it[2][EN?1:0],back:()=>panePrep(sk),done:(ok,res)=>{const n=qs.length,st=ok>=n-1?3:ok>=n*.6?2:ok>=n*.35?1:0;SV.newSt=SV.newSt||{};const key=sk+'_'+k+'_'+SV.lvl;if(st>(SV.newSt[key]||0))SV.newSt[key]=st;const bonus=st*3;SV.coins+=bonus;save();if(st)sOk();
+    pane(`<div class="res"><div class="stars">${'⭐'.repeat(st)}${'☆'.repeat(3-st)}</div><h2>${it[1]} ${esc(it[2][EN?1:0])}</h2><p class="muted">${ok}/${n} ${b('betul','correct')}</p><p style="font-size:20px;font-weight:700">🪙 +${ok*2+bonus}</p>
+      <button class="big" id="niA">↻ ${b('Main lagi','Play again')}</button><button class="big g" id="niB">← ${b('Persediaan','Lessons')}</button></div>`);$('niA').onclick=()=>{sTap();newItemRun(sk,k)};$('niB').onclick=backTo(()=>panePrep(sk))}})}
+function panePrep(sk){const S=SUBJ.find(x=>x.k===sk),lv=D.LEVELS[SV.lvl][EN?1:0],dg=(SV.diag||{})[sk],ni=NEWI[sk]||[];
+  pane(`<h2>${bkBtn('ppX')}📘 ${b('Persediaan','Prep')} ${esc(lv)}</h2><p class="muted">${S.e} ${esc(S.n[EN?1:0])} · ${b('Senarai pelajaran untuk tahun ini','Lessons for this school year')}</p>
+  <button class="big b" id="ppD" style="margin:4px 0 12px">🩺 ${b('Ujian Diagnostik','Diagnostic Test')} <small style="display:block;font-weight:600;opacity:.9">${dg?b('Kali terakhir','Last time')+': '+dg.ok+'/'+dg.n+(dg.rec.length?' · 📌 '+dg.rec.length+' '+b('cadangan','to revise'):' · ✅'):b('8 soalan campuran · cari apa perlu diulang kaji','8 mixed questions · find what to revise')}</small></button>
+  <div class="lab">📚 ${b('Pelajaran','Lessons')}</div>
+  ${S.worlds.map((w,i)=>{const st=starsOf(sk,i),r=dg&&dg.rec.includes(i);return `<div class="dest"><span class="em">${w[2]}</span><div><b>${esc(EN?w[1]:w[0])}${r?' <span style="color:#dc2626">📌</span>':''}</b><small>${modeName(w[3])} · ${'⭐'.repeat(st)}${'☆'.repeat(3-st)}</small></div><button class="lv" data-pw="${i}" style="background:${S.c};color:#fff">${b('Main','Play')}</button></div>`}).join('')}
+  ${ni.length?`<div class="lab">✨ ${b('Item baharu','New items')}</div>${ni.map(it=>{const st=((SV.newSt||{})[sk+'_'+it[0]+'_'+SV.lvl])||0;return `<div class="dest"><span class="em">${it[1]}</span><div><b>${esc(it[2][EN?1:0])}</b><small>8 ${b('soalan','questions')} · ${'⭐'.repeat(st)}${'☆'.repeat(3-st)}</small></div><button class="lv" data-ni="${it[0]}" style="background:#16a34a;color:#fff">${b('Main','Play')}</button></div>`}).join('')}`:''}`);
+  $('ppX').onclick=backTo(()=>{closePane();if(mode==='lobby')openSheet({k:'subj',sk})});$('pane').onclick=e=>{if(e.target.id==='pane')closePane()};
+  $('ppD').onclick=()=>{sTap();diagRun(sk)};
+  $('pbox').querySelectorAll('[data-pw]').forEach(x=>x.onclick=()=>{sTap();startRound(sk,+x.dataset.pw)});
+  $('pbox').querySelectorAll('[data-ni]').forEach(x=>x.onclick=()=>{sTap();newItemRun(sk,x.dataset.ni)})}
+function diagRun(sk){const S=SUBJ.find(x=>x.k===sk),ws=S.worlds.map((w,i)=>i).filter(i=>S.worlds[i][3]!=='eja').sort(()=>Math.random()-.5),qs=[];let g=0;
+  while(qs.length<8&&g++<40){const w=ws[qs.length%ws.length],q=G.make(sk,w,SV.lvl,1,EN).filter(q=>q.kind!=='spell'&&q.opts&&q.opts.length>=2)[0];if(q){q.w=w;qs.push(q)}}
+  pqRun({sk,qs,icon:'🩺',title:b('Ujian Diagnostik','Diagnostic Test'),back:()=>panePrep(sk),done:(ok,res)=>{const per={};for(const r of res){const p=per[r.q.w]=per[r.q.w]||{n:0,ok:0};p.n++;if(r.ok)p.ok++}
+    const rec=Object.keys(per).map(Number).filter(w=>per[w].ok<per[w].n).sort((a,c)=>per[a].ok/per[a].n-per[c].ok/per[c].n),good=Object.keys(per).map(Number).filter(w=>per[w].ok===per[w].n);
+    SV.diag=SV.diag||{};SV.diag[sk]={d:Date.now(),ok,n:qs.length,rec,lvl:SV.lvl};SV.coins+=5;save();if(ok>=6)sOk();
+    pane(`<div class="res"><div class="stars" style="font-size:56px">🩺</div><h2>${b('Keputusan diagnostik','Diagnostic result')}: ${ok}/${qs.length}</h2><p class="muted">${S.e} ${esc(S.n[EN?1:0])} · ${esc(D.LEVELS[SV.lvl][EN?1:0])} · +5 🪙</p>
+      ${good.length?`<div class="fb ok" style="text-align:left">✅ ${b('Sudah kuasai','Mastered')}: ${good.map(w=>S.worlds[w][2]+' '+esc(EN?S.worlds[w][1]:S.worlds[w][0])).join(', ')}</div>`:''}
+      ${rec.length?`<div class="lab">📌 ${b('Cadangan ulang kaji','Suggested revision')}</div>${rec.map(w=>`<div class="dest"><span class="em">${S.worlds[w][2]}</span><div><b>${esc(EN?S.worlds[w][1]:S.worlds[w][0])}</b><small>${per[w].ok}/${per[w].n} ${b('betul','correct')}</small></div><button class="lv" data-dw="${w}" style="background:${S.c};color:#fff">${b('Main','Play')}</button></div>`).join('')}`:`<div class="fb ok">🎉 ${b('Semua betul! Cuba tahun seterusnya.','All correct! Try the next year.')}</div>`}
+      <p class="muted" style="margin-top:8px">📊 ${b('Keputusan disimpan dalam Laporan.','Saved in the Report.')}</p>
+      <button class="big" id="dgA">↻ ${b('Ulang ujian','Retake test')}</button><button class="big g" id="dgB">← ${b('Persediaan','Lessons')}</button></div>`);
+    $('dgA').onclick=()=>{sTap();diagRun(sk)};$('dgB').onclick=backTo(()=>panePrep(sk));$('pbox').querySelectorAll('[data-dw]').forEach(x=>x.onclick=()=>{sTap();startRound(sk,+x.dataset.dw)})}})}
+function diagReportHTML(){const dg=SV.diag||{},ks=Object.keys(dg);if(!ks.length)return `<p class="muted">${b('Belum ada. Buka subjek → 🩺 Ujian Diagnostik.','None yet. Open a subject → 🩺 Diagnostic Test.')}</p>`;
+  return ks.map(sk=>{const S=SUBJ.find(x=>x.k===sk),d=dg[sk];if(!S)return '';return `<div class="rep" style="margin-top:6px;padding:9px 12px"><b>${S.e} ${esc(S.n[EN?1:0])}</b> <span class="muted">· ${esc(D.LEVELS[d.lvl][EN?1:0])} · ${d.ok}/${d.n} · ${new Date(d.d).toLocaleDateString()}</span><div style="margin-top:4px">${d.rec.length?'📌 '+d.rec.map(w=>S.worlds[w][2]+' '+esc(EN?S.worlds[w][1]:S.worlds[w][0])).join(', '):'✅ '+b('Semua dikuasai','All mastered')}</div></div>`}).join('')}
 let visible=true;
 addEventListener('message',e=>{if(e.origin!==location.origin||!e.data)return;if(e.data.pkTown==='vis')visible=!!e.data.v;
   if(e.data.pkTown==='parent'){if(mode!=='lobby')return toast(b('Keluar dari permainan dahulu untuk buka tetapan ibu bapa.','Leave the game first to open parent settings.'));if(!ST.cur)return paneName(true);closePane();pinGate(paneTeacher)}});
@@ -3350,7 +3430,7 @@ buildLobby();cam.position.set(0,12,20);
 $('load').remove();$('lobbyTop').classList.remove('hide');openSheet({k:'home'});
 setTimeout(()=>profilesReady(false),300);fbStart();
 loop();tell({k:'ready'});
-window.__sk={get IN(){return IN},get RN(){return RN},runMove,paneRunPick,paneGames,runJump,ORDS,PATHS,MYL,MYI,CT,saveKid:()=>save(),enterIn,get cam(){return cam},get me(){return me},get ADV(){return ADV},startAdv,get SV(){return SV},get ST(){return ST},get RD(){return RD},startRound,toLobby,G,mgStart,get MG(){return MG},shopQ,mgFire,paneMgSubj};
+window.__sk={get IN(){return IN},get RN(){return RN},runMove,paneRunPick,paneGames,runJump,ORDS,PATHS,MYL,MYI,CT,saveKid:()=>save(),enterIn,get cam(){return cam},get me(){return me},get ADV(){return ADV},startAdv,get SV(){return SV},get ST(){return ST},get RD(){return RD},startRound,toLobby,G,mgStart,get MG(){return MG},shopQ,qNew,panePrep,diagRun,mgFire,paneMgSubj};
 })();
 </script>
 </body>
