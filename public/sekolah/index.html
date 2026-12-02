@@ -320,9 +320,11 @@ function makeKid(look,name){
   const body=box(.95,1.05,.5,L.shirt,0,.55,0,hip);
   const armL=new THREE.Group(),armR=new THREE.Group();armL.position.set(-.64,1.0,0);armR.position.set(.64,1.0,0);hip.add(armL,armR);
   box(.3,.95,.36,L.shirt,0,-.38,0,armL);box(.3,.95,.36,L.shirt,0,-.38,0,armR);box(.28,.22,.32,L.skin,0,-.92,0,armL);box(.28,.22,.32,L.skin,0,-.92,0,armR);
-  const head=new THREE.Group();head.position.y=1.55;hip.add(head);
+  const head=new THREE.Group();head.position.y=1.4;hip.add(head);
   const girl=L.g==='p',fm=new THREE.MeshLambertMaterial({map:faceTex(L.skin,girl)}),sm=mat(L.skin);
   const h=new THREE.Mesh(BOX,[sm,sm,sm,sm,fm,sm]);h.scale.set(.82,.82,.82);h.position.y=.38;head.add(h);
+  /* leher: menyambung kepala dengan badan */
+  box(.36,.36,.34,L.skin,0,-.12,0,head);box(.5,.1,.4,L.shirt,0,-.27,0,head);
   if(girl&&L.tud){const T=L.tudC||'#ec4899';/* tudung */
     box(.94,.16,.94,T,0,.87,-.01,head);box(.94,.98,.14,T,0,.4,-.46,head);box(.11,.9,.9,T,-.46,.4,-.02,head);box(.11,.9,.9,T,.46,.4,-.02,head);
     box(.94,.12,.1,T,0,.76,.43,head);box(.86,.12,.1,T,0,-.02,.43,head);box(1.04,.52,.64,T,0,-.28,0,head);box(.7,.3,.12,T,0,-.42,.33,head)}
