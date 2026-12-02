@@ -632,7 +632,8 @@ function applyColors(){
 function renderHead(){
   $('hdr').innerHTML=`<div class="logo" data-v="portal" style="cursor:pointer">${SET.logo?`<img src="${esc(SET.logo)}" alt="">`:''}Pro<b>Kuiz</b></div><button class="menuBtn" data-menu="1" aria-label="Menu" title="Menu">☰</button><div class="acct" id="acctMenu">
     <button class="ghost sm ${view==='portal'?'on':''}" data-v="portal">Portal</button>
-    ${isAdmin?`<button class="ghost sm ${view==='settings'?'on':''}" data-v="settings">${b('Tetapan','Settings')}</button>`:''}
+    ${isAdmin?`<button class="ghost sm ${view==='settings'?'on':''}" data-v="settings">⚙️ ${b('Tetapan superadmin','Superadmin settings')}</button>`:''}
+    ${user?`<button class="ghost sm" data-par="1">👨‍👩‍👧 ${b('Tetapan ibu bapa / guru','Parent / teacher settings')}</button>`:''}
     ${isStandalone()?'':'<button class="sm" data-inst="1">📲 Open in App</button>'}
     <button class="ghost sm" data-mu="1" title="Bunyi / Sound">${muted?'🔇':'🔊'}</button>
     <button class="ghost sm" data-th="1" title="Tema / Theme">${theme==='light'?'🌙':'☀️'}</button>
@@ -852,6 +853,9 @@ function renderSettings(){
 
   <section class="box"><h2>🖼️ ${b('Logo portal','Portal logo')}</h2><div class="logoRow" id="logoRow">${logoRow()}</div></section>
 
+  <section class="box"><h2>👨‍👩‍👧 ${b('Tetapan ibu bapa / guru','Parent / teacher settings')}</h2>
+    <p class="mut" style="margin:0 0 10px">${b('Had masa main, tahap murid, PIN, Laporan & tukar anak bagi profil anak dalam akaun ini.','Play-time limit, school year, PIN, Report & switch child for the child profiles in this account.')}</p>
+    <button data-par="1">👨‍👩‍👧 ${b('Buka tetapan ibu bapa / guru','Open parent / teacher settings')}</button></section>
   <section class="box"><h2>👥 ${b('Pelanggan','Subscribers')}</h2>
     <p class="mut" style="margin:0 0 10px">${b('Pelanggan diaktifkan secara automatik selepas bayar melalui ToyyibPay. Tarikh bayar dan tarikh tamat ditetapkan oleh sistem dan tidak boleh diubah di sini. Jika pelanggan hantar slip, semak slip itu kemudian tekan ✅ Approve. Tarikh tamat dikira automatik.','Subscribers are activated automatically after paying through ToyyibPay. Payment and end dates are set by the system and cannot be edited here. If a user sends a slip, check it then press ✅ Approve. The end date is calculated automatically.')}</p>
     <input id="subQ" class="srch" type="search" placeholder="🔍 ${b('Cari emel…','Search email…')}" style="max-width:100%">
@@ -1040,6 +1044,11 @@ async function coinCheck(code){if(!FN||!user||!code)return;CN.busy=true;CN.msg=b
   try{const r=await FN.httpsCallable('checkPayment')({billCode:code});CN.msg=r.data&&r.data.paid?'✅ '+b('Bayaran berjaya! '+r.data.coins+' syiling masuk ke akaun anak.','Payment successful! '+r.data.coins+' coins added to your child\'s account.'):b('Bayaran belum diterima. Jika sudah bayar, tunggu sebentar dan tekan Semak bayaran.','Payment not received yet. If you have paid, wait a moment and tap Check payment.');
     if(r.data&&r.data.paid){CN.bill=null;confetti();sfx('win');try{sessionStorage.removeItem('pk_cbill')}catch(_){}}}
   catch(e){CN.msg=fnErr(e)}CN.busy=false;coinDialog()}
+/* buka panel ibu bapa / guru dalam Sekolah Pintar (iframe) */
+let parentPending=false;
+function openParent(){const h=$('hdr');if(h)h.classList.remove('mopen');const f=$('townF');
+  if(view!=='portal'||!f){parentPending=true;goView('portal');return}
+  try{f.contentWindow.postMessage({pkTown:'parent'},location.origin)}catch(e){}}
 function lockedTap(){toast('🔒 '+b('Game ini untuk pelanggan. Langgan '+PRICE+'/'+PERIOD_MS+' untuk buka semua.','This game is for subscribers. Subscribe for '+PRICE+'/'+PERIOD_EN+' to unlock all.'));setTimeout(subDialog,350)}
 
 /* ---------- tindakan ---------- */
@@ -1104,13 +1113,14 @@ async function act(a,id){
   }catch(e){alert((e.code||'error')+': '+(e.message||''))}
 }
 $('hdr').onclick=e=>{const t=e.target.closest('button,[data-v]');if(!t)return;
-  if(t.dataset.v)goView(t.dataset.v);else if(t.dataset.th)toggleTheme();else if(t.dataset.mu)toggleMute();else if(t.dataset.inst)installApp();else if(t.dataset.l)setLang(t.dataset.l);else if(t.dataset.acct)subDialog();
+  if(t.dataset.v)goView(t.dataset.v);else if(t.dataset.th)toggleTheme();else if(t.dataset.mu)toggleMute();else if(t.dataset.inst)installApp();else if(t.dataset.l)setLang(t.dataset.l);else if(t.dataset.acct)subDialog();else if(t.dataset.par)openParent();
   };
 $('main').onclick=e=>{if(e.target.type==='date'&&e.target.showPicker){try{e.target.showPicker()}catch(_){}}
   const t=e.target.closest('button');if(!t)return;
   if(t.dataset.v)return goView(t.dataset.v);
   if(t.id==='clockBtn')return clockTap();
   if(t.id==='planChip')return user?subDialog():login('user');
+  if(t.dataset.par)return openParent();
   if(t.dataset.sub||t.dataset.acct)return subDialog();
   {const lk=t.closest('.plock');if(lk&&!t.dataset.f)return lockedTap()}
   if(t.dataset.k){cat='home';view='portal';anim=true;renderAll()}
@@ -1280,7 +1290,8 @@ if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('
     else if(m==='coins'){CN.kid=String(e.data.kid||'').slice(0,40);CN.name=String(e.data.name||'').slice(0,20);CN.bill=null;CN.msg='';coinDialog()}
     else if(m==='play')document.body.classList.toggle('skPlay',!!e.data.on);
     else if(m==='full'){const t=document.getElementById('town');try{document.fullscreenElement?document.exitFullscreen():(t.requestFullscreen||t.webkitRequestFullscreen).call(t)}catch(_){}}
-    else if(m==='ready'&&'IntersectionObserver' in window){if(io)io.disconnect();io=new IntersectionObserver(en=>{try{f.contentWindow.postMessage({pkTown:'vis',v:en[0].isIntersecting},location.origin)}catch(_){}},{threshold:.05});io.observe(f)}
+    else if(m==='ready'&&parentPending){parentPending=false;setTimeout(()=>{try{f.contentWindow.postMessage({pkTown:'parent'},location.origin)}catch(_){}},300)}
+    if(m==='ready'&&'IntersectionObserver' in window){if(io)io.disconnect();io=new IntersectionObserver(en=>{try{f.contentWindow.postMessage({pkTown:'vis',v:en[0].isIntersecting},location.origin)}catch(_){}},{threshold:.05});io.observe(f)}
   });
 })();
 </script>

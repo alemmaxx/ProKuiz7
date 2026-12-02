@@ -1523,7 +1523,8 @@ $('zIn').onclick=()=>{sTap();setZoom(ZOOM*1.25)};$('zN').onclick=()=>{sTap();CAM
 $('advVeh').onclick=()=>{sTap();ADV.ride=!ADV.ride;advHud();toast(ADV.ride?VEH.find(v=>v[0]===SV.look.veh)[1]+' '+b('Laju!','Fast!'):'🚶')};
 /* ---------- gelung ---------- */
 let visible=true;
-addEventListener('message',e=>{if(e.origin!==location.origin||!e.data)return;if(e.data.pkTown==='vis')visible=!!e.data.v});
+addEventListener('message',e=>{if(e.origin!==location.origin||!e.data)return;if(e.data.pkTown==='vis')visible=!!e.data.v;
+  if(e.data.pkTown==='parent'){if(mode!=='lobby')return toast(b('Keluar dari permainan dahulu untuk buka tetapan ibu bapa.','Leave the game first to open parent settings.'));if(!ST.cur)return paneName(true);closePane();pinGate(paneTeacher)}});
 function loop(){requestAnimationFrame(loop);const dt=Math.min(.05,clock.getDelta());if(!visible||document.hidden)return;
   if(mode==='adv'||mode==='play')timeTick(dt);
   if(mode==='lobby')updLobby(dt);else if(mode==='play')updPlay(dt);else if(mode==='adv'&&ADV){if(IN)updInside(dt);else updAdv(dt)}
