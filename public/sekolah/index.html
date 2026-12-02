@@ -242,7 +242,11 @@ const FBCFG={apiKey:"AIzaSyAshtGsmVpGWbYb5LA5aCublkeaUS0up9Q",authDomain:"prokui
 let UID='',DB=null;const pushT={};
 /* simpan ke awan dengan cap masa pelayan (peraturan Firestore mengunci kadar syiling) */
 const kidDoc=k=>{const d=JSON.parse(JSON.stringify(k));delete d.t;d.t=firebase.firestore.FieldValue.serverTimestamp();return d};
-function cloudPush(id){if(!UID||!DB)return;clearTimeout(pushT[id]);pushT[id]=setTimeout(()=>{const k=ST.kids[id];if(!k)return;DB.doc('sekolah/'+UID+'/kids/'+id).set(kidDoc(k)).catch(e=>{console.warn('simpan awan',e&&e.code);if(e&&e.code==='permission-denied')cloudRestore(id)})},1200)}
+/* simpan ke awan: semasa bermain paling kerap sekali setiap 15 saat (jimat kos Firestore); terus disimpan bila keluar / tutup aplikasi */
+function cloudSend(id){pushT[id]=null;const k=ST.kids[id];if(!k||!UID||!DB)return;DB.doc('sekolah/'+UID+'/kids/'+id).set(kidDoc(k)).catch(e=>{console.warn('simpan awan',e&&e.code);if(e&&e.code==='permission-denied')cloudRestore(id)})}
+function cloudPush(id){if(!UID||!DB)return;const w=typeof mode!=='undefined'&&mode==='adv'?15000:1500;if(pushT[id]){if(w>=15000)return;clearTimeout(pushT[id])}pushT[id]=setTimeout(()=>cloudSend(id),w)}
+function cloudFlush(){for(const id in pushT)if(pushT[id]){clearTimeout(pushT[id]);cloudSend(id)}}
+addEventListener('pagehide',cloudFlush);document.addEventListener('visibilitychange',()=>{if(document.hidden)cloudFlush()});
 /* pelayan menolak (cth. syiling diubah di luar permainan): pulihkan dari akaun di pelayan */
 let restoreTry={};
 async function cloudRestore(id){if(!UID||!DB)return;try{const d=await DB.doc('sekolah/'+UID+'/kids/'+id).get();
@@ -719,7 +723,7 @@ function finish(){const n=RD.qs.length,ok=RD.ok,st=ok>=n-1?3:ok>=n*.6?2:ok>=n*.3
     <p class="muted">${RD.wd[2]} ${EN?RD.wd[1]:RD.wd[0]} · ${ok}/${n} ${b('betul','correct')}</p><p style="font-size:20px;font-weight:700">🪙 +${RD.coins+bonus} <span class="muted">(${b('bonus bintang','star bonus')} +${bonus})</span></p>
     <button class="big" id="rAgain">↻ ${b('Main lagi','Play again')}</button><button class="big b" id="rNext">${b('Dunia seterusnya','Next world')} ➜</button><button class="big g" id="rHome">🏠 ${b('Lobi','Lobby')}</button></div>`);
   const sk=RD.sk,w=RD.w;$('rAgain').onclick=()=>startRound(sk,w);$('rNext').onclick=()=>startRound(sk,(w+1)%6);$('rHome').onclick=()=>toLobby(sk)}
-function toLobby(sk){closePane();RD=null;mode='lobby';$('playUI').classList.add('hide');document.body.classList.remove('play');tell({k:'play',on:0});buildLobby();$('lobbyTop').classList.remove('hide');openSheet(sk?{k:'subj',sk}:{k:'home'})}
+function toLobby(sk){setTimeout(cloudFlush,50);closePane();RD=null;mode='lobby';$('playUI').classList.add('hide');document.body.classList.remove('play');tell({k:'play',on:0});buildLobby();$('lobbyTop').classList.remove('hide');openSheet(sk?{k:'subj',sk}:{k:'home'})}
 $('quit').onclick=()=>{sTap();toLobby(RD&&RD.sk)};
 /* konfeti */
 let parts=[];
@@ -2206,7 +2210,7 @@ const JOY={x:0,y:0};
   j.addEventListener('pointerdown',e=>{id=e.pointerId;j.setPointerCapture(id);const r=j.getBoundingClientRect();cx=r.left+r.width/2;cy=r.top+r.height/2;mv(e)});
   const mv=e=>{if(e.pointerId!==id)return;let dx=e.clientX-cx,dy=e.clientY-cy;const d=Math.hypot(dx,dy),m=46;if(d>m){dx=dx/d*m;dy=dy/d*m}k.style.transform=`translate(${dx}px,${dy}px)`;JOY.x=dx/m;JOY.y=dy/m};
   j.addEventListener('pointermove',mv);const up=e=>{if(e.pointerId!==id)return;id=null;JOY.x=JOY.y=0;k.style.transform=''};j.addEventListener('pointerup',up);j.addEventListener('pointercancel',up)})();
-$('advX').onclick=()=>{sTap();if(ADV&&ADV.deck)deckClear();HEMI.intensity=.85;sun.intensity=.7;$('advNight').classList.add('hide');if(ADV&&ADV.fly){scene.remove(ADV.fly.FG);scene.background=ADV.fly.bg;const bk=ADV.fly.back;ADV.fly=null;$('advUI').classList.remove('hide');if(ADV.IW)ADV.IW.visible=true}if(ADV&&ADV.isle)leaveIsle();if(ADV&&ADV.zoo)leaveZoo();$('pane').onclick=null;ADV=null;cam.far=400;cam.near=.1;cam.updateProjectionMatrix();$('advUI').classList.add('hide');toLobby()};
+$('advX').onclick=()=>{sTap();setTimeout(cloudFlush,50);if(ADV&&ADV.deck)deckClear();HEMI.intensity=.85;sun.intensity=.7;$('advNight').classList.add('hide');if(ADV&&ADV.fly){scene.remove(ADV.fly.FG);scene.background=ADV.fly.bg;const bk=ADV.fly.back;ADV.fly=null;$('advUI').classList.remove('hide');if(ADV.IW)ADV.IW.visible=true}if(ADV&&ADV.isle)leaveIsle();if(ADV&&ADV.zoo)leaveZoo();$('pane').onclick=null;ADV=null;cam.far=400;cam.near=.1;cam.updateProjectionMatrix();$('advUI').classList.add('hide');toLobby()};
 $('advMap').onclick=()=>{sTap();paneMap()};
 $('advMis').onclick=()=>{sTap();paneMis()};
 $('advHun').onclick=()=>{sTap();paneBag()};
