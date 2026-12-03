@@ -266,7 +266,7 @@ let UID='',DB=null;const pushT={};
 /* simpan ke awan dengan cap masa pelayan (peraturan Firestore mengunci kadar syiling) */
 const kidDoc=k=>{const d=JSON.parse(JSON.stringify(k));delete d.t;d.t=firebase.firestore.FieldValue.serverTimestamp();return d};
 /* simpan ke awan: semasa bermain paling kerap sekali setiap 15 saat (jimat kos Firestore); terus disimpan bila keluar / tutup aplikasi */
-function cloudSend(id){pushT[id]=null;const k=ST.kids[id];if(!k||!UID||!DB)return;DB.doc('sekolah/'+UID+'/kids/'+id).set(kidDoc(k)).catch(e=>{console.warn('simpan awan',e&&e.code);if(e&&e.code==='permission-denied')cloudRestore(id)})}
+function cloudSend(id){pushT[id]=null;const k=ST.kids[id];if(!k||!UID||!DB||GONE[id])return;DB.doc('sekolah/'+UID+'/kids/'+id).set(kidDoc(k)).catch(e=>{console.warn('simpan awan',e&&e.code);if(e&&e.code==='permission-denied')cloudRestore(id)})}
 function cloudPush(id){if(!UID||!DB)return;const w=typeof mode!=='undefined'&&mode==='adv'?15000:1500;if(pushT[id]){if(w>=15000)return;clearTimeout(pushT[id])}pushT[id]=setTimeout(()=>cloudSend(id),w)}
 function cloudFlush(){for(const id in pushT)if(pushT[id]){clearTimeout(pushT[id]);cloudSend(id)}}
 addEventListener('pagehide',cloudFlush);document.addEventListener('visibilitychange',()=>{if(document.hidden)cloudFlush()});
@@ -275,7 +275,8 @@ let restoreTry={};
 async function cloudRestore(id){if(!UID||!DB)return;try{const d=await DB.doc('sekolah/'+UID+'/kids/'+id).get();
   if(d.exists){const c=norm(d.data());ST.kids[id]=c;if(id===ST.cur){SV=c;if(mode==='lobby')rebuildMe()}keepLocal();renderSheet();if(ADV)advHud();toast('🔒 '+b('Syiling diselaraskan dengan akaun','Coins synced with your account'));return}
   if(restoreTry[id])return;restoreTry[id]=1;const k=ST.kids[id];if(!k)return;k.coins=Math.min(k.coins,300);if(k.bank)k.bank.b=0;keepLocal();renderSheet();cloudPush(id)}catch(e){console.warn('pulih',e&&e.code)}}
-function cloudDel(id){if(UID&&DB)DB.doc('sekolah/'+UID+'/kids/'+id).delete().catch(()=>{})}
+/* padam profil: buang dokumen + catat 'gone' supaya peranti lain tidak menghidupkannya semula dari salinan tempatan */
+function cloudDel(id){if(!UID||!DB)return;DB.doc('sekolah/'+UID+'/kids/'+id).delete().catch(()=>{});DB.doc('sekolah/'+UID).set({gone:{[id]:Date.now()}},{merge:true}).catch(()=>{})}
 function cloudMeta(){if(UID&&DB)DB.doc('sekolah/'+UID).set({pin:ST.pin||''},{merge:true}).catch(()=>{})}
 /* superadmin: syiling tanpa had untuk menguji (hanya akaun superadmin; peraturan Firestore juga semak e-mel) */
 const SUPER_H='713c46cb358ff114fc8beb6f50450159461e901a42afd79ad727fc05700095d3';let SUPER=false;
@@ -289,6 +290,7 @@ async function onUser(u){superCheck(u);const uid=u?u.uid:'';if(uid===UID)return;
   if(ST.uid&&ST.uid!==uid){ST={uid,cur:'',pin:'',kids:{}}}ST.uid=uid;
   const [meta,ks]=await Promise.all([DB.doc('sekolah/'+uid).get(),DB.collection('sekolah/'+uid+'/kids').get()]);
   const cloud={};ks.forEach(d=>{cloud[d.id]=d.data()});
+  const gone=(meta.exists&&meta.data().gone)||{};for(const id in gone){GONE[id]=1;if(ST.kids[id]){delete ST.kids[id];if(ST.cur===id)ST.cur=''}if(cloud[id]){delete cloud[id];DB.doc('sekolah/'+uid+'/kids/'+id).delete().catch(()=>{})}}
   for(const id in ST.kids)if(!cloud[id]||(ST.kids[id].upd||0)>(cloud[id].upd||0))cloudPush(id);
   for(const id in cloud)if(!ST.kids[id]||(cloud[id].upd||0)>=(ST.kids[id].upd||0))ST.kids[id]=norm(cloud[id]);
   if(meta.exists&&meta.data().pin!=null)ST.pin=meta.data().pin;
@@ -296,11 +298,11 @@ async function onUser(u){superCheck(u);const uid=u?u.uid:'';if(uid===UID)return;
 /* segar semula 'Siapa main?' jika sedang dibuka (senarai anak & nota log masuk) */
 function whoRefresh(){if($('whoP')&&!$('pinI'))paneWho(paneWho.st)}
 /* profil anak masa nyata: tambah/ubah/padam di telefon lain terus muncul di sini */
-let kidsUnsub=null;
+let kidsUnsub=null;const GONE={};
 function kidsWatch(uid){if(kidsUnsub){kidsUnsub();kidsUnsub=null}if(!uid||!DB)return;
   kidsUnsub=DB.collection('sekolah/'+uid+'/kids').onSnapshot(qs=>{if(uid!==UID)return;let ch=false;
     qs.docChanges().forEach(c=>{if(c.doc.metadata.hasPendingWrites)return;const id=c.doc.id,v=c.doc.data(),k=ST.kids[id];
-      if(c.type==='removed'){if(!k)return;if(id!==ST.cur){delete ST.kids[id];ch=true}else if(mode==='lobby'){delete ST.kids[id];ch=true;ST.cur=Object.keys(ST.kids)[0]||'';SV=ST.cur?ST.kids[ST.cur]:norm({});rebuildMe();if(!ST.cur)setTimeout(()=>paneName(true),50)}return}
+      if(c.type==='removed'){GONE[id]=1;if(!k)return;if(id!==ST.cur){delete ST.kids[id];ch=true}else if(mode==='lobby'){delete ST.kids[id];ch=true;ST.cur=Object.keys(ST.kids)[0]||'';SV=ST.cur?ST.kids[ST.cur]:norm({});rebuildMe();if(!ST.cur)setTimeout(()=>paneName(true),50)}return}
       if(!k){ST.kids[id]=norm(v);ch=true;return}
       if((v.upd||0)>(k.upd||0)){const n=norm(v);for(const x in k)if(!(x in n))delete k[x];Object.assign(k,n);ch=true;if(id===ST.cur){rebuildMe();if(ADV)advHud();if(IN)inHud()}}});
     if(ch){keepLocal();renderSheet();whoRefresh()}},e=>console.warn('kids',e&&e.code))}
