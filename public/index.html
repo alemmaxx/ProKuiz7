@@ -65,8 +65,8 @@ dialog input{width:100%;margin:0 0 10px}
 .box h2{margin:0 0 12px;font:700 18px 'Chakra Petch',sans-serif}
 .box label{display:block;font-size:12px;color:var(--mut);margin:0 0 10px}.box label input:not([type=checkbox]),.box label select{width:100%;margin-top:4px}
 .box label.chk{display:flex;gap:8px;align-items:center;color:var(--tx);font-size:14px}
-.f2{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}@media(max-width:600px){.f2{grid-template-columns:1fr}}
-.row{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:8px 0;border-top:1px solid var(--line);font-size:13px}
+.f2{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}.f2>label{display:flex;flex-direction:column;justify-content:flex-end;min-width:0}.f2>label input,.f2>label select{min-width:0;max-width:100%;box-sizing:border-box;min-height:42px}@media(max-width:600px){.f2{grid-template-columns:1fr}}
+.row{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:8px 0;border-top:1px solid var(--line);font-size:13px}.pcRow{flex-wrap:wrap}.pcRow>div:first-child{flex:1 1 220px;min-width:0}.pcRow small{display:block;margin-top:4px}.pcRow .act{display:flex;flex-wrap:wrap;gap:6px}
 .row .act{display:flex;gap:6px;flex-shrink:0}.row small{color:var(--mut);display:block}
 .ok{color:var(--ok);font-size:13px}
 input[type=date]{color-scheme:dark;cursor:pointer}
@@ -552,7 +552,8 @@ const items=()=>{const L=ITEMSDB.length?ITEMSDB:DEF_ITEMS;return[...L,...ARCADE.
 /* ---------- akses & langganan ---------- */
 const FREE_DEF={game:10,arcade:6,pinball:2,special:3};        // nilai asal; admin boleh ubah di Tetapan > Langganan
 const freeN=k=>{const v=(SET.subFree||{})[k];return v==null||v===''||isNaN(+v)?FREE_DEF[k]:Math.max(0,Math.round(+v))};
-const subOn=()=>SET.subOn!==false
+const subOn=()=>SET.subOn!==false;
+const trialDays=()=>{const v=SET.trialDays;return v==null?2:Math.max(0,Math.min(30,Math.round(+v||0)))}
 const PLAN_DEF=[['m1','sebulan','1 month',1],['m6','6 bulan','6 months',6],['y1','setahun','1 year',12]];
 const planList=()=>{const p=SET.plans||{m1:Number(String(SET.subPrice||'RM5').replace(/[^0-9.]/g,''))||0};return PLAN_DEF.filter(x=>+p[x[0]]>0).map(x=>({k:x[0],ms:x[1],en:x[2],mo:x[3],rm:+p[x[0]]}))};
 const planName=k=>{const x=PLAN_DEF.find(y=>y[0]===k);return x?x[1]:''};let selPlan='';;                   // langganan dihidupkan?
@@ -850,6 +851,8 @@ function renderSettings(){
   <section class="box"><h2>⭐ ${b('Langganan','Subscription')}</h2>
     <label class="chk"><input id="sbOn" type="checkbox" ${subOn()?'checked':''}> ${b('Hidupkan langganan (jika dimatikan, Sekolah Pintar percuma untuk semua)','Turn on subscriptions (when off, Smart School is free for everyone)')}</label>
     ${subOn()?`<div style="background:#0f2b2c;border:1px solid var(--teal);border-radius:12px;padding:10px 12px;margin:0 0 10px">✅ <b>${b('Langganan HIDUP','Subscriptions ON')}</b> · ${b('Sekolah Pintar untuk pelanggan sahaja.','Smart School is for subscribers only.')}</div>`:`<div style="background:#2a0d12;border:1px solid #e5322d;border-radius:12px;padding:10px 12px;margin:0 0 10px">⚠️ <b>${b('Langganan MATI','Subscriptions OFF')}</b> · ${b('semua game percuma kepada semua orang.','every game is free for everyone.')}<br><button class="sm" data-act="subOn" style="margin-top:8px">${b('Hidupkan sekarang','Turn on now')}</button></div>`}
+    <div class="f2">${fld('sbTrial',b('🎁 Percubaan percuma untuk akaun baharu (hari, 0 = tiada)','🎁 Free trial for new accounts (days, 0 = none)'),'number',trialDays())}</div>
+    <div style="font-size:12px;color:var(--mut);margin:-4px 0 10px">${b('Pengguna yang baru daftar boleh guna semua kandungan selama tempoh ini sebelum perlu melanggan. Maksimum 30 hari.','Newly registered users get full access for this many days before they need to subscribe. Maximum 30 days.')}</div>
     <div style="font-size:12px;color:var(--mut);margin:0 0 6px">${b('Harga langganan (RM). Letak 0 untuk sembunyikan pelan itu.','Subscription prices (RM). Enter 0 to hide that plan.')}</div>
     <div class="f2">${fld('sbP1',b('Sebulan','1 month'),'number',(planList().find(x=>x.k==='m1')||{}).rm||0)}${fld('sbP6',b('6 bulan','6 months'),'number',(planList().find(x=>x.k==='m6')||{}).rm||0)}${fld('sbP12',b('Setahun','1 year'),'number',(planList().find(x=>x.k==='y1')||{}).rm||0)}</div>
     ${(!subOn()||!planList().length)?`<div style="color:#ff6b6b;font-size:13px;margin:4px 0">⚠️ ${!subOn()?b('Langganan DIMATIKAN: Sekolah Pintar percuma kepada semua orang.','Subscriptions are OFF: Smart School is free for everyone.'):b('Tiada pelan berharga: tiada siapa boleh melanggan.','No priced plan: nobody can subscribe.')}</div>`:''}
@@ -866,7 +869,7 @@ function renderSettings(){
 
   <section class="box"><h2>🎟️ ${b('Kod promo (akses percuma)','Promo codes (free access)')}</h2>
     <p class="mut" style="margin:0 0 10px">${b('Cipta kod untuk beri akses percuma. Pengguna masukkan kod di pop-up langganan. Setiap akaun hanya boleh guna satu kod sekali.','Create codes that give free access. Users enter the code in the subscription pop-up. Each account can use a code only once.')}</p>
-    <div class="f2" style="grid-template-columns:repeat(2,1fr)">${fld('pcCode',b('Kod promo (kosongkan untuk jana automatik)','Promo code (leave empty to auto-generate)'),'text','','CUTI2026')}${fld('pcDays',b('Berapa hari akses percuma','Days of free access'),'number',7)}${fld('pcMax',b('Berapa ramai boleh guna (0 = tiada had)','How many people can use it (0 = no limit)'),'number',50)}${fld('pcExp',b('Tarikh luput kod (pilihan)','Code expiry date (optional)'),'date','')}</div>
+    <div class="f2">${fld('pcCode',b('Kod promo (kosongkan untuk jana automatik)','Promo code (leave empty to auto-generate)'),'text','','CUTI2026')}${fld('pcDays',b('Berapa hari akses percuma','Days of free access'),'number',7)}${fld('pcMax',b('Berapa ramai boleh guna (0 = tiada had)','How many people can use it (0 = no limit)'),'number',50)}${fld('pcExp',b('Tarikh luput kod (pilihan)','Code expiry date (optional)'),'date','')}</div>
     <button data-act="pcAdd">➕ ${b('Cipta kod promo','Create promo code')}</button> <span class="ok" id="pcMsg"></span>
     <div id="pcList" style="margin-top:12px"></div></section>
 
@@ -1211,7 +1214,7 @@ async function act(a,id){
   }
   else if(a==='saveSub'){const pn=x=>Math.max(0,+$(x).value||0),n=x=>Math.max(0,Math.round(+$(x).value||0));
     if(!$('sbOn').checked&&!confirm(b('Langganan akan DIMATIKAN: Sekolah Pintar percuma kepada semua orang. Teruskan simpan?','Subscriptions will be OFF: Smart School is free for everyone. Save anyway?')))return;
-    await db.doc('settings/portal').set({subOn:$('sbOn').checked,plans:{m1:pn('sbP1'),m6:pn('sbP6'),y1:pn('sbP12')},subPrice:'RM'+pn('sbP1'),coinPacks:Object.fromEntries(COINPK.map(n=>[n,pn('cp'+n)])),payMode:$('sbMode').value,
+    await db.doc('settings/portal').set({subOn:$('sbOn').checked,trialDays:Math.min(30,n('sbTrial')),plans:{m1:pn('sbP1'),m6:pn('sbP6'),y1:pn('sbP12')},subPrice:'RM'+pn('sbP1'),coinPacks:Object.fromEntries(COINPK.map(n=>[n,pn('cp'+n)])),payMode:$('sbMode').value,
       payText:$('sPayText').value.trim(),payUrl:$('sPayUrl').value.trim(),waNum:$('sWa').value.trim()},{merge:true});flash('sbMsg')}
   else if(a==='subDate'){const v=($('sd_'+id)||{}).value;if(!v)return alert(b('Pilih tarikh dahulu.','Pick a date first.'));
     await db.collection('users').doc(id).set({subUntil:TS.fromDate(new Date(v+'T23:59:59')),email:(PROFS[id]||{}).email||''},{merge:true});
@@ -1288,13 +1291,22 @@ db.doc('settings/portal').onSnapshot(s=>{SET={...DEF_SET,...(s.exists?s.data():{
 db.collection('items').onSnapshot(s=>{ITEMSDB=s.docs.map(d=>({id:d.id,...d.data()}));view==='settings'?listItems():refresh()},()=>{});
 db.doc('settings/announcement').onSnapshot(sn=>{ANN=sn.exists?sn.data():null;renderAnn();updAnnStat()},()=>{});
 setTimeout(()=>{if(!authReady){authReady=true;renderAll()}},4000);
+/* 🎁 percubaan percuma: akaun baharu (didaftar < 3 hari) dapat 'trialDays' hari akses, sekali sahaja (trials/{uid}) */
+let trialTried='';
+async function giveTrial(){const u=user;if(!u||trialTried===u.uid||isAdmin||!subOn())return;trialTried=u.uid;
+  const days=trialDays(),made=Date.parse(u.metadata&&u.metadata.creationTime||'')||0;if(!days||!made||Date.now()-made>3*864e5)return;
+  try{const tr=await db.collection('trials').doc(u.uid).get();if(tr.exists)return}catch(e){return}
+  const until=Date.now()+days*864e5,bt=db.batch();
+  bt.set(db.collection('trials').doc(u.uid),{at:FV.serverTimestamp(),days,email:u.email||''});
+  bt.set(db.collection('users').doc(u.uid),{subUntil:TS.fromMillis(until),trial:true,email:u.email||''});
+  try{await bt.commit();toast('🎁 '+b('Selamat datang! Anda dapat '+days+' hari percubaan percuma.','Welcome! You get a '+days+'-day free trial.'));confetti&&confetti()}catch(e){console.warn('trial',e&&e.code)}}
 auth.onAuthStateChanged(u=>{authReady=true;
   unsubs.forEach(f=>f());unsubs=[];
   user=(u&&!u.isAnonymous)?u:null;isAdmin=false;ud={};SUBS={};PROFS={};SLIPS={};slipPending=false;view='portal';
   renderAll();
   if(!user)return;
   db.collection('profiles').doc(user.uid).set({email:user.email||'',name:user.displayName||'',lastLogin:FV.serverTimestamp()},{merge:true}).catch(()=>{});
-  unsubs.push(db.collection('users').doc(user.uid).onSnapshot(sn=>{ud=sn.exists?sn.data():{};refresh();if($('subDlg').open)subDialog()},()=>{}));
+  unsubs.push(db.collection('users').doc(user.uid).onSnapshot(sn=>{ud=sn.exists?sn.data():{};if(!sn.exists&&!sn.metadata.fromCache)giveTrial();refresh();if($('subDlg').open)subDialog()},()=>{}));
   unsubs.push(db.collection('slips').doc(user.uid).onSnapshot(sn=>{slipPending=sn.exists;if($('subDlg').open)subDialog()},()=>{}));
   unsubs.push(db.collection('profiles').doc(user.uid).onSnapshot(sn=>{if(sn.exists&&sn.data().reqAt)ud.reqAt=1},()=>{}));
   checkAdmin();
@@ -1322,7 +1334,7 @@ function listPromos(){const el=$('pcList');if(!el)return;const now=Date.now();
   const R=Object.keys(PROMOS).map(id=>({id,d:PROMOS[id]})).sort((a,c)=>ms(c.d.at)-ms(a.d.at));
   el.innerHTML=R.length?R.map(({id,d})=>{const max=+d.max||0,used=+d.used||0,exp=ms(d.exp),dead=d.on===false||(exp&&exp<now)||(max&&used>=max);
     const st=d.on===false?b('Dimatikan','Turned off'):exp&&exp<now?b('Luput','Expired'):max&&used>=max?b('Penuh','Full'):b('Aktif','Active');
-    return `<div class="row"><div><b style="font-family:monospace;font-size:16px;user-select:all">${esc(id)}</b> <span class="badge ${dead?'':'sub'}" ${dead?'style="color:var(--bad)"':''}>${st}</span>
+    return `<div class="row pcRow"><div><b style="font-family:monospace;font-size:16px;user-select:all">${esc(id)}</b> <span class="badge ${dead?'':'sub'}" ${dead?'style="color:var(--bad)"':''}>${st}</span>
       <small>🎁 ${+d.days||0} ${b('hari percuma','free days')} · 👥 ${used}/${max||'∞'} ${b('telah guna','used')}${exp?' · ⏳ '+b('luput ','expires ')+fmtD(exp):''}</small>
       ${PCUSE[id]?`<small style="display:block;margin-top:4px">${PCUSE[id].length?PCUSE[id].map(x=>'👤 '+esc(x)).join('<br>'):b('Belum ada pengguna.','No users yet.')}</small>`:''}</div>
       <div class="act"><button class="ghost sm" data-act="pcUses" data-id="${esc(id)}">👥 ${b('Siapa guna','Who used it')}</button><button class="ghost sm" data-act="pcTog" data-id="${esc(id)}">${d.on===false?b('Hidupkan','Turn on'):b('Matikan','Turn off')}</button><button class="ghost sm" data-act="pcDel" data-id="${esc(id)}">${b('Padam','Delete')}</button></div></div>`}).join('')

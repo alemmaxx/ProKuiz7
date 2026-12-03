@@ -236,6 +236,32 @@ service cloud.firestore {
       allow write: if isAdmin();
       // Tebus kod promo: hanya bersama penciptaan promoCodes/{kod}/uses/{uid} dalam batch yang sama
       allow create, update: if request.auth != null && request.auth.uid == uid && promoOK(uid);
+      // 🎁 Percubaan percuma akaun baharu: sekali sahaja (bersama trials/{uid} dalam batch yang sama),
+      // tempoh maksimum = settings/portal.trialDays (lalai 2, had 30)
+      allow create: if request.auth != null && request.auth.uid == uid && trialOK(uid);
+    }
+    function trialDaysCfg() {
+      let st = /databases/$(database)/documents/settings/portal;
+      let v = exists(st) ? get(st).data.get('trialDays', 2) : 2;
+      return v is number ? (v > 30 ? 30 : v) : 2;
+    }
+    function trialOK(uid) {
+      let d = request.resource.data;
+      let tr = /databases/$(database)/documents/trials/$(uid);
+      return d.keys().hasOnly(['subUntil', 'trial', 'email'])
+        && d.trial == true && d.subUntil is timestamp
+        && trialDaysCfg() > 0
+        && d.subUntil <= request.time + duration.value(int(trialDaysCfg() * 86400) + 600, 's')
+        && !exists(tr) && existsAfter(tr);
+    }
+    // Rekod percubaan percuma (satu bagi setiap akaun): pengguna cipta sekali, tidak boleh ubah/padam
+    match /trials/{uid} {
+      allow read, delete: if isAdmin();
+      allow get: if request.auth != null && request.auth.uid == uid;
+      allow create: if request.auth != null && request.auth.uid == uid
+                    && request.resource.data.keys().hasOnly(['at', 'days', 'email'])
+                    && request.resource.data.at == request.time
+                    && existsAfter(/databases/$(database)/documents/users/$(uid));
     }
     function promoOK(uid) {
       let d = request.resource.data;
