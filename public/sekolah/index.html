@@ -310,7 +310,19 @@ function canPlay(){let A=null;try{A=JSON.parse(localStorage.getItem('pk_acc')||'
 let AC=null;
 function tone(f,d,type,v,delay){if(!SV.snd)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime+(delay||0),o=AC.createOscillator(),g=AC.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(v||.12,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d)}catch(e){}}
 const sOk=()=>{tone(660,.12,'triangle');tone(880,.12,'triangle',.12,.1);tone(1320,.2,'triangle',.1,.2)},sNo=()=>{tone(220,.25,'square',.06);tone(160,.3,'square',.05,.15)},sCoin=()=>{tone(1200,.08,'square',.05);tone(1600,.1,'square',.05,.06)},sTap=()=>tone(520,.05,'triangle',.06);
-function say(text,lang){try{if(!('speechSynthesis' in window))return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang=lang==='en'?'en-GB':'ms-MY';u.rate=.9;const v=speechSynthesis.getVoices().find(v=>v.lang&&v.lang.toLowerCase().startsWith(lang==='en'?'en':'ms'))||speechSynthesis.getVoices().find(v=>v.lang&&v.lang.toLowerCase().startsWith('id'));if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}}
+/* suara: g='f' (perempuan) / 'm' (lelaki); kid=1 → nada lebih tinggi. Pilih suara ikut nama yang dikenali; jika tiada, ubah nada. */
+const VF=/female|google bahasa indonesia|wanita|perempuan|yasmin|amira|gadis|damayanti|zira|hazel|susan|libby|sonia|maisie|jenny|aria|ava|emma|michelle|natasha|clara|samantha|karen|moira|tessa|serena|kate|fiona|victoria|allison|salli|joanna|kimberly|ivy|neerja|veena|heera|catherine|nicky|kylie/i;
+const VM=/\bmale|lelaki|osman|rizwan|ardi|david|mark|george|ryan|thomas|daniel|guy|christopher|eric|roger|steffan|james|william|brian|matthew|joey|justin|russell|ravi|prabhat|oliver|arthur|rishi|aaron|fred|alex|tom\b/i;
+function pickVoice(lang,g){const V=speechSynthesis.getVoices(),L=V.filter(v=>v.lang&&v.lang.toLowerCase().startsWith(lang==='en'?'en':'ms')),I=V.filter(v=>v.lang&&v.lang.toLowerCase().startsWith('id'));
+  const pref=lang==='en'?L.filter(v=>/gb|uk/i.test(v.lang)).concat(L):L,is=(v,x)=>x==='f'?VF.test(v.name)&&!VM.test(v.name):VM.test(v.name)&&!VF.test(v.name);
+  if(!g)return pref[0]||I[0]||null;
+  return pref.find(v=>is(v,g))||I.find(v=>is(v,g))||pref.find(v=>!is(v,g==='f'?'m':'f'))||pref[0]||I.find(v=>!is(v,g==='f'?'m':'f'))||I[0]||null}
+function say(text,lang,o){try{if(!('speechSynthesis' in window))return;o=o||{};speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang=lang==='en'?'en-GB':'ms-MY';u.rate=.9;
+  const v=pickVoice(lang,o.g);if(v){u.voice=v;u.lang=v.lang}
+  /* nada: jika suara yang dapat bukan jantina diminta, laraskan nada supaya lebih hampir */
+  const nm=v?v.name:'',ok=o.g==='f'?VF.test(nm):VM.test(nm),wrong=o.g==='f'?VM.test(nm):VF.test(nm);
+  u.pitch=Math.min(2,(o.g==='f'?(ok?1.05:wrong?1.45:1.12):o.g==='m'?(ok?.95:wrong?.7:.8):1)+(o.kid?.25:0));speechSynthesis.speak(u)}catch(e){}}
+try{speechSynthesis.onvoiceschanged=()=>{}}catch(e){}
 let tT;function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>e.classList.remove('on'),1800)}
 function banner(t){const e=$('banner');e.textContent=t;e.classList.add('on');setTimeout(()=>e.classList.remove('on'),900)}
 /* ---------- three.js ---------- */
@@ -3634,11 +3646,11 @@ function klBuild(sk){const ag=sk==='ag'||sk==='jw',rr=(s=>()=>(s=(s*16807)%21474
     const girl=rr()<.5,name=girl?nmP[pi++%nmP.length]:nmL[li2++%nmL.length],chin=KL_NL2.includes(name)||KL_NP2.includes(name),tud=girl&&!chin;
     const k=makeKid({g:girl?'p':'l',tud:tud?1:0,tudC:'#eef2f6',skin:pick(SK),shirt:'#eef2f6',pants:girl?'#1d4ed8':'#1e3a8a',hair:pick(['#111827','#3b2416','#1f1308']),hat:ag&&!girl?'':''},'');
     if(ag&&!girl)box(.86,.32,.86,'#111827',0,1.0,0,k.userData.head);/* songkok */
-    k.position.set(s.x,0,s.z);k.rotation.y=Math.PI;world.add(k);KL.st.push(klStu(k,s,name))}
-  me=makeKid(SV.look,'');me.position.set(meSeat.x,0,meSeat.z);me.rotation.y=Math.PI;world.add(me);KL.me=klStu(me,meSeat,SV.name||b('Saya','Me'));KL.me.isMe=1;KL.all=KL.st.concat([KL.me]);
+    k.position.set(s.x,0,s.z);k.rotation.y=Math.PI;world.add(k);KL.st.push(Object.assign(klStu(k,s,name),{g:girl?'f':'m'}))}
+  me=makeKid(SV.look,'');me.position.set(meSeat.x,0,meSeat.z);me.rotation.y=Math.PI;world.add(me);KL.me=Object.assign(klStu(me,meSeat,SV.name||b('Saya','Me')),{g:SV.look&&SV.look.g==='p'?'f':'m'});KL.me.isMe=1;KL.all=KL.st.concat([KL.me]);
   /* cikgu */
   const fem=rr()<.55,tL=fem?{g:'p',tud:1,tudC:ag?'#f8fafc':'#7c3aed',skin:'#e0ac69',shirt:ag?'#0f766e':'#c026d3',pants:ag?'#0f766e':'#c026d3',hair:'#111827'}:{g:'l',skin:'#c68642',shirt:ag?'#f8fafc':'#e0f2fe',pants:'#1f2937',hair:'#111827'};
-  const T=makeKid(tL,'');T.scale.setScalar(1.28);const u=T.userData;
+  const T=makeKid(tL,'');T.scale.setScalar(1.28);const u=T.userData;KL.tFem=fem;
   if(fem)box(1.08,1.1,.62,tL.pants,0,-.5,0,u.hip);else{box(.16,.72,.04,'#b91c1c',0,.62,.27,u.hip);if(ag)box(.86,.32,.86,'#111827',0,1.0,0,u.head)}
   box(.5,.06,.36,'#111827',.0,-.6,.08,u.armR).visible=false;
   T.position.set(W+3,0,-7.7);T.rotation.y=-Math.PI/2;world.add(T);KL.T=T;KL.tName=(ag?(fem?b('Ustazah Aminah','Ustazah Aminah'):b('Ustaz Rahman','Ustaz Rahman')):(fem?b('Cikgu Aminah','Teacher Aminah'):b('Cikgu Rahman','Teacher Rahman')));
@@ -3674,7 +3686,7 @@ function klSay(who,text,opt){if(!KL)return Promise.resolve();opt=opt||{};const d
   let c=$('klB');if(!c){c=document.createElement('div');c.id='klB';$('playUI').appendChild(c)}
   const el=document.createElement('div');el.className='klb'+(who===KL.T?' t':'');el.innerHTML=`<b>${esc(who===KL.T?KL.tName:who.name)}</b>${esc(text)}`;c.appendChild(el);
   const obj=who===KL.T?KL.T:who.k;KL.bubs.push({el,obj,h:who===KL.T?5.4:3.9,t:d+.2});
-  if(who===KL.T)KL.talk=d;if(SV.snd&&opt.tts!==false)say(text,KL.lang);return klW(d)}
+  if(who===KL.T)KL.talk=d;if(SV.snd&&opt.tts!==false)say(text,KL.lang,who===KL.T?{g:KL.tFem?'f':'m'}:{g:who.g||'f',kid:1});return klW(d)}
 const kt=(bm,en)=>KL&&KL.lang==='en'?en:bm;
 async function klRun(tok){const live=()=>KL===tok&&RD&&RD.m==='kelas';const T=KL.T,stu=KL.st;
   await klW(1);if(!live())return;KL.doorT=1;await klW(.6);if(!live())return;
