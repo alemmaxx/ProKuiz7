@@ -229,7 +229,7 @@ service cloud.firestore {
       allow read: if isAdmin();
       allow write: if false;
     }
-    // Koleksi lama (promo, support) — tidak digunakan lagi, admin sahaja.
+    // Koleksi lama (support) — tidak digunakan lagi, admin sahaja.
     // Langganan pengguna: subUntil ditulis oleh ADMIN sahaja; pemilik boleh baca status sendiri
     match /users/{uid} {
       allow read: if isAdmin() || (request.auth != null && request.auth.uid == uid);
@@ -302,7 +302,11 @@ service cloud.firestore {
                       && (isAdmin() || earnOK(tot(request.resource.data) - tot(resource.data)) || claimOK(tot(request.resource.data) - tot(resource.data)));
       }
     }
-    match /promoCodes/{code} { allow read, write: if isAdmin(); }
+    // Kod promo (akses percuma): superadmin cipta/urus; penebusan dibuat oleh Cloud Function redeemPromo sahaja
+    match /promoCodes/{code} {
+      allow read, write: if isAdmin();
+      match /uses/{uid} { allow read, delete: if isAdmin(); allow create, update: if false; }
+    }
     match /support/{uid} {
       allow read, write: if isAdmin();
       match /messages/{id} { allow read, write: if isAdmin(); }

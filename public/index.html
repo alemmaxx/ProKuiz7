@@ -43,6 +43,7 @@ h1{font:700 34px/1.1 'Chakra Petch',sans-serif;margin:8px 0 6px}
 .promo-box{display:flex;gap:8px;margin:0 0 20px;flex-wrap:wrap;align-items:center}
 .promo-box input{flex:1;min-width:150px;max-width:240px}
 #promoMsg{font-size:13px;color:var(--mut)}
+.pcBox{border:1px dashed var(--ac);border-radius:12px;padding:10px 12px;margin:4px 0 10px;background:rgba(255,138,31,.06)}
 input,select{background:#0f161d;border:1px solid var(--line);color:var(--tx);border-radius:8px;padding:9px 12px;font:inherit}
 .tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
 .tab{background:transparent;border:1px solid var(--line);color:var(--mut);white-space:nowrap}.tab.on{background:var(--ac);color:#1a0f00;border-color:var(--ac)}
@@ -851,6 +852,12 @@ function renderSettings(){
     </details>
     <button data-act="saveSub">${b('Simpan langganan','Save subscription')}</button> <span class="ok" id="sbMsg"></span></section>
 
+  <section class="box"><h2>🎟️ ${b('Kod promo (akses percuma)','Promo codes (free access)')}</h2>
+    <p class="mut" style="margin:0 0 10px">${b('Cipta kod untuk beri akses percuma. Pengguna masukkan kod di pop-up langganan. Setiap akaun hanya boleh guna satu kod sekali.','Create codes that give free access. Users enter the code in the subscription pop-up. Each account can use a code only once.')}</p>
+    <div class="f2" style="grid-template-columns:repeat(2,1fr)">${fld('pcCode',b('Kod promo (kosongkan untuk jana automatik)','Promo code (leave empty to auto-generate)'),'text','','CUTI2026')}${fld('pcDays',b('Berapa hari akses percuma','Days of free access'),'number',7)}${fld('pcMax',b('Berapa ramai boleh guna (0 = tiada had)','How many people can use it (0 = no limit)'),'number',50)}${fld('pcExp',b('Tarikh luput kod (pilihan)','Code expiry date (optional)'),'date','')}</div>
+    <button data-act="pcAdd">➕ ${b('Cipta kod promo','Create promo code')}</button> <span class="ok" id="pcMsg"></span>
+    <div id="pcList" style="margin-top:12px"></div></section>
+
   <section class="box"><h2>🖼️ ${b('Logo portal','Portal logo')}</h2><div class="logoRow" id="logoRow">${logoRow()}</div></section>
 
   <section class="box"><h2>👨‍👩‍👧 ${b('Tetapan ibu bapa / guru','Parent / teacher settings')}</h2>
@@ -867,7 +874,7 @@ function renderSettings(){
     <label>${b('Mesej (BM)','Message (BM)')}<textarea id="aMs" rows="3" maxlength="300"></textarea></label>
     <label>${b('Mesej (EN, pilihan)','Message (EN, optional)')}<textarea id="aEn" rows="3" maxlength="300"></textarea></label>
     <button data-act="annPub">${b('Siarkan kepada semua','Publish to everyone')}</button> <button class="ghost" data-act="annOff">${b('Matikan pengumuman','Turn off')}</button> <span class="ok" id="aMsg"></span> <span class="mut" id="aStat"></span></section>`;
-  curImg='';curIcon='🎮';listItems();listSubs();fillAnn();
+  curImg='';curIcon='🎮';listItems();listSubs();listPromos();fillAnn();
 }
 function listItems(){
   if(!$('itemList'))return;
@@ -986,7 +993,8 @@ const billInfo=BILL?`<p style="text-align:center;margin:0 0 6px;font-size:14px">
   $('sbBody').innerHTML=`<p style="margin:0 0 8px;color:var(--mut);font-size:14px">👤 ${esc(user.email||'')}<br><small style="opacity:.7;user-select:all">ID: ${esc(user.uid)}</small>${adminErr?`<br><small style="color:var(--bad)">${b('Semakan admin gagal','Admin check failed')}: ${esc(adminErr)}</small>`:''}</p>
    ${free?`<div class="subbar" style="margin:0 0 12px">🎉 <span>${b('Semua kandungan percuma buat masa ini.','Everything is free right now.')}</span></div>`:on?`<div class="subbar" style="margin:0 0 12px">✅ <span>${b('Aktif sehingga','Active until')} <b>${fmtD(subUntil())}</b></span></div><p style="color:var(--mut);font-size:14px;margin:0 0 10px">${b('Mahu sambung? Bayar sebelum tarikh tamat, masa akan ditambah.','Want to renew? Pay before it ends and time is added.')}</p>`:`<div class="price">${sp.rm?'RM'+sp.rm:''}<small style="font-size:15px;color:var(--mut)"> / ${sp.ms?b(sp.ms,sp.en):''}</small></div><p style="text-align:center;margin:0 0 10px;font-size:14px">${b('Buka Sekolah Pintar: Kampung Halaman, kedai, Zoo & soalan ikut tahun anak (sehingga 6 anak).','Unlock Smart School: Hometown, shops, the Zoo & questions for your child\'s school year (up to 6 children).')}</p>${planBtns}<ol>${steps.map(x=>`<li>${x}</li>`).join('')}</ol>`}
    ${free?'':auto?billInfo+(slipPending&&!on?`<p class="ok" style="margin:0 0 8px">⏳ ${b('Slip dihantar. Menunggu admin meluluskan.','Slip sent. Waiting for the admin to approve.')}</p>`:''):manualInfo}
-   ${payMsg?`<p class="ok" style="margin:0 0 8px;color:${/✅/.test(payMsg)?'var(--ok)':'var(--ac)'}">${esc(payMsg)}</p>`:''}`;
+   ${payMsg?`<p class="ok" style="margin:0 0 8px;color:${/✅/.test(payMsg)?'var(--ok)':'var(--ac)'}">${esc(payMsg)}</p>`:''}
+   ${free?'':`<div class="pcBox"><div style="font-weight:700;font-size:14px;margin:0 0 6px">🎟️ ${b('Ada kod promo?','Have a promo code?')}</div><div style="display:flex;gap:8px"><input id="pcIn" type="text" autocomplete="off" autocapitalize="characters" maxlength="24" placeholder="${b('Masukkan kod','Enter code')}" value="${esc(PCV)}" style="flex:1;min-width:0;text-transform:uppercase;margin:0"><button class="sm" data-sb="promo" ${pcBusy?'disabled':''}>${pcBusy?b('Tunggu…','Wait…'):b('Guna kod','Apply code')}</button></div>${pcMsg?`<p style="margin:6px 0 0;font-size:13px;color:${/✅/.test(pcMsg)?'var(--ok)':'var(--bad)'}">${esc(pcMsg)}</p>`:''}</div>`}`;
   const bt=[];
   if(!free){if(auto){bt.push(`<button data-sb="toyyib" ${payBusy?'disabled':''}>💳 ${payBusy?b('Sila tunggu…','Please wait…'):on?b('Sambung dengan ToyyibPay','Renew with ToyyibPay'):b('Bayar dengan ToyyibPay','Pay with ToyyibPay')}</button>`);if(BILL)bt.push(`<button class="ghost" data-sb="check" ${payBusy?'disabled':''}>🔄 ${b('Semak bayaran','Check payment')}</button>`)}
     else bt.push(`<button data-sb="paid">✅ ${b('Sudah bayar? Sila tekan','Paid? Please tap')}</button>`);
@@ -1003,7 +1011,15 @@ async function payCheck(code,quiet){
   catch(e){payMsg=fnErr(e)}
   payBusy=false;subDialog();
 }
-$('sbBody').onclick=e=>{const t=e.target.closest('[data-sb="plan"]');if(!t)return;selPlan=t.dataset.k;BILL=null;subDialog()};
+let PCV='',pcMsg='',pcBusy=false;
+async function redeemPromo(){const i=$('pcIn');PCV=(i?i.value:PCV).trim().toUpperCase();if(!PCV){pcMsg=b('Sila masukkan kod promo.','Please enter a promo code.');return subDialog()}
+  if(!FN){pcMsg=fnErr('not-found');return subDialog()}pcBusy=true;pcMsg='';subDialog();
+  try{const r=await FN.httpsCallable('redeemPromo')({code:PCV});pcMsg='✅ '+b('Kod diterima! '+r.data.days+' hari akses percuma. Aktif sehingga ','Code accepted! '+r.data.days+' days of free access. Active until ')+fmtD(r.data.subUntil);PCV='';confetti();sfx('win')}
+  catch(e){const m=String(e&&e.message||'');pcMsg=m.includes('|')?b(...m.split('|')):fnErr(e)}
+  pcBusy=false;subDialog()}
+$('sbBody').onclick=e=>{if(e.target.closest('[data-sb="promo"]'))return redeemPromo();const t=e.target.closest('[data-sb="plan"]');if(!t)return;selPlan=t.dataset.k;BILL=null;subDialog()};
+$('sbBody').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='pcIn'){e.preventDefault();redeemPromo()}});
+$('sbBody').addEventListener('input',e=>{if(e.target.id==='pcIn')PCV=e.target.value});
 $('sbBtns').onclick=async e=>{const t=e.target.closest('[data-sb]');if(!t)return;const a=t.dataset.sb;
   if(a==='close')return $('subDlg').close();
   if(a==='plan'){selPlan=t.dataset.k;BILL=null;return subDialog()}
@@ -1096,6 +1112,16 @@ async function act(a,id){
   else if(a==='subNote'){await db.collection('users').doc(id).set({note:(($('sn_'+id)||{}).value||'').slice(0,200)},{merge:true});toast('✓ '+b('Nota disimpan','Note saved'))}
   else if(a==='chkFree'){const T={game:(window.PK_EDU||[]).length,arcade:(window.PK_NES||[]).length,pinball:(window.PK_PIN||[]).length,special:(window.PK_PA||[]).length},N={game:'Belajar',arcade:'Arcade',pinball:'Pinball',special:'Special'};
     $('freeDiag').innerHTML=Object.keys(N).map(k=>{const c=items().filter(i=>i.cat===k&&(i.path||i.mail)),f=freeN(k);return `<div style="margin:4px 0">• <b>${N[k]}</b>: ${f} ${b('percuma','free')} · ${c.length} ${b('kad','cards')}${c.length?' ('+c.slice(0,Math.max(f,3)).map(i=>esc(i.title)).join(', ')+')':''} + ${T[k]} ${b('petak','tiles')}${c.length>=f&&f>0?' ⚠️ '+b('kuota percuma habis pada kad dahulu','free quota is used up by cards first'):''}</div>`}).join('')}
+  else if(a==='pcAdd'){let c=$('pcCode').value.trim().toUpperCase().replace(/[^A-Z0-9_-]/g,'');if(!c){const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';c='PK';for(let i=0;i<6;i++)c+=A[Math.floor(Math.random()*A.length)]}
+    const days=Math.round(+$('pcDays').value||0),max=Math.max(0,Math.round(+$('pcMax').value||0)),ex=$('pcExp').value;
+    if(c.length<3||c.length>24)return alert(b('Kod mesti 3 hingga 24 aksara (huruf, nombor, - atau _).','The code must be 3 to 24 characters (letters, numbers, - or _).'));
+    if(days<1||days>3650)return alert(b('Bilangan hari mesti antara 1 dan 3650.','The number of days must be between 1 and 3650.'));
+    if(PROMOS[c])return alert(b('Kod ini sudah wujud.','This code already exists.'));
+    await db.collection('promoCodes').doc(c).set({days,max,used:0,on:true,exp:ex?TS.fromDate(new Date(ex+'T23:59:59')):null,at:TS.now()});
+    $('pcCode').value='';const m=$('pcMsg');if(m){m.textContent='✓ '+b('Kod dicipta: ','Code created: ')+c;setTimeout(()=>m.textContent='',4000)}}
+  else if(a==='pcTog'){await db.collection('promoCodes').doc(id).set({on:PROMOS[id]&&PROMOS[id].on===false},{merge:true})}
+  else if(a==='pcDel')ask(b('Padam kod promo?','Delete promo code?'),b('Kod '+id+' tidak boleh digunakan lagi. Akses percuma yang sudah diberi kekal.','Code '+id+' can no longer be used. Free access already given stays.'),async()=>{await db.collection('promoCodes').doc(id).delete();delete PCUSE[id];toast('✓ '+b('Kod dipadam','Code deleted'))});
+  else if(a==='pcUses'){if(PCUSE[id]){delete PCUSE[id];return listPromos()}const q=await db.collection('promoCodes').doc(id).collection('uses').get();PCUSE[id]=q.docs.map(d=>{const x=d.data();return (x.email||d.id)+(x.at?' · '+fmtD(ms(x.at)):'')});listPromos()}
   else if(a==='subOn'){await db.doc('settings/portal').set({subOn:true},{merge:true});toast('✓ '+b('Langganan dihidupkan','Subscriptions turned on'))}
   else if(a==='subApp'){await addSub(id,{m1:1,m6:6,y1:12}[(SLIPS[id]||{}).plan]||1);
     await db.collection('users').doc(id).set({paidAt:FV.serverTimestamp(),note:'Slip diluluskan admin'},{merge:true});
@@ -1181,7 +1207,19 @@ function startAdmin(){
   unsubs.push(db.collection('profiles').onSnapshot(s=>{PROFS={};s.docs.forEach(d=>PROFS[d.id]=d.data());listSubs()},()=>{}));
   unsubs.push(db.collection('users').onSnapshot(s=>{SUBS={};s.docs.forEach(d=>SUBS[d.id]=d.data());listSubs()},()=>{}));
   unsubs.push(db.collection('slips').onSnapshot(s=>{SLIPS={};s.docs.forEach(d=>SLIPS[d.id]=d.data());listSubs()},()=>{}));
+  unsubs.push(db.collection('promoCodes').onSnapshot(s=>{PROMOS={};s.docs.forEach(d=>PROMOS[d.id]=d.data());listPromos()},()=>{}));
 }
+/* Senarai kod promo untuk admin */
+let PROMOS={},PCUSE={};
+function listPromos(){const el=$('pcList');if(!el)return;const now=Date.now();
+  const R=Object.keys(PROMOS).map(id=>({id,d:PROMOS[id]})).sort((a,c)=>ms(c.d.at)-ms(a.d.at));
+  el.innerHTML=R.length?R.map(({id,d})=>{const max=+d.max||0,used=+d.used||0,exp=ms(d.exp),dead=d.on===false||(exp&&exp<now)||(max&&used>=max);
+    const st=d.on===false?b('Dimatikan','Turned off'):exp&&exp<now?b('Luput','Expired'):max&&used>=max?b('Penuh','Full'):b('Aktif','Active');
+    return `<div class="row"><div><b style="font-family:monospace;font-size:16px;user-select:all">${esc(id)}</b> <span class="badge ${dead?'':'sub'}" ${dead?'style="color:var(--bad)"':''}>${st}</span>
+      <small>🎁 ${+d.days||0} ${b('hari percuma','free days')} · 👥 ${used}/${max||'∞'} ${b('telah guna','used')}${exp?' · ⏳ '+b('luput ','expires ')+fmtD(exp):''}</small>
+      ${PCUSE[id]?`<small style="display:block;margin-top:4px">${PCUSE[id].length?PCUSE[id].map(x=>'👤 '+esc(x)).join('<br>'):b('Belum ada pengguna.','No users yet.')}</small>`:''}</div>
+      <div class="act"><button class="ghost sm" data-act="pcUses" data-id="${esc(id)}">👥 ${b('Siapa guna','Who used it')}</button><button class="ghost sm" data-act="pcTog" data-id="${esc(id)}">${d.on===false?b('Hidupkan','Turn on'):b('Matikan','Turn off')}</button><button class="ghost sm" data-act="pcDel" data-id="${esc(id)}">${b('Padam','Delete')}</button></div></div>`}).join('')
+    :`<div class="empty">${b('Belum ada kod promo.','No promo codes yet.')}</div>`}
 /* Senarai pelanggan untuk admin */
 function listSubs(){
   const el=$('subList');if(!el)return;const now=Date.now(),q=($('subQ')&&$('subQ').value||'').toLowerCase();
@@ -1232,7 +1270,7 @@ async function addSub(id,months){const cur=ms((SUBS[id]||{}).subUntil),base=Math
   $('exNo').onclick=stay;
   $('exitDlg').addEventListener('cancel',e=>{e.preventDefault();stay()});
   $('exYes').onclick=()=>{leaving=true;$('exitDlg').close();history.back();
-    setTimeout(()=>{leaving=false;try{window.close()}catch(e){}setTimeout(()=>toast(b('Tekan butang Back sekali lagi untuk keluar','Press Back once more to leave')),150)},500)};
+    setTimeout(()=>{leaving=false;try{window.close()}catch(e){}setTimeout(()=>toast(b('Tekan butang Kembali sekali lagi untuk keluar','Press Back once more to leave')),150)},500)};
 })();
 renderAll();checkBadges();
 {const q=new URLSearchParams(location.search);if(q.get('bayar')==='syiling'){let sv={};try{sv=JSON.parse(sessionStorage.getItem('pk_cbill')||'{}')}catch(e){}const code=q.get('billcode')||sv.code||'',st=q.get('status_id');
