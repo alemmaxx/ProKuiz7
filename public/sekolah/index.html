@@ -49,7 +49,7 @@ button{font-family:inherit;cursor:pointer;border:0}
 .sh-h{display:flex;align-items:center;gap:8px;margin-bottom:4px}
 .sh-h h2{margin:0;font-size:21px;flex:1}
 .sh-p{margin:0 0 12px;opacity:.8;font-size:13.5px;font-weight:500}
-.ib{width:38px;height:38px;border-radius:12px;background:rgba(255,255,255,.14);color:#fff;font-size:17px;font-weight:700}
+.ibw{width:auto!important;padding:0 12px;font-size:14px!important;white-space:nowrap}.ib{width:38px;height:38px;border-radius:12px;background:rgba(255,255,255,.14);color:#fff;font-size:17px;font-weight:700}
 .subj{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
 .sc{border-radius:18px;padding:12px 10px;color:#fff;text-align:center;font-weight:700;font-size:17px;box-shadow:inset 0 -5px 0 rgba(0,0,0,.18);min-height:104px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
 .sc .em{font-size:30px}.sc small{font-size:12px;opacity:.9;font-weight:600}
@@ -501,7 +501,7 @@ function renderSheet(){
   const s=$('sheet'),v=sheetView,lvN=D.LEVELS[SV.lvl][EN?1:0];
   $('lvlName').textContent=lvN;$('coinL').textContent=$('coinB').textContent=$('coinK').textContent='🪙 '+coinTxt();
   if(v.k==='home'){
-    s.innerHTML=`<div class="grab" data-a="tog"></div><div class="sh-h"><h2>${b('Hai','Hi')}, ${esc(SV.name||b('kawan','friend'))}! 👋</h2><button class="ib" data-a="parent" title="${b('Ibu bapa','Parents')}">👨‍👩‍👧</button><button class="ib" data-a="name">✏️</button></div>
+    s.innerHTML=`<div class="grab" data-a="tog"></div><div class="sh-h"><h2>${b('Hai','Hi')}, ${esc(SV.name||b('kawan','friend'))}! 👋</h2><button class="ib ibw" data-a="who" title="${b('Tukar, tambah & edit anak','Switch, add & edit children')}">👥 ${b('Tukar anak','Switch child')}</button><button class="ib" data-a="parent" title="${b('Ibu bapa','Parents')}">👨‍👩‍👧</button><button class="ib" data-a="name" title="${b('Edit nama & rupa','Edit name & look')}">✏️</button></div>
     <p class="sh-p">${b('Belajar sambil menjelajah. Jawab soalan, masuk kedai & kumpul syiling!','Learn while you explore. Answer questions, visit shops & collect coins!')} ${b('Tekan watak kamu untuk buka beg 🎒.','Tap your character to open your bag 🎒.')}</p>
     <button class="advcard" data-a="games" style="padding:14px 16px;background:linear-gradient(120deg,#f59e0b,#ec4899)"><span class="em" style="font-size:40px">🎮</span><span style="font-size:20px">${b('Permainan Terbuka','Open Games')}<small>${b('Larian Pintar & permainan belajar lain','Smart Run & other learning games')}</small></span></button>
     <button class="advcard" data-a="class" style="padding:14px 16px;background:linear-gradient(120deg,#0ea5e9,#6366f1)"><span class="em" style="font-size:40px">🏫</span><span style="font-size:20px">${b('Bilik Darjah','Classroom')}<small>${b('Belajar bersama cikgu & 20 rakan sekelas','Learn with the teacher & 20 classmates')}</small></span></button>
@@ -519,7 +519,7 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 $('sheet').addEventListener('click',e=>{const t=e.target.closest('[data-a],[data-sk],[data-w],[data-lv]');if(!t)return;sTap();
   if(t.dataset.a==='tog')return $('sheet').classList.toggle('min');
   if(t.dataset.a==='back')return openSheet({k:'home'});
-  if(t.dataset.a==='name')return paneName();
+  if(t.dataset.a==='name')return paneName();if(t.dataset.a==='who'){whoEdit=false;return paneWho(false)}
   if(t.dataset.a==='adv')return startAdv();
   if(t.dataset.a==='games')return paneGames();
   if(t.dataset.a==='class')return paneClass();
@@ -562,13 +562,14 @@ const kidIcon=L=>L.g==='p'?(L.tud?'🧕':'👧'):'👦';
 let whoEdit=false;
 function paneWho(start){paneWho.st=start;const ids=Object.keys(ST.kids).sort((a,c)=>(ST.kids[a].made||0)-(ST.kids[c].made||0));
   pane(`<h2>👥 ${b('Siapa main?','Who is playing?')}${ST.cur?'<button class="x">✕</button>':''}</h2>
-  <div class="shop" id="whoP" style="grid-template-columns:repeat(auto-fill,minmax(120px,1fr))">${ids.map(id=>{const k=ST.kids[id];return `<button class="it ${id===ST.cur?'on':''}" data-kid="${id}" style="position:relative"><span class="em" style="font-size:44px">${kidIcon(k.look)}</span>${esc(k.name||'?')}<small>${D.LEVELS[k.lvl][EN?1:0]} · 🪙 ${k.coins}</small>${whoEdit?`<span data-del="${id}" style="position:absolute;top:4px;right:6px;font-size:18px">🗑️</span>`:''}</button>`}).join('')}
+  <div class="shop" id="whoP" style="grid-template-columns:repeat(auto-fill,minmax(120px,1fr))">${ids.map(id=>{const k=ST.kids[id];return `<button class="it ${id===ST.cur?'on':''}" data-kid="${id}" style="position:relative"><span class="em" style="font-size:44px">${kidIcon(k.look)}</span>${esc(k.name||'?')}<small>${D.LEVELS[k.lvl][EN?1:0]} · 🪙 ${k.coins}</small>${whoEdit?`<span data-ed="${id}" style="position:absolute;top:4px;left:6px;font-size:18px">✏️</span><span data-del="${id}" style="position:absolute;top:4px;right:6px;font-size:18px">🗑️</span>`:''}</button>`}).join('')}
   ${ids.length<MAXK?`<button class="it" data-add="1"><span class="em" style="font-size:44px">➕</span>${b('Tambah anak','Add child')}<small>${ids.length}/${MAXK}</small></button>`:''}</div>
-  ${ids.length?`<button class="big g" id="whoEd">${whoEdit?'✅ '+b('Siap','Done'):'⚙️ '+b('Urus profil','Manage profiles')}</button>`:''}
+  ${ids.length?`<button class="big g" id="whoEd">${whoEdit?'✅ '+b('Siap','Done'):'⚙️ '+b('Urus profil (edit / padam)','Manage profiles (edit / delete)')}</button>`:''}
   ${!UID?`<p class="muted">🔐 ${b('Log masuk akaun ProKuiz supaya profil anak disimpan dan boleh dibuka di telefon lain.','Log in to your ProKuiz account so profiles are saved and open on other phones.')}</p>`:''}`);
   const P=$('pbox');
-  P.querySelectorAll('[data-kid]').forEach(x=>x.onclick=e=>{if(e.target.dataset.del)return;const id=x.dataset.kid;if(id===ST.cur){closePane();paneGo();return}
+  P.querySelectorAll('[data-kid]').forEach(x=>x.onclick=e=>{if(e.target.dataset.del||e.target.dataset.ed)return;const id=x.dataset.kid;if(id===ST.cur){closePane();paneGo();return}
     const go=()=>{useKid(id);closePane();paneGo()};start?go():pinGate(go)});
+  P.querySelectorAll('[data-ed]').forEach(x=>x.onclick=e=>{e.stopPropagation();const id=x.dataset.ed;pinGate(()=>{useKid(id);whoEdit=false;paneName()})});
   P.querySelectorAll('[data-del]').forEach(x=>x.onclick=e=>{e.stopPropagation();const id=x.dataset.del;pinGate(()=>{if(!confirm(b('Padam profil '+ST.kids[id].name+'? Semua syiling & laporan anak ini hilang.','Delete '+ST.kids[id].name+"'s profile? All coins & reports are lost.")))return;
     delete ST.kids[id];cloudDel(id);if(ST.cur===id){ST.cur=Object.keys(ST.kids)[0]||'';SV=ST.cur?ST.kids[ST.cur]:norm({});rebuildMe();renderSheet()}keepLocal();ST.cur?paneWho(start):paneName(true)})});
   const add=P.querySelector('[data-add]');if(add)add.onclick=()=>{const prev=ST.cur,prevSV=SV;ST.cur='';SV=norm({});SV.made=Date.now();
@@ -591,7 +592,7 @@ function paneGo(){if(mode!=='lobby'||!ST.cur)return;pane(`<div class="res"><div 
   <p class="muted">🎒 ${D.LEVELS[SV.lvl][EN?1:0]}${timeLeft()!==Infinity?' · ⏰ '+Math.max(0,Math.ceil(timeLeft()/60))+' '+b('minit lagi','min left'):''} · ${b('Jawab soalan ❗, masuk kedai, ke Zoo & kumpul syiling. Semua soalan ikut tahun kamu.','Answer ❗ questions, visit shops, the Zoo & collect coins. All questions match your school year.')}</p>
   <button class="big b" id="goCls" style="font-size:20px;padding:15px">🏫 ${b('Bilik Darjah','Classroom')}</button><button class="big y" id="goRun" style="font-size:20px;padding:15px">🎮 ${b('Permainan Terbuka','Open Games')}</button>
   <button class="big" id="goAdv" style="font-size:22px;padding:18px">🗺️ ${b('Ya, jom jelajah!','Yes, let\'s explore!')}</button>
-  ${kidCount()>1?`<button class="big g" id="goWho">👥 ${b('Tukar anak','Switch child')}</button>`:''}</div>`);
+  <button class="big g" id="goWho">👥 ${b('Tukar / tambah anak','Switch / add child')}</button></div>`);
   $('goAdv').onclick=()=>{closePane();startAdv()};$('goRun').onclick=()=>{sTap();paneGames()};$('goCls').onclick=()=>{sTap();paneClass()};const w=$('goWho');if(w)w.onclick=()=>paneWho(false)}
 const SKIN=['#f7d7b5','#f2c79b','#e0ac69','#c68642','#8d5524'],SHIRT=['#3b82f6','#ef4444','#22c55e','#f59e0b','#a855f7','#ec4899','#14b8a6','#f8fafc'],PANTS=['#1e3a8a','#334155','#7c2d12','#065f46','#111827'],HAIR=['#3b2416','#111827','#6b3f1d','#d4a017','#9ca3af'];
 function panePlayer(){const L=SV.look,sw=(k,arr)=>`<div class="row">${arr.map(c=>`<button class="sw ${L[k]===c?'on':''}" style="background:${c}" data-k="${k}" data-c="${c}"></button>`).join('')}</div>`;
