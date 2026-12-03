@@ -317,7 +317,10 @@ function pickVoice(lang,g){const V=speechSynthesis.getVoices(),L=V.filter(v=>v.l
   const pref=lang==='en'?L.filter(v=>/gb|uk/i.test(v.lang)).concat(L):L,is=(v,x)=>x==='f'?VF.test(v.name)&&!VM.test(v.name):VM.test(v.name)&&!VF.test(v.name);
   if(!g)return pref[0]||I[0]||null;
   return pref.find(v=>is(v,g))||I.find(v=>is(v,g))||pref.find(v=>!is(v,g==='f'?'m':'f'))||pref[0]||I.find(v=>!is(v,g==='f'?'m':'f'))||I[0]||null}
-function say(text,lang,o){try{if(!('speechSynthesis' in window))return;o=o||{};speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang=lang==='en'?'en-GB':'ms-MY';u.rate=.9;
+function say(text,lang,o){try{if(!('speechSynthesis' in window))return;o=o||{};speechSynthesis.cancel();
+  /* tempat kosong (_ _ / ___ / ....) dibaca sebagai jeda, bukan 'garis bawah' */
+  text=String(text).replace(/[_＿‗]+(?:[\s]*[_＿‗]+)*/g,', ... ,').replace(/\.{4,}|…{2,}/g,', ... ,').replace(/(?:,\s*\.\.\.\s*,\s*)+/g,', ... , ').replace(/\s+/g,' ').trim();
+  const u=new SpeechSynthesisUtterance(text);u.lang=lang==='en'?'en-GB':'ms-MY';u.rate=.9;
   const v=pickVoice(lang,o.g);if(v){u.voice=v;u.lang=v.lang}
   /* nada: jika suara yang dapat bukan jantina diminta, laraskan nada supaya lebih hampir */
   const nm=v?v.name:'',ok=o.g==='f'?VF.test(nm):VM.test(nm),wrong=o.g==='f'?VM.test(nm):VF.test(nm);
