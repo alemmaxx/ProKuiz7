@@ -292,7 +292,18 @@ async function onUser(u){superCheck(u);const uid=u?u.uid:'';if(uid===UID)return;
   for(const id in ST.kids)if(!cloud[id]||(ST.kids[id].upd||0)>(cloud[id].upd||0))cloudPush(id);
   for(const id in cloud)if(!ST.kids[id]||(cloud[id].upd||0)>=(ST.kids[id].upd||0))ST.kids[id]=norm(cloud[id]);
   if(meta.exists&&meta.data().pin!=null)ST.pin=meta.data().pin;
-  if(!ST.kids[ST.cur])ST.cur='';keepLocal();profilesReady(true);coinboxWatch(uid)}
+  if(!ST.kids[ST.cur])ST.cur='';keepLocal();profilesReady(true);whoRefresh();coinboxWatch(uid);kidsWatch(uid)}
+/* segar semula 'Siapa main?' jika sedang dibuka (senarai anak & nota log masuk) */
+function whoRefresh(){if($('whoP')&&!$('pinI'))paneWho(paneWho.st)}
+/* profil anak masa nyata: tambah/ubah/padam di telefon lain terus muncul di sini */
+let kidsUnsub=null;
+function kidsWatch(uid){if(kidsUnsub){kidsUnsub();kidsUnsub=null}if(!uid||!DB)return;
+  kidsUnsub=DB.collection('sekolah/'+uid+'/kids').onSnapshot(qs=>{if(uid!==UID)return;let ch=false;
+    qs.docChanges().forEach(c=>{if(c.doc.metadata.hasPendingWrites)return;const id=c.doc.id,v=c.doc.data(),k=ST.kids[id];
+      if(c.type==='removed'){if(!k)return;if(id!==ST.cur){delete ST.kids[id];ch=true}else if(mode==='lobby'){delete ST.kids[id];ch=true;ST.cur=Object.keys(ST.kids)[0]||'';SV=ST.cur?ST.kids[ST.cur]:norm({});rebuildMe();if(!ST.cur)setTimeout(()=>paneName(true),50)}return}
+      if(!k){ST.kids[id]=norm(v);ch=true;return}
+      if((v.upd||0)>(k.upd||0)){const n=norm(v);for(const x in k)if(!(x in n))delete k[x];Object.assign(k,n);ch=true;if(id===ST.cur){rebuildMe();if(ADV)advHud();if(IN)inHud()}}});
+    if(ch){keepLocal();renderSheet();whoRefresh()}},e=>console.warn('kids',e&&e.code))}
 /* ---------- akses langganan ---------- */
 function canPlay(){let A=null;try{A=JSON.parse(localStorage.getItem('pk_acc')||'null')}catch(e){}return !!(A&&(A.sub||0)>Date.now())}
 /* ---------- bunyi ---------- */
@@ -549,9 +560,9 @@ function paneName(first,undo){pane(`<h2>${first?'👋 '+b('Selamat datang!','Wel
 /* ---------- siapa main? ---------- */
 const kidIcon=L=>L.g==='p'?(L.tud?'🧕':'👧'):'👦';
 let whoEdit=false;
-function paneWho(start){const ids=Object.keys(ST.kids).sort((a,c)=>(ST.kids[a].made||0)-(ST.kids[c].made||0));
+function paneWho(start){paneWho.st=start;const ids=Object.keys(ST.kids).sort((a,c)=>(ST.kids[a].made||0)-(ST.kids[c].made||0));
   pane(`<h2>👥 ${b('Siapa main?','Who is playing?')}${ST.cur?'<button class="x">✕</button>':''}</h2>
-  <div class="shop" style="grid-template-columns:repeat(auto-fill,minmax(120px,1fr))">${ids.map(id=>{const k=ST.kids[id];return `<button class="it ${id===ST.cur?'on':''}" data-kid="${id}" style="position:relative"><span class="em" style="font-size:44px">${kidIcon(k.look)}</span>${esc(k.name||'?')}<small>${D.LEVELS[k.lvl][EN?1:0]} · 🪙 ${k.coins}</small>${whoEdit?`<span data-del="${id}" style="position:absolute;top:4px;right:6px;font-size:18px">🗑️</span>`:''}</button>`}).join('')}
+  <div class="shop" id="whoP" style="grid-template-columns:repeat(auto-fill,minmax(120px,1fr))">${ids.map(id=>{const k=ST.kids[id];return `<button class="it ${id===ST.cur?'on':''}" data-kid="${id}" style="position:relative"><span class="em" style="font-size:44px">${kidIcon(k.look)}</span>${esc(k.name||'?')}<small>${D.LEVELS[k.lvl][EN?1:0]} · 🪙 ${k.coins}</small>${whoEdit?`<span data-del="${id}" style="position:absolute;top:4px;right:6px;font-size:18px">🗑️</span>`:''}</button>`}).join('')}
   ${ids.length<MAXK?`<button class="it" data-add="1"><span class="em" style="font-size:44px">➕</span>${b('Tambah anak','Add child')}<small>${ids.length}/${MAXK}</small></button>`:''}</div>
   ${ids.length?`<button class="big g" id="whoEd">${whoEdit?'✅ '+b('Siap','Done'):'⚙️ '+b('Urus profil','Manage profiles')}</button>`:''}
   ${!UID?`<p class="muted">🔐 ${b('Log masuk akaun ProKuiz supaya profil anak disimpan dan boleh dibuka di telefon lain.','Log in to your ProKuiz account so profiles are saved and open on other phones.')}</p>`:''}`);
