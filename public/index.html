@@ -197,6 +197,17 @@ main{max-width:1400px}
 .tile .ti{font-size:34px;line-height:1.1}.tile:hover{border-color:var(--ac);transform:translateY(-3px)}
 .tile.lock{opacity:.6}.tile.lock .tt::before{content:'🔒 '}
 @media(max-width:600px){.tiles{grid-template-columns:repeat(2,1fr)}}
+.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin:0 0 14px}
+.kpi{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--kc,var(--ac));border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.kpi span{font-size:12px;color:var(--mut)}.kpi b{font-size:22px;font-variant-numeric:tabular-nums}.kpi small{font-size:12px;color:var(--mut)}
+.sfBar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 10px}.sfSeg{display:flex;gap:6px;overflow-x:auto;max-width:100%;scrollbar-width:none;-webkit-overflow-scrolling:touch}.sfSeg::-webkit-scrollbar{display:none}.sfSeg button{flex:0 0 auto;white-space:nowrap}.sfSeg button.ghost.on{background:var(--ac);border-color:var(--ac);color:#0b1014}
+.sfD{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mut)}.sfD input{width:auto;margin:0;padding:6px 8px}
+.lgd{display:flex;gap:16px;font-size:13px;color:var(--tx);margin:0 0 6px}.lgd i,.sTip i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.sChart{position:relative;width:100%}.sChart svg{display:block}
+.sTip{display:none;position:absolute;top:0;pointer-events:none;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:12px;line-height:1.6;white-space:nowrap;box-shadow:0 6px 20px #0006;z-index:3}
+.tblw{overflow-x:auto;-webkit-overflow-scrolling:touch}.stbl{width:100%;border-collapse:collapse;font-size:13px}
+.stbl th,.stbl td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}.stbl th{color:var(--mut);font-weight:600;font-size:12px}
+.stbl tfoot td{border-bottom:0;font-weight:600}.stbl td b{font-variant-numeric:tabular-nums}.tdot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}
 .ldr{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;min-height:55vh;color:var(--mut)}
 .ldr i{width:42px;height:42px;border:4px solid var(--line);border-top-color:var(--ac);border-radius:50%;animation:spn .8s linear infinite}@keyframes spn{to{transform:rotate(360deg)}}
 .warn{border:1px solid var(--ac);background:rgba(255,138,31,.1);border-radius:12px;padding:12px 14px;margin:14px 0;font-size:14px}
@@ -634,6 +645,7 @@ function renderHead(){
   $('hdr').innerHTML=`<div class="logo" data-v="portal" style="cursor:pointer">${SET.logo?`<img src="${esc(SET.logo)}" alt="">`:''}Pro<b>Kuiz</b></div><button class="menuBtn" data-menu="1" aria-label="Menu" title="Menu">☰</button><div class="acct" id="acctMenu">
     <button class="ghost sm ${view==='portal'?'on':''}" data-v="portal">Portal</button>
     ${isAdmin?`<button class="ghost sm ${view==='settings'?'on':''}" data-v="settings">⚙️ ${b('Tetapan superadmin','Superadmin settings')}</button>`:''}
+    ${isAdmin?`<button class="ghost sm ${view==='sales'?'on':''}" data-v="sales">📊 ${b('Jualan','Sales')}</button>`:''}
     ${user?`<button class="ghost sm" data-par="1">👨‍👩‍👧 ${b('Tetapan ibu bapa / guru','Parent / teacher settings')}</button>`:''}
     ${isStandalone()?'':'<button class="sm" data-inst="1">📲 Open in App</button>'}
     <button class="ghost sm" data-mu="1" title="Bunyi / Sound">${muted?'🔇':'🔊'}</button>
@@ -925,6 +937,89 @@ $('mGo').onclick=async()=>{
 
 let authReady=false;
 const dm=t=>{const d=Math.max(0,Math.floor(t/864e5)),m=Math.floor(d/30);return (m?m+' '+b('bulan','mo')+' ':'')+(d%30)+' '+b('hari','d')};
+/* ---------- 📊 Dashboard jualan (superadmin): langganan & pek syiling dari payments/{bil} ---------- */
+let SALES=null,SALES_AT=0,SF={p:'30d',t:'all',q:'',from:'',to:''};
+const SC={sub:'#338ced',coin:'#e76624'};
+const rmF=n=>'RM'+(Math.round(n*100)/100).toLocaleString(lang==='ms'?'ms-MY':'en-GB',{minimumFractionDigits:2,maximumFractionDigits:2});
+async function loadSales(force){if(SALES&&!force&&Date.now()-SALES_AT<60000)return;
+  const q=await db.collection('payments').get();SALES=q.docs.map(d=>{const x=d.data();return {id:d.id,uid:x.uid||'',email:x.email||'',rm:+x.rm||0,type:x.type==='coins'?'coin':'sub',days:+x.days||0,coins:+x.coins||0,
+    status:x.status||'pending',t:ms(x.paidAt)||ms(x.created),created:ms(x.created),inv:x.invoice||'',ch:x.channel||''}});SALES_AT=Date.now()}
+function salesRange(){const now=new Date(),d0=new Date(now.getFullYear(),now.getMonth(),now.getDate()).getTime(),D=864e5;
+  switch(SF.p){case 'today':return [d0,d0+D];case '7d':return [d0-6*D,d0+D];case '30d':return [d0-29*D,d0+D];
+    case 'month':return [new Date(now.getFullYear(),now.getMonth(),1).getTime(),d0+D];
+    case 'lmonth':return [new Date(now.getFullYear(),now.getMonth()-1,1).getTime(),new Date(now.getFullYear(),now.getMonth(),1).getTime()];
+    case 'year':return [new Date(now.getFullYear(),0,1).getTime(),d0+D];
+    case 'custom':{const a=SF.from?new Date(SF.from+'T00:00:00').getTime():d0-29*D,c=SF.to?new Date(SF.to+'T00:00:00').getTime()+D:d0+D;return [a,c]}
+    default:{const L=(SALES||[]).filter(x=>x.status==='paid').map(x=>x.t).filter(Boolean);return [L.length?new Date(new Date(Math.min(...L)).toDateString()).getTime():d0,d0+D]}}}
+async function renderSales(force){if(SALES&&!force&&Date.now()-SALES_AT<60000)return drawSales();
+  $('main').innerHTML=`<h1>📊 ${b('Jualan & laporan','Sales & reports')}</h1><div class="ldr"><i></i><span>${b('Memuatkan…','Loading…')}</span></div>`;
+  try{await loadSales(force)}catch(e){$('main').innerHTML=`<h1>📊 ${b('Jualan & laporan','Sales & reports')}</h1><div class="box">⚠️ ${esc(e.code||e.message||'')}</div>`;return}
+  if(view!=='sales')return;drawSales()}
+function drawSales(){const [A,Z]=salesRange(),q=SF.q.toLowerCase();
+  const paid=SALES.filter(x=>x.status==='paid'&&x.t>=A&&x.t<Z),rows=paid.filter(x=>(SF.t==='all'||x.type===SF.t)&&(!q||x.email.toLowerCase().includes(q))).sort((a,c)=>c.t-a.t);
+  const sum=(L,f)=>L.reduce((s,x)=>s+f(x),0),S=paid.filter(x=>x.type==='sub'),C=paid.filter(x=>x.type==='coin'),tot=sum(paid,x=>x.rm);
+  const buyers=new Set(paid.map(x=>x.uid||x.email)).size,pend=SALES.filter(x=>x.status!=='paid'&&x.created>=A&&x.created<Z).length;
+  const promoN=Object.values(PROMOS||{}).reduce((s,d)=>s+(+d.used||0),0),now=Date.now(),active=Object.values(SUBS||{}).filter(u=>ms(u.subUntil)>now).length;
+  const P=[['today',b('Hari ini','Today')],['7d',b('7 hari','7 days')],['30d',b('30 hari','30 days')],['month',b('Bulan ini','This month')],['lmonth',b('Bulan lepas','Last month')],['year',b('Tahun ini','This year')],['all',b('Semua','All time')],['custom',b('Pilih tarikh','Custom')]];
+  const T=[['all',b('Semua','All')],['sub','⭐ '+b('Langganan','Subscriptions')],['coin','🪙 '+b('Syiling','Coins')]];
+  const tile=(l,v,s,c)=>`<div class="kpi"${c?` style="--kc:${c}"`:''}><span>${l}</span><b>${v}</b>${s?`<small>${s}</small>`:''}</div>`;
+  /* pembeli teratas */
+  const by={};for(const x of paid){const k=x.email||x.uid;const o=by[k]=by[k]||{e:k,n:0,rm:0,s:0,c:0,last:0};o.n++;o.rm+=x.rm;if(x.type==='sub')o.s+=x.rm;else o.c+=x.rm;o.last=Math.max(o.last,x.t)}
+  const top=Object.values(by).sort((a,c)=>c.rm-a.rm).slice(0,10);
+  $('main').innerHTML=`<h1>📊 ${b('Jualan & laporan','Sales & reports')}</h1>
+  <div class="sfBar"><div class="sfSeg">${P.map(p=>`<button class="ghost sm ${SF.p===p[0]?'on':''}" data-srng="${p[0]}">${p[1]}</button>`).join('')}</div>
+    ${SF.p==='custom'?`<div class="sfSeg"><label class="sfD">${b('Dari','From')} <input type="date" id="sfFrom" value="${SF.from}"></label><label class="sfD">${b('Hingga','To')} <input type="date" id="sfTo" value="${SF.to}"></label></div>`:''}
+    <button class="ghost sm" data-sr="1">🔄 ${b('Muat semula','Refresh')}</button></div>
+  <p class="mut" style="margin:0 0 12px">📅 ${fmtD(A)} – ${fmtD(Z-1)}</p>
+  <div class="kpis">${tile(b('Jumlah jualan','Total sales'),rmF(tot),paid.length+' '+b('transaksi','transactions'))}
+    ${tile('⭐ '+b('Langganan','Subscriptions'),rmF(sum(S,x=>x.rm)),S.length+' '+b('bayaran','payments'),SC.sub)}
+    ${tile('🪙 '+b('Pek syiling','Coin packs'),rmF(sum(C,x=>x.rm)),C.length+' '+b('bayaran','payments')+' · '+sum(C,x=>x.coins).toLocaleString()+' 🪙',SC.coin)}
+    ${tile('👥 '+b('Pembeli','Buyers'),buyers,b('Purata','Average')+' '+rmF(paid.length?tot/paid.length:0))}
+    ${tile('✅ '+b('Langganan aktif','Active subscribers'),active,b('sekarang (semua cara)','right now (all methods)'))}
+    ${tile('🎟️ '+b('Kod promo ditebus','Promo codes redeemed'),promoN,b('sepanjang masa · RM0','all time · RM0'))}</div>
+  <section class="box"><h2 style="margin:0 0 4px">${b('Jualan mengikut masa','Sales over time')}</h2>
+    <div class="lgd"><span><i style="background:${SC.sub}"></i>${b('Langganan','Subscriptions')}</span><span><i style="background:${SC.coin}"></i>${b('Pek syiling','Coin packs')}</span></div>
+    <div id="sChart" class="sChart"></div>${pend?`<p class="mut" style="margin:6px 0 0;font-size:12px">⏳ ${pend} ${b('bil dicipta tetapi belum dibayar dalam tempoh ini (tidak dikira).','bills created but not paid in this period (not counted).')}</p>`:''}</section>
+  <section class="box"><h2>🏆 ${b('Pembeli teratas','Top buyers')}</h2>${top.length?`<div class="tblw"><table class="stbl"><thead><tr><th>${b('Emel','Email')}</th><th>${b('Transaksi','Transactions')}</th><th>⭐ ${b('Langganan','Subs')}</th><th>🪙 ${b('Syiling','Coins')}</th><th>${b('Jumlah','Total')}</th><th>${b('Terakhir','Last')}</th></tr></thead><tbody>
+    ${top.map(o=>`<tr><td>${esc(o.e)}</td><td>${o.n}</td><td>${rmF(o.s)}</td><td>${rmF(o.c)}</td><td><b>${rmF(o.rm)}</b></td><td>${fmtD(o.last)}</td></tr>`).join('')}</tbody></table></div>`:`<div class="empty">${b('Tiada jualan dalam tempoh ini.','No sales in this period.')}</div>`}</section>
+  <section class="box"><h2>🧾 ${b('Semua transaksi','All transactions')}</h2>
+    <div class="sfBar"><div class="sfSeg">${T.map(t=>`<button class="ghost sm ${SF.t===t[0]?'on':''}" data-st="${t[0]}">${t[1]}</button>`).join('')}</div>
+      <input id="sfQ" class="srch" type="search" placeholder="🔍 ${b('Cari emel…','Search email…')}" value="${esc(SF.q)}" style="max-width:260px;margin:0">
+      <button class="ghost sm" data-csv="1">⬇️ CSV</button></div>
+    ${rows.length?`<div class="tblw"><table class="stbl"><thead><tr><th>${b('Tarikh','Date')}</th><th>${b('Emel','Email')}</th><th>${b('Jenis','Type')}</th><th>${b('Butiran','Details')}</th><th>RM</th><th>${b('Invois / saluran','Invoice / channel')}</th></tr></thead><tbody>
+      ${rows.slice(0,300).map(x=>`<tr><td>${new Date(x.t).toLocaleString(lang==='ms'?'ms-MY':'en-GB',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})}</td><td>${esc(x.email||x.uid)}</td><td><span class="tdot" style="background:${x.type==='sub'?SC.sub:SC.coin}"></span>${x.type==='sub'?b('Langganan','Subscription'):b('Syiling','Coins')}</td><td>${x.type==='sub'?x.days+' '+b('hari','days'):x.coins+' 🪙'}</td><td><b>${rmF(x.rm)}</b></td><td class="mut">${esc(x.inv||x.id)}${x.ch?' · '+esc(x.ch):''}</td></tr>`).join('')}</tbody>
+      <tfoot><tr><td colspan="4">${rows.length} ${b('transaksi','transactions')}${rows.length>300?' ('+b('300 terkini dipaparkan; CSV ada semua','latest 300 shown; CSV has all')+')':''}</td><td><b>${rmF(sum(rows,x=>x.rm))}</b></td><td></td></tr></tfoot></table></div>`
+      :`<div class="empty">${b('Tiada transaksi.','No transactions.')}</div>`}
+    <p class="mut" style="margin:8px 0 0;font-size:12px">ℹ️ ${b('Hanya bayaran ToyyibPay yang berjaya dikira. Langganan yang diluluskan secara manual (slip) dan kod promo tiada amaun RM.','Only successful ToyyibPay payments are counted. Manually approved subscriptions (slips) and promo codes have no RM amount.')}</p></section>`;
+  salesChart(paid,A,Z);
+  const M=$('main');M.querySelectorAll('[data-srng]').forEach(x=>x.onclick=()=>{SF.p=x.dataset.srng;drawSales()});
+  M.querySelectorAll('[data-st]').forEach(x=>x.onclick=()=>{SF.t=x.dataset.st;drawSales()});
+  M.querySelector('[data-sr]').onclick=()=>renderSales(true);M.querySelector('[data-csv]').onclick=()=>salesCSV(rows);
+  const qi=$('sfQ');qi.oninput=()=>{SF.q=qi.value;clearTimeout(qi._t);qi._t=setTimeout(()=>{drawSales();const n=$('sfQ');n.focus();n.setSelectionRange(n.value.length,n.value.length)},350)};
+  for(const id of ['sfFrom','sfTo']){const e=$(id);if(e)e.onchange=()=>{SF[id==='sfFrom'?'from':'to']=e.value;drawSales()}}}
+/* carta bar bertindan: harian (≤ 62 hari) atau bulanan; tooltip bila hover/sentuh */
+function salesChart(paid,A,Z){const el=$('sChart');if(!el)return;const D=864e5,days=Math.round((Z-A)/D),monthly=days>62;
+  const key=t=>{const d=new Date(t);return monthly?d.getFullYear()+'-'+d.getMonth():d.getFullYear()+'-'+d.getMonth()+'-'+d.getDate()};
+  const B=[];if(monthly){let d=new Date(new Date(A).getFullYear(),new Date(A).getMonth(),1);while(d.getTime()<Z){B.push({k:key(d.getTime()),l:d.toLocaleDateString(lang==='ms'?'ms-MY':'en-GB',{month:'short',year:'2-digit'}),s:0,c:0,n:0});d=new Date(d.getFullYear(),d.getMonth()+1,1)}}
+  else for(let t=A;t<Z;t+=D){const d=new Date(t);B.push({k:key(t),l:d.toLocaleDateString(lang==='ms'?'ms-MY':'en-GB',{day:'numeric',month:'short'}),s:0,c:0,n:0})}
+  const ix={};B.forEach((x,i)=>ix[x.k]=i);for(const p of paid){const i=ix[key(p.t)];if(i==null)continue;B[i][p.type==='sub'?'s':'c']+=p.rm;B[i].n++}
+  const W=Math.max(320,el.clientWidth||600),H=220,pl=46,pr=8,pt=10,pb=26,iw=W-pl-pr,ih=H-pt-pb,mx=Math.max(1,...B.map(x=>x.s+x.c));
+  const step=[1,2,5,10,20,25,50,100,200,250,500,1000,2000,5000,10000,20000,50000].find(s=>mx/s<=4)||Math.ceil(mx/4),top=Math.ceil(mx/step)*step,y=v=>pt+ih-v/top*ih;
+  const bw=iw/B.length,w=Math.max(2,Math.min(28,bw*.7)),every=Math.ceil(B.length/(W<500?6:10));
+  const seg=(x,y0,y1,c,round)=>{const h=y0-y1;if(h<=0)return'';const r=round?Math.min(4,w/2,h):0;return `<path d="M${x},${y0}V${y1+r}${r?`Q${x},${y1} ${x+r},${y1}H${x+w-r}Q${x+w},${y1} ${x+w},${y1+r}`:`H${x+w}`}V${y0}Z" fill="${c}"/>`};
+  let g='';for(let v=0;v<=top;v+=step)g+=`<line x1="${pl}" x2="${W-pr}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)" stroke-width="1"/><text x="${pl-6}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="var(--mut)">${v}</text>`;
+  let bars='',lab='';B.forEach((x,i)=>{const cx=pl+i*bw+(bw-w)/2,ys=y(x.s),hasC=x.c>0,yc=y(x.s+x.c)-(x.s>0&&hasC?2:0);
+    if(x.s>0)bars+=seg(cx,y(0),ys,SC.sub,!hasC);if(hasC)bars+=seg(cx,x.s>0?ys-2:y(0),Math.min(yc,(x.s>0?ys-2:y(0))-1),SC.coin,true);
+    bars+=`<rect x="${pl+i*bw}" y="${pt}" width="${bw}" height="${ih}" fill="transparent" data-bi="${i}"/>`;
+    if(i%every===0)lab+=`<text x="${pl+i*bw+bw/2}" y="${H-8}" text-anchor="middle" font-size="11" fill="var(--mut)">${esc(x.l)}</text>`});
+  el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}" role="img" aria-label="${b('Carta jualan','Sales chart')}">${g}<line x1="${pl}" x2="${W-pr}" y1="${y(0)}" y2="${y(0)}" stroke="var(--mut)" stroke-width="1"/>${bars}${lab}</svg><div class="sTip" id="sTip"></div>`;
+  const tip=$('sTip'),show=e=>{const r=e.target.closest('[data-bi]');if(!r){tip.style.display='none';return}const x=B[+r.dataset.bi],bb=el.getBoundingClientRect(),rb=r.getBoundingClientRect();
+    tip.innerHTML=`<b>${esc(x.l)}</b><div><i style="background:${SC.sub}"></i>${b('Langganan','Subscriptions')} <b>${rmF(x.s)}</b></div><div><i style="background:${SC.coin}"></i>${b('Syiling','Coins')} <b>${rmF(x.c)}</b></div><div class="mut">${b('Jumlah','Total')} ${rmF(x.s+x.c)} · ${x.n} ${b('transaksi','transactions')}</div>`;
+    tip.style.display='block';const lx=rb.left-bb.left+rb.width/2;tip.style.left=Math.max(4,Math.min(bb.width-tip.offsetWidth-4,lx-tip.offsetWidth/2))+'px'};
+  el.onmousemove=show;el.onclick=show;el.onmouseleave=()=>{tip.style.display='none'}}
+function salesCSV(rows){const h=['tarikh','emel','jenis','hari','syiling','rm','invois','saluran','bil'],q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
+  const L=[h.join(',')].concat(rows.map(x=>[new Date(x.t).toISOString(),x.email,x.type==='sub'?'langganan':'syiling',x.type==='sub'?x.days:'',x.type==='coin'?x.coins:'',x.rm.toFixed(2),x.inv,x.ch,x.id].map(q).join(',')));
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+L.join('\n')],{type:'text/csv'}));a.download='prokuiz-jualan-'+new Date().toISOString().slice(0,10)+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
 function goView(v){
   view=v;renderAll();
 }
@@ -932,6 +1027,7 @@ function renderAll(){
   renderHead();renderAnn();document.body.classList.remove('homeTown','catView');
   if(!authReady){$('main').innerHTML=`<div class="ldr"><i></i><span>${b('Memuatkan…','Loading…')}</span></div>`;return}
   if(view==='settings'&&isAdmin)renderSettings();
+  else if(view==='sales'&&isAdmin)renderSales();
   else{view='portal';renderPortal()}
   applyDlg();
   const mm=$('mascot');if(mm)mm.style.display=view==='portal'?'':'none';

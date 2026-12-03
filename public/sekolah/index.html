@@ -182,6 +182,8 @@ body.trip #joy,body.trip #advVeh{display:none}
 #inBox .lt{background:#f1f5f9;width:46px;height:52px;font-size:26px}
 .shadow{text-align:center;font-size:96px;line-height:1.15;filter:brightness(0);opacity:.85;transition:filter .4s}.shadow.show{filter:none;opacity:1}
 .bk2{background:#dbeafe!important;color:#1e3a8a!important;font-size:15px!important;padding:8px 14px!important}.bk2:disabled{opacity:.35}
+#gfTo::placeholder{text-transform:none}.sidBox{background:#fef3c7;border-radius:16px;padding:12px;text-align:center;margin:6px 0 4px}.sidBox b{display:block;font-size:34px;letter-spacing:6px;font-family:monospace;color:#92400e;user-select:all;margin:4px 0}.sidBox small{display:block;color:#92400e;margin-top:6px}.sidBox .sm{border:0;border-radius:12px;padding:6px 14px;background:#f59e0b;color:#fff;font:700 14px Fredoka,system-ui}
+.gfSib,.gfAmt{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px;align-items:center}.gfAmt .chip,.gfSib .chip{border:0;cursor:pointer}.gfAmt .chip.on{background:#f59e0b;color:#fff}
 .advcard{width:100%;margin-bottom:12px;border-radius:18px;padding:14px;color:#fff;font-weight:700;font-size:19px;text-align:left;background:linear-gradient(120deg,#16a34a,#0ea5e9);box-shadow:inset 0 -5px 0 rgba(0,0,0,.18);display:flex;align-items:center;gap:12px}
 #advZone{min-width:0;flex:none;text-align:center}#advMis,#advCoin,#advHun{flex:none}#advHun.low{background:#ef4444;color:#fff;animation:hb 1s infinite}@keyframes hb{50%{transform:scale(1.08)}}
 .hun{background:#f8fafc;border-radius:14px;padding:10px 12px;margin:4px 0 6px}.hun small{display:block;color:#b91c1c;font-weight:700;margin-top:4px}
@@ -600,7 +602,7 @@ function paneShop(){const T=[['food','🍱',b('Makanan','Food')],['hat','🎩',b
   const list=shopTab==='food'?FOOD.map(f=>`<button class="it" data-food="${f[0]}"><span class="em">${f[1]}</span>${esc(EN?f[3]:f[2])}<small>🪙 ${f[4]} · +${f[5]}%${(SV.food||{})[f[0]]?' · 🎒'+SV.food[f[0]]:''}</small></button>`).join('')
     :(shopTab==='hat'?HATS:shopTab==='acc'?ACC.map(a=>[a[0],a[1],a[4]]):shopTab==='pet'?PETS:VEH).map(h=>item(h,shopTab)).join('');
   pane(`<h2>🛒 ${b('Kedai','Shop')}<span class="chip" style="font-size:14px">🪙 ${SV.coins}</span><button class="x">✕</button></h2>
-  <button class="big y" id="buyCoins" style="margin:0 0 10px">🪙 ${b('Beli syiling (ibu bapa)','Buy coins (parents)')}</button>
+  <div style="display:flex;gap:8px;margin:0 0 10px"><button class="big y" id="buyCoins" style="margin:0;flex:1">🪙 ${b('Beli syiling (ibu bapa)','Buy coins (parents)')}</button><button class="big b" id="giftCoins" style="margin:0;flex:1">🎁 ${b('Kongsi syiling','Share coins')}</button></div>
   <div class="tabs2">${T.map(t=>`<button class="${shopTab===t[0]?'on':''}" data-tab="${t[0]}">${t[1]} ${t[2]}</button>`).join('')}</div>
   <div class="shop">${list}</div>
   <p class="muted">${shopTab==='food'?'🍗 '+b('Makanan masuk ke beg 🎒. Tekan watak kamu untuk makan.','Food goes into your bag 🎒. Tap your character to eat.'):b('Kumpul syiling dengan menjawab soalan dengan betul.','Earn coins by answering correctly.')}</p>`);
@@ -611,6 +613,7 @@ function paneShop(){const T=[['food','🍱',b('Makanan','Food')],['hat','🎩',b
     if(SV.own[k]){SV.look[t]=k;save();rebuildMe();toast('✅ '+b('Dipakai','Equipped'));return paneShop()}
     if(SV.coins<it[2]){sNo();return toast(b('Syiling tidak cukup','Not enough coins'))}
     SV.coins-=it[2];SV.own[k]=1;SV.look[t]=k;save();rebuildMe();sCoin();toast('🎉 '+it[1]+' '+nmOf(t,k));paneShop();renderSheet();if(ADV)advHud()});
+  $('giftCoins').onclick=()=>{sTap();GF.msg='';paneGift()};
   $('buyCoins').onclick=()=>pinGate(()=>{closePane();if(EMBED)tell({k:'coins',kid:ST.cur,name:SV.name||''});else toast(b('Buka Sekolah Pintar melalui portal ProKuiz untuk beli syiling.','Open Smart School from the ProKuiz portal to buy coins.'))})}
 function item(h,t){const own=SV.own[h[0]],on=SV.look[t]===h[0];return `<button class="it ${on?'on':''}" data-buy="${h[0]}:${t}"><span class="em">${h[1]}</span>${esc(nmOf(t,h[0]))}<small>${own?(on?'✅ '+b('Dipakai','On'):b('Pakai','Use')):'🪙 '+h[2]}</small></button>`}
 function paneReport(){const tot=SUBJ.map(s=>{const st=SV.stat[s.k]||{n:0,ok:0,t:0};return {s,st,p:st.n?Math.round(st.ok/st.n*100):0}});
@@ -1702,7 +1705,8 @@ function coinboxWatch(uid){if(coinUnsub){coinUnsub();coinUnsub=null}if(!uid||!DB
     const v=d.data();if(!v||v.claimed)return;const id=ST.kids[v.kid]?v.kid:ST.cur;if(!id||!ST.kids[id])return;const n=Math.max(0,Math.min(100000,+v.coins||0)),k=ST.kids[id];
     const nk=Object.assign(kidDoc(k),{coins:k.coins+n,claim:d.id,upd:Date.now()}),bt=DB.batch();bt.update(d.ref,{claimed:true,claimedAt:Date.now()});bt.set(DB.doc('sekolah/'+uid+'/kids/'+id),nk);
     bt.commit().then(()=>{k.coins+=n;k.claim=d.id;k.upd=nk.upd;keepLocal();
-      sCoin();banner('🪙 +'+n);toast('🪙 '+n+' '+b('syiling masuk untuk','coins added for')+' '+(ST.kids[id].name||''));renderSheet();if(ADV)advHud();if(IN)inHud()}).catch(e=>console.warn('coinbox',e&&e.code))}),e=>console.warn('coinbox',e&&e.code))}
+      if(v.gift){(k.gifts=k.gifts||[]).push({t:Date.now(),w:v.fromName||'',n,in:1});if(k.gifts.length>20)k.gifts.shift();keepLocal()}
+      sCoin();banner((v.gift?'🎁':'🪙')+' +'+n);toast(v.gift?'🎁 '+(v.fromName||'')+' '+b('hantar','sent')+' '+n+' '+b('syiling kepada','coins to')+' '+(ST.kids[id].name||''):'🪙 '+n+' '+b('syiling masuk untuk','coins added for')+' '+(ST.kids[id].name||''));renderSheet();if(ADV)advHud();if(IN)inHud()}).catch(e=>console.warn('coinbox',e&&e.code))}),e=>console.warn('coinbox',e&&e.code))}
 /* ---------- LAPANGAN TERBANG: beli tiket (syiling) → terbang → dunia lain ----------
    Destinasi sebenar akan dibincangkan; 'pulau' ialah contoh kecil supaya aliran penerbangan boleh diuji dari awal hingga akhir. */
 /* negara luar: tiket SEHALA (balik ke Malaysia pun perlu beli tiket); Pulau Ilmu: pergi & balik */
@@ -3751,6 +3755,57 @@ function klTick(dt){if(!KL)return;KL.t+=dt;if(KL.hold){KL.yawU=Math.max(-1.4,Mat
     u.head.rotation.y+=(ty-u.head.rotation.y)*Math.min(1,dt*3);u.head.rotation.x+=((writing?.4:0)-u.head.rotation.x)*Math.min(1,dt*4);
     u.hip.rotation.z=Math.sin(t*.8+s.ph)*.025}
   klCam(false)}
+/* ---------- 🎁 KONGSI SYILING guna ID anak (perlu akaun ibu bapa; peraturan Firestore pastikan syiling penghantar ditolak) ---------- */
+const SID_A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+async function kidSid(id){const k=ST.kids[id];if(!k||!UID||!DB)return '';const nm=String(k.name||'').slice(0,14);
+  if(k.sid){if(k.sidN!==nm)DB.doc('kidIds/'+k.sid).set({uid:UID,kid:id,name:nm}).then(()=>{k.sidN=nm;keepLocal()}).catch(()=>{});return k.sid}
+  for(let t=0;t<6;t++){let c='';for(let i=0;i<6;i++)c+=SID_A[Math.floor(Math.random()*SID_A.length)];
+    try{await DB.doc('kidIds/'+c).set({uid:UID,kid:id,name:nm});k.sid=c;k.sidN=nm;k.upd=Date.now();keepLocal();cloudPush(id);return c}catch(e){}}
+  return ''}
+let GF={to:null,n:10,msg:'',busy:false};
+async function paneGift(){if(!ST.cur)return paneName(true);
+  if(!UID||!DB){pane(`<h2>${bkBtn('gfX')}🎁 ${b('Kongsi syiling','Share coins')}</h2><p class="muted">${b('Untuk kongsi syiling, ibu bapa perlu log masuk akaun ProKuiz di portal dahulu.','To share coins, a parent needs to log in to a ProKuiz account on the portal first.')}</p>`);$('gfX').onclick=backTo(paneShop);return}
+  pane(`<h2>${bkBtn('gfX')}🎁 ${b('Kongsi syiling','Share coins')}</h2><p class="muted">⏳ ${b('Sedang memuat…','Loading…')}</p>`);$('gfX').onclick=backTo(paneShop);
+  const sid=await kidSid(ST.cur);for(const id in ST.kids)if(id!==ST.cur)kidSid(id);
+  if(!$('gfX'))return;giftRender(sid)}
+function giftRender(sid){const sib=Object.keys(ST.kids).filter(id=>id!==ST.cur&&ST.kids[id].sid),log=(SV.gifts||[]).slice(-6).reverse();
+  pane(`<h2>${bkBtn('gfX')}🎁 ${b('Kongsi syiling','Share coins')}<span class="chip" style="font-size:14px">🪙 ${coinTxt()}</span></h2>
+  <div class="sidBox"><div>${b('ID saya','My ID')} (${esc(SV.name||'')})</div><b id="sidV">${esc(sid||'—')}</b><button class="sm" id="sidCp">📋 ${b('Salin','Copy')}</button>
+    <small>${b('Beri ID ini kepada kawan atau keluarga supaya mereka boleh hantar syiling kepada kamu.','Give this ID to friends or family so they can send you coins.')}</small></div>
+  <div class="lab">📮 ${b('Hantar kepada (ID anak)','Send to (child ID)')}</div>
+  ${sib.length?`<div class="gfSib">${sib.map(id=>`<button class="chip" data-sib="${ST.kids[id].sid}">👦 ${esc(ST.kids[id].name||'')}</button>`).join('')}</div>`:''}
+  <div style="display:flex;gap:8px"><input class="inp" id="gfTo" maxlength="6" autocomplete="off" placeholder="${b('cth.','e.g.')} K7H3P2" value="${esc(GF.code||'')}" style="text-transform:uppercase;margin:0;flex:1;min-width:0"><button class="big b" id="gfFind" style="width:auto;margin:0;padding:10px 16px">🔍 ${b('Semak','Check')}</button></div>
+  <div id="gfWho" style="margin:8px 0">${GF.to?`<div class="fb ok">✅ ${b('Penerima','Recipient')}: <b>${esc(GF.to.name||'?')}</b> (${esc(GF.code)})</div>`:''}</div>
+  <div class="lab">🪙 ${b('Berapa syiling?','How many coins?')}</div>
+  <div class="gfAmt">${[5,10,20,50,100].map(n=>`<button class="chip ${GF.n===n?'on':''}" data-amt="${n}">${n}</button>`).join('')}<input class="inp" id="gfN" type="number" min="1" max="1000" value="${GF.n}" style="width:90px;margin:0"></div>
+  ${GF.msg?`<div class="fb ${/✅/.test(GF.msg)?'ok':'no'}" style="margin:8px 0">${esc(GF.msg)}</div>`:''}
+  <button class="big y" id="gfSend" ${!GF.to||GF.busy?'disabled':''}>${GF.busy?'⏳ '+b('Sedang hantar…','Sending…'):'🎁 '+b('Hantar','Send')+(GF.to?' '+GF.n+' 🪙 '+b('kepada','to')+' '+esc(GF.to.name||''):'')}</button>
+  ${log.length?`<div class="lab">🧾 ${b('Sejarah','History')}</div>${log.map(g=>`<div class="muted" style="font-size:13px">${g.in?'📥':'📤'} ${g.in?b('Dari','From'):b('Kepada','To')} ${esc(g.w||'')} · ${g.in?'+':'−'}${g.n} 🪙 · ${new Date(g.t).toLocaleDateString(EN?'en-GB':'ms-MY')}</div>`).join('')}`:''}`);
+  $('gfX').onclick=backTo(()=>{GF.msg='';paneShop()});
+  $('sidCp').onclick=()=>{sTap();try{navigator.clipboard.writeText(sid);toast('📋 '+b('ID disalin','ID copied'))}catch(e){}};
+  const P=$('pbox');P.querySelectorAll('[data-sib]').forEach(x=>x.onclick=()=>{$('gfTo').value=x.dataset.sib;giftFind()});
+  P.querySelectorAll('[data-amt]').forEach(x=>x.onclick=()=>{sTap();GF.n=+x.dataset.amt;GF.msg='';giftRender(sid)});
+  $('gfN').onchange=()=>{GF.n=Math.max(1,Math.min(1000,Math.round(+$('gfN').value||1)));GF.msg='';giftRender(sid)};
+  $('gfFind').onclick=giftFind;$('gfTo').onkeydown=e=>{if(e.key==='Enter')giftFind()};
+  $('gfSend').onclick=()=>{if(!GF.to||GF.busy)return;pinGate(()=>giftSend(sid))};
+  async function giftFind(){const c=$('gfTo').value.trim().toUpperCase().replace(/[^A-Z0-9]/g,'');GF.code=c;GF.to=null;GF.msg='';
+    if(c.length!==6){GF.msg=b('ID anak mesti 6 aksara.','A child ID has 6 characters.');return giftRender(sid)}
+    if(c===sid){GF.msg=b('Itu ID kamu sendiri.','That is your own ID.');return giftRender(sid)}
+    try{const d=await DB.doc('kidIds/'+c).get();if(!d.exists)GF.msg=b('ID tidak dijumpai. Semak semula.','ID not found. Please check again.');else{GF.to=d.data();sTap()}}
+    catch(e){GF.msg=b('Ralat rangkaian. Cuba lagi.','Network error. Please try again.')}giftRender(sid)}}
+async function giftSend(sid){const n=GF.n,to=GF.to,id=ST.cur,k=ST.kids[id];if(!to||!k)return;
+  if(n<1||n>1000){GF.msg=b('Jumlah mesti 1 hingga 1000 syiling.','The amount must be 1 to 1000 coins.');return giftRender(sid)}
+  if(k.coins<n){sNo();GF.msg=b('Syiling tidak cukup.','Not enough coins.');return giftRender(sid)}
+  GF.busy=true;GF.msg='';giftRender(sid);
+  try{if(pushT[id]){clearTimeout(pushT[id]);pushT[id]=null}
+    await DB.doc('sekolah/'+UID+'/kids/'+id).set(kidDoc(k));/* selaraskan dahulu */
+    const gid='g_'+Date.now().toString(36)+Math.random().toString(36).slice(2,8),up=Date.now(),nk=Object.assign(kidDoc(k),{coins:k.coins-n,upd:up,gift:gid}),bt=DB.batch();
+    bt.set(DB.doc('sekolah/'+UID+'/kids/'+id),nk);
+    bt.set(DB.doc('sekolah/'+to.uid+'/coinbox/'+gid),{kid:to.kid,coins:n,claimed:false,at:firebase.firestore.FieldValue.serverTimestamp(),from:UID,fromKid:id,fromName:String(k.name||'').slice(0,14),gift:true});
+    await bt.commit();k.coins-=n;k.upd=up;(k.gifts=k.gifts||[]).push({t:Date.now(),w:to.name||'',n});if(k.gifts.length>20)k.gifts.shift();keepLocal();cloudPush(id);
+    sCoin();confetti(me.position,30);GF.msg='✅ '+b(n+' syiling dihantar kepada '+(to.name||'')+'!',n+' coins sent to '+(to.name||'')+'!');GF.to=null;GF.code='';renderSheet()}
+  catch(e){console.warn('gift',e&&e.code);GF.msg=b('Tidak dapat hantar. Pastikan syiling cukup dan sambungan internet baik.','Could not send. Make sure you have enough coins and a good connection.');if(e&&e.code==='permission-denied')cloudRestore(id)}
+  GF.busy=false;giftRender(sid)}
 let visible=true;
 addEventListener('message',e=>{if(e.origin!==location.origin||!e.data)return;if(e.data.pkTown==='vis')visible=!!e.data.v;
   if(e.data.pkTown==='parent'){if(mode!=='lobby')return toast(b('Keluar dari permainan dahulu untuk buka tetapan ibu bapa.','Leave the game first to open parent settings.'));if(!ST.cur)return paneName(true);closePane();pinGate(paneTeacher)}});
@@ -3766,7 +3821,7 @@ buildLobby();cam.position.set(0,12,20);
 $('load').remove();$('lobbyTop').classList.remove('hide');openSheet({k:'home'});
 setTimeout(()=>profilesReady(false),300);fbStart();
 loop();tell({k:'ready'});
-window.__sk={klStart,paneClass,get KL(){return KL},klQs,get IN(){return IN},get RN(){return RN},runMove,paneRunPick,paneGames,runJump,ORDS,PATHS,MYL,MYI,CT,saveKid:()=>save(),enterIn,get cam(){return cam},get me(){return me},get ADV(){return ADV},startAdv,get SV(){return SV},get ST(){return ST},get RD(){return RD},startRound,toLobby,G,mgStart,get MG(){return MG},shopQ,qNew,panePrep,diagRun,mgFire,paneMgSubj};
+window.__sk={paneGift,kidSid,get GF(){return GF},get UID(){return UID},klStart,paneClass,get KL(){return KL},klQs,get IN(){return IN},get RN(){return RN},runMove,paneRunPick,paneGames,runJump,ORDS,PATHS,MYL,MYI,CT,saveKid:()=>save(),enterIn,get cam(){return cam},get me(){return me},get ADV(){return ADV},startAdv,get SV(){return SV},get ST(){return ST},get RD(){return RD},startRound,toLobby,G,mgStart,get MG(){return MG},shopQ,qNew,panePrep,diagRun,mgFire,paneMgSubj};
 })();
 </script>
 </body>

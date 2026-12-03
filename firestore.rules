@@ -278,7 +278,24 @@ service cloud.firestore {
                       && resource.data.claimed == false
                       && request.resource.data.claimed == true
                       && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['claimed', 'claimedAt']);
-        allow create, delete: if false;
+        // 🎁 Hadiah syiling dari anak lain (guna ID anak): penghantar mesti tolak syiling sendiri dalam batch yang sama
+        function tot2(d) { return d.get('coins', 0) + d.get('bank', {}).get('b', 0); }
+        function giftPaid(fk, n) {
+          let p = /databases/$(database)/documents/sekolah/$(request.auth.uid)/kids/$(fk);
+          return fk is string && fk.size() < 40 && exists(p) && tot2(getAfter(p).data) <= tot2(get(p).data) - n
+                 && getAfter(p).data.get('gift', '') == billId; // satu hadiah bagi setiap potongan
+        }
+        allow create: if request.auth != null && billId.matches('^g_[a-z0-9]{6,30}$')
+                      && request.resource.data.keys().hasOnly(['kid', 'coins', 'claimed', 'at', 'from', 'fromKid', 'fromName', 'gift'])
+                      && request.resource.data.gift == true && request.resource.data.claimed == false
+                      && request.resource.data.from == request.auth.uid
+                      && request.resource.data.at == request.time
+                      && request.resource.data.coins is int && request.resource.data.coins >= 1 && request.resource.data.coins <= 1000
+                      && request.resource.data.kid is string && request.resource.data.kid.size() < 40
+                      && request.resource.data.fromName is string && request.resource.data.fromName.size() <= 14
+                      && request.resource.data.fromKid is string
+                      && giftPaid(request.resource.data.fromKid, request.resource.data.coins);
+        allow delete: if false;
       }
       // Profil anak. SYILING DIKUNCI: jumlah syiling + simpanan bank hanya boleh naik pada kadar bermain biasa
       // (maks 60 + 2 sesaat sejak simpanan lepas, had 600 setiap kali) + faedah bank ikut hari sebenar.
@@ -340,6 +357,21 @@ service cloud.firestore {
                       && getAfter(/databases/$(database)/documents/promoCodes/$(code)).data.get('used', 0)
                          == get(/databases/$(database)/documents/promoCodes/$(code)).data.get('used', 0) + 1;
       }
+    }
+    // ID anak untuk kongsi syiling: kod 6 aksara -> {uid, kid, name}. Sesiapa yang log masuk boleh semak satu ID (tidak boleh senarai semua).
+    match /kidIds/{code} {
+      allow get: if request.auth != null;
+      allow list: if isAdmin();
+      allow create: if request.auth != null && code.matches('^[A-Z0-9]{6}$')
+                    && request.resource.data.keys().hasOnly(['uid', 'kid', 'name'])
+                    && request.resource.data.uid == request.auth.uid
+                    && request.resource.data.kid is string && request.resource.data.kid.size() < 40
+                    && request.resource.data.name is string && request.resource.data.name.size() <= 14;
+      allow update: if request.auth != null && resource.data.uid == request.auth.uid
+                    && request.resource.data.keys().hasOnly(['uid', 'kid', 'name'])
+                    && request.resource.data.uid == request.auth.uid
+                    && request.resource.data.name is string && request.resource.data.name.size() <= 14;
+      allow delete: if request.auth != null && resource.data.uid == request.auth.uid;
     }
     match /support/{uid} {
       allow read, write: if isAdmin();
