@@ -1012,10 +1012,21 @@ async function payCheck(code,quiet){
   payBusy=false;subDialog();
 }
 let PCV='',pcMsg='',pcBusy=false;
-async function redeemPromo(){const i=$('pcIn');PCV=(i?i.value:PCV).trim().toUpperCase();if(!PCV){pcMsg=b('Sila masukkan kod promo.','Please enter a promo code.');return subDialog()}
-  if(!FN){pcMsg=fnErr('not-found');return subDialog()}pcBusy=true;pcMsg='';subDialog();
-  try{const r=await FN.httpsCallable('redeemPromo')({code:PCV});pcMsg='✅ '+b('Kod diterima! '+r.data.days+' hari akses percuma. Aktif sehingga ','Code accepted! '+r.data.days+' days of free access. Active until ')+fmtD(r.data.subUntil);PCV='';confetti();sfx('win')}
-  catch(e){const m=String(e&&e.message||'');pcMsg=m.includes('|')?b(...m.split('|')):fnErr(e)}
+async function redeemPromo(){const i=$('pcIn');PCV=(i?i.value:PCV).trim().toUpperCase().replace(/[^A-Z0-9_-]/g,'');if(!PCV){pcMsg=b('Sila masukkan kod promo.','Please enter a promo code.');return subDialog()}
+  if(!user)return;pcBusy=true;pcMsg='';subDialog();const code=PCV;
+  try{const ref=db.collection('promoCodes').doc(code),useRef=ref.collection('uses').doc(user.uid);
+    let sn=null;if(code.length>=3&&code.length<=24)sn=await ref.get().catch(()=>null);
+    const P=sn&&sn.exists?sn.data():null,now=Date.now(),exp=P?ms(P.exp):0;
+    if(!P||P.on===false)throw b('Kod promo tidak sah.','Invalid promo code.');
+    if(exp&&exp<now)throw b('Kod promo ini sudah tamat tempoh.','This promo code has expired.');
+    if((+P.max||0)>0&&(+P.used||0)>=(+P.max))throw b('Kuota kod promo ini sudah penuh.','This promo code has reached its limit.');
+    if((await useRef.get().catch(()=>null)||{}).exists)throw b('Anda sudah menggunakan kod ini.','You have already used this code.');
+    const days=Math.max(1,Math.round(+P.days||0)),until=Math.max(now,subUntil())+days*864e5,email=user.email||'';
+    const bt=db.batch();bt.update(ref,{used:FV.increment(1)});bt.set(useRef,{email,at:FV.serverTimestamp(),days,until:TS.fromMillis(until)});
+    bt.set(db.collection('users').doc(user.uid),{subUntil:TS.fromMillis(until),promo:code,email,note:'Promo '+code},{merge:true});
+    await bt.commit();
+    pcMsg='✅ '+b('Kod diterima! '+days+' hari akses percuma. Aktif sehingga ','Code accepted! '+days+' days of free access. Active until ')+fmtD(until);PCV='';confetti();sfx('win')}
+  catch(e){pcMsg=typeof e==='string'?e:/permission|PERMISSION/.test(String(e&&(e.code||e.message)))?b('Kod tidak dapat digunakan. Mungkin kuota penuh atau kod sudah tamat. Cuba lagi.','The code could not be used. It may be full or expired. Please try again.'):b('Ralat rangkaian. Cuba lagi.','Network error. Please try again.')}
   pcBusy=false;subDialog()}
 $('sbBody').onclick=e=>{if(e.target.closest('[data-sb="promo"]'))return redeemPromo();const t=e.target.closest('[data-sb="plan"]');if(!t)return;selPlan=t.dataset.k;BILL=null;subDialog()};
 $('sbBody').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='pcIn'){e.preventDefault();redeemPromo()}});

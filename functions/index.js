@@ -147,28 +147,3 @@ exports.toyyibCallback = onRequest({ region: REGION, secrets: [SECRET] }, async 
   } catch (e) { console.error('callback', e.message); }
   res.status(200).send('OK');
 });
-
-// Kod promo (akses percuma): dicipta superadmin di Tetapan > Kod promo (promoCodes/{KOD}: days, max, used, on, exp).
-// Pengguna tebus di pop-up langganan. Disemak di pelayan: kod wujud & aktif, belum luput, kuota belum penuh, satu akaun sekali sahaja.
-exports.redeemPromo = onCall({ region: REGION }, async req => {
-  if (!req.auth || !req.auth.token.email) throw new HttpsError('unauthenticated', 'Log masuk dahulu.|Please log in first.');
-  const code = String((req.data || {}).code || '').trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '');
-  if (code.length < 3 || code.length > 24) throw new HttpsError('invalid-argument', 'Kod promo tidak sah.|Invalid promo code.');
-  const uid = req.auth.uid, email = String(req.auth.token.email || '');
-  const pref = db.doc(`promoCodes/${code}`), use = db.doc(`promoCodes/${code}/uses/${uid}`), uref = db.doc(`users/${uid}`);
-  return db.runTransaction(async T => {
-    const [p, u0, us] = await Promise.all([T.get(pref), T.get(use), T.get(uref)]);
-    const P = p.exists ? p.data() : null, now = Date.now();
-    if (!P || P.on === false) throw new HttpsError('not-found', 'Kod promo tidak sah.|Invalid promo code.');
-    const exp = P.exp && P.exp.toMillis ? P.exp.toMillis() : Number(P.exp) || 0;
-    if (exp && exp < now) throw new HttpsError('failed-precondition', 'Kod promo ini sudah tamat tempoh.|This promo code has expired.');
-    if (u0.exists) throw new HttpsError('already-exists', 'Anda sudah menggunakan kod ini.|You have already used this code.');
-    const max = Number(P.max) || 0, used = Number(P.used) || 0, days = Math.min(3650, Math.max(1, Math.round(Number(P.days) || 0)));
-    if (max > 0 && used >= max) throw new HttpsError('resource-exhausted', 'Kuota kod promo ini sudah penuh.|This promo code has reached its limit.');
-    const u = us.data() || {}, cur = u.subUntil && u.subUntil.toMillis ? u.subUntil.toMillis() : 0, until = Math.max(now, cur) + days * 864e5;
-    T.update(pref, { used: FieldValue.increment(1) });
-    T.set(use, { email, at: FieldValue.serverTimestamp(), days, until });
-    T.set(uref, { subUntil: Timestamp.fromMillis(until), email: email || u.email || '', note: 'Promo ' + code }, { merge: true });
-    return { days, subUntil: until };
-  });
-});
