@@ -1700,6 +1700,19 @@ function paneBudget(st){const done=()=>{sTap();paneFam()};
   const c=dayCap('budD',st.ok>=8?6:3,2);SV.bud=(SV.bud||0)+1;save();
   pane(`<h2>${bkBtn('bgX2')}💰 ${b('Tahniah!','Well done!')}</h2><div style="font-size:60px;text-align:center">🐷💰</div><p style="text-align:center">${b('Markah','Score')}: ${st.ok}/9 ${c?'· +'+c+' 🪙':''}</p><p class="muted" style="text-align:center">${b('Tip: utamakan keperluan, simpan sedikit setiap bulan, kemudian baru kehendak.','Tip: needs first, save a little every month, then wants.')}</p><button class="big" id="bgAg">🔁 ${b('Main lagi','Play again')}</button>`);
   $('bgX2').onclick=done;$('bgAg').onclick=()=>{sTap();paneBudget()}}
+/* ---------- CUACA: hari hujan di kampung (≈30% hari; kebun disiram sendiri) ---------- */
+function wxRain(d){if(window.__wxF!=null)return window.__wxF;d=d||todayMY();let h=7;for(const c of d)h=(Math.imul(h,31)+c.charCodeAt(0))>>>0;h^=h>>>13;h=Math.imul(h,2654435761)>>>0;return (h%100)<30}
+function wxBuild(){const N=700,P=new Float32Array(N*6),geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(P,3));
+  const L=new THREE.LineSegments(geo,new THREE.LineBasicMaterial({color:'#eff6ff',transparent:true,opacity:.85}));L.frustumCulled=false;L.visible=false;world.add(L);
+  const S=[];for(let i=0;i<N;i++)S.push({x:(Math.random()-.5)*60,y:Math.random()*24,z:(Math.random()-.5)*60});ADV.wx={L,P,S,on:false,lt:ADV.t||0,tint:false,told:false}}
+function wxTick(){const W=ADV&&ADV.wx;if(!W)return;const dt=Math.min(.1,Math.max(0,(ADV.t||0)-W.lt));W.lt=ADV.t||0;
+  const on=wxRain()&&inKampung()&&!IN&&!ADV.fly;W.L.visible=on;
+  if(ADV.night)W.tint=false;else if(on!==W.tint){W.tint=on;const cur=scene.background&&scene.background.getHexString&&scene.background.getHexString();if(on||cur==='9fb0c2'){const c=on?'#9fb0c2':'#a9dcf7';scene.background=new THREE.Color(c);if(scene.fog)scene.fog.color.set(c)}if(on){W.si=sun.intensity;sun.intensity*=.6}else if(W.si!=null){sun.intensity=W.si;W.si=null}}
+  if(!on)return;
+  if(!W.told){W.told=true;const K=SV.kebun;let n=0;if(K&&Array.isArray(K.p))for(const p of K.p)if(p&&!p.w){p.w=todayMY();n++}if(n){save();kbnDraw()}
+    toast('🌧️ '+b('Hari ini hujan!','It is raining today!')+(n?' '+b('Kebun disiram sendiri','Your garden got watered')+' 🌱':''))}
+  const px=me.position.x,pz=me.position.z,P=W.P;let i=0;for(const s of W.S){s.y-=dt*26;if(s.y<0){s.y+=24;s.x=(Math.random()-.5)*60;s.z=(Math.random()-.5)*60}
+    const x=px+s.x,z=pz+s.z;P[i++]=x;P[i++]=s.y;P[i++]=z;P[i++]=x+.15;P[i++]=s.y+1.8;P[i++]=z}W.L.geometry.attributes.position.needsUpdate=true}
 let ADV=null;
 function startAdv(){if(!ST.cur)return paneName(true);if(!canPlay())return lockPane();if(timeLeft()<=0)return paneTimeUp();
   closePane();$('sheet').classList.add('hide');$('lobbyTop').classList.add('hide');$('advUI').classList.remove('hide');document.body.classList.add('play');tell({k:'play',on:1});
@@ -1757,7 +1770,7 @@ function buildAdv(){
   ADV={cols:[],pois:[],gates:[],bots:[],towers:[],t:0,zone:'',near:null,asking:false,ride:false,mmT:0,cool:{}};
   try{ADV.cool=JSON.parse(sessionStorage.getItem('pk_advcool')||'{}')}catch(e){}
   for(const P of POIS)ADV.pois.push(buildPoi(P,rr));
-  buildWarisan(rr);kbnBuild();fishBuild();tekaBuild();mysBuild();cookBuild();jobBuild();evBuild();pmBuild();
+  buildWarisan(rr);kbnBuild();fishBuild();tekaBuild();mysBuild();cookBuild();jobBuild();evBuild();pmBuild();wxBuild();
   for(const g of GATES){const G2=new THREE.Group();G2.position.set(g[4],0,g[5]);world.add(G2);const gc=g[0]==='zoo'?['#15803d','#22c55e']:['#7c3aed','#a855f7'];box(1.2,9,1.2,gc[0],-6,4.5,0,G2);box(1.2,9,1.2,gc[0],6,4.5,0,G2);box(14,1.6,1.4,gc[1],0,9.6,0,G2);
     const l=label(g[1]+' '+(EN?g[3]:g[2])+(g[0]==='zoo'?' 🎟️':' 🔒'),{h:1.6,bg:g[0]==='zoo'?'#16a34a':'#7c3aed'});l.position.set(0,12,0);G2.add(l);ADV.gates.push({g,x:g[4],z:g[5]})}
   /* pokok di luar kawasan */
@@ -1910,7 +1923,7 @@ function updAdv(dt){
   if(!reach||(near&&ADV.snooze&&near.id!==ADV.snooze))ADV.snooze=reach?ADV.snooze:null;
   if(!DK)for(const gt of ADV.gates){const gd=Math.hypot(gt.x-me.position.x,gt.z-me.position.z);if(gd<10&&ADV.gateMsg!==gt.g[0]&&!ADV.asking){ADV.gateMsg=gt.g[0];if(gt.g[0]==='zoo')askZoo();else toast(gt.g[1]+' '+(EN?gt.g[3]:gt.g[2])+': '+b('akan datang!','coming soon!'))}else if(gd>16&&ADV.gateMsg===gt.g[0])ADV.gateMsg=''}
   /* kawasan */
-  hkTick();evTick();jobTick();const Z=ADV.zoneAt?ADV.zoneAt(me.position.x,me.position.z):(ADV.Z||ZONES).find(z=>Math.hypot(z.x-me.position.x,z.z-me.position.z)<z.r);const zk=Z?Z.k:'';
+  hkTick();evTick();jobTick();wxTick();const Z=ADV.zoneAt?ADV.zoneAt(me.position.x,me.position.z):(ADV.Z||ZONES).find(z=>Math.hypot(z.x-me.position.x,z.z-me.position.z)<z.r);const zk=Z?Z.k:'';
   if(zk!==ADV.zone){ADV.zone=zk;if(zk)misi('zone',zk);{const zn=Z?Z.n[EN?1:0]:b('Jalan-jalan','Exploring'),ze=$('advZone');ze.textContent=Z?Z.e:'🌳';ze.title=zn;ze.setAttribute('aria-label',zn)}if(Z)banner(Z.e+' '+Z.n[EN?1:0])}
   /* kamera tetap dari selatan */
   const port=innerHeight>innerWidth,zm=ZOOM,fr=DK?0:Math.max(0,Math.min(1,(1/zm-1)/6)),dist=DK?Math.min(DK.H*1.9,(port?19:16)/zm):(port?29.7:24.8)/zm,apd=(port?45:40)+(port?36:32)*fr,pd=CAMPITCH==null?apd:CAMPITCH,pr=pd*Math.PI/180,hd=Math.cos(pr)*dist,sy=Math.sin(CAMYAW),cy=Math.cos(CAMYAW);
@@ -5430,7 +5443,7 @@ buildLobby();cam.position.set(0,12,20);
 $('load').remove();$('lobbyTop').classList.remove('hide');openSheet({k:'home'});
 setTimeout(()=>profilesReady(false),300);fbStart();
 loop();tell({k:'ready'});
-window.__sk={panePM,pmStalls,fruitNow,paneBudget,paneMail,paneMailNew,mailUnread,paneTeacher,get PETQ(){return PETQ},panePet,petSt,paneBag,paneJob,jobState,dir8,paneCook,paneKopi,RCP,seasonNow,EVS,paneFam,wkOk,wkEnsure,paneHK,hkSpot,hkState,weekMY,paneMys,mysMake,paneSilang,skMake,SKW,paneCert,certState,REG,ctryPass,paneTeka,tekaPool,tekaRound,tekaHide,paneFish,FISH,fishPick,paneTrad,ckStart,ckSow,ckAI,bsStart,bsBtn,tradClose,get TG(){return TG},paneDuel,duelStart,duelAdult,get DU(){return DU},save,rebuildMe,paneKebun,paneDaily,kbn,kbnSt,drState,KBN,SEED,todayMY,paneMis,paneGift,payCoins,CTG,paneMap,enterMY,abroadEnter,JP,JU,jmAll,geoDec,paneJMMap,JST,JAP,JJT,JFR,JKS,JRAIL,jmRoute,goPlace,mapPlaces,DEST,leaveIsle,flyStart,get JMV(){return JMV},get RM(){return ROOM},rmCmd,paneRoomNew,paneRoomJoin,kidSid,get GF(){return GF},get UID(){return UID},klStart,paneClass,get KL(){return KL},klQs,get IN(){return IN},get RN(){return RN},runMove,paneRunPick,paneGames,runJump,ORDS,PATHS,MYL,MYI,CT,saveKid:()=>save(),enterIn,get cam(){return cam},get me(){return me},get ADV(){return ADV},startAdv,get SV(){return SV},get ST(){return ST},get RD(){return RD},startRound,toLobby,G,mgStart,get MG(){return MG},paneRace,rcAns,rcCfg,shopQ,qNew,panePrep,diagRun,mgFire,paneMgSubj};
+window.__sk={wxRain,panePM,pmStalls,fruitNow,paneBudget,paneMail,paneMailNew,mailUnread,paneTeacher,get PETQ(){return PETQ},panePet,petSt,paneBag,paneJob,jobState,dir8,paneCook,paneKopi,RCP,seasonNow,EVS,paneFam,wkOk,wkEnsure,paneHK,hkSpot,hkState,weekMY,paneMys,mysMake,paneSilang,skMake,SKW,paneCert,certState,REG,ctryPass,paneTeka,tekaPool,tekaRound,tekaHide,paneFish,FISH,fishPick,paneTrad,ckStart,ckSow,ckAI,bsStart,bsBtn,tradClose,get TG(){return TG},paneDuel,duelStart,duelAdult,get DU(){return DU},save,rebuildMe,paneKebun,paneDaily,kbn,kbnSt,drState,KBN,SEED,todayMY,paneMis,paneGift,payCoins,CTG,paneMap,enterMY,abroadEnter,JP,JU,jmAll,geoDec,paneJMMap,JST,JAP,JJT,JFR,JKS,JRAIL,jmRoute,goPlace,mapPlaces,DEST,leaveIsle,flyStart,get JMV(){return JMV},get RM(){return ROOM},rmCmd,paneRoomNew,paneRoomJoin,kidSid,get GF(){return GF},get UID(){return UID},klStart,paneClass,get KL(){return KL},klQs,get IN(){return IN},get RN(){return RN},runMove,paneRunPick,paneGames,runJump,ORDS,PATHS,MYL,MYI,CT,saveKid:()=>save(),enterIn,get cam(){return cam},get me(){return me},get ADV(){return ADV},startAdv,get SV(){return SV},get ST(){return ST},get RD(){return RD},startRound,toLobby,G,mgStart,get MG(){return MG},paneRace,rcAns,rcCfg,shopQ,qNew,panePrep,diagRun,mgFire,paneMgSubj};
 })();
 </script>
 </body>
