@@ -315,7 +315,7 @@ if(!ST.kids[ST.cur])ST.cur=Object.keys(ST.kids)[0]||'';
 let SV=ST.cur?ST.kids[ST.cur]:norm({});
 const kidCount=()=>Object.keys(ST.kids).length;
 const keepLocal=()=>{try{localStorage.setItem(KEY2,JSON.stringify(ST))}catch(e){}};
-const save=()=>{if(ST.cur){SV.upd=Date.now();ST.kids[ST.cur]=SV;cloudPush(ST.cur)}keepLocal()};
+const save=()=>{if(ST.cur){if(typeof wkEnsure==='function')wkEnsure(SV);SV.upd=Date.now();ST.kids[ST.cur]=SV;cloudPush(ST.cur)}keepLocal()};
 /* ---------- Firebase (akaun ibu bapa) ---------- */
 const FBCFG={apiKey:"AIzaSyAshtGsmVpGWbYb5LA5aCublkeaUS0up9Q",authDomain:"prokuiz-aplikasi-b518a.firebaseapp.com",projectId:"prokuiz-aplikasi-b518a",storageBucket:"prokuiz-aplikasi-b518a.firebasestorage.app",messagingSenderId:"93799126702"};
 let UID='',DB=null;const pushT={};
@@ -588,6 +588,7 @@ function renderSheet(){
     <p class="sh-p">${b('Belajar sambil menjelajah. Jawab soalan, masuk kedai & kumpul syiling!','Learn while you explore. Answer questions, visit shops & collect coins!')} ${b('Tekan watak kamu untuk buka beg 🎒.','Tap your character to open your bag 🎒.')}</p>
     <button class="advcard" data-a="games" style="padding:14px 16px;background:linear-gradient(120deg,#f59e0b,#ec4899)"><span class="em" style="font-size:40px">🎮</span><span style="font-size:20px">${b('Permainan Terbuka','Open Games')}<small>${b('Larian Pintar & permainan belajar lain','Smart Run & other learning games')}</small></span></button>
     <button class="advcard" data-a="race" style="padding:14px 16px;background:linear-gradient(120deg,#22c55e,#14b8a6)"><span class="em" style="font-size:40px">🎲</span><span style="font-size:20px">${b('Perlumbaan Kelas','Class Race')}<small>${b('Jawab betul, baling dadu & sampai 🏁 dahulu','Answer right, roll the dice & reach 🏁 first')}</small></span></button>
+    <button class="advcard" data-a="fam" style="padding:14px 16px;background:linear-gradient(120deg,#16a34a,#0d9488)"><span class="em" style="font-size:40px">👨‍👩‍👧</span><span style="font-size:20px">${b('Keluarga','Family')}<small>${b('Papan markah adik-beradik & misi keluarga','Sibling leaderboard & family mission')}</small></span></button>
     <button class="advcard" data-a="duel" style="padding:14px 16px;background:linear-gradient(120deg,#ef4444,#f59e0b)"><span class="em" style="font-size:40px">⚔️</span><span style="font-size:20px">${b('Duel Keluarga','Family Duel')}<small>${b('Ibu/ayah lawan anak, soalan ikut umur masing-masing','Parent vs child, questions for each age')}</small></span></button>
     <button class="advcard" data-a="trad" style="padding:14px 16px;background:linear-gradient(120deg,#a16207,#db2777)"><span class="em" style="font-size:40px">🪀</span><span style="font-size:20px">${b('Permainan Tradisional','Traditional Games')}<small>${b('Congkak & batu seremban','Congkak & batu seremban')}</small></span></button>
     <button class="advcard" data-a="silang" style="padding:14px 16px;background:linear-gradient(120deg,#0891b2,#4f46e5)"><span class="em" style="font-size:40px">🔤</span><span style="font-size:20px">${b('Silang Kata Harian','Daily Crossword')}<small>${b('Teka-teki BM baharu setiap hari','A new Malay puzzle every day')}${SV.sk&&SV.sk.d===todayMY()&&SV.sk.done?' · ✅':''}</small></span></button>
@@ -614,6 +615,7 @@ $('sheet').addEventListener('click',e=>{const t=e.target.closest('[data-a],[data
   if(t.dataset.a==='duel')return paneDuel();
   if(t.dataset.a==='trad')return paneTrad();
   if(t.dataset.a==='silang')return paneSilang();
+  if(t.dataset.a==='fam')return paneFam();
   if(t.dataset.a==='prep')return panePrep(sheetView.sk);
   if(t.dataset.a==='diag')return diagRun(sheetView.sk);
   if(t.dataset.a==='parent')return pinGate(paneTeacher);
@@ -1486,6 +1488,23 @@ function paneHK(){const inAdv=mode==='adv'&&ADV;if(inAdv){ADV.asking=true;target
   <p class="muted">🧭 ${b('Ingat: UTARA di atas peta, SELATAN di bawah, TIMUR di kanan, BARAT di kiri.','Remember: NORTH is up on the map, SOUTH is down, EAST is right, WEST is left.')}</p>`}
   <p class="muted">💰 +25 🪙 ${b('dan mungkin hadiah istimewa','and maybe a special gift')}${H.n?' · '+b('Dijumpai','Found')+': '+H.n:''}</p>`);
   $('hkX').onclick=e=>{e.stopPropagation();sTap();done()};$('pane').onclick=e=>{if(e.target.id==='pane')done()}}
+/* ---------- KELUARGA: papan markah adik-beradik + misi keluarga mingguan (akaun sama sahaja, tiada orang luar) ---------- */
+const wkTotOk=k=>Object.values((k&&k.stat)||{}).reduce((a,s)=>a+((s&&s.ok)||0),0);
+function wkEnsure(k){try{const w=weekMY();if(!k.wk||k.wk.w!==w)k.wk={w,base:wkTotOk(k)}}catch(e){}}
+function wkOk(k){const w=weekMY();return k&&k.wk&&k.wk.w===w?Math.max(0,wkTotOk(k)-k.wk.base):0}
+const famGoal=n=>Math.min(300,60*Math.max(1,n));
+function paneFam(){wkEnsure(SV);const ids=Object.keys(ST.kids).filter(id=>!(typeof GONE!=='undefined'&&GONE[id])),K=ids.map(id=>({id,k:ST.kids[id],v:wkOk(ST.kids[id])})).sort((a,c)=>c.v-a.v);
+  const tot=K.reduce((a,x)=>a+x.v,0),goal=famGoal(K.length),w=weekMY(),F=SV.fam&&SV.fam.w===w?SV.fam:{w,got:0},can=tot>=goal&&!F.got;
+  pane(`<h2>${bkBtn('fmX')}👨‍👩‍👧 ${b('Keluarga','Family')}</h2>
+  <div class="rep"><b>🤝 ${b('Misi keluarga minggu ini','This week\'s family mission')}</b><div>${b('Jawab '+goal+' soalan dengan betul bersama-sama','Answer '+goal+' questions correctly together')}</div>
+   <div class="bar"><i style="width:${Math.min(100,tot/goal*100)}%;background:${tot>=goal?'#22c55e':'#f59e0b'}"></i></div><div class="muted">${tot}/${goal} · 🎁 +20 🪙 ${b('untuk setiap anak','for every child')}</div>
+   ${can?`<button class="big g" id="fmGo">🎁 ${b('Tuntut hadiah','Claim reward')}</button>`:F.got?`<div>✅ ${b('Sudah dituntut. Misi baharu setiap Isnin.','Claimed. A new mission every Monday.')}</div>`:''}</div>
+  <h3 style="margin:12px 0 4px">🏆 ${b('Papan markah minggu ini','This week\'s leaderboard')}</h3>
+  ${K.map((x,i)=>`<div class="rep" style="display:flex;align-items:center;gap:10px;${x.id===ST.cur?'outline:3px solid #22c55e':''}"><span style="font-size:26px">${['🥇','🥈','🥉'][i]||'🎖️'}</span><b style="flex:1">${esc(x.k.name||'?')} <span class="muted">· ${D.LEVELS[x.k.lvl||0][EN?1:0]}</span></b><span style="font-weight:800">✅ ${x.v}</span></div>`).join('')}
+  <p class="muted">${b('Hanya ahli keluarga dalam akaun ini. Markah = jawapan betul sejak Isnin.','Only family members in this account. Score = correct answers since Monday.')}</p>
+  <button class="big" id="fmDu" style="background:linear-gradient(120deg,#ef4444,#f59e0b)">⚔️ ${b('Duel Keluarga','Family Duel')}</button>`);
+  $('fmX').onclick=()=>{sTap();closePane()};$('fmDu').onclick=()=>{sTap();paneDuel()};
+  if($('fmGo'))$('fmGo').onclick=()=>{SV.fam={w,got:1};payCoins(20);save();sOk();if(me)confetti(me.position);toast('🤝 +20 🪙');renderSheet();paneFam()}}
 let ADV=null;
 function startAdv(){if(!ST.cur)return paneName(true);if(!canPlay())return lockPane();if(timeLeft()<=0)return paneTimeUp();
   closePane();$('sheet').classList.add('hide');$('lobbyTop').classList.add('hide');$('advUI').classList.remove('hide');document.body.classList.add('play');tell({k:'play',on:1});
@@ -5216,7 +5235,7 @@ buildLobby();cam.position.set(0,12,20);
 $('load').remove();$('lobbyTop').classList.remove('hide');openSheet({k:'home'});
 setTimeout(()=>profilesReady(false),300);fbStart();
 loop();tell({k:'ready'});
-window.__sk={paneHK,hkSpot,hkState,weekMY,paneMys,mysMake,paneSilang,skMake,SKW,paneCert,certState,REG,ctryPass,paneTeka,tekaPool,tekaRound,tekaHide,paneFish,FISH,fishPick,paneTrad,ckStart,ckSow,ckAI,bsStart,bsBtn,tradClose,get TG(){return TG},paneDuel,duelStart,duelAdult,get DU(){return DU},save,rebuildMe,paneKebun,paneDaily,kbn,kbnSt,drState,KBN,SEED,todayMY,paneMis,paneGift,payCoins,CTG,paneMap,enterMY,abroadEnter,JP,JU,jmAll,geoDec,paneJMMap,JST,JAP,JJT,JFR,JKS,JRAIL,jmRoute,goPlace,mapPlaces,DEST,leaveIsle,flyStart,get JMV(){return JMV},get RM(){return ROOM},rmCmd,paneRoomNew,paneRoomJoin,kidSid,get GF(){return GF},get UID(){return UID},klStart,paneClass,get KL(){return KL},klQs,get IN(){return IN},get RN(){return RN},runMove,paneRunPick,paneGames,runJump,ORDS,PATHS,MYL,MYI,CT,saveKid:()=>save(),enterIn,get cam(){return cam},get me(){return me},get ADV(){return ADV},startAdv,get SV(){return SV},get ST(){return ST},get RD(){return RD},startRound,toLobby,G,mgStart,get MG(){return MG},paneRace,rcAns,rcCfg,shopQ,qNew,panePrep,diagRun,mgFire,paneMgSubj};
+window.__sk={paneFam,wkOk,wkEnsure,paneHK,hkSpot,hkState,weekMY,paneMys,mysMake,paneSilang,skMake,SKW,paneCert,certState,REG,ctryPass,paneTeka,tekaPool,tekaRound,tekaHide,paneFish,FISH,fishPick,paneTrad,ckStart,ckSow,ckAI,bsStart,bsBtn,tradClose,get TG(){return TG},paneDuel,duelStart,duelAdult,get DU(){return DU},save,rebuildMe,paneKebun,paneDaily,kbn,kbnSt,drState,KBN,SEED,todayMY,paneMis,paneGift,payCoins,CTG,paneMap,enterMY,abroadEnter,JP,JU,jmAll,geoDec,paneJMMap,JST,JAP,JJT,JFR,JKS,JRAIL,jmRoute,goPlace,mapPlaces,DEST,leaveIsle,flyStart,get JMV(){return JMV},get RM(){return ROOM},rmCmd,paneRoomNew,paneRoomJoin,kidSid,get GF(){return GF},get UID(){return UID},klStart,paneClass,get KL(){return KL},klQs,get IN(){return IN},get RN(){return RN},runMove,paneRunPick,paneGames,runJump,ORDS,PATHS,MYL,MYI,CT,saveKid:()=>save(),enterIn,get cam(){return cam},get me(){return me},get ADV(){return ADV},startAdv,get SV(){return SV},get ST(){return ST},get RD(){return RD},startRound,toLobby,G,mgStart,get MG(){return MG},paneRace,rcAns,rcCfg,shopQ,qNew,panePrep,diagRun,mgFire,paneMgSubj};
 })();
 </script>
 </body>
