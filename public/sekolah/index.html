@@ -152,6 +152,19 @@ body.race #qcard{top:auto;bottom:calc(10px + env(safe-area-inset-bottom));max-he
 #duel .duO{display:flex;gap:8px;flex-wrap:nowrap}#duel .duO .ab{min-height:64px;font-size:17px}
 #duel .duMid{display:flex;align-items:center;justify-content:center;gap:14px;padding:6px;background:#1e293b;font-weight:800;font-size:22px}
 #duel .duEnd{margin:auto;max-width:440px;width:100%;padding:20px;text-align:center}
+#trad{position:fixed;inset:0;z-index:9000;background:linear-gradient(#fef3c7,#fde68a);display:flex;flex-direction:column;color:#3b2a10}
+#trad .tgTop{display:flex;align-items:center;gap:10px;padding:10px 12px;font-size:18px}#trad .tgTop b{flex:1}#trad #tgBody{flex:1;min-height:0;display:flex;flex-direction:column}
+#trad .tgEnd{position:absolute;inset:0;background:rgba(254,243,199,.96);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;text-align:center}#trad .tgEnd .big{max-width:380px}
+.ckWrap{flex:1;display:flex;flex-direction:column;justify-content:center;padding:8px;gap:10px}
+.ckTurn{text-align:center;font-weight:800;font-size:20px;padding:6px;border-radius:12px;background:#fff}.ckTurn.s1{background:#fecaca}.ckTurn.s0{background:#bfdbfe}
+.ckBoard{display:flex;align-items:stretch;gap:6px;background:#92400e;border-radius:60px;padding:10px 12px;box-shadow:inset 0 -6px 0 rgba(0,0,0,.25)}
+.ckRows{flex:1;display:flex;flex-direction:column;gap:8px;min-width:0}.ckRow{display:flex;gap:5px}
+.ckH{flex:1;min-width:0;aspect-ratio:1;border-radius:50%;background:#78350f;color:#fde68a;border:3px solid #451a03;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0;line-height:1}
+.ckH .ckN{font-weight:800;font-size:clamp(13px,3.6vw,22px)}.ckH .ckS{font-size:7px;letter-spacing:-1px;max-width:90%;overflow:hidden;white-space:nowrap;color:#fef3c7}
+.ckH.can{border-color:#facc15;box-shadow:0 0 0 3px #facc15}.ckH.hl{background:#f59e0b;color:#fff}
+.ckSt{width:13%;border-radius:40px;background:#78350f;border:3px solid #451a03;color:#fde68a;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}.ckSt b{font-size:26px}.ckSt small{font-size:10px;max-width:95%;overflow:hidden}
+.ckSt.hl{background:#f59e0b}.ckHelp{font-size:13px;color:#78350f;text-align:center;margin:0 auto;max-width:640px}
+#bsC{flex:1;width:100%;min-height:0;touch-action:none}.bsBar{display:flex;align-items:center;gap:10px;padding:8px 12px 14px}.bsBar span{flex:1;font-weight:700}.bsBar .big{width:auto;flex:0 0 auto;margin:0;min-width:150px}
 @media (orientation:landscape){#duel{flex-direction:row}#duel #duH1{transform:none;order:3}#duel #duH0{order:1}#duel .duMid{order:2;flex-direction:column;width:110px}}
 #letters{position:fixed;left:8px;right:8px;bottom:calc(10px + env(safe-area-inset-bottom));display:flex;gap:6px;flex-wrap:wrap;justify-content:center;z-index:8;max-width:640px;margin:0 auto}
 .lt{width:54px;height:58px;border-radius:14px;background:#fff;color:var(--ink);font-size:28px;font-weight:700;box-shadow:0 5px 0 #c9d3e3}
@@ -565,6 +578,7 @@ function renderSheet(){
     <button class="advcard" data-a="games" style="padding:14px 16px;background:linear-gradient(120deg,#f59e0b,#ec4899)"><span class="em" style="font-size:40px">🎮</span><span style="font-size:20px">${b('Permainan Terbuka','Open Games')}<small>${b('Larian Pintar & permainan belajar lain','Smart Run & other learning games')}</small></span></button>
     <button class="advcard" data-a="race" style="padding:14px 16px;background:linear-gradient(120deg,#22c55e,#14b8a6)"><span class="em" style="font-size:40px">🎲</span><span style="font-size:20px">${b('Perlumbaan Kelas','Class Race')}<small>${b('Jawab betul, baling dadu & sampai 🏁 dahulu','Answer right, roll the dice & reach 🏁 first')}</small></span></button>
     <button class="advcard" data-a="duel" style="padding:14px 16px;background:linear-gradient(120deg,#ef4444,#f59e0b)"><span class="em" style="font-size:40px">⚔️</span><span style="font-size:20px">${b('Duel Keluarga','Family Duel')}<small>${b('Ibu/ayah lawan anak, soalan ikut umur masing-masing','Parent vs child, questions for each age')}</small></span></button>
+    <button class="advcard" data-a="trad" style="padding:14px 16px;background:linear-gradient(120deg,#a16207,#db2777)"><span class="em" style="font-size:40px">🪀</span><span style="font-size:20px">${b('Permainan Tradisional','Traditional Games')}<small>${b('Congkak & batu seremban','Congkak & batu seremban')}</small></span></button>
     <button class="advcard" data-a="class" style="padding:14px 16px;background:linear-gradient(120deg,#0ea5e9,#6366f1)"><span class="em" style="font-size:40px">🏫</span><span style="font-size:20px">${b('Bilik Darjah','Classroom')}<small>${b('Belajar bersama cikgu & 20 rakan sekelas','Learn with the teacher & 20 classmates')}</small></span></button>
     <button class="advcard" data-a="adv" style="padding:20px 16px"><span class="em" style="font-size:48px">🗺️</span><span style="font-size:22px">${b('Jom jelajah!','Let\'s explore!')}<small>${b('Kampung Halaman · soalan ikut','Hometown · questions for')} ${D.LEVELS[SV.lvl][EN?1:0]}</small></span></button>`;
   }else if(v.k==='subj'){
@@ -586,6 +600,7 @@ $('sheet').addEventListener('click',e=>{const t=e.target.closest('[data-a],[data
   if(t.dataset.a==='class')return paneClass();
   if(t.dataset.a==='race')return paneRace();
   if(t.dataset.a==='duel')return paneDuel();
+  if(t.dataset.a==='trad')return paneTrad();
   if(t.dataset.a==='prep')return panePrep(sheetView.sk);
   if(t.dataset.a==='diag')return diagRun(sheetView.sk);
   if(t.dataset.a==='parent')return pinGate(paneTeacher);
@@ -1127,6 +1142,91 @@ function duelEnd(quit,win){if(!DU)return;DU.on=0;const el=$('duel');
   <button class="big" id="duAg">🔁 ${b('Main lagi','Play again')}</button><button class="big b" id="duBk">🏠 ${b('Kembali','Back')}</button></div>`;
   $('duAg').onclick=()=>{sTap();const c=DU.cfg;el.remove();duelStart(c)};$('duBk').onclick=()=>{sTap();el.remove();DU={cfg:DU.cfg};renderSheet()};
   if(typeof confetti==='function'&&me)confetti(me.position);banner('🏆 '+P[win].nm)}
+/* ---------- PERMAINAN TRADISIONAL (congkak, batu seremban) — permainan rakyat, versi ProKuiz sendiri ---------- */
+let TG=null;
+function tradPay(n){const T=todayMY(),d=SV.tradD&&SV.tradD.d===T?SV.tradD:{d:T,n:0};let r=0;if(d.n<3){d.n++;r=n;payCoins(n)}SV.tradD=d;save();return r}
+function paneTrad(){const W=SV.trad||{};
+  pane(`<h2>${bkBtn('tgX')}🪀 ${b('Permainan Tradisional','Traditional Games')}</h2>
+  <p class="muted" style="margin-top:0">${b('Permainan rakyat zaman atuk dan nenek. Ajak keluarga main bersama!','Folk games from grandma and grandpa\'s days. Play together with your family!')}</p>
+  <button class="advcard" id="tgC1" style="padding:14px 16px;background:linear-gradient(120deg,#a16207,#d97706)"><span class="em" style="font-size:40px">🥥</span><span style="font-size:20px">${b('Congkak lawan komputer','Congkak vs computer')}<small>${b('Kira biji, isi rumah kamu sebanyak mungkin','Count the seeds, fill your store')}${W.ck?' · 🏆 '+W.ck:''}</small></span></button>
+  <button class="advcard" id="tgC2" style="padding:14px 16px;background:linear-gradient(120deg,#92400e,#b45309)"><span class="em" style="font-size:40px">👨‍👧</span><span style="font-size:20px">${b('Congkak 2 pemain','Congkak 2 players')}<small>${b('Main dengan ibu, ayah atau atuk','Play with mum, dad or grandpa')}</small></span></button>
+  <button class="advcard" id="tgS" style="padding:14px 16px;background:linear-gradient(120deg,#db2777,#f472b6)"><span class="em" style="font-size:40px">🔺</span><span style="font-size:20px">${b('Batu Seremban','Batu Seremban')}<small>${b('Lambung, kutip, tangkap! Buah 1 hingga 4','Toss, pick up, catch! Rounds 1 to 4')}${W.bs?' · 🏆 '+W.bs:''}</small></span></button>
+  <h3 style="margin:10px 0 4px">${b('Bilangan biji congkak','Congkak seeds per hole')}</h3><div><button class="pill" data-ck="4" style="border:0;margin:3px;${(SV.ckN||4)===4?'background:#22c55e;color:#fff':''}">⚡ 4 ${b('(cepat)','(quick)')}</button><button class="pill" data-ck="7" style="border:0;margin:3px;${SV.ckN===7?'background:#22c55e;color:#fff':''}">🥥 7 ${b('(tradisional)','(traditional)')}</button></div>
+  <p class="muted">🪙 ${b('Menang: +8 🪙 (3 kali bersyiling sehari).','Win: +8 🪙 (3 coin wins a day).')}</p>`);
+  $('tgX').onclick=()=>{sTap();closePane()};$('tgC1').onclick=()=>{sTap();closePane();ckStart(1)};$('tgC2').onclick=()=>{sTap();closePane();ckStart(0)};$('tgS').onclick=()=>{sTap();closePane();bsStart()};
+  $('pbox').querySelectorAll('[data-ck]').forEach(x=>x.onclick=()=>{SV.ckN=+x.dataset.ck;save();sTap();paneTrad()})}
+function tradShell(title){const el=document.createElement('div');el.id='trad';document.body.appendChild(el);
+  el.innerHTML=`<div class="tgTop"><button class="xb" id="tgQ">✕</button><b>${title}</b><span id="tgInfo"></span></div><div id="tgBody"></div>`;
+  $('tgQ').onclick=()=>{sTap();tradClose()};return el}
+function tradClose(){if(TG&&TG.raf)cancelAnimationFrame(TG.raf);if(TG&&TG.tm)clearTimeout(TG.tm);TG=null;const e=$('trad');if(e)e.remove();if(mode==='lobby')renderSheet()}
+/* ===== CONGKAK: 0..6 lubang pemain A, 7 rumah A, 8..14 lubang B, 15 rumah B ===== */
+const CK={own:(s,i)=>s?i>=8&&i<=14:i>=0&&i<=6,store:s=>s?15:7,opp:i=>14-i};
+function ckSow(B,s,h,cb){/* simulasi penuh (tanpa animasi); kembalikan {B,extra} */let n=B[h],pos=h,guard=0;B[h]=0;
+  while(true){while(n>0){pos=(pos+1)%16;if(pos===CK.store(1-s))continue;B[pos]++;n--;if(cb)cb(pos)}
+    if(++guard>60)return {extra:false};if(pos===CK.store(s))return {extra:true};
+    if(B[pos]>1){n=B[pos];B[pos]=0;continue}
+    if(CK.own(s,pos)&&B[CK.opp(pos)]>0){B[CK.store(s)]+=B[CK.opp(pos)]+1;B[CK.opp(pos)]=0;B[pos]=0}return {extra:false}}}
+const ckMoves=(B,s)=>[0,1,2,3,4,5,6].map(i=>s?i+8:i).filter(i=>B[i]>0);
+function ckAI(B){const M=ckMoves(B,1);if(Math.random()<.25)return pick(M);let best=M[0],bv=-1e9;
+  for(const h of M){const C2=B.slice();const r=ckSow(C2,1,h);const v=C2[15]-B[15]+(r.extra?3:0)-(C2[7]-B[7]);if(v>bv){bv=v;best=h}}return best}
+function ckStart(ai){const n=SV.ckN||4,B=Array(16).fill(n);B[7]=B[15]=0;const el=tradShell('🥥 Congkak');
+  TG={k:'ck',B,s:0,ai,busy:0,nm:[SV.name||b('Kamu','You'),ai?'🤖 '+b('Komputer','Computer'):b('Pemain 2','Player 2')]};
+  $('tgBody').innerHTML=`<div class="ckWrap"><div class="ckTurn" id="ckT"></div><div class="ckBoard"><div class="ckSt" id="ck15"></div><div class="ckRows"><div class="ckRow">${[14,13,12,11,10,9,8].map(i=>`<button class="ckH b2" id="ck${i}" data-h="${i}"></button>`).join('')}</div><div class="ckRow">${[0,1,2,3,4,5,6].map(i=>`<button class="ckH" id="ck${i}" data-h="${i}"></button>`).join('')}</div></div><div class="ckSt a" id="ck7"></div></div>
+  <p class="ckHelp">${b('Pilih lubang di barisan kamu. Biji diagih satu demi satu ke kanan, masuk rumah kamu, kemudian ke barisan lawan. Biji terakhir masuk lubang berisi → ambil semua & teruskan. Masuk rumah sendiri → main lagi. Masuk lubang kosong kamu → tawan biji lawan di depannya!','Pick a hole on your row. Seeds are sown one by one to the right, into your store, then along your opponent\'s row. Last seed in a full hole → pick them all up and keep going. Lands in your store → play again. Lands in your empty hole → capture the seeds opposite!')}</p></div>`;
+  $('tgBody').querySelectorAll('[data-h]').forEach(x=>x.onclick=()=>ckTap(+x.dataset.h));ckDraw()}
+function ckDraw(hl){const T=TG;if(!T||T.k!=='ck')return;for(let i=0;i<16;i++){const e=$('ck'+i);if(!e)continue;const v=T.B[i];
+    e.innerHTML=`<span class="ckN">${v}</span><span class="ckS">${'●'.repeat(Math.min(v,i===7||i===15?0:12))}</span>`;e.classList.toggle('hl',hl===i);
+    if(i!==7&&i!==15)e.classList.toggle('can',!T.busy&&CK.own(T.s,i)&&v>0&&!(T.ai&&T.s===1))}
+  $('ck7').innerHTML=`<small>${esc(T.nm[0])}</small><b>${T.B[7]}</b>`;$('ck15').innerHTML=`<small>${esc(T.nm[1])}</small><b>${T.B[15]}</b>`;
+  $('ckT').textContent=(T.s?'⬆️ ':'⬇️ ')+b('Giliran','Turn')+': '+T.nm[T.s];$('ckT').className='ckTurn s'+T.s}
+function ckTap(h){const T=TG;if(!T||T.busy||!CK.own(T.s,h)||!T.B[h]||(T.ai&&T.s===1))return;sTap();ckPlay(h)}
+function ckPlay(h){const T=TG;T.busy=1;const C2=T.B.slice(),steps=[];const r=ckSow(C2,T.s,h,p=>steps.push(p));
+  /* animasi: tunjuk biji diagih satu demi satu */let i=0;const A=T.B.slice();A[h]=0;const sp=steps.length>40?45:steps.length>20?70:110;
+  const tick=()=>{if(!TG||TG!==T)return;if(i<steps.length){A[steps[i]]++;T.B=A;ckDraw(steps[i]);tone(300+(i%8)*40,.03,'sine',.05,.06);i++;T.tm=setTimeout(tick,sp);return}
+    T.B=C2;ckDraw();const cap=C2[CK.store(T.s)]-A[CK.store(T.s)];if(cap>0){sOk();toast('🎯 '+b('Tawan','Captured')+' +'+cap)}
+    if(r.extra)toast('🏠 '+b('Masuk rumah! Main lagi','In your store! Go again'));else T.s=1-T.s;T.busy=0;ckNext()};T.tm=setTimeout(tick,120)}
+function ckNext(){const T=TG;if(!T)return;const B=T.B;
+  if(!ckMoves(B,T.s).length){for(let i=0;i<7;i++){B[7]+=B[i];B[i]=0;B[15]+=B[i+8];B[i+8]=0}ckDraw();return ckEnd()}
+  ckDraw();if(T.ai&&T.s===1){T.busy=1;ckDraw();T.tm=setTimeout(()=>{if(TG!==T)return;T.busy=0;ckPlay(ckAI(T.B))},700)}}
+function ckEnd(){const T=TG,a=T.B[7],c=T.B[15],w=a>c?0:c>a?1:-1;let rew=0;
+  if(w===0&&T.ai){SV.trad=SV.trad||{};SV.trad.ck=(SV.trad.ck||0)+1;rew=tradPay(8)}save();
+  const d=document.createElement('div');d.className='tgEnd';d.innerHTML=`<div style="font-size:64px">${w<0?'🤝':'🏆'}</div><h2>${w<0?b('Seri!','Draw!'):esc(T.nm[w])+' '+b('menang!','wins!')}</h2><p style="font-size:22px;font-weight:800">${a} : ${c}</p>${rew?`<p>🪙 +${rew}</p>`:''}
+  <button class="big" id="tgAg">🔁 ${b('Main lagi','Play again')}</button><button class="big b" id="tgBk">🏠 ${b('Kembali','Back')}</button>`;$('trad').appendChild(d);if(w===0)sOk();
+  $('tgAg').onclick=()=>{sTap();const ai=T.ai;tradClose();ckStart(ai)};$('tgBk').onclick=()=>{sTap();tradClose()}}
+/* ===== BATU SEREMBAN: lambung batu ibu, kutip batu di lantai, tangkap sebelum jatuh ===== */
+const BSN=[[1,1,1,1],[2,2],[3,1],[4]];
+function bsStart(){tradShell('🔺 Batu Seremban');$('tgBody').innerHTML=`<canvas id="bsC"></canvas><div class="bsBar"><span id="bsMsg"></span><button class="big" id="bsBtn">⬆️ ${b('Lambung','Toss')}</button></div>`;
+  const cv=$('bsC');TG={k:'bs',st:0,sub:0,life:3,ph:'ready',t:0,picked:0,stones:[],cv,x:cv.getContext('2d')};bsLay();
+  $('bsBtn').onclick=()=>bsBtn();cv.addEventListener('pointerdown',bsTapC);bsMsg();const lp=t=>{if(!TG||TG.k!=='bs')return;bsLoop(t);TG.raf=requestAnimationFrame(lp)};TG.raf=requestAnimationFrame(lp)}
+function bsLay(){const T=TG,n=4-BSN[T.st].slice(0,T.sub).reduce((a,c)=>a+c,0);T.stones=[];const cols=['#ef4444','#3b82f6','#16a34a','#f59e0b','#a855f7'];
+  if(T.sub===0)for(let i=0;i<4;i++){let px,py,g=0;do{px=.15+.7*Math.random();py=.42+.3*Math.random()}while(g++<60&&T.stones.some(q=>Math.hypot(q.x-px,q.y-py)<.16));T.stones.push({x:px,y:py,c:cols[i],up:0})}
+  else T.stones=T.left.map(s=>Object.assign(s,{up:0}));T.left=null;T.need=BSN[T.st][T.sub];T.picked=0;T.ph='ready';T.th=0}
+function bsMsg(){const T=TG;$('tgInfo').textContent=`${b('Buah','Round')} ${T.st+1}/4 · ${'❤️'.repeat(T.life)}`;
+  $('bsMsg').textContent=T.ph==='ready'?b(`Lambung, kemudian kutip ${T.need} batu dan tangkap!`,`Toss, then pick up ${T.need} stone${T.need>1?'s':''} and catch!`):T.ph==='air'?b(`Kutip ${T.need-T.picked} lagi… tangkap bila batu jadi hijau!`,`Pick ${T.need-T.picked} more… catch when the stone turns green!`):'';
+  $('bsBtn').innerHTML=T.ph==='air'?'✋ '+b('Tangkap!','Catch!'):'⬆️ '+b('Lambung','Toss');$('bsBtn').disabled=T.ph==='done'}
+const bsT=()=>2+TG.need*.35;/* masa di udara (saat): lebih lama bila perlu kutip lebih banyak batu */
+function bsBtn(){const T=TG;if(!T)return;if(T.ph==='ready'){T.ph='air';T.th=performance.now();sTap();tone(600,.06,'triangle',.06,.08);return bsMsg()}
+  if(T.ph==='air'){const f=(performance.now()-T.th)/1000/bsT();const okZone=f>.66;bsResolve(okZone&&T.picked===T.need,okZone?(T.picked<T.need?'few':''):'early')}}
+function bsTapC(e){const T=TG;if(!T||T.ph!=='air')return;const r=T.cv.getBoundingClientRect(),px=(e.clientX-r.left)/r.width,py=(e.clientY-r.top)/r.height;
+  let bst=null,bd=.09;for(const s of T.stones){if(s.up)continue;const d=Math.hypot((s.x-px)*r.width/r.height,s.y-py);if(d<bd){bd=d;bst=s}}
+  if(!bst)return;if(T.picked>=T.need){sNo();return}bst.up=1;T.picked++;tone(480+T.picked*80,.05,'square',.04,.06);bsMsg()}
+function bsResolve(ok,why){const T=TG;T.ph='done';bsMsg();
+  if(ok){sOk();T.left=T.stones.filter(s=>!s.up);T.sub++;if(T.sub>=BSN[T.st].length){T.st++;T.sub=0;if(T.st>=4)return bsEnd(true);toast('⭐ '+b('Buah','Round')+' '+T.st+' '+b('lulus!','done!'))}
+    T.tm=setTimeout(()=>{if(TG!==T)return;if(T.sub===0)T.left=null;bsLay();bsMsg()},700)}
+  else{sNo();T.life--;toast(why==='early'?'⏳ '+b('Terlalu awal! Tangkap bila batu jadi hijau','Too early! Catch when the stone turns green'):why==='few'?'🔺 '+b('Kutip '+T.need+' batu dahulu','Pick up '+T.need+' stones first'):'💥 '+b('Batu jatuh!','Dropped it!'));
+    if(T.life<=0)return bsEnd(false);T.tm=setTimeout(()=>{if(TG!==T)return;T.stones.forEach(s=>s.up=0);T.picked=0;T.ph='ready';bsMsg()},900)}}
+function bsLoop(){const T=TG,cv=T.cv,r=cv.getBoundingClientRect(),dpr=Math.min(2,devicePixelRatio||1);if(cv.width!==Math.round(r.width*dpr)){cv.width=Math.round(r.width*dpr);cv.height=Math.round(r.height*dpr)}
+  const x=T.x,W=cv.width,H=cv.height;x.fillStyle='#fde68a';x.fillRect(0,0,W,H);x.fillStyle='#b45309';for(let i=0;i<8;i++)x.fillRect(0,H*(.32+i*.09),W,2*dpr);/* lantai papan */
+  const zy=H*.8;
+  const tri=(cx,cy,s,c)=>{x.fillStyle=c;x.beginPath();x.moveTo(cx,cy-s);x.lineTo(cx+s*.95,cy+s*.6);x.lineTo(cx-s*.95,cy+s*.6);x.closePath();x.fill();x.strokeStyle='rgba(0,0,0,.25)';x.lineWidth=2*dpr;x.stroke();x.fillStyle='rgba(255,255,255,.35)';x.beginPath();x.arc(cx-s*.2,cy-s*.05,s*.18,0,7);x.fill()};
+  const S=Math.min(W,H)*.045;let k=0;for(const s of T.stones){if(s.up){tri(W*.5-S*1.2+k*S*.8,zy+S*1.2,S*.7,s.c);k++}else tri(s.x*W,s.y*H*.9,S,s.c)}
+  /* tangan */x.fillStyle='#f2c79b';x.beginPath();x.ellipse(W*.5,zy+S*1.6,S*2.4,S*1.1,0,0,7);x.fill();
+  let by=zy,cat=0;if(T.ph==='air'){const f=(performance.now()-T.th)/1000/bsT();if(f>=1.08){bsResolve(false,'drop');return}by=zy-Math.sin(Math.min(1,f)*Math.PI)*H*.62;cat=f>.66}
+  if(cat){x.fillStyle='rgba(34,197,94,.35)';x.beginPath();x.arc(W*.5,by,S*2.2,0,7);x.fill()}tri(W*.5,by,S*1.15,cat?'#16a34a':'#e11d48')}
+function bsEnd(win){const T=TG;let rew=0;if(win){SV.trad=SV.trad||{};SV.trad.bs=(SV.trad.bs||0)+1;rew=tradPay(8)}save();T.ph='done';
+  const d=document.createElement('div');d.className='tgEnd';d.innerHTML=`<div style="font-size:64px">${win?'🏆':'💪'}</div><h2>${win?b('Tahniah! Semua buah lulus!','Well done! All rounds cleared!'):b('Cuba lagi!','Try again!')}</h2><p>${b('Sampai buah','Reached round')} ${Math.min(4,T.st+(win?0:1))}/4</p>${rew?`<p>🪙 +${rew}</p>`:''}
+  <button class="big" id="tgAg">🔁 ${b('Main lagi','Play again')}</button><button class="big b" id="tgBk">🏠 ${b('Kembali','Back')}</button>`;$('trad').appendChild(d);
+  $('tgAg').onclick=()=>{sTap();tradClose();bsStart()};$('tgBk').onclick=()=>{sTap();tradClose()}}
 let ADV=null;
 function startAdv(){if(!ST.cur)return paneName(true);if(!canPlay())return lockPane();if(timeLeft()<=0)return paneTimeUp();
   closePane();$('sheet').classList.add('hide');$('lobbyTop').classList.add('hide');$('advUI').classList.remove('hide');document.body.classList.add('play');tell({k:'play',on:1});
@@ -4857,7 +4957,7 @@ buildLobby();cam.position.set(0,12,20);
 $('load').remove();$('lobbyTop').classList.remove('hide');openSheet({k:'home'});
 setTimeout(()=>profilesReady(false),300);fbStart();
 loop();tell({k:'ready'});
-window.__sk={paneDuel,duelStart,duelAdult,get DU(){return DU},save,rebuildMe,paneKebun,paneDaily,kbn,kbnSt,drState,KBN,SEED,todayMY,paneMis,paneGift,payCoins,CTG,paneMap,enterMY,abroadEnter,JP,JU,jmAll,geoDec,paneJMMap,JST,JAP,JJT,JFR,JKS,JRAIL,jmRoute,goPlace,mapPlaces,DEST,leaveIsle,flyStart,get JMV(){return JMV},get RM(){return ROOM},rmCmd,paneRoomNew,paneRoomJoin,kidSid,get GF(){return GF},get UID(){return UID},klStart,paneClass,get KL(){return KL},klQs,get IN(){return IN},get RN(){return RN},runMove,paneRunPick,paneGames,runJump,ORDS,PATHS,MYL,MYI,CT,saveKid:()=>save(),enterIn,get cam(){return cam},get me(){return me},get ADV(){return ADV},startAdv,get SV(){return SV},get ST(){return ST},get RD(){return RD},startRound,toLobby,G,mgStart,get MG(){return MG},paneRace,rcAns,rcCfg,shopQ,qNew,panePrep,diagRun,mgFire,paneMgSubj};
+window.__sk={paneTrad,ckStart,ckSow,ckAI,bsStart,bsBtn,tradClose,get TG(){return TG},paneDuel,duelStart,duelAdult,get DU(){return DU},save,rebuildMe,paneKebun,paneDaily,kbn,kbnSt,drState,KBN,SEED,todayMY,paneMis,paneGift,payCoins,CTG,paneMap,enterMY,abroadEnter,JP,JU,jmAll,geoDec,paneJMMap,JST,JAP,JJT,JFR,JKS,JRAIL,jmRoute,goPlace,mapPlaces,DEST,leaveIsle,flyStart,get JMV(){return JMV},get RM(){return ROOM},rmCmd,paneRoomNew,paneRoomJoin,kidSid,get GF(){return GF},get UID(){return UID},klStart,paneClass,get KL(){return KL},klQs,get IN(){return IN},get RN(){return RN},runMove,paneRunPick,paneGames,runJump,ORDS,PATHS,MYL,MYI,CT,saveKid:()=>save(),enterIn,get cam(){return cam},get me(){return me},get ADV(){return ADV},startAdv,get SV(){return SV},get ST(){return ST},get RD(){return RD},startRound,toLobby,G,mgStart,get MG(){return MG},paneRace,rcAns,rcCfg,shopQ,qNew,panePrep,diagRun,mgFire,paneMgSubj};
 })();
 </script>
 </body>
