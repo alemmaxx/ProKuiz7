@@ -1505,6 +1505,28 @@ function paneFam(){wkEnsure(SV);const ids=Object.keys(ST.kids).filter(id=>!(type
   <button class="big" id="fmDu" style="background:linear-gradient(120deg,#ef4444,#f59e0b)">⚔️ ${b('Duel Keluarga','Family Duel')}</button>`);
   $('fmX').onclick=()=>{sTap();closePane()};$('fmDu').onclick=()=>{sTap();paneDuel()};
   if($('fmGo'))$('fmGo').onclick=()=>{SV.fam={w,got:1};payCoins(20);save();sOk();if(me)confetti(me.position);toast('🤝 +20 🪙');renderSheet();paneFam()}}
+/* ---------- ACARA MUSIM: hiasan pekan + 8 barang kutipan sehari (tarikh perayaan anggaran; julat ±beberapa hari) ---------- */
+const EVS=[['raya','🌙','Hari Raya Aidilfitri','Hari Raya Aidilfitri','Selamat Hari Raya, maaf zahir dan batin!','Happy Eid! Forgive us, body and soul!',['#16a34a','#facc15'],'🟩',[['2026-03-12','2026-04-05'],['2027-03-02','2027-03-25'],['2028-02-19','2028-03-13']]],
+ ['haji','🐐','Hari Raya Aidiladha','Eid al-Adha','Selamat Hari Raya Aidiladha!','Happy Eid al-Adha!',['#15803d','#fde047'],'🕋',[['2026-05-23','2026-05-31'],['2027-05-12','2027-05-20']]],
+ ['cny','🧧','Tahun Baru Cina','Chinese New Year','Gong Xi Fa Cai! Selamat Tahun Baru Cina!','Gong Xi Fa Cai! Happy Chinese New Year!',['#dc2626','#facc15'],'🍊',[['2026-02-10','2026-03-03'],['2027-01-30','2027-02-20'],['2028-01-19','2028-02-09']]],
+ ['merdeka','🇲🇾','Bulan Kemerdekaan','Independence Month','Selamat Hari Kebangsaan! Merdeka! Merdeka! Merdeka!','Happy National Day! Merdeka!',['#dc2626','#1d4ed8','#facc15','#f8fafc'],'🚩',[['08-15','09-16']]],
+ ['deepavali','🪔','Deepavali','Deepavali','Selamat Hari Deepavali!','Happy Deepavali!',['#f97316','#a855f7','#facc15'],'🪔',[['2026-11-01','2026-11-14'],['2027-10-22','2027-11-04'],['2028-11-09','2028-11-22']]],
+ ['krismas','🎄','Krismas','Christmas','Selamat Hari Krismas!','Merry Christmas!',['#dc2626','#16a34a','#f8fafc'],'🎁',[['12-18','12-27']]],
+ ['cuti','🎈','Cuti Sekolah Akhir Tahun','Year-End School Holidays','Selamat bercuti! Jom jelajah kampung!','Happy holidays! Let\'s explore the village!',['#ec4899','#38bdf8','#facc15','#22c55e'],'🎈',[['12-01','12-31']]]];
+function seasonNow(d){d=d||todayMY();const md=d.slice(5);for(const E of EVS)for(const [a,z] of E[8]){if(a.length===5?(md>=a&&md<=z):(d>=a&&d<=z))return E}return null}
+function evBuild(){const E=seasonNow();if(!E)return;const R=skRand(E[0].length*131+7),G=new THREE.Group();world.add(G);ADV.ev={E,items:[]};
+  /* tali lampu/panji di sepanjang jalan pekan */
+  const cols=E[6];for(const v of [0])for(let t=-80;t<=80;t+=8){for(const sd of [-1,1]){const x=t,z=v+sd*8.2,x2=v+sd*8.2,z2=t;
+      if(Math.abs(t)<12)continue;for(const [px,pz] of [[x,z],[x2,z2]]){box(.18,4.2,.18,'#475569',px,2.1,pz,G);const bl=new THREE.Mesh(new THREE.SphereGeometry(.45,8,6),mat(cols[(Math.abs(t/8)+(sd>0?1:0))%cols.length]));bl.position.set(px,4.4,pz);G.add(bl)}}}
+  const el=label(E[1]+' '+(EN?E[3]:E[2]),{h:1.6,bg:cols[0]});el.position.set(0,10,0);G.add(el);
+  const T=todayMY(),S=SV.ev&&SV.ev.d===T&&SV.ev.k===E[0]?SV.ev:(SV.ev={d:T,k:E[0],got:[]});
+  for(let i=0,g=0;i<8&&g<400;g++){const a=R()*6.283,r=20+R()*60,x=Math.cos(a)*r,z=Math.sin(a)*r;if(ROADS.some(v=>Math.abs(x-v)<7||Math.abs(z-v)<7))continue;
+    if(ADV.cols.some(c=>Math.hypot(c.x-x,c.z-z)<(c.r||2)+2)||ADV.pois.some(o=>!o.coin&&Math.hypot(o.x-x,o.z-z)<8))continue;
+    const it=label(E[7],{h:1.4,bg:'rgba(255,255,255,.85)'});it.position.set(x,1.6,z);it.visible=!S.got.includes(i);G.add(it);ADV.ev.items.push({x,z,el:it,i});i++}
+  setTimeout(()=>{if(ADV&&ADV.ev)toast(E[1]+' '+(EN?E[5]:E[4])+' '+b('Kutip 8','Collect 8')+' '+E[7]+' '+b('di pekan!','in town!'))},4200)}
+function evTick(){const V=ADV&&ADV.ev;if(!V||!inKampung()||IN)return;const S=SV.ev;if(!S||S.got.length>=8)return;
+  for(const it of V.items){if(S.got.includes(it.i))continue;it.el.position.y=1.6+Math.sin(ADV.t*3+it.i)*.25;if(Math.hypot(me.position.x-it.x,me.position.z-it.z)<3){S.got.push(it.i);it.el.visible=false;payCoins(2);sCoin();
+      toast(V.E[7]+' '+S.got.length+'/8 +2 🪙');if(S.got.length>=8){payCoins(10);banner(V.E[1]+' 8/8!');toast('🎉 '+b('Semua dikutip! Bonus','All collected! Bonus')+' +10 🪙')}save();advHud()}}}
 let ADV=null;
 function startAdv(){if(!ST.cur)return paneName(true);if(!canPlay())return lockPane();if(timeLeft()<=0)return paneTimeUp();
   closePane();$('sheet').classList.add('hide');$('lobbyTop').classList.add('hide');$('advUI').classList.remove('hide');document.body.classList.add('play');tell({k:'play',on:1});
@@ -1562,7 +1584,7 @@ function buildAdv(){
   ADV={cols:[],pois:[],gates:[],bots:[],towers:[],t:0,zone:'',near:null,asking:false,ride:false,mmT:0,cool:{}};
   try{ADV.cool=JSON.parse(sessionStorage.getItem('pk_advcool')||'{}')}catch(e){}
   for(const P of POIS)ADV.pois.push(buildPoi(P,rr));
-  buildWarisan(rr);kbnBuild();fishBuild();tekaBuild();mysBuild();
+  buildWarisan(rr);kbnBuild();fishBuild();tekaBuild();mysBuild();evBuild();
   for(const g of GATES){const G2=new THREE.Group();G2.position.set(g[4],0,g[5]);world.add(G2);const gc=g[0]==='zoo'?['#15803d','#22c55e']:['#7c3aed','#a855f7'];box(1.2,9,1.2,gc[0],-6,4.5,0,G2);box(1.2,9,1.2,gc[0],6,4.5,0,G2);box(14,1.6,1.4,gc[1],0,9.6,0,G2);
     const l=label(g[1]+' '+(EN?g[3]:g[2])+(g[0]==='zoo'?' 🎟️':' 🔒'),{h:1.6,bg:g[0]==='zoo'?'#16a34a':'#7c3aed'});l.position.set(0,12,0);G2.add(l);ADV.gates.push({g,x:g[4],z:g[5]})}
   /* pokok di luar kawasan */
@@ -1715,7 +1737,7 @@ function updAdv(dt){
   if(!reach||(near&&ADV.snooze&&near.id!==ADV.snooze))ADV.snooze=reach?ADV.snooze:null;
   if(!DK)for(const gt of ADV.gates){const gd=Math.hypot(gt.x-me.position.x,gt.z-me.position.z);if(gd<10&&ADV.gateMsg!==gt.g[0]&&!ADV.asking){ADV.gateMsg=gt.g[0];if(gt.g[0]==='zoo')askZoo();else toast(gt.g[1]+' '+(EN?gt.g[3]:gt.g[2])+': '+b('akan datang!','coming soon!'))}else if(gd>16&&ADV.gateMsg===gt.g[0])ADV.gateMsg=''}
   /* kawasan */
-  hkTick();const Z=ADV.zoneAt?ADV.zoneAt(me.position.x,me.position.z):(ADV.Z||ZONES).find(z=>Math.hypot(z.x-me.position.x,z.z-me.position.z)<z.r);const zk=Z?Z.k:'';
+  hkTick();evTick();const Z=ADV.zoneAt?ADV.zoneAt(me.position.x,me.position.z):(ADV.Z||ZONES).find(z=>Math.hypot(z.x-me.position.x,z.z-me.position.z)<z.r);const zk=Z?Z.k:'';
   if(zk!==ADV.zone){ADV.zone=zk;if(zk)misi('zone',zk);{const zn=Z?Z.n[EN?1:0]:b('Jalan-jalan','Exploring'),ze=$('advZone');ze.textContent=Z?Z.e:'🌳';ze.title=zn;ze.setAttribute('aria-label',zn)}if(Z)banner(Z.e+' '+Z.n[EN?1:0])}
   /* kamera tetap dari selatan */
   const port=innerHeight>innerWidth,zm=ZOOM,fr=DK?0:Math.max(0,Math.min(1,(1/zm-1)/6)),dist=DK?Math.min(DK.H*1.9,(port?19:16)/zm):(port?29.7:24.8)/zm,apd=(port?45:40)+(port?36:32)*fr,pd=CAMPITCH==null?apd:CAMPITCH,pr=pd*Math.PI/180,hd=Math.cos(pr)*dist,sy=Math.sin(CAMYAW),cy=Math.cos(CAMYAW);
@@ -5235,7 +5257,7 @@ buildLobby();cam.position.set(0,12,20);
 $('load').remove();$('lobbyTop').classList.remove('hide');openSheet({k:'home'});
 setTimeout(()=>profilesReady(false),300);fbStart();
 loop();tell({k:'ready'});
-window.__sk={paneFam,wkOk,wkEnsure,paneHK,hkSpot,hkState,weekMY,paneMys,mysMake,paneSilang,skMake,SKW,paneCert,certState,REG,ctryPass,paneTeka,tekaPool,tekaRound,tekaHide,paneFish,FISH,fishPick,paneTrad,ckStart,ckSow,ckAI,bsStart,bsBtn,tradClose,get TG(){return TG},paneDuel,duelStart,duelAdult,get DU(){return DU},save,rebuildMe,paneKebun,paneDaily,kbn,kbnSt,drState,KBN,SEED,todayMY,paneMis,paneGift,payCoins,CTG,paneMap,enterMY,abroadEnter,JP,JU,jmAll,geoDec,paneJMMap,JST,JAP,JJT,JFR,JKS,JRAIL,jmRoute,goPlace,mapPlaces,DEST,leaveIsle,flyStart,get JMV(){return JMV},get RM(){return ROOM},rmCmd,paneRoomNew,paneRoomJoin,kidSid,get GF(){return GF},get UID(){return UID},klStart,paneClass,get KL(){return KL},klQs,get IN(){return IN},get RN(){return RN},runMove,paneRunPick,paneGames,runJump,ORDS,PATHS,MYL,MYI,CT,saveKid:()=>save(),enterIn,get cam(){return cam},get me(){return me},get ADV(){return ADV},startAdv,get SV(){return SV},get ST(){return ST},get RD(){return RD},startRound,toLobby,G,mgStart,get MG(){return MG},paneRace,rcAns,rcCfg,shopQ,qNew,panePrep,diagRun,mgFire,paneMgSubj};
+window.__sk={seasonNow,EVS,paneFam,wkOk,wkEnsure,paneHK,hkSpot,hkState,weekMY,paneMys,mysMake,paneSilang,skMake,SKW,paneCert,certState,REG,ctryPass,paneTeka,tekaPool,tekaRound,tekaHide,paneFish,FISH,fishPick,paneTrad,ckStart,ckSow,ckAI,bsStart,bsBtn,tradClose,get TG(){return TG},paneDuel,duelStart,duelAdult,get DU(){return DU},save,rebuildMe,paneKebun,paneDaily,kbn,kbnSt,drState,KBN,SEED,todayMY,paneMis,paneGift,payCoins,CTG,paneMap,enterMY,abroadEnter,JP,JU,jmAll,geoDec,paneJMMap,JST,JAP,JJT,JFR,JKS,JRAIL,jmRoute,goPlace,mapPlaces,DEST,leaveIsle,flyStart,get JMV(){return JMV},get RM(){return ROOM},rmCmd,paneRoomNew,paneRoomJoin,kidSid,get GF(){return GF},get UID(){return UID},klStart,paneClass,get KL(){return KL},klQs,get IN(){return IN},get RN(){return RN},runMove,paneRunPick,paneGames,runJump,ORDS,PATHS,MYL,MYI,CT,saveKid:()=>save(),enterIn,get cam(){return cam},get me(){return me},get ADV(){return ADV},startAdv,get SV(){return SV},get ST(){return ST},get RD(){return RD},startRound,toLobby,G,mgStart,get MG(){return MG},paneRace,rcAns,rcCfg,shopQ,qNew,panePrep,diagRun,mgFire,paneMgSubj};
 })();
 </script>
 </body>
