@@ -162,6 +162,7 @@ body.race #qcard{top:auto;bottom:calc(10px + env(safe-area-inset-bottom));max-he
 .skC.on{background:#dbeafe}.skC.sel{background:#fde047}.skC.bad{background:#fecaca}
 .skK{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;margin:8px 0}.skK button{width:calc(100%/9 - 4px);max-width:44px;height:38px;border-radius:8px;background:#e2e8f0;font-weight:800;font-size:16px}
 .skL{font-size:14px;line-height:1.5}.skL b{display:block;margin-top:6px}.skL div{cursor:pointer}
+.mysP.out{opacity:.35;text-decoration:line-through}
 #trad{position:fixed;inset:0;z-index:9000;background:linear-gradient(#fef3c7,#fde68a);display:flex;flex-direction:column;color:#3b2a10}
 #trad .tgTop{display:flex;align-items:center;gap:10px;padding:10px 12px;font-size:18px}#trad .tgTop b{flex:1}#trad #tgBody{flex:1;min-height:0;display:flex;flex-direction:column}
 #trad .tgEnd{position:absolute;inset:0;background:rgba(254,243,199,.96);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;text-align:center}#trad .tgEnd .big{max-width:380px}
@@ -1411,6 +1412,49 @@ function paneSilang(){const d=todayMY(),Z=skMake(d),S0=SV.sk&&SV.sk.d===d?SV.sk:
     if(bad){sNo();$('skFb').innerHTML=`<div class="fb no">${b('Ada '+bad+' kotak belum betul. Cuba lagi!',bad+' boxes are not right yet. Keep trying!')}</div>`;return}
     S0.done=1;S0.st=S0.last===yestMY()?S0.st+1:1;S0.last=d;const c=Math.max(4,12-2*(S0.h||0));payCoins(c);SV.skN=(SV.skN||0)+1;save();sOk();if(me)confetti(me.position);banner('🔤 '+b('Tahniah!','Well done!'));toast('🔤 +'+c+' 🪙');paneSilang()};
   SKS.sel=Z.P[0].x+','+Z.P[0].y;hl()}
+/* ---------- MISTERI KAMPUNG: teka-teki logik (siapa pelakunya?) ---------- */
+const MSC=[['ayam','🐔','Siapa curi ayam Tok Wan?','Who took Grandpa\'s chicken?'],['kek','🎂','Siapa makan kek hari jadi?','Who ate the birthday cake?'],['basikal','🚲','Siapa pinjam basikal tanpa izin?','Who borrowed the bike without asking?'],['durian','🍈','Siapa ambil durian di dusun?','Who took the durian from the orchard?'],['bola','⚽','Siapa pecahkan tingkap dengan bola?','Who broke the window with a ball?']];
+const MSP=[['Pak Abu','👨🏽'],['Mak Minah','👩🏽'],['Ah Seng','🧑🏻'],['Muthu','👨🏾'],['Kak Ros','👧🏽'],['Adik Danial','👦🏽'],['Cik Mei','👩🏻'],['Encik Raju','🧔🏾']];
+/* sifat: [kunci, nilai-nilai BM, EN, ayat BM, EN] */
+const MSA=[['baju',['merah','biru','hijau','kuning'],['red','blue','green','yellow'],'memakai baju','wears a … shirt'],['topi',['bertopi','tidak bertopi'],['wears a hat','no hat'],'',''],
+  ['tempat',['sawah','pasar','masjid','sungai'],['the paddy field','the market','the mosque','the river'],'berada di','was at'],['bawa',['payung','beg','bakul','tiada apa-apa'],['an umbrella','a bag','a basket','nothing'],'membawa','was carrying']];
+function mysMake(seed){const R=skRand(seed);const pk=a=>a[Math.floor(R()*a.length)];const sc=pk(MSC),ppl=MSP.slice().sort(()=>R()-.5).slice(0,4);
+  const S=ppl.map(p=>({n:p[0],e:p[1],a:MSA.map(A=>Math.floor(R()*A[1].length))}));const cul=Math.floor(R()*4);
+  /* pastikan tiada orang lain sama sepenuhnya dengan pelaku */
+  for(let i=0;i<4;i++)if(i!==cul&&S[i].a.every((v,j)=>v===S[cul].a[j]))S[i].a[0]=(S[i].a[0]+1)%MSA[0][1].length;
+  const clues=[];let left=[0,1,2,3];const cand=[];
+  for(let j=0;j<MSA.length;j++){cand.push({j,v:S[cul].a[j],pos:1});for(let v=0;v<MSA[j][1].length;v++)if(v!==S[cul].a[j])cand.push({j,v,pos:0})}
+  cand.sort(()=>R()-.5);cand.sort((a,c)=>a.pos-c.pos);
+  for(const c of cand){if(left.length===1)break;const nl=left.filter(i=>c.pos?S[i].a[c.j]===c.v:S[i].a[c.j]!==c.v);if(nl.length<left.length&&nl.includes(cul)){clues.push(c);left=nl}}
+  return {sc,S,cul,clues}}
+function mysClue(c,en){const A=MSA[c.j],v=(en?A[2]:A[1])[c.v];
+  if(c.j===1)return en?(c.pos?(c.v?'The culprit was not wearing a hat.':'The culprit was wearing a hat.'):(c.v?'The culprit was wearing a hat.':'The culprit was not wearing a hat.')):(c.pos?(c.v?'Pelakunya tidak memakai topi.':'Pelakunya memakai topi.'):(c.v?'Pelakunya memakai topi.':'Pelakunya tidak memakai topi.'));
+  if(c.j===0)return en?`The culprit ${c.pos?'wears':'does not wear'} a ${v} shirt.`:`Pelakunya ${c.pos?'':'tidak '}memakai baju ${v}.`;
+  if(c.j===2)return en?`The culprit ${c.pos?'was':'was not'} at ${v}.`:`Pelakunya ${c.pos?'':'tidak '}berada di ${v}.`;
+  return en?(c.v===3?`The culprit was ${c.pos?'':'not '}empty-handed.`:`The culprit ${c.pos?'was':'was not'} carrying ${v}.`):(c.v===3?`Pelakunya ${c.pos?'':'tidak '}datang dengan tangan kosong.`.replace('tidak datang dengan tangan kosong','membawa sesuatu'):`Pelakunya ${c.pos?'':'tidak '}membawa ${v}.`)}
+const MSCOL=['#ef4444','#3b82f6','#22c55e','#eab308'];
+function paneMys(M){const inAdv=mode==='adv'&&ADV;if(inAdv){ADV.asking=true;target=null}
+  const done=()=>{$('pane').onclick=null;closePane();if(inAdv&&ADV){ADV.asking=false;ADV.snooze='misteri'}};
+  if(!M){do{M=mysMake((Date.now()^(Math.random()*1e9))>>>0)}while(M.clues.length<2);M.x={}}if(ADV)ADV.mys=M;
+  const card=(s,i)=>{const dn=M.x[i];return `<button class="it mysP${dn?' out':''}" data-p="${i}" style="min-height:150px;text-align:left"><span class="em" style="text-align:center">${s.e}</span><b style="display:block;text-align:center">${esc(s.n)}</b>
+    <small style="line-height:1.5">👕 <span style="color:${MSCOL[s.a[0]]};font-weight:800">${(EN?MSA[0][2]:MSA[0][1])[s.a[0]]}</span><br>${s.a[1]?'🚫🧢':'🧢'} ${(EN?MSA[1][2]:MSA[1][1])[s.a[1]]}<br>📍 ${(EN?MSA[2][2]:MSA[2][1])[s.a[2]]}<br>🎒 ${(EN?MSA[3][2]:MSA[3][1])[s.a[3]]}</small></button>`};
+  pane(`<h2>🕵️ ${b('Misteri Kampung','Village Mystery')}<button class="x" id="myX">✕</button></h2>
+  <div class="qp">${M.sc[1]} ${EN?M.sc[3]:M.sc[2]}</div>
+  <div class="rep" style="font-size:15px"><b>🔎 ${b('Petunjuk','Clues')}</b>${M.clues.map((c,i)=>`<div>${i+1}. ${esc(mysClue(c,EN))}</div>`).join('')}</div>
+  <p class="muted" style="margin:4px 0">${b('Pilih suspek, kemudian tekan "Inilah pelakunya!". Guna ✖ untuk pangkah suspek.','Tap a suspect to select, then press "This is the culprit!". Use ✖ to cross out suspects.')}</p>
+  <div class="shop" style="grid-template-columns:repeat(2,1fr)">${M.S.map(card).join('')}</div><div id="myFb"></div>
+  <div class="row"><button class="big y" id="myCr" style="flex:1" disabled>✖ ${b('Pangkah','Cross out')}</button><button class="big" id="myGo" style="flex:1" disabled>🕵️ ${b('Inilah pelakunya!','This is the culprit!')}</button></div>`);
+  $('myX').onclick=e=>{e.stopPropagation();sTap();done()};$('pane').onclick=e=>{if(e.target.id==='pane')done()};let sel=null;
+  $('pbox').querySelectorAll('[data-p]').forEach(x=>x.onclick=()=>{if(M.over)return;sTap();sel=+x.dataset.p;$('pbox').querySelectorAll('[data-p]').forEach(y=>y.classList.toggle('on',y===x));$('myCr').disabled=$('myGo').disabled=false});
+  $('myCr').onclick=()=>{if(sel==null)return;M.x[sel]=!M.x[sel];paneMys(M)};
+  $('myGo').onclick=()=>{if(sel==null||M.over)return;M.over=1;const ok=sel===M.cul,T=todayMY(),d=SV.mysD&&SV.mysD.d===T?SV.mysD:{d:T,n:0};let c=0;
+    if(ok){SV.mys=(SV.mys||0)+1;if(d.n<3){d.n++;c=6;payCoins(c)}sOk();if(me)confetti(me.position)}else sNo();SV.mysD=d;save();if(ADV)advHud();
+    $('myFb').innerHTML=`<div class="fb ${ok?'ok':'no'}">${ok?'🎉 '+b('Betul! Misteri selesai.','Correct! Mystery solved.')+(c?' +'+c+' 🪙':''):'❌ '+b('Bukan dia. Pelakunya ialah','Not them. The culprit was')+' '+esc(M.S[M.cul].n)}<small>${b('Semak setiap petunjuk satu demi satu dan pangkah suspek yang tidak sepadan.','Check each clue one by one and cross out suspects who do not match.')}</small></div>`;
+    $('myGo').outerHTML=`<button class="big" id="myNw" style="flex:1">🔁 ${b('Misteri baharu','New mystery')}</button>`;$('myNw').onclick=()=>{sTap();paneMys()}}}
+function mysBuild(){const x=95,z=-210,G=new THREE.Group();G.position.set(x,0,z);world.add(G);
+  box(5,3.2,.3,'#1e3a8a',0,2.6,0,G);for(const s2 of [-1,1])box(.3,2.6,.3,'#78350f',s2*2.2,1.3,0,G);box(4.4,2.6,.1,'#f8fafc',0,2.6,.2,G);
+  const el=label('🕵️ '+b('Misteri Kampung','Village Mystery'),{h:1.3,bg:'#1e3a8a'});el.position.set(0,5.6,0);G.add(el);
+  ADV.pois.push({P:['misteri','Misteri Kampung','Village Mystery','🕵️',x,z,'bld','#1e3a8a',['c:safe']],id:'misteri',g:G,mk:el,x,z,h:1,r:2.5,tx:x,tz:z+3.5,rch:3,act:()=>true,fn:()=>paneMys()})}
 let ADV=null;
 function startAdv(){if(!ST.cur)return paneName(true);if(!canPlay())return lockPane();if(timeLeft()<=0)return paneTimeUp();
   closePane();$('sheet').classList.add('hide');$('lobbyTop').classList.add('hide');$('advUI').classList.remove('hide');document.body.classList.add('play');tell({k:'play',on:1});
@@ -1468,7 +1512,7 @@ function buildAdv(){
   ADV={cols:[],pois:[],gates:[],bots:[],towers:[],t:0,zone:'',near:null,asking:false,ride:false,mmT:0,cool:{}};
   try{ADV.cool=JSON.parse(sessionStorage.getItem('pk_advcool')||'{}')}catch(e){}
   for(const P of POIS)ADV.pois.push(buildPoi(P,rr));
-  buildWarisan(rr);kbnBuild();fishBuild();tekaBuild();
+  buildWarisan(rr);kbnBuild();fishBuild();tekaBuild();mysBuild();
   for(const g of GATES){const G2=new THREE.Group();G2.position.set(g[4],0,g[5]);world.add(G2);const gc=g[0]==='zoo'?['#15803d','#22c55e']:['#7c3aed','#a855f7'];box(1.2,9,1.2,gc[0],-6,4.5,0,G2);box(1.2,9,1.2,gc[0],6,4.5,0,G2);box(14,1.6,1.4,gc[1],0,9.6,0,G2);
     const l=label(g[1]+' '+(EN?g[3]:g[2])+(g[0]==='zoo'?' 🎟️':' 🔒'),{h:1.6,bg:g[0]==='zoo'?'#16a34a':'#7c3aed'});l.position.set(0,12,0);G2.add(l);ADV.gates.push({g,x:g[4],z:g[5]})}
   /* pokok di luar kawasan */
@@ -5141,7 +5185,7 @@ buildLobby();cam.position.set(0,12,20);
 $('load').remove();$('lobbyTop').classList.remove('hide');openSheet({k:'home'});
 setTimeout(()=>profilesReady(false),300);fbStart();
 loop();tell({k:'ready'});
-window.__sk={paneSilang,skMake,SKW,paneCert,certState,REG,ctryPass,paneTeka,tekaPool,tekaRound,tekaHide,paneFish,FISH,fishPick,paneTrad,ckStart,ckSow,ckAI,bsStart,bsBtn,tradClose,get TG(){return TG},paneDuel,duelStart,duelAdult,get DU(){return DU},save,rebuildMe,paneKebun,paneDaily,kbn,kbnSt,drState,KBN,SEED,todayMY,paneMis,paneGift,payCoins,CTG,paneMap,enterMY,abroadEnter,JP,JU,jmAll,geoDec,paneJMMap,JST,JAP,JJT,JFR,JKS,JRAIL,jmRoute,goPlace,mapPlaces,DEST,leaveIsle,flyStart,get JMV(){return JMV},get RM(){return ROOM},rmCmd,paneRoomNew,paneRoomJoin,kidSid,get GF(){return GF},get UID(){return UID},klStart,paneClass,get KL(){return KL},klQs,get IN(){return IN},get RN(){return RN},runMove,paneRunPick,paneGames,runJump,ORDS,PATHS,MYL,MYI,CT,saveKid:()=>save(),enterIn,get cam(){return cam},get me(){return me},get ADV(){return ADV},startAdv,get SV(){return SV},get ST(){return ST},get RD(){return RD},startRound,toLobby,G,mgStart,get MG(){return MG},paneRace,rcAns,rcCfg,shopQ,qNew,panePrep,diagRun,mgFire,paneMgSubj};
+window.__sk={paneMys,mysMake,paneSilang,skMake,SKW,paneCert,certState,REG,ctryPass,paneTeka,tekaPool,tekaRound,tekaHide,paneFish,FISH,fishPick,paneTrad,ckStart,ckSow,ckAI,bsStart,bsBtn,tradClose,get TG(){return TG},paneDuel,duelStart,duelAdult,get DU(){return DU},save,rebuildMe,paneKebun,paneDaily,kbn,kbnSt,drState,KBN,SEED,todayMY,paneMis,paneGift,payCoins,CTG,paneMap,enterMY,abroadEnter,JP,JU,jmAll,geoDec,paneJMMap,JST,JAP,JJT,JFR,JKS,JRAIL,jmRoute,goPlace,mapPlaces,DEST,leaveIsle,flyStart,get JMV(){return JMV},get RM(){return ROOM},rmCmd,paneRoomNew,paneRoomJoin,kidSid,get GF(){return GF},get UID(){return UID},klStart,paneClass,get KL(){return KL},klQs,get IN(){return IN},get RN(){return RN},runMove,paneRunPick,paneGames,runJump,ORDS,PATHS,MYL,MYI,CT,saveKid:()=>save(),enterIn,get cam(){return cam},get me(){return me},get ADV(){return ADV},startAdv,get SV(){return SV},get ST(){return ST},get RD(){return RD},startRound,toLobby,G,mgStart,get MG(){return MG},paneRace,rcAns,rcCfg,shopQ,qNew,panePrep,diagRun,mgFire,paneMgSubj};
 })();
 </script>
 </body>
