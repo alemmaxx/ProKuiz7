@@ -941,12 +941,13 @@ $('mGo').onclick=async()=>{
 let authReady=false;
 const dm=t=>{const d=Math.max(0,Math.floor(t/864e5)),m=Math.floor(d/30);return (m?m+' '+b('bulan','mo')+' ':'')+(d%30)+' '+b('hari','d')};
 /* ---------- 📊 Dashboard jualan (superadmin): langganan & pek syiling dari payments/{bil} ---------- */
-let SALES=null,SALES_AT=0,SF={p:'30d',t:'all',q:'',from:'',to:''};
+let TRIALS=[],SALES=null,SALES_AT=0,SF={p:'30d',t:'all',q:'',from:'',to:''};
 const SC={sub:'#338ced',coin:'#e76624'};
 const rmF=n=>'RM'+(Math.round(n*100)/100).toLocaleString(lang==='ms'?'ms-MY':'en-GB',{minimumFractionDigits:2,maximumFractionDigits:2});
 async function loadSales(force){if(SALES&&!force&&Date.now()-SALES_AT<60000)return;
   const q=await db.collection('payments').get();SALES=q.docs.map(d=>{const x=d.data();return {id:d.id,uid:x.uid||'',email:x.email||'',rm:+x.rm||0,type:x.type==='coins'?'coin':'sub',days:+x.days||0,coins:+x.coins||0,
-    status:x.status||'pending',t:ms(x.paidAt)||ms(x.created),created:ms(x.created),inv:x.invoice||'',ch:x.channel||''}});SALES_AT=Date.now()}
+    status:x.status||'pending',t:ms(x.paidAt)||ms(x.created),created:ms(x.created),inv:x.invoice||'',ch:x.channel||''}});SALES_AT=Date.now()
+  try{const t=await db.collection('trials').get();TRIALS=t.docs.map(d=>({uid:d.id,t:ms(d.data().at)}))}catch(e){TRIALS=[]}}
 function salesRange(){const now=new Date(),d0=new Date(now.getFullYear(),now.getMonth(),now.getDate()).getTime(),D=864e5;
   switch(SF.p){case 'today':return [d0,d0+D];case '7d':return [d0-6*D,d0+D];case '30d':return [d0-29*D,d0+D];
     case 'month':return [new Date(now.getFullYear(),now.getMonth(),1).getTime(),d0+D];
@@ -980,6 +981,7 @@ function drawSales(){const [A,Z]=salesRange(),q=SF.q.toLowerCase();
     ${tile('👥 '+b('Pembeli','Buyers'),buyers,b('Purata','Average')+' '+rmF(paid.length?tot/paid.length:0))}
     ${tile('✅ '+b('Langganan aktif','Active subscribers'),active,b('sekarang (semua cara)','right now (all methods)'))}
     ${tile('🎟️ '+b('Kod promo ditebus','Promo codes redeemed'),promoN,b('sepanjang masa · RM0','all time · RM0'))}</div>
+  <section class="box" id="uStats"></section>
   <section class="box"><h2 style="margin:0 0 4px">${b('Jualan mengikut masa','Sales over time')}</h2>
     <div class="lgd"><span><i style="background:${SC.sub}"></i>${b('Langganan','Subscriptions')}</span><span><i style="background:${SC.coin}"></i>${b('Pek syiling','Coin packs')}</span></div>
     <div id="sChart" class="sChart"></div>${pend?`<p class="mut" style="margin:6px 0 0;font-size:12px">⏳ ${pend} ${b('bil dicipta tetapi belum dibayar dalam tempoh ini (tidak dikira).','bills created but not paid in this period (not counted).')}</p>`:''}</section>
@@ -995,12 +997,33 @@ function drawSales(){const [A,Z]=salesRange(),q=SF.q.toLowerCase();
       :`<div class="empty">${b('Tiada transaksi.','No transactions.')}</div>`}
     <p class="mut" style="margin:8px 0 0;font-size:12px">ℹ️ ${b('Hanya bayaran ToyyibPay yang berjaya dikira. Langganan yang diluluskan secara manual (slip) dan kod promo tiada amaun RM.','Only successful ToyyibPay payments are counted. Manually approved subscriptions (slips) and promo codes have no RM amount.')}</p></section>`;
   salesChart(paid,A,Z);
+  userStats(A,Z);
   const M=$('main');M.querySelectorAll('[data-srng]').forEach(x=>x.onclick=()=>{SF.p=x.dataset.srng;drawSales()});
   M.querySelectorAll('[data-st]').forEach(x=>x.onclick=()=>{SF.t=x.dataset.st;drawSales()});
   M.querySelector('[data-sr]').onclick=()=>renderSales(true);M.querySelector('[data-csv]').onclick=()=>salesCSV(rows);
   const qi=$('sfQ');qi.oninput=()=>{SF.q=qi.value;clearTimeout(qi._t);qi._t=setTimeout(()=>{drawSales();const n=$('sfQ');n.focus();n.setSelectionRange(n.value.length,n.value.length)},350)};
   for(const id of ['sfFrom','sfTo']){const e=$(id);if(e)e.onchange=()=>{SF[id==='sfFrom'?'from':'to']=e.value;drawSales()}}}
 /* carta bar bertindan: harian (≤ 62 hari) atau bulanan; tooltip bila hover/sentuh */
+/* 👥 Statistik pengguna (superadmin): akaun, aktif, percubaan → bayar, langganan hampir tamat */
+function userStats(A,Z){const el=$('uStats');if(!el)return;const now=Date.now(),D=864e5,P=Object.values(PROFS||{}),U=SUBS||{};
+  const act=d=>P.filter(p=>ms(p.lastLogin)>now-d*D).length,paidU=new Set((SALES||[]).filter(x=>x.status==='paid'&&x.type==='sub').map(x=>x.uid));
+  const TR=TRIALS.filter(x=>x.t>=A&&x.t<Z),conv=TR.filter(x=>paidU.has(x.uid)||(U[x.uid]&&U[x.uid].paidAt)).length;
+  const exp=Object.values(U).filter(u=>{const t=ms(u.subUntil);return t>now&&t<now+7*D&&!u.trial}).length,trialNow=Object.values(U).filter(u=>u.trial&&ms(u.subUntil)>now).length;
+  const tile=(l,v,s)=>`<div class="kpi"><span>${l}</span><b>${v}</b>${s?`<small>${s}</small>`:''}</div>`;
+  /* carta: akaun baharu (percubaan) sehari, 30 hari terakhir dalam tempoh */
+  const z0=Math.max(A,Z-30*D),B=[];for(let t=z0;t<Z;t+=D)B.push({t,n:0});for(const x of TRIALS){const i=Math.floor((x.t-z0)/D);if(i>=0&&i<B.length)B[i].n++}
+  const W=Math.max(300,el.clientWidth-32||600),H=120,mx=Math.max(1,...B.map(x=>x.n)),bw=W/B.length,w=Math.max(2,Math.min(18,bw*.7));
+  const bars=B.map((x,i)=>{const h=x.n/mx*(H-22);const dl=new Date(x.t).toLocaleDateString(lang==='ms'?'ms-MY':'en-GB',{day:'numeric',month:'short'});return `<g><title>${dl}: ${x.n}</title><rect x="${i*bw}" y="0" width="${bw}" height="${H}" fill="transparent"/>${x.n?`<rect x="${i*bw+(bw-w)/2}" y="${H-18-h}" width="${w}" height="${h}" rx="3" fill="${SC.sub}"/>`:''}</g>`}).join('');
+  el.innerHTML=`<h2 style="margin:0 0 8px">👥 ${b('Pengguna & aktiviti','Users & activity')}</h2><div class="kpis">
+    ${tile(b('Jumlah akaun','Total accounts'),P.length,b('profil berdaftar','registered profiles'))}
+    ${tile(b('Aktif hari ini','Active today'),act(1),b('log masuk 24 jam','logged in, 24 h'))}
+    ${tile(b('Aktif 7 hari','Active 7 days'),act(7),b('30 hari','30 days')+': '+act(30))}
+    ${tile('🎁 '+b('Percubaan baharu','New trials'),TR.length,b('dalam tempoh ini','in this period')+' · '+trialNow+' '+b('sedang aktif','active now'))}
+    ${tile('💳 '+b('Percubaan → bayar','Trial → paid'),TR.length?Math.round(conv/TR.length*100)+'%':'–',conv+' / '+TR.length)}
+    ${tile('⏰ '+b('Tamat dalam 7 hari','Expiring in 7 days'),exp,b('langganan berbayar','paid subscriptions'))}</div>
+    <p class="mut" style="margin:10px 0 4px;font-size:12px">${b('Akaun baharu (percubaan) sehari','New accounts (trials) per day')} · ${b('maks','max')} ${mx}</p>
+    <svg width="100%" viewBox="0 0 ${W} ${H}" role="img" aria-label="${b('Akaun baharu sehari','New accounts per day')}">${bars}<line x1="0" x2="${W}" y1="${H-18}" y2="${H-18}" stroke="var(--line)"/>
+    <text x="0" y="${H-4}" font-size="10" fill="var(--mut)">${new Date(z0).toLocaleDateString(lang==='ms'?'ms-MY':'en-GB',{day:'numeric',month:'short'})}</text><text x="${W}" y="${H-4}" font-size="10" text-anchor="end" fill="var(--mut)">${new Date(Z-D).toLocaleDateString(lang==='ms'?'ms-MY':'en-GB',{day:'numeric',month:'short'})}</text></svg>`}
 function salesChart(paid,A,Z){const el=$('sChart');if(!el)return;const D=864e5,days=Math.round((Z-A)/D),monthly=days>62;
   const key=t=>{const d=new Date(t);return monthly?d.getFullYear()+'-'+d.getMonth():d.getFullYear()+'-'+d.getMonth()+'-'+d.getDate()};
   const B=[];if(monthly){let d=new Date(new Date(A).getFullYear(),new Date(A).getMonth(),1);while(d.getTime()<Z){B.push({k:key(d.getTime()),l:d.toLocaleDateString(lang==='ms'?'ms-MY':'en-GB',{month:'short',year:'2-digit'}),s:0,c:0,n:0});d=new Date(d.getFullYear(),d.getMonth()+1,1)}}
