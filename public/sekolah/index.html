@@ -157,6 +157,11 @@ body.race #qcard{top:auto;bottom:calc(10px + env(safe-area-inset-bottom));max-he
 @keyframes bob{50%{transform:translateY(6px)}}@keyframes bite{25%{transform:translate(-4px,8px)}75%{transform:translate(4px,12px)}}
 .cert{border:6px double #16a34a;border-radius:18px;padding:16px;text-align:center;background:linear-gradient(#f0fdf4,#fff)}.cert.gold{border-color:#ca8a04;background:linear-gradient(#fefce8,#fff)}
 .cert .cE{font-size:52px}.cert h1{font-size:30px;margin:4px 0;color:#1e3a8a}.cert h2{margin:4px 0}.cert .cF{font-size:26px;letter-spacing:3px;margin:8px 0}
+.skG{display:grid;gap:2px;justify-content:center;margin:6px auto}.skG>span{display:block}
+.skC{position:relative;background:#fff;border:2px solid #334155;border-radius:4px;padding:0;font-weight:800;font-size:18px;color:#0f172a}.skC i{position:absolute;top:0;left:2px;font-size:9px;font-style:normal;color:#64748b}
+.skC.on{background:#dbeafe}.skC.sel{background:#fde047}.skC.bad{background:#fecaca}
+.skK{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;margin:8px 0}.skK button{width:calc(100%/9 - 4px);max-width:44px;height:38px;border-radius:8px;background:#e2e8f0;font-weight:800;font-size:16px}
+.skL{font-size:14px;line-height:1.5}.skL b{display:block;margin-top:6px}.skL div{cursor:pointer}
 #trad{position:fixed;inset:0;z-index:9000;background:linear-gradient(#fef3c7,#fde68a);display:flex;flex-direction:column;color:#3b2a10}
 #trad .tgTop{display:flex;align-items:center;gap:10px;padding:10px 12px;font-size:18px}#trad .tgTop b{flex:1}#trad #tgBody{flex:1;min-height:0;display:flex;flex-direction:column}
 #trad .tgEnd{position:absolute;inset:0;background:rgba(254,243,199,.96);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;text-align:center}#trad .tgEnd .big{max-width:380px}
@@ -584,6 +589,7 @@ function renderSheet(){
     <button class="advcard" data-a="race" style="padding:14px 16px;background:linear-gradient(120deg,#22c55e,#14b8a6)"><span class="em" style="font-size:40px">🎲</span><span style="font-size:20px">${b('Perlumbaan Kelas','Class Race')}<small>${b('Jawab betul, baling dadu & sampai 🏁 dahulu','Answer right, roll the dice & reach 🏁 first')}</small></span></button>
     <button class="advcard" data-a="duel" style="padding:14px 16px;background:linear-gradient(120deg,#ef4444,#f59e0b)"><span class="em" style="font-size:40px">⚔️</span><span style="font-size:20px">${b('Duel Keluarga','Family Duel')}<small>${b('Ibu/ayah lawan anak, soalan ikut umur masing-masing','Parent vs child, questions for each age')}</small></span></button>
     <button class="advcard" data-a="trad" style="padding:14px 16px;background:linear-gradient(120deg,#a16207,#db2777)"><span class="em" style="font-size:40px">🪀</span><span style="font-size:20px">${b('Permainan Tradisional','Traditional Games')}<small>${b('Congkak & batu seremban','Congkak & batu seremban')}</small></span></button>
+    <button class="advcard" data-a="silang" style="padding:14px 16px;background:linear-gradient(120deg,#0891b2,#4f46e5)"><span class="em" style="font-size:40px">🔤</span><span style="font-size:20px">${b('Silang Kata Harian','Daily Crossword')}<small>${b('Teka-teki BM baharu setiap hari','A new Malay puzzle every day')}${SV.sk&&SV.sk.d===todayMY()&&SV.sk.done?' · ✅':''}</small></span></button>
     <button class="advcard" data-a="class" style="padding:14px 16px;background:linear-gradient(120deg,#0ea5e9,#6366f1)"><span class="em" style="font-size:40px">🏫</span><span style="font-size:20px">${b('Bilik Darjah','Classroom')}<small>${b('Belajar bersama cikgu & 20 rakan sekelas','Learn with the teacher & 20 classmates')}</small></span></button>
     <button class="advcard" data-a="adv" style="padding:20px 16px"><span class="em" style="font-size:48px">🗺️</span><span style="font-size:22px">${b('Jom jelajah!','Let\'s explore!')}<small>${b('Kampung Halaman · soalan ikut','Hometown · questions for')} ${D.LEVELS[SV.lvl][EN?1:0]}</small></span></button>`;
   }else if(v.k==='subj'){
@@ -606,6 +612,7 @@ $('sheet').addEventListener('click',e=>{const t=e.target.closest('[data-a],[data
   if(t.dataset.a==='race')return paneRace();
   if(t.dataset.a==='duel')return paneDuel();
   if(t.dataset.a==='trad')return paneTrad();
+  if(t.dataset.a==='silang')return paneSilang();
   if(t.dataset.a==='prep')return panePrep(sheetView.sk);
   if(t.dataset.a==='diag')return diagRun(sheetView.sk);
   if(t.dataset.a==='parent')return pinGate(paneTeacher);
@@ -1346,6 +1353,64 @@ function paneCert(show){const inAdv=mode==='adv'&&ADV;if(inAdv){ADV.asking=true;
   $('pbox').querySelectorAll('[data-cl]').forEach(x=>x.onclick=()=>{const k=x.dataset.cl,R=REG.find(r=>r[0]===k),S=certState(R);let c=CE[k]||0,pay=0;
     if(c<1&&S.v===S.n){c=1;pay+=40}if(c<2&&S.g===S.n){c=2;pay+=60}if(!pay)return;CE[k]=c;SV.certD=SV.certD||{};SV.certD[k]=todayMY();payCoins(pay);save();sOk();if(me)confetti(me.position);
     banner('📜 '+(EN?R[3]:R[2]));toast('📜 +'+pay+' 🪙');if(ADV)advHud();else renderSheet();paneCert(k)})}
+/* ---------- TEKA SILANG KATA BM HARIAN (sama untuk semua, dijana ikut tarikh) ---------- */
+const SKW=[['RUMAH','Tempat kita tinggal'],['SEKOLAH','Tempat murid belajar'],['GURU','Orang yang mengajar di sekolah'],['BUKU','Kita membaca ini'],['PENSEL','Alat menulis yang boleh dipadam'],
+ ['KUCING','Haiwan peliharaan yang mengiau'],['GAJAH','Haiwan besar yang berbelalai'],['HARIMAU','Haiwan belang, raja rimba Malaysia'],['IKAN','Haiwan yang hidup dalam air dan bersirip'],['BURUNG','Haiwan yang berbulu pelepah dan terbang'],
+ ['PADI','Tumbuhan yang menghasilkan beras'],['DURIAN','Raja buah yang berduri'],['PISANG','Buah panjang berwarna kuning'],['NANAS','Buah bermahkota yang berduri'],['KELAPA','Buah yang airnya boleh diminum'],
+ ['NASI','Makanan ruji rakyat Malaysia'],['ROTI','Makanan dibuat daripada tepung gandum'],['SATE','Daging dicucuk dan dibakar'],['RENDANG','Masakan daging berempah ketika Hari Raya'],['TEH','Minuman yang ditarik di kedai mamak'],
+ ['MATAHARI','Bintang yang memberi cahaya pada siang hari'],['BULAN','Bersinar di langit waktu malam'],['BINTANG','Berkelip-kelip di langit malam'],['HUJAN','Air yang turun dari awan'],['AWAN','Putih dan gebu di langit'],
+ ['LAUT','Air masin yang sangat luas'],['SUNGAI','Aliran air dari gunung ke laut'],['GUNUNG','Bukit yang sangat tinggi'],['PANTAI','Kawasan berpasir di tepi laut'],['PULAU','Daratan yang dikelilingi air'],
+ ['MERAH','Warna bunga raya'],['HIJAU','Warna daun'],['BIRU','Warna langit cerah'],['KUNING','Warna diraja Melayu'],['PUTIH','Warna awan dan susu'],
+ ['SATU','Nombor selepas sifar'],['DUA','Satu tambah satu'],['TIGA','Bilangan sisi segi tiga'],['EMPAT','Bilangan kaki kucing'],['LIMA','Bilangan jari sebelah tangan'],
+ ['IBU','Panggilan untuk emak'],['AYAH','Panggilan untuk bapa'],['ATUK','Bapa kepada ayah atau ibu'],['ADIK','Saudara yang lebih muda'],['KAWAN','Rakan sepermainan'],
+ ['MATA','Kita melihat dengan ini'],['TELINGA','Kita mendengar dengan ini'],['HIDUNG','Kita menghidu dengan ini'],['TANGAN','Ada lima jari padanya'],['KAKI','Kita berjalan dengan ini'],
+ ['KERETA','Kenderaan beroda empat'],['BAS','Kenderaan besar untuk ramai penumpang'],['KAPAL','Kenderaan besar di laut'],['BASIKAL','Kenderaan dua roda dikayuh'],['KERETAPI','Bergerak di atas landasan'],
+ ['MERDEKA','Laungan pada 31 Ogos 1957'],['BENDERA','Jalur Gemilang ialah ... Malaysia'],['BATIK','Kain bercorak yang dilukis dengan lilin'],['WAU','Layang-layang tradisional Kelantan'],['GASING','Permainan tradisional yang berpusing'],
+ ['CONGKAK','Permainan papan berlubang dan biji'],['SAWAH','Tempat menanam padi'],['KAMPUNG','Tempat tinggal di luar bandar'],['MASJID','Tempat ibadat orang Islam'],['PASAR','Tempat membeli sayur dan ikan'],
+ ['RAJIN','Lawan kata malas'],['BESAR','Lawan kata kecil'],['TINGGI','Lawan kata rendah'],['PANAS','Lawan kata sejuk'],['GEMBIRA','Perasaan suka hati'],
+ ['SENYUM','Gerak bibir ketika gembira'],['TIDUR','Kita melakukan ini pada waktu malam'],['MINUM','Kita ... air apabila dahaga'],['BACA','Kita ... buku untuk belajar'],['TULIS','Kita ... dengan pensel']];
+function skRand(seed){let s=seed>>>0||1;return ()=>(s=(s*1103515245+12345)>>>0)/4294967296}
+function skMake(d){let h=7;for(const c of d)h=(h*31+c.charCodeAt(0))>>>0;const R=skRand(h);const words=SKW.slice().sort(()=>R()-.5);
+  const G={},P=[];const at=(x,y)=>G[x+','+y];
+  const fits=(w,x,y,dx,dy)=>{let cross=0;if(at(x-dx,y-dy)||at(x+dx*w.length,y+dy*w.length))return -1;
+    for(let i=0;i<w.length;i++){const cx=x+dx*i,cy=y+dy*i,c=at(cx,cy);if(c){if(c!==w[i])return -1;cross++}else if(at(cx+dy,cy+dx)||at(cx-dy,cy-dx))return -1}return cross};
+  const put=(w,x,y,dx,dy,cl)=>{for(let i=0;i<w.length;i++)G[(x+dx*i)+','+(y+dy*i)]=w[i];P.push({w,x,y,dx,dy,cl})};
+  put(words[0][0],0,0,1,0,words[0][1]);
+  for(const [w,cl] of words.slice(1)){if(P.length>=6)break;if(P.some(p=>p.w===w))continue;let best=null;
+    for(const p of P)for(let i=0;i<p.w.length;i++)for(let j=0;j<w.length;j++){if(p.w[i]!==w[j])continue;const dx=p.dy,dy=p.dx,x=p.x+p.dx*i-dx*j,y=p.y+p.dy*i-dy*j;const f=fits(w,x,y,dx,dy);
+      if(f>0){const xs=Object.keys(G).map(k=>+k.split(',')[0]).concat([x,x+dx*(w.length-1)]),ys=Object.keys(G).map(k=>+k.split(',')[1]).concat([y,y+dy*(w.length-1)]);
+        const span=Math.max(Math.max(...xs)-Math.min(...xs),Math.max(...ys)-Math.min(...ys));if(span<=9&&(!best||span<best.s))best={x,y,dx,dy,s:span}}}
+    if(best)put(w,best.x,best.y,best.dx,best.dy,cl)}
+  const xs=Object.keys(G).map(k=>+k.split(',')[0]),ys=Object.keys(G).map(k=>+k.split(',')[1]),x0=Math.min(...xs),y0=Math.min(...ys);
+  const W=Math.max(...xs)-x0+1,H=Math.max(...ys)-y0+1,cells={};for(const k in G){const [x,y]=k.split(',').map(Number);cells[(x-x0)+','+(y-y0)]=G[k]}
+  P.forEach(p=>{p.x-=x0;p.y-=y0});P.sort((a,b2)=>a.y-b2.y||a.x-b2.x);let n=0;const num={};for(const p of P){const k=p.x+','+p.y;if(!num[k])num[k]=++n;p.n=num[k]}return {W,H,cells,P,num}}
+let SKS=null;
+function paneSilang(){const d=todayMY(),Z=skMake(d),S0=SV.sk&&SV.sk.d===d?SV.sk:(SV.sk={d,g:{},done:0,st:(SV.sk&&SV.sk.st)||0,last:(SV.sk&&SV.sk.last)||''});
+  SKS={Z,sel:null,dir:0};const inAdv=mode==='adv'&&ADV;if(inAdv){ADV.asking=true;target=null}
+  const done=()=>{$('pane').onclick=null;closePane();if(inAdv&&ADV)ADV.asking=false;else renderSheet()};
+  const cs=Math.max(26,Math.min(40,Math.floor(300/Math.max(Z.W,Z.H))));
+  pane(`<h2>🔤 ${b('Silang Kata Harian','Daily Crossword')} <span class="chip" style="font-size:13px">${d}</span><button class="x" id="skX">✕</button></h2>
+  <div class="skG" style="grid-template-columns:repeat(${Z.W},${cs}px)">${Array.from({length:Z.H},(_,y)=>Array.from({length:Z.W},(_,x)=>{const k=x+','+y;return Z.cells[k]?`<button class="skC" data-c="${k}" style="width:${cs}px;height:${cs}px">${Z.num[k]?`<i>${Z.num[k]}</i>`:''}<span>${S0.g[k]||''}</span></button>`:`<span style="width:${cs}px;height:${cs}px"></span>`}).join('')).join('')}</div>
+  <div class="skK">${'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').map(c=>`<button data-k="${c}">${c}</button>`).join('')}<button data-k="⌫">⌫</button></div>
+  <div class="skL"><b>➡️ ${b('Mendatar','Across')}</b>${Z.P.filter(p=>p.dx).map(p=>`<div data-w="${Z.P.indexOf(p)}">${p.n}. ${esc(p.cl)} (${p.w.length})</div>`).join('')}
+  <b>⬇️ ${b('Menegak','Down')}</b>${Z.P.filter(p=>p.dy).map(p=>`<div data-w="${Z.P.indexOf(p)}">${p.n}. ${esc(p.cl)} (${p.w.length})</div>`).join('')}</div>
+  <div id="skFb"></div>${S0.done?'':`<div class="row"><button class="big y" id="skH" style="flex:1">💡 ${b('Petunjuk','Hint')}</button><button class="big" id="skOk" style="flex:1">✅ ${b('Semak','Check')}</button></div>`}
+  <p class="muted">${b('Soalan dalam Bahasa Melayu. Teka-teki baharu setiap hari, sama untuk semua pemain.','Clues are in Malay. A new puzzle every day, the same for everyone.')} ${S0.st?'🔥 '+S0.st+' '+b('hari berturut','days in a row'):''}${S0.done?' · ✅ '+b('Selesai hari ini!','Solved today!'):''}</p>`);
+  $('skX').onclick=e=>{e.stopPropagation();sTap();done()};$('pane').onclick=e=>{if(e.target.id==='pane')done()};
+  const word=(k,dir)=>{const [x,y]=k.split(',').map(Number);return Z.P.find(p=>(dir?p.dy:p.dx)&&(dir?p.x===x&&y>=p.y&&y<p.y+p.w.length:p.y===y&&x>=p.x&&x<p.x+p.w.length))};
+  const hl=()=>{$('pbox').querySelectorAll('.skC').forEach(e=>e.classList.remove('on','sel'));if(!SKS.sel)return;const p=word(SKS.sel,SKS.dir)||word(SKS.sel,1-SKS.dir);if(p){SKS.dir=p.dy?1:0;for(let i=0;i<p.w.length;i++){const e=$('pbox').querySelector(`[data-c="${p.x+p.dx*i},${p.y+p.dy*i}"]`);e&&e.classList.add('on')}}
+    const e=$('pbox').querySelector(`[data-c="${SKS.sel}"]`);e&&e.classList.add('sel')};
+  const setC=(k,v)=>{S0.g[k]=v;if($('skFb'))$('skFb').innerHTML='';const e=$('pbox').querySelector(`[data-c="${k}"] span`);if(e)e.textContent=v;e&&e.parentNode.classList.remove('bad')};
+  $('pbox').querySelectorAll('.skC').forEach(e=>e.onclick=()=>{if(S0.done)return;sTap();if(SKS.sel===e.dataset.c)SKS.dir=1-SKS.dir;SKS.sel=e.dataset.c;hl()});
+  $('pbox').querySelectorAll('[data-w]').forEach(e=>e.onclick=()=>{if(S0.done)return;const p=Z.P[+e.dataset.w];SKS.sel=p.x+','+p.y;SKS.dir=p.dy?1:0;hl()});
+  $('pbox').querySelectorAll('[data-k]').forEach(e=>e.onclick=()=>{if(S0.done||!SKS.sel)return;const p=word(SKS.sel,SKS.dir)||word(SKS.sel,1-SKS.dir),[x,y]=SKS.sel.split(',').map(Number);tone(500,.03,'sine',.04,.05);
+    if(e.dataset.k==='⌫'){setC(SKS.sel,'');if(p){const nx=x-p.dx,ny=y-p.dy;if(Z.cells[nx+','+ny])SKS.sel=nx+','+ny}}
+    else{setC(SKS.sel,e.dataset.k);if(p){const nx=x+p.dx,ny=y+p.dy;if(Z.cells[nx+','+ny])SKS.sel=nx+','+ny}}save();hl()});
+  if($('skH'))$('skH').onclick=()=>{const empty=Object.keys(Z.cells).filter(k=>S0.g[k]!==Z.cells[k]);if(!empty.length)return;const k=pick(empty);setC(k,Z.cells[k]);S0.h=(S0.h||0)+1;save();sTap()};
+  if($('skOk'))$('skOk').onclick=()=>{let bad=0;for(const k in Z.cells)if(S0.g[k]!==Z.cells[k]){bad++;const e=$('pbox').querySelector(`[data-c="${k}"]`);if(e&&S0.g[k])e.classList.add('bad')}
+    if(bad){sNo();$('skFb').innerHTML=`<div class="fb no">${b('Ada '+bad+' kotak belum betul. Cuba lagi!',bad+' boxes are not right yet. Keep trying!')}</div>`;return}
+    S0.done=1;S0.st=S0.last===yestMY()?S0.st+1:1;S0.last=d;const c=Math.max(4,12-2*(S0.h||0));payCoins(c);SV.skN=(SV.skN||0)+1;save();sOk();if(me)confetti(me.position);banner('🔤 '+b('Tahniah!','Well done!'));toast('🔤 +'+c+' 🪙');paneSilang()};
+  SKS.sel=Z.P[0].x+','+Z.P[0].y;hl()}
 let ADV=null;
 function startAdv(){if(!ST.cur)return paneName(true);if(!canPlay())return lockPane();if(timeLeft()<=0)return paneTimeUp();
   closePane();$('sheet').classList.add('hide');$('lobbyTop').classList.add('hide');$('advUI').classList.remove('hide');document.body.classList.add('play');tell({k:'play',on:1});
@@ -5076,7 +5141,7 @@ buildLobby();cam.position.set(0,12,20);
 $('load').remove();$('lobbyTop').classList.remove('hide');openSheet({k:'home'});
 setTimeout(()=>profilesReady(false),300);fbStart();
 loop();tell({k:'ready'});
-window.__sk={paneCert,certState,REG,ctryPass,paneTeka,tekaPool,tekaRound,tekaHide,paneFish,FISH,fishPick,paneTrad,ckStart,ckSow,ckAI,bsStart,bsBtn,tradClose,get TG(){return TG},paneDuel,duelStart,duelAdult,get DU(){return DU},save,rebuildMe,paneKebun,paneDaily,kbn,kbnSt,drState,KBN,SEED,todayMY,paneMis,paneGift,payCoins,CTG,paneMap,enterMY,abroadEnter,JP,JU,jmAll,geoDec,paneJMMap,JST,JAP,JJT,JFR,JKS,JRAIL,jmRoute,goPlace,mapPlaces,DEST,leaveIsle,flyStart,get JMV(){return JMV},get RM(){return ROOM},rmCmd,paneRoomNew,paneRoomJoin,kidSid,get GF(){return GF},get UID(){return UID},klStart,paneClass,get KL(){return KL},klQs,get IN(){return IN},get RN(){return RN},runMove,paneRunPick,paneGames,runJump,ORDS,PATHS,MYL,MYI,CT,saveKid:()=>save(),enterIn,get cam(){return cam},get me(){return me},get ADV(){return ADV},startAdv,get SV(){return SV},get ST(){return ST},get RD(){return RD},startRound,toLobby,G,mgStart,get MG(){return MG},paneRace,rcAns,rcCfg,shopQ,qNew,panePrep,diagRun,mgFire,paneMgSubj};
+window.__sk={paneSilang,skMake,SKW,paneCert,certState,REG,ctryPass,paneTeka,tekaPool,tekaRound,tekaHide,paneFish,FISH,fishPick,paneTrad,ckStart,ckSow,ckAI,bsStart,bsBtn,tradClose,get TG(){return TG},paneDuel,duelStart,duelAdult,get DU(){return DU},save,rebuildMe,paneKebun,paneDaily,kbn,kbnSt,drState,KBN,SEED,todayMY,paneMis,paneGift,payCoins,CTG,paneMap,enterMY,abroadEnter,JP,JU,jmAll,geoDec,paneJMMap,JST,JAP,JJT,JFR,JKS,JRAIL,jmRoute,goPlace,mapPlaces,DEST,leaveIsle,flyStart,get JMV(){return JMV},get RM(){return ROOM},rmCmd,paneRoomNew,paneRoomJoin,kidSid,get GF(){return GF},get UID(){return UID},klStart,paneClass,get KL(){return KL},klQs,get IN(){return IN},get RN(){return RN},runMove,paneRunPick,paneGames,runJump,ORDS,PATHS,MYL,MYI,CT,saveKid:()=>save(),enterIn,get cam(){return cam},get me(){return me},get ADV(){return ADV},startAdv,get SV(){return SV},get ST(){return ST},get RD(){return RD},startRound,toLobby,G,mgStart,get MG(){return MG},paneRace,rcAns,rcCfg,shopQ,qNew,panePrep,diagRun,mgFire,paneMgSubj};
 })();
 </script>
 </body>
