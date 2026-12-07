@@ -163,6 +163,7 @@ body.race #qcard{top:auto;bottom:calc(10px + env(safe-area-inset-bottom));max-he
 .skK{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;margin:8px 0}.skK button{width:calc(100%/9 - 4px);max-width:44px;height:38px;border-radius:8px;background:#e2e8f0;font-weight:800;font-size:16px}
 .skL{font-size:14px;line-height:1.5}.skL b{display:block;margin-top:6px}.skL div{cursor:pointer}
 .mysP.out{opacity:.35;text-decoration:line-through}
+.ckSteps{margin:6px 0 4px 22px;padding:0;font-weight:700;color:#15803d}.shake{animation:bite .25s linear 2}
 #trad{position:fixed;inset:0;z-index:9000;background:linear-gradient(#fef3c7,#fde68a);display:flex;flex-direction:column;color:#3b2a10}
 #trad .tgTop{display:flex;align-items:center;gap:10px;padding:10px 12px;font-size:18px}#trad .tgTop b{flex:1}#trad #tgBody{flex:1;min-height:0;display:flex;flex-direction:column}
 #trad .tgEnd{position:absolute;inset:0;background:rgba(254,243,199,.96);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;text-align:center}#trad .tgEnd .big{max-width:380px}
@@ -1527,6 +1528,52 @@ function evBuild(){const E=seasonNow();if(!E)return;const R=skRand(E[0].length*1
 function evTick(){const V=ADV&&ADV.ev;if(!V||!inKampung()||IN)return;const S=SV.ev;if(!S||S.got.length>=8)return;
   for(const it of V.items){if(S.got.includes(it.i))continue;it.el.position.y=1.6+Math.sin(ADV.t*3+it.i)*.25;if(Math.hypot(me.position.x-it.x,me.position.z-it.z)<3){S.got.push(it.i);it.el.visible=false;payCoins(2);sCoin();
       toast(V.E[7]+' '+S.got.length+'/8 +2 🪙');if(S.got.length>=8){payCoins(10);banner(V.E[1]+' 8/8!');toast('🎉 '+b('Semua dikutip! Bonus','All collected! Bonus')+' +10 🪙')}save();advHud()}}}
+/* ---------- DAPUR NENEK (susun langkah + sukat bahan) & KEDAI KOPI (kira jumlah & baki) ---------- */
+function miniPoi(id,x,z,e,bm,en,col,fn){const G=new THREE.Group();G.position.set(x,0,z);world.add(G);
+  box(6,.3,4,'#a16207',0,.15,0,G);box(6,2.6,.3,col,0,1.6,-1.9,G);for(const s2 of [-1,1])box(.3,3.4,.3,'#78350f',s2*2.8,1.7,1.8,G);box(6.6,.3,4.4,col,0,3.5,0,G);box(3.6,1.1,1.2,'#e7e5e4',0,.85,.6,G);
+  const el=label(e+' '+b(bm,en),{h:1.3,bg:col});el.position.set(0,5.6,0);G.add(el);ADV.cols.push({x,z:z-1,r:2.6});
+  ADV.pois.push({P:[id,bm,en,e,x,z,'bld',col,['mt:1']],id,g:G,mk:el,x,z,h:1,r:3,tx:x,tz:z+4,rch:3,act:()=>true,fn})}
+const RCP=[['nasilemak','🍛','Nasi Lemak','Nasi lemak',[['Basuh beras','Wash the rice'],['Masak beras dengan santan & daun pandan','Cook the rice with coconut milk & pandan'],['Goreng ikan bilis & kacang','Fry the anchovies & peanuts'],['Masak sambal','Cook the sambal'],['Hidang dengan telur & timun','Serve with egg & cucumber']],[['beras','rice','cawan','cups',2],['santan','coconut milk','cawan','cups',1],['telur','eggs','biji','',2]]],
+ ['pisanggoreng','🍌','Pisang Goreng','Banana fritters',[['Kupas pisang','Peel the bananas'],['Bancuh tepung dengan air','Mix flour with water'],['Celup pisang dalam tepung','Dip the bananas in batter'],['Goreng sehingga keemasan','Fry until golden'],['Toskan minyak & hidang','Drain the oil & serve']],[['pisang','bananas','biji','',4],['tepung','flour','cawan','cups',1],['air','water','cawan','cups',1]]],
+ ['tehtarik','🧋','Teh Tarik','Teh tarik',[['Didihkan air','Boil the water'],['Rendam serbuk teh','Steep the tea'],['Tapis teh','Strain the tea'],['Masukkan susu pekat','Add condensed milk'],['Tarik teh antara dua gelas','Pull the tea between two cups']],[['susu pekat','condensed milk','sudu','spoons',2],['teh','tea','uncang','bags',1],['air','water','gelas','glasses',1]]],
+ ['supayam','🍲','Sup Ayam','Chicken soup',[['Basuh ayam','Wash the chicken'],['Tumis bawang & rempah sup','Fry onion & soup spices'],['Masukkan ayam & air','Add chicken & water'],['Masukkan kentang & lobak','Add potatoes & carrots'],['Tabur daun sup & hidang','Sprinkle herbs & serve']],[['kentang','potatoes','biji','',2],['lobak','carrots','batang','',1],['air','water','cawan','cups',4]]]];
+function dayCap(key,n,max){const T=todayMY(),d=SV[key]&&SV[key].d===T?SV[key]:{d:T,n:0};let r=0;if(d.n<max){d.n++;r=n;payCoins(n)}SV[key]=d;return r}
+function paneCook(st){const inAdv=mode==='adv'&&ADV;if(inAdv){ADV.asking=true;target=null}const done=()=>{$('pane').onclick=null;closePane();if(inAdv&&ADV){ADV.asking=false;ADV.snooze='dapur'}};
+  if(!st){pane(`<h2>👵 ${b('Dapur Nenek','Grandma\'s Kitchen')}<button class="x" id="ckX">✕</button></h2><p>${b('Jom masak dengan Nenek! Pilih resipi.','Let\'s cook with Grandma! Pick a recipe.')}</p>
+    <div class="shop">${RCP.map((r,i)=>`<button class="it" data-r="${i}"><span class="em">${r[1]}</span>${esc(EN?r[3]:r[2])}<small>${(SV.cook||{})[r[0]]?'✅ ×'+SV.cook[r[0]]:'🍳'}</small></button>`).join('')}</div>`);
+    $('ckX').onclick=e=>{e.stopPropagation();sTap();done()};$('pane').onclick=e=>{if(e.target.id==='pane')done()};$('pbox').querySelectorAll('[data-r]').forEach(x=>x.onclick=()=>{sTap();const r=RCP[+x.dataset.r];paneCook({r,ord:shufA(r[4].map((_,i)=>i)),pk:[],ph:0})});return}
+  const r=st.r;if(ADV)ADV.cook=st;
+  if(st.ph===0){pane(`<h2>${r[1]} ${esc(EN?r[3]:r[2])}<button class="x" id="ckX">✕</button></h2><div class="qp">1️⃣ ${b('Susun langkah memasak mengikut urutan yang betul.','Put the cooking steps in the right order.')}</div>
+    <ol class="ckSteps">${st.pk.map(i=>`<li>✅ ${esc(r[4][i][EN?1:0])}</li>`).join('')}</ol>
+    <div>${st.ord.filter(i=>!st.pk.includes(i)).map(i=>`<button class="big b" data-s="${i}" style="margin-top:6px;font-size:16px">${esc(r[4][i][EN?1:0])}</button>`).join('')}</div><div id="ckFb"></div>`);
+    $('ckX').onclick=e=>{e.stopPropagation();sTap();done()};
+    $('pbox').querySelectorAll('[data-s]').forEach(x=>x.onclick=()=>{const i=+x.dataset.s;if(i===st.pk.length){sOk();st.pk.push(i);if(st.pk.length===r[4].length)st.ph=1;paneCook(st)}else{sNo();st.err=(st.err||0)+1;x.classList.add('shake');$('ckFb').innerHTML=`<div class="fb no">${b('Belum lagi! Fikir apa yang perlu dibuat dahulu.','Not yet! Think about what comes first.')}</div>`}});return}
+  if(st.ph===1){if(!st.q){const g=pick(r[5]),base=pick([1,2]),mul=pick([2,3,4]),ppl=base*2,ppl2=ppl*mul,ans=g[4]*mul;st.q={g,ppl,ppl2,ans,o:shufA([ans,ans+g[4],Math.max(1,ans-g[4])].filter((v,i,a)=>a.indexOf(v)===i).concat([ans+mul]).slice(0,3))}}const q=st.q,u=EN?q.g[3]:q.g[2];
+    pane(`<h2>${r[1]} ${esc(EN?r[3]:r[2])}<button class="x" id="ckX">✕</button></h2><div class="qp">2️⃣ ${b(`Resipi untuk ${q.ppl} orang perlukan ${q.g[4]} ${u} ${q.g[0]}. Berapa ${u} ${q.g[0]} untuk ${q.ppl2} orang?`,`The recipe for ${q.ppl} people needs ${q.g[4]} ${u} of ${q.g[1]}. How much ${q.g[1]} for ${q.ppl2} people?`)}</div>
+    <div style="font-size:44px;text-align:center">${'👤'.repeat(Math.min(q.ppl2,12))}</div><div id="ckFb"></div>
+    <div class="row" style="flex-wrap:nowrap">${q.o.map((v,j)=>`<button class="ab c${j}" data-v="${v}">${v} ${esc(u)}</button>`).join('')}</div>`);
+    $('ckX').onclick=e=>{e.stopPropagation();sTap();done()};
+    $('pbox').querySelectorAll('[data-v]').forEach(x=>x.onclick=()=>{if(+x.dataset.v===q.ans){sOk();st.ph=2;paneCook(st)}else{sNo();st.err=(st.err||0)+1;x.disabled=true;x.classList.add('dim');$('ckFb').innerHTML=`<div class="fb no">${b('Cuba lagi. Berapa kali ganda bilangan orang bertambah?','Try again. How many times more people are there?')}</div>`}});return}
+  SV.cook=SV.cook||{};SV.cook[r[0]]=(SV.cook[r[0]]||0)+1;const c=dayCap('cookD',st.err?4:6,3);const f=FOOD.find(x=>x[0]===r[0]);if(f){SV.food=SV.food||{};SV.food[f[0]]=(SV.food[f[0]]||0)+1}else SV.hun=Math.min(100,hunger()+20);save();if(ADV)advHud();if(me)confetti(me.position);
+  pane(`<h2>${r[1]} ${b('Siap!','Ready!')}<button class="x" id="ckX">✕</button></h2><div style="font-size:80px;text-align:center">${r[1]}</div><p style="text-align:center">${b('Sedapnya! Nenek bangga dengan kamu.','Delicious! Grandma is proud of you.')} ${c?'+'+c+' 🪙':''} ${f?'· 🎒 +1':'· 🍗 +20%'}</p>
+    <button class="big" id="ckAg">🍳 ${b('Masak lagi','Cook again')}</button>`);$('ckX').onclick=e=>{e.stopPropagation();sTap();done()};$('ckAg').onclick=()=>{sTap();paneCook()}}
+/* kedai kopi: anak jadi juruwang */
+const KKM=[['tehtarik','🧋','Teh tarik','Teh tarik',180],['kopio','☕','Kopi O','Black coffee',150],['milo','🥤','Milo ais','Iced Milo',250],['roticanai','🫓','Roti canai','Roti canai',120],['nasilemak','🍛','Nasi lemak','Nasi lemak',300],['kuih','🍡','Kuih','Kuih',60]];
+const KKF=[['Pak cik: "Dulu kampung ini terkenal dengan sawah padi yang luas."','Uncle: "Long ago this village was famous for its wide paddy fields."'],['Pak cik: "Teh tarik dipanggil begitu kerana teh dituang tinggi untuk berbuih."','Uncle: "Teh tarik is \'pulled\' tea because it is poured from high to make foam."'],['Pak cik: "Roti canai berasal daripada masakan India, kini makanan semua rakyat Malaysia."','Uncle: "Roti canai came from Indian cooking and is now loved by all Malaysians."'],['Pak cik: "Kedai kopi ialah tempat orang kampung berbual dan berkongsi berita."','Uncle: "The coffee shop is where villagers chat and share news."'],['Pak cik: "Simpan duit sedikit setiap hari, lama-lama jadi bukit!"','Uncle: "Save a little every day and it grows into a mountain!"']];
+const rm=s=>'RM'+(s/100).toFixed(2);
+function paneKopi(st){const inAdv=mode==='adv'&&ADV;if(inAdv){ADV.asking=true;target=null}const done=()=>{$('pane').onclick=null;closePane();if(inAdv&&ADV){ADV.asking=false;ADV.snooze='kopi'}};
+  if(!st){const it=shufA(KKM).slice(0,2).map(x=>({x,n:1+Math.floor(Math.random()*2)})),tot=it.reduce((a,c)=>a+c.x[4]*c.n,0),pay=tot<500?500:tot<1000?1000:2000;st={it,tot,pay,ph:0};}
+  if(ADV)ADV.kopi=st;const ans=st.ph===0?st.tot:st.pay-st.tot,mk=a=>shufA([a,a+(st.ph?50:20),Math.max(10,a-(st.ph?50:30))].filter((v,i,A)=>A.indexOf(v)===i));st.o=st.o&&st.o.ph===st.ph?st.o:{ph:st.ph,v:mk(ans)};
+  pane(`<h2>☕ ${b('Kedai Kopi','Coffee Shop')}<button class="x" id="kkX">✕</button></h2>
+  <div class="rep"><b>🧾 ${b('Pesanan pelanggan','Customer order')}</b>${st.it.map(c=>`<div>${c.x[1]} ${c.n} × ${esc(EN?c.x[3]:c.x[2])} @ ${rm(c.x[4])}</div>`).join('')}${st.ph?`<div><b>${b('Jumlah','Total')}: ${rm(st.tot)}</b> · 💵 ${b('Pelanggan bayar','Customer pays')} ${rm(st.pay)}</div>`:''}</div>
+  <div class="qp">${st.ph===0?b('Berapakah jumlah harga?','What is the total price?'):b('Berapakah baki yang perlu diberi?','How much change should you give?')}</div><div id="kkFb"></div>
+  <div class="row" style="flex-wrap:nowrap">${st.o.v.map((v,j)=>`<button class="ab c${j}" data-v="${v}">${rm(v)}</button>`).join('')}</div>`);
+  $('kkX').onclick=e=>{e.stopPropagation();sTap();done()};
+  $('pbox').querySelectorAll('[data-v]').forEach(x=>x.onclick=()=>{if(+x.dataset.v!==ans){sNo();st.err=1;x.disabled=true;x.classList.add('dim');$('kkFb').innerHTML=`<div class="fb no">${b('Kira semula. Darab harga dengan bilangan, kemudian tambah.','Count again. Multiply price by quantity, then add.')}</div>`;return}
+    sOk();if(st.ph===0){st.ph=1;return paneKopi(st)}const c=dayCap('kopiD',st.err?3:5,4);SV.kopi=(SV.kopi||0)+1;save();if(ADV)advHud();const f=pick(KKF);
+    pane(`<h2>☕ ${b('Terima kasih!','Thank you!')}<button class="x" id="kkX">✕</button></h2><div style="font-size:64px;text-align:center">👴☕</div><p style="text-align:center">${esc(EN?f[1]:f[0])}</p>${c?`<p style="text-align:center">+${c} 🪙</p>`:''}
+      <button class="big" id="kkAg">🧾 ${b('Pelanggan seterusnya','Next customer')}</button>`);$('kkX').onclick=e=>{e.stopPropagation();sTap();done()};$('kkAg').onclick=()=>{sTap();paneKopi()}})}
+function cookBuild(){miniPoi('dapur',-195,-78,'👵','Dapur Nenek','Grandma\'s Kitchen','#ea580c',()=>paneCook());miniPoi('kopi',-62,52,'☕','Kedai Kopi','Coffee Shop','#7c2d12',()=>paneKopi())}
 let ADV=null;
 function startAdv(){if(!ST.cur)return paneName(true);if(!canPlay())return lockPane();if(timeLeft()<=0)return paneTimeUp();
   closePane();$('sheet').classList.add('hide');$('lobbyTop').classList.add('hide');$('advUI').classList.remove('hide');document.body.classList.add('play');tell({k:'play',on:1});
@@ -1584,7 +1631,7 @@ function buildAdv(){
   ADV={cols:[],pois:[],gates:[],bots:[],towers:[],t:0,zone:'',near:null,asking:false,ride:false,mmT:0,cool:{}};
   try{ADV.cool=JSON.parse(sessionStorage.getItem('pk_advcool')||'{}')}catch(e){}
   for(const P of POIS)ADV.pois.push(buildPoi(P,rr));
-  buildWarisan(rr);kbnBuild();fishBuild();tekaBuild();mysBuild();evBuild();
+  buildWarisan(rr);kbnBuild();fishBuild();tekaBuild();mysBuild();cookBuild();evBuild();
   for(const g of GATES){const G2=new THREE.Group();G2.position.set(g[4],0,g[5]);world.add(G2);const gc=g[0]==='zoo'?['#15803d','#22c55e']:['#7c3aed','#a855f7'];box(1.2,9,1.2,gc[0],-6,4.5,0,G2);box(1.2,9,1.2,gc[0],6,4.5,0,G2);box(14,1.6,1.4,gc[1],0,9.6,0,G2);
     const l=label(g[1]+' '+(EN?g[3]:g[2])+(g[0]==='zoo'?' 🎟️':' 🔒'),{h:1.6,bg:g[0]==='zoo'?'#16a34a':'#7c3aed'});l.position.set(0,12,0);G2.add(l);ADV.gates.push({g,x:g[4],z:g[5]})}
   /* pokok di luar kawasan */
@@ -5257,7 +5304,7 @@ buildLobby();cam.position.set(0,12,20);
 $('load').remove();$('lobbyTop').classList.remove('hide');openSheet({k:'home'});
 setTimeout(()=>profilesReady(false),300);fbStart();
 loop();tell({k:'ready'});
-window.__sk={seasonNow,EVS,paneFam,wkOk,wkEnsure,paneHK,hkSpot,hkState,weekMY,paneMys,mysMake,paneSilang,skMake,SKW,paneCert,certState,REG,ctryPass,paneTeka,tekaPool,tekaRound,tekaHide,paneFish,FISH,fishPick,paneTrad,ckStart,ckSow,ckAI,bsStart,bsBtn,tradClose,get TG(){return TG},paneDuel,duelStart,duelAdult,get DU(){return DU},save,rebuildMe,paneKebun,paneDaily,kbn,kbnSt,drState,KBN,SEED,todayMY,paneMis,paneGift,payCoins,CTG,paneMap,enterMY,abroadEnter,JP,JU,jmAll,geoDec,paneJMMap,JST,JAP,JJT,JFR,JKS,JRAIL,jmRoute,goPlace,mapPlaces,DEST,leaveIsle,flyStart,get JMV(){return JMV},get RM(){return ROOM},rmCmd,paneRoomNew,paneRoomJoin,kidSid,get GF(){return GF},get UID(){return UID},klStart,paneClass,get KL(){return KL},klQs,get IN(){return IN},get RN(){return RN},runMove,paneRunPick,paneGames,runJump,ORDS,PATHS,MYL,MYI,CT,saveKid:()=>save(),enterIn,get cam(){return cam},get me(){return me},get ADV(){return ADV},startAdv,get SV(){return SV},get ST(){return ST},get RD(){return RD},startRound,toLobby,G,mgStart,get MG(){return MG},paneRace,rcAns,rcCfg,shopQ,qNew,panePrep,diagRun,mgFire,paneMgSubj};
+window.__sk={paneCook,paneKopi,RCP,seasonNow,EVS,paneFam,wkOk,wkEnsure,paneHK,hkSpot,hkState,weekMY,paneMys,mysMake,paneSilang,skMake,SKW,paneCert,certState,REG,ctryPass,paneTeka,tekaPool,tekaRound,tekaHide,paneFish,FISH,fishPick,paneTrad,ckStart,ckSow,ckAI,bsStart,bsBtn,tradClose,get TG(){return TG},paneDuel,duelStart,duelAdult,get DU(){return DU},save,rebuildMe,paneKebun,paneDaily,kbn,kbnSt,drState,KBN,SEED,todayMY,paneMis,paneGift,payCoins,CTG,paneMap,enterMY,abroadEnter,JP,JU,jmAll,geoDec,paneJMMap,JST,JAP,JJT,JFR,JKS,JRAIL,jmRoute,goPlace,mapPlaces,DEST,leaveIsle,flyStart,get JMV(){return JMV},get RM(){return ROOM},rmCmd,paneRoomNew,paneRoomJoin,kidSid,get GF(){return GF},get UID(){return UID},klStart,paneClass,get KL(){return KL},klQs,get IN(){return IN},get RN(){return RN},runMove,paneRunPick,paneGames,runJump,ORDS,PATHS,MYL,MYI,CT,saveKid:()=>save(),enterIn,get cam(){return cam},get me(){return me},get ADV(){return ADV},startAdv,get SV(){return SV},get ST(){return ST},get RD(){return RD},startRound,toLobby,G,mgStart,get MG(){return MG},paneRace,rcAns,rcCfg,shopQ,qNew,panePrep,diagRun,mgFire,paneMgSubj};
 })();
 </script>
 </body>
