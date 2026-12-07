@@ -1282,6 +1282,43 @@ function paneFish(view){const inAdv=mode==='adv'&&ADV;if(inAdv){ADV.asking=true;
         $('fsFb').innerHTML=msg;save();if(ADV)advHud();$('fsGo').classList.remove('hide');$('fsAl').classList.remove('hide');$('fsGo').innerHTML='🎣 '+b('Lempar lagi','Cast again');$('fsAl').innerHTML='📒 '+b('Album ikan','Fish album')+' ('+FISH.filter(f2=>f2[5]>0&&F[f2[0]]).length+'/'+tot+')'};
       $('pbox').querySelectorAll('[data-q]').forEach(btn=>btn.onclick=()=>fin(+btn.dataset.q===q.a));
       ADV.fishI=setInterval(()=>{const e=$('fsT');if(!e){clearInterval(ADV.fishI);return}const r=1-(Date.now()-t0)/lim;e.style.width=Math.max(0,r*100)+'%';if(r<=0)fin(false)},100)},1200+Math.random()*1800)}}
+/* ---------- TEKA TEMPAT: lihat mercu tanda, teka negaranya ---------- */
+function tekaPool(){const out=[];for(const d of DEST){if(!d.abroad||!d.ready)continue;
+    const L=d.k==='malaysia'?jmAll():d.k==='singapura'?SGL:d.k==='indonesia'?IDL:CT[d.k]&&CT[d.k].L;if(!L)continue;
+    const nm=d.k==='malaysia'?['Malaysia','Malaysia']:d.n;for(const x of L)if(x&&x[1]&&x[2])out.push({k:d.k,f:d.e,c:nm,e:x[1],n:[x[2],x[3]],t:[x[4],x[5]]})}return out}
+function tekaRound(){const P=tekaPool(),ks=[...new Set(P.map(x=>x.k))],R=[];const used=new Set();
+  while(R.length<8){const x=pick(P);if(used.has(x.n[0]))continue;used.add(x.n[0]);const wr=shufA(ks.filter(k=>k!==x.k)).slice(0,2);const o=shufA([x.k].concat(wr));R.push({x,o,a:o.indexOf(x.k)})}return R}
+const tekaCtry=k=>{const d=DEST.find(y=>y.k===k);return [d.e,k==='malaysia'?'Malaysia':EN?d.n[1]:d.n[0]]};
+/* sembunyi nama negara dalam fakta supaya tidak terlalu mudah */
+function tekaHide(t,k){const d=DEST.find(y=>y.k===k),ns=[k==='malaysia'?'Malaysia':d.n[0],d.n[1],k==='korea'?'Korea':'',k==='uae'?'Emiriah':''].filter(Boolean);for(const n of ns)t=t.split(n).join('…');return t}
+function paneTeka(st){const inAdv=mode==='adv'&&ADV;if(inAdv){ADV.asking=true;target=null}
+  const done=()=>{$('pane').onclick=null;closePane();if(inAdv&&ADV){ADV.asking=false;ADV.snooze='tekatempat'}};
+  if(!st){const B=SV.teka||{};pane(`<h2>🧭 ${b('Teka Tempat','Guess the Place')}<button class="x" id="tkX">✕</button></h2>
+    <div style="font-size:64px;text-align:center">🌏</div><p style="text-align:center">${b('Lihat mercu tanda dan petunjuknya. Di negara manakah tempat itu? 8 soalan setiap pusingan.','Look at the landmark and its clue. Which country is it in? 8 questions per round.')}</p>
+    <p class="muted" style="text-align:center">${B.best!=null?'🏆 '+b('Markah terbaik','Best score')+': '+B.best+'/8 · ':''}${b('+1 🪙 setiap jawapan betul (maks 16 🪙 sehari)','+1 🪙 per correct answer (max 16 🪙 a day)')}</p>
+    <button class="big" id="tkGo">🧭 ${b('Mula','Start')}</button>`);
+    $('tkX').onclick=e=>{e.stopPropagation();sTap();done()};$('pane').onclick=e=>{if(e.target.id==='pane')done()};$('tkGo').onclick=()=>{sTap();paneTeka({R:tekaRound(),i:0,ok:0})};return}
+  if(st.i>=st.R.length){const T=todayMY(),d=SV.tekaD&&SV.tekaD.d===T?SV.tekaD:{d:T,c:0},c=Math.max(0,Math.min(st.ok,16-d.c));d.c+=c;SV.tekaD=d;if(c)payCoins(c);
+    SV.teka=SV.teka||{};const nb=SV.teka.best==null||st.ok>SV.teka.best;SV.teka.best=Math.max(SV.teka.best||0,st.ok);SV.teka.n=(SV.teka.n||0)+1;save();if(ADV)advHud();if(st.ok>=6)sOk();
+    pane(`<h2>🧭 ${b('Keputusan','Results')}<button class="x" id="tkX">✕</button></h2><div style="font-size:64px;text-align:center">${st.ok>=7?'🏆':st.ok>=5?'🌟':'💪'}</div>
+      <h2 style="text-align:center">${st.ok}/8</h2>${nb?`<p style="text-align:center">🎉 ${b('Markah terbaik baharu!','New best score!')}</p>`:''}${c?`<p style="text-align:center">🪙 +${c}</p>`:''}
+      <button class="big" id="tkGo">🔁 ${b('Main lagi','Play again')}</button>`);
+    $('tkX').onclick=e=>{e.stopPropagation();sTap();done()};$('pane').onclick=e=>{if(e.target.id==='pane')done()};$('tkGo').onclick=()=>{sTap();paneTeka({R:tekaRound(),i:0,ok:0})};return}
+  const Q=st.R[st.i],x=Q.x;if(ADV)ADV.tekaQ=Q;
+  pane(`<h2>🧭 ${b('Teka Tempat','Guess the Place')} <span class="chip" style="font-size:14px">${st.i+1}/8 · ✅ ${st.ok}</span><button class="x" id="tkX">✕</button></h2>
+  <div class="qs"><span class="e">${x.e}</span><br>${esc(EN?x.n[1]:x.n[0])}</div><p class="muted" style="font-size:14px">💡 ${esc(tekaHide(EN?x.t[1]:x.t[0],x.k))}</p>
+  <div class="qp">${b('Di negara manakah tempat ini?','Which country is this place in?')}</div><div id="tkFb"></div>
+  <div class="row" style="flex-wrap:nowrap;margin-top:8px">${Q.o.map((k,j)=>{const c=tekaCtry(k);return `<button class="ab c${j}" data-q="${j}" style="min-height:70px"><span class="em" style="font-size:30px">${c[0]}</span>${esc(c[1])}</button>`}).join('')}</div>
+  <button class="big hide" id="tkNx">${b('Seterusnya','Next')} ▶</button>`);
+  $('tkX').onclick=e=>{e.stopPropagation();sTap();done()};
+  $('pbox').querySelectorAll('[data-q]').forEach(btn=>btn.onclick=()=>{if(btn.disabled)return;const j=+btn.dataset.q,ok=j===Q.a;$('pbox').querySelectorAll('[data-q]').forEach((x2,m)=>{x2.disabled=true;x2.classList.toggle('ok',m===Q.a);x2.classList.toggle('dim',m!==Q.a&&m!==j)});
+    if(ok){st.ok++;sOk()}else sNo();const c=tekaCtry(x.k);$('tkFb').innerHTML=`<div class="fb ${ok?'ok':'no'}">${ok?b('Betul!','Correct!'):b('Jawapannya','The answer is')} ${c[0]} ${esc(c[1])}</div>`;$('tkNx').classList.remove('hide')});
+  $('tkNx').onclick=()=>{sTap();st.i++;paneTeka(st)}}
+function tekaBuild(){const x=-200,z=92,G=new THREE.Group();G.position.set(x,0,z);world.add(G);
+  box(3,1.4,3,'#7c3aed',0,.7,0,G);const gl=new THREE.Mesh(new THREE.SphereGeometry(1.6,20,14),mat('#38bdf8'));gl.position.y=3.1;G.add(gl);
+  for(let i=0;i<5;i++){const c=new THREE.Mesh(new THREE.SphereGeometry(.55,8,6),mat('#22c55e'));const a=i*1.3,bb=(i%3-1)*.6;c.position.set(Math.cos(a)*1.25*Math.cos(bb),3.1+Math.sin(bb)*1.3,Math.sin(a)*1.25*Math.cos(bb));c.scale.set(1,.5,1);G.add(c)}
+  const el=label('🧭 '+b('Teka Tempat','Guess the Place'),{h:1.3,bg:'#7c3aed'});el.position.set(0,6,0);G.add(el);
+  ADV.pois.push({P:['tekatempat','Teka Tempat','Guess the Place','🧭',x,z,'bld','#7c3aed',['sn:4']],id:'tekatempat',g:G,mk:el,x,z,h:1,r:2.5,tx:x,tz:z+4,rch:3,act:()=>true,fn:()=>paneTeka()})}
 let ADV=null;
 function startAdv(){if(!ST.cur)return paneName(true);if(!canPlay())return lockPane();if(timeLeft()<=0)return paneTimeUp();
   closePane();$('sheet').classList.add('hide');$('lobbyTop').classList.add('hide');$('advUI').classList.remove('hide');document.body.classList.add('play');tell({k:'play',on:1});
@@ -1339,7 +1376,7 @@ function buildAdv(){
   ADV={cols:[],pois:[],gates:[],bots:[],towers:[],t:0,zone:'',near:null,asking:false,ride:false,mmT:0,cool:{}};
   try{ADV.cool=JSON.parse(sessionStorage.getItem('pk_advcool')||'{}')}catch(e){}
   for(const P of POIS)ADV.pois.push(buildPoi(P,rr));
-  buildWarisan(rr);kbnBuild();fishBuild();
+  buildWarisan(rr);kbnBuild();fishBuild();tekaBuild();
   for(const g of GATES){const G2=new THREE.Group();G2.position.set(g[4],0,g[5]);world.add(G2);const gc=g[0]==='zoo'?['#15803d','#22c55e']:['#7c3aed','#a855f7'];box(1.2,9,1.2,gc[0],-6,4.5,0,G2);box(1.2,9,1.2,gc[0],6,4.5,0,G2);box(14,1.6,1.4,gc[1],0,9.6,0,G2);
     const l=label(g[1]+' '+(EN?g[3]:g[2])+(g[0]==='zoo'?' 🎟️':' 🔒'),{h:1.6,bg:g[0]==='zoo'?'#16a34a':'#7c3aed'});l.position.set(0,12,0);G2.add(l);ADV.gates.push({g,x:g[4],z:g[5]})}
   /* pokok di luar kawasan */
@@ -5012,7 +5049,7 @@ buildLobby();cam.position.set(0,12,20);
 $('load').remove();$('lobbyTop').classList.remove('hide');openSheet({k:'home'});
 setTimeout(()=>profilesReady(false),300);fbStart();
 loop();tell({k:'ready'});
-window.__sk={paneFish,FISH,fishPick,paneTrad,ckStart,ckSow,ckAI,bsStart,bsBtn,tradClose,get TG(){return TG},paneDuel,duelStart,duelAdult,get DU(){return DU},save,rebuildMe,paneKebun,paneDaily,kbn,kbnSt,drState,KBN,SEED,todayMY,paneMis,paneGift,payCoins,CTG,paneMap,enterMY,abroadEnter,JP,JU,jmAll,geoDec,paneJMMap,JST,JAP,JJT,JFR,JKS,JRAIL,jmRoute,goPlace,mapPlaces,DEST,leaveIsle,flyStart,get JMV(){return JMV},get RM(){return ROOM},rmCmd,paneRoomNew,paneRoomJoin,kidSid,get GF(){return GF},get UID(){return UID},klStart,paneClass,get KL(){return KL},klQs,get IN(){return IN},get RN(){return RN},runMove,paneRunPick,paneGames,runJump,ORDS,PATHS,MYL,MYI,CT,saveKid:()=>save(),enterIn,get cam(){return cam},get me(){return me},get ADV(){return ADV},startAdv,get SV(){return SV},get ST(){return ST},get RD(){return RD},startRound,toLobby,G,mgStart,get MG(){return MG},paneRace,rcAns,rcCfg,shopQ,qNew,panePrep,diagRun,mgFire,paneMgSubj};
+window.__sk={paneTeka,tekaPool,tekaRound,tekaHide,paneFish,FISH,fishPick,paneTrad,ckStart,ckSow,ckAI,bsStart,bsBtn,tradClose,get TG(){return TG},paneDuel,duelStart,duelAdult,get DU(){return DU},save,rebuildMe,paneKebun,paneDaily,kbn,kbnSt,drState,KBN,SEED,todayMY,paneMis,paneGift,payCoins,CTG,paneMap,enterMY,abroadEnter,JP,JU,jmAll,geoDec,paneJMMap,JST,JAP,JJT,JFR,JKS,JRAIL,jmRoute,goPlace,mapPlaces,DEST,leaveIsle,flyStart,get JMV(){return JMV},get RM(){return ROOM},rmCmd,paneRoomNew,paneRoomJoin,kidSid,get GF(){return GF},get UID(){return UID},klStart,paneClass,get KL(){return KL},klQs,get IN(){return IN},get RN(){return RN},runMove,paneRunPick,paneGames,runJump,ORDS,PATHS,MYL,MYI,CT,saveKid:()=>save(),enterIn,get cam(){return cam},get me(){return me},get ADV(){return ADV},startAdv,get SV(){return SV},get ST(){return ST},get RD(){return RD},startRound,toLobby,G,mgStart,get MG(){return MG},paneRace,rcAns,rcCfg,shopQ,qNew,panePrep,diagRun,mgFire,paneMgSubj};
 })();
 </script>
 </body>
