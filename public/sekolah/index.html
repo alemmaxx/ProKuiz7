@@ -102,7 +102,16 @@ body.race #qcard{top:auto;bottom:calc(10px + env(safe-area-inset-bottom));max-he
 #rcSide .hd{display:flex;gap:8px;align-items:center;justify-content:space-between;font-weight:800;font-size:15px;padding:0 4px 6px;border-bottom:1px solid rgba(255,255,255,.18);margin-bottom:4px}#rcSide .hd button{border:0;border-radius:10px;background:#fff;color:#17213a;font-size:16px;padding:3px 8px}
 #rcSide .r{display:flex;gap:6px;align-items:center;padding:4px 6px;border-radius:10px}#rcSide .r.me{background:rgba(250,204,21,.28)}#rcSide .r i{font-style:normal;min-width:20px;text-align:center}#rcSide .r b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media (orientation:portrait),(max-width:640px){#rcSide{left:10px;right:10px;width:auto;display:flex;flex-wrap:wrap;gap:4px;padding:6px}#rcSide .hd{width:100%;border:0;margin:0;padding:0 2px}#rcSide .r{padding:2px 7px;background:rgba(255,255,255,.1);font-size:12px}#rcSide .r b{max-width:76px}}
-.rcSub{display:flex;flex-wrap:wrap;gap:6px}.rcSub button{border:0;border-radius:12px;padding:8px 11px;font:700 14px Fredoka,system-ui;background:#eef2f8;color:#17213a}.rcSub button.on{background:var(--c);color:#fff;box-shadow:0 3px 0 rgba(0,0,0,.2)}
+.rcSub{display:flex;flex-wrap:wrap;gap:6px}
+#rcSide.rmHost{width:250px;max-height:calc(100vh - 150px);overflow:auto}#rcSide .rmCode{font-size:24px;letter-spacing:2px}
+#rmQ{text-align:center;padding:6px 0}#rmQR{display:inline-block;background:#fff;padding:6px;border-radius:10px;min-width:150px;min-height:150px}#rmQR img,#rmQR canvas{display:block}#rmQ small{display:block;opacity:.85;margin-top:4px}
+#rcSide .rmH{padding:4px 6px;font-weight:800;margin:0}
+#rmB{display:flex;gap:6px;margin-top:6px}#rmB button{flex:1;border:0;border-radius:12px;padding:10px 6px;font:800 16px Fredoka,system-ui;background:#f59e0b;color:#fff;box-shadow:0 3px 0 rgba(0,0,0,.25)}#rmB button.g{background:#16a34a}#rmB button.r2{background:#dc2626}#rmB button:disabled{opacity:.45}
+.rmBtns{display:flex;gap:8px}.rmBtns .big{flex:1;color:#fff}
+.rmWait{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}.rmWait span{background:#eef2f8;border-radius:12px;padding:6px 10px;font-weight:700}.rmWait span.me{background:#fde047}
+.rmPz{background:rgba(23,33,58,.88);color:#fff;border-radius:16px;padding:14px 18px;font:800 20px Fredoka,system-ui;text-align:center}
+.rmRank{max-height:38vh;overflow:auto;text-align:left;margin:8px 0}.rmRank div{display:flex;gap:8px;padding:5px 8px;border-radius:10px}.rmRank div:nth-child(odd){background:#f1f5f9}.rmRank b{flex:1}.rmRank i{font-style:normal;min-width:22px}
+@media (orientation:portrait),(max-width:640px){#rcSide.rmHost{display:block;max-height:46vh}}.rcSub button{border:0;border-radius:12px;padding:8px 11px;font:700 14px Fredoka,system-ui;background:#eef2f8;color:#17213a}.rcSub button.on{background:var(--c);color:#fff;box-shadow:0 3px 0 rgba(0,0,0,.2)}
 .rcW{margin-top:12px;border-radius:18px;padding:10px;background:linear-gradient(135deg,color-mix(in srgb,var(--c) 22%,#fff),#fff);border:2px solid color-mix(in srgb,var(--c) 45%,#fff)}
 .rcWh{display:flex;align-items:center;gap:8px;margin-bottom:8px}.rcWh .em{font-size:28px}.rcWh b{font-size:17px}.rcWh small{margin-left:auto;color:#475569;font-weight:600}
 .rcL{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}.rcL button{border:0;border-radius:14px;padding:8px 2px;background:var(--c);color:#fff;font:800 20px Fredoka,system-ui;box-shadow:0 4px 0 rgba(0,0,0,.18);display:flex;flex-direction:column;align-items:center;min-height:58px;justify-content:center}
@@ -279,7 +288,16 @@ let UID='',DB=null;const pushT={};
 /* simpan ke awan dengan cap masa pelayan (peraturan Firestore mengunci kadar syiling) */
 const kidDoc=k=>{const d=JSON.parse(JSON.stringify(k));delete d.t;d.t=firebase.firestore.FieldValue.serverTimestamp();return d};
 /* simpan ke awan: semasa bermain paling kerap sekali setiap 15 saat (jimat kos Firestore); terus disimpan bila keluar / tutup aplikasi */
-function cloudSend(id){pushT[id]=null;const k=ST.kids[id];if(!k||!UID||!DB||GONE[id])return;DB.doc('sekolah/'+UID+'/kids/'+id).set(kidDoc(k)).catch(e=>{console.warn('simpan awan',e&&e.code);if(e&&e.code==='permission-denied')cloudRestore(id)})}
+function cloudSend(id){pushT[id]=null;const k=ST.kids[id];if(!k||!UID||!DB||GONE[id])return;const tt=(k.coins||0)+((k.bank&&k.bank.b)||0);DB.doc('sekolah/'+UID+'/kids/'+id).set(kidDoc(k)).then(()=>{SENT[id]={t:Date.now(),tot:tt}}).catch(e=>{console.warn('simpan awan',e&&e.code);if(e&&e.code==='permission-denied')cloudRestore(id)})}
+/* syiling ganjaran besar: masuk ikut kadar yang dibenarkan peraturan awan (60 + 2/saat sejak simpanan lepas, maks 600);
+   baki disimpan dalam SV.pend dan dilepaskan sendiri setiap 10 saat — anak tidak kehilangan syiling */
+const SENT={};
+function coinRoom(){if(!UID||!DB||!ST.cur)return 1e9;const tot=SV.coins+((SV.bank&&SV.bank.b)||0);let s=SENT[ST.cur];if(!s)s=SENT[ST.cur]={t:Date.now(),tot};
+  return Math.floor(Math.min(600,60+2*(Date.now()-s.t)/1000)*.85-(tot-s.tot))}
+function relPend(){const p=SV.pend||0;if(p<=0||!ST.cur)return;const x=Math.max(0,Math.min(p,coinRoom()));if(!x)return;SV.coins+=x;SV.pend=p-x;save();const c=$('coinP');if(c)c.textContent='🪙 '+coinTxt()}
+function sentFrom(id,v){try{if(v&&v.t&&v.t.toMillis)SENT[id]={t:Math.min(Date.now(),v.t.toMillis()),tot:(v.coins||0)+((v.bank&&v.bank.b)||0)}}catch(e){}}
+function payCoins(n){if(n>0){SV.pend=(SV.pend||0)+n;relPend()}}
+setInterval(relPend,10000);
 function cloudPush(id){if(!UID||!DB)return;const w=typeof mode!=='undefined'&&mode==='adv'?15000:1500;if(pushT[id]){if(w>=15000)return;clearTimeout(pushT[id])}pushT[id]=setTimeout(()=>cloudSend(id),w)}
 function cloudFlush(){for(const id in pushT)if(pushT[id]){clearTimeout(pushT[id]);cloudSend(id)}}
 addEventListener('pagehide',cloudFlush);document.addEventListener('visibilitychange',()=>{if(document.hidden)cloudFlush()});
@@ -302,12 +320,12 @@ function fbStart(){try{if(!window.firebase||!firebase.initializeApp)return;if(!f
 async function onUser(u){superCheck(u);const uid=u?u.uid:'';if(uid===UID)return;UID=uid;if(!uid)return;
   if(ST.uid&&ST.uid!==uid){ST={uid,cur:'',pin:'',kids:{}}}ST.uid=uid;
   const [meta,ks]=await Promise.all([DB.doc('sekolah/'+uid).get(),DB.collection('sekolah/'+uid+'/kids').get()]);
-  const cloud={};ks.forEach(d=>{cloud[d.id]=d.data()});
+  const cloud={};ks.forEach(d=>{cloud[d.id]=d.data();sentFrom(d.id,cloud[d.id])});
   const gone=(meta.exists&&meta.data().gone)||{};for(const id in gone){GONE[id]=1;if(ST.kids[id]){delete ST.kids[id];if(ST.cur===id)ST.cur=''}if(cloud[id]){delete cloud[id];DB.doc('sekolah/'+uid+'/kids/'+id).delete().catch(()=>{})}}
   for(const id in ST.kids)if(!cloud[id]||(ST.kids[id].upd||0)>(cloud[id].upd||0))cloudPush(id);
   for(const id in cloud)if(!ST.kids[id]||(cloud[id].upd||0)>=(ST.kids[id].upd||0))ST.kids[id]=norm(cloud[id]);
   if(meta.exists&&meta.data().pin!=null)ST.pin=meta.data().pin;
-  if(!ST.kids[ST.cur])ST.cur='';keepLocal();profilesReady(true);whoRefresh();coinboxWatch(uid);kidsWatch(uid)}
+  if(!ST.kids[ST.cur])ST.cur='';keepLocal();profilesReady(true);whoRefresh();coinboxWatch(uid);kidsWatch(uid);if(JOINQ){const c=JOINQ;JOINQ='';setTimeout(()=>{if(mode==='lobby'&&ST.cur)paneRoomJoin(c)},900)}}
 /* segar semula 'Siapa main?' jika sedang dibuka (senarai anak & nota log masuk) */
 function whoRefresh(){if($('whoP')&&!$('pinI'))paneWho(paneWho.st)}
 /* profil anak masa nyata: tambah/ubah/padam di telefon lain terus muncul di sini */
@@ -316,7 +334,7 @@ function kidsWatch(uid){if(kidsUnsub){kidsUnsub();kidsUnsub=null}if(!uid||!DB)re
   kidsUnsub=DB.collection('sekolah/'+uid+'/kids').onSnapshot(qs=>{if(uid!==UID)return;let ch=false;
     qs.docChanges().forEach(c=>{if(c.doc.metadata.hasPendingWrites)return;const id=c.doc.id,v=c.doc.data(),k=ST.kids[id];
       if(c.type==='removed'){GONE[id]=1;if(!k)return;if(id!==ST.cur){delete ST.kids[id];ch=true}else if(mode==='lobby'){delete ST.kids[id];ch=true;ST.cur=Object.keys(ST.kids)[0]||'';SV=ST.cur?ST.kids[ST.cur]:norm({});rebuildMe();if(!ST.cur)setTimeout(()=>paneName(true),50)}return}
-      if(!k){ST.kids[id]=norm(v);ch=true;return}
+      sentFrom(id,v);if(!k){ST.kids[id]=norm(v);ch=true;return}
       if((v.upd||0)>(k.upd||0)){const n=norm(v);for(const x in k)if(!(x in n))delete k[x];Object.assign(k,n);ch=true;if(id===ST.cur){rebuildMe();if(ADV)advHud();if(IN)inHud()}}});
     if(ch){keepLocal();renderSheet();whoRefresh()}},e=>console.warn('kids',e&&e.code))}
 /* ---------- akses langganan ---------- */
@@ -3271,8 +3289,8 @@ function mgStart(kind,sk,from){if(!ST.cur)return paneName(true);if(!canPlay())re
   clearWorld();parts.length=0;MG={kind,t:0,objs:[],score:0,done:false,x:0,tx:null,spawn:0};
   if(kind==='fruit')mgFruitBuild();else if(kind==='monster')mgMonBuild();else if(kind==='shop')shopBuild();else if(kind==='race')rcBuild();
   mode='play';$('coinP').textContent='🪙 '+coinTxt()}
-function mgEndClean(){MG=null;document.body.classList.remove('mgame');mgUI('');rcUI(false);$('qcard').classList.add('hide')}
-function mgBack(){const k=RD&&RD.kind,f=RD&&RD.from;mgEndClean();toLobby(null);if(k==='race')return paneRace();if(f&&f.run)paneRunWorlds(f.sk);else paneGames()}
+function mgEndClean(){if(MG&&MG.room)rmLeave();MG=null;document.body.classList.remove('mgame');mgUI('');rcUI(false);$('qcard').classList.add('hide')}
+function mgBack(){if(MG&&MG.room&&ROOM&&ROOM.host&&ROOM.r&&ROOM.r.st!=='end'){if(!confirm(b('Tamatkan perlumbaan & tutup bilik?','End the race and close the room?')))return;rmEndHost()}const k=RD&&RD.kind,f=RD&&RD.from;mgEndClean();toLobby(null);if(k==='race')return paneRace();if(f&&f.run)paneRunWorlds(f.sk);else paneGames()}
 function mgResult(o){mgEndClean();const st=o.st;if(st>0)confetti(me.position,50);SV.coins+=o.bonus;SV.played++;misi('round');save();$('coinP').textContent='🪙 '+coinTxt();
   const kind=RD.kind,sk=RD.sk,f=RD.from;
   pane(`<div class="res"><div class="stars">${'⭐'.repeat(st)}${'☆'.repeat(3-st)}</div><h2>${o.title}</h2><p class="muted">${o.line}</p>
@@ -3433,7 +3451,7 @@ function rcGen(C){const rr=(s=>()=>(s=(s*16807)%2147483647)/2147483647)(C.L*7919
   if(C.boss)F[N-1]={t:'boss'};
   return {F,ladL:lad,slL:sl}}
 function rcPos(C,i){const r=Math.floor((i-1)/C.cols);let c=(i-1)%C.cols;if(r%2)c=C.cols-1-c;return new THREE.Vector3((c-(C.cols-1)/2)*RC_S,RC_H,((C.rows-1)/2-r)*RC_S)}
-const RC_SL=[[-.5,-.45],[.5,-.45],[-.5,.45],[.5,.45],[0,0]];
+const RC_SL=[[-.5,-.45],[.5,-.45],[-.5,.45],[.5,.45],[0,0],[0,-.55],[0,.55],[-.6,0],[.6,0]];
 function rcOff(P){const o=RC_SL[P.slot%RC_SL.length];return new THREE.Vector3(o[0]*.9,0,o[1]*.9)}
 function rcSpot(P,cell){return rcPos(MG.C,cell).add(rcOff(P))}
 function rcSlideCurve(C,hd,tl){const p=rcPos(C,hd),q=rcPos(C,tl),d=new THREE.Vector3().subVectors(q,p),n=new THREE.Vector3(-d.z,0,d.x).normalize(),pts=[];
@@ -3450,7 +3468,7 @@ let RC_DIE=null;
 function rcDieMesh(){if(!RC_DIE)RC_DIE=new THREE.Mesh(new THREE.BoxGeometry(1,1,1),[3,4,1,6,2,5].map(v=>new THREE.MeshLambertMaterial({map:rcPip(v)})));return RC_DIE}
 function rcDeco(C,W){const R=C.rows*RC_S/2,X=C.cols*RC_S/2,rr=(s=>()=>(s=(s*16807)%2147483647)/2147483647)(C.L+7);
   /* pelangi & awan di belakang papan */
-  const rb=new THREE.Group();rb.position.set(0,0,-R-14);world.add(rb);['#ef4444','#f97316','#facc15','#22c55e','#3b82f6','#8b5cf6'].forEach((c,i)=>{const t=new THREE.Mesh(new THREE.TorusGeometry(X+10-i*.9,.45,8,60,Math.PI),new THREE.MeshBasicMaterial({color:c}));rb.add(t)});
+  const rb=new THREE.Group();rb.position.set(0,0,-R-9);world.add(rb);['#ef4444','#f97316','#facc15','#22c55e','#3b82f6','#8b5cf6'].forEach((c,i)=>{const t=new THREE.Mesh(new THREE.TorusGeometry(X+5-i*.9,.45,8,60,Math.PI),new THREE.MeshBasicMaterial({color:c}));rb.add(t)});
   for(let i=0;i<9;i++){const g=new THREE.Group(),x=(rr()-.5)*(X*2+40),z=-R-6-rr()*20,y=8+rr()*10;g.position.set(x,y,z);for(let k=0;k<4;k++){const s=new THREE.Mesh(MG_SPH,new THREE.MeshLambertMaterial({color:'#ffffff'}));const r=1.2+rr()*1.3;s.scale.set(r*1.3,r,r);s.position.set(k*1.6-2.4,rr()*.6,rr()*.8);g.add(s)}world.add(g)}
   for(let i=0;i<22;i++){const a=rr()*Math.PI*2,d=Math.max(X,R)+5+rr()*16,x=Math.cos(a)*d,z=Math.sin(a)*d;if(z<-R-3)continue;
     if(C.w===1)mgMesh(MG_SPH,W.pal[i%6],.9,.9,.25,x,2.4,z,world)&&box(.12,2.2,.12,'#f8fafc',x,1.1,z,world);
@@ -3486,12 +3504,16 @@ function rcBuild(){const C=rcCfg(RD.from.lv),W=RC_W[C.w];Object.assign(C,rcGen(C
     if(f.t==='boss'){const bs=label('👾',{h:1.4,bg:'rgba(0,0,0,0)'});bs.position.set(p.x,RC_H+1.6,p.z);B.add(bs);MG.boss=bs}}
   rcDeco(C,W);
   /* pemain: anak + robot */
-  me=makeKid(SV.look,SV.name||b('Saya','Me'));rcAdd({me:1,name:SV.name||b('Saya','Me'),obj:me});if(me.userData.tag)me.userData.tag.scale.multiplyScalar(2.2);
-  for(let i=0;i<C.bots;i++)rcAdd({bot:1,name:'🤖',obj:rcRobot(['#94a3b8','#a78bfa','#f59e0b'][i]),acc:C.acc,iv:C.iv,tm:C.iv*(.5+Math.random()*.7)});
-  MG.ct=MG.P[0].obj.position.clone();cam.position.copy(MG.ct).add(new THREE.Vector3(0,30,30));
-  rcUI(true);$('pRound').textContent=`${W.e} ${b('Level','Level')} ${C.L+1}`;banner(W.e+' '+W.n[EN?1:0]);setTimeout(rcAsk,900)}
+  const cls=RD.from&&RD.from.room,host=cls&&RD.from.host;if(cls){MG.room=1;MG.view=host?1:0}if(host)$('qcard').classList.add('hide');
+  me=makeKid(SV.look,SV.name||b('Saya','Me'));
+  if(!host){const P0=rcAdd({me:1,name:SV.name||b('Saya','Me'),obj:me});if(me.userData.tag)me.userData.tag.scale.multiplyScalar(2.2);
+    const d=cls&&ROOM&&ROOM.ps[ROOM.pid];if(d){P0.cell=Math.max(1,Math.min(C.N,d.cell||1));P0.coins=d.coins||0;P0.ok=d.ok||0;P0.n=d.q||0;P0.obj.position.copy(rcSpot(P0,P0.cell))}}
+  if(!cls)for(let i=0;i<C.bots;i++)rcAdd({bot:1,name:'🤖',obj:rcRobot(['#94a3b8','#a78bfa','#f59e0b'][i]),acc:C.acc,iv:C.iv,tm:C.iv*(.5+Math.random()*.7)});
+  MG.ct=MG.P[0]?MG.P[0].obj.position.clone():new THREE.Vector3();cam.position.copy(MG.ct).add(new THREE.Vector3(0,30,30));
+  rcUI(true);$('pRound').textContent=cls?`🏫 ${RD.from.room}`:`${W.e} ${b('Level','Level')} ${C.L+1}`;banner(W.e+' '+W.n[EN?1:0]);
+  if(cls){rmPlayers();if(ROOM&&ROOM.r&&ROOM.r.st==='pause')rmPause(true)}if(!host)setTimeout(rcAsk,900)}
 function rcAdd(o){const P=Object.assign({cell:1,coins:0,ok:0,n:0,seg:[],slot:MG.P.length,streak:0,lava:0,lock:0,boss:0,bossN:0,bossDone:0,unl:new Set(),chest:new Set()},o);
-  P.obj.scale.setScalar(.45);P.obj.position.copy(rcSpot(P,1));P.obj.rotation.y=Math.PI;world.add(P.obj);MG.P.push(P);return P}
+  P.obj.scale.setScalar(.45);P.obj.position.copy(rcSpot(P,P.cell));P.obj.rotation.y=Math.PI;world.add(P.obj);MG.P.push(P);return P}
 /* animasi pergerakan: senarai segmen (lompat petak / tangga / gelongsor) */
 function rcGo(P,segs,cb){P.seg=segs;P.si=0;P.st=0;P.cb=cb}
 function rcAnim(P,dt){if(!P.seg.length){if(P.obj.userData.rob)P.obj.position.y=RC_H+Math.abs(Math.sin(performance.now()/300+P.slot))*.06;return false}
@@ -3520,20 +3542,20 @@ function rcLand(P){const C=MG.C,f=C.F[P.cell],say=t=>{if(P.me)banner(t)},next=()
   if(f.t==='lock'&&!P.unl.has(P.cell)){P.lock=P.cell;P.streak=0;say('🔒 '+b('Pintu berkunci! 3 betul berturut-turut','Locked gate! 3 right in a row'))}
   if(f.t==='boss'&&!P.bossDone){P.boss=1;P.bossN=0;say('👾 '+b('Bos Soalan! Jawab 3 betul','Question Boss! Answer 3 right'))}
   next()}
-function rcAfter(P){if(!MG||MG.done)return;if(P.me)rcAsk()}
-function rcFinish(P){P.done=1;P.fin=MG.t;P.moving=0;if(P.obj.userData.hip)P.obj.userData.cheer=3;if(!MG.done)rcEnd()}
+function rcAfter(P){if(!MG||MG.done)return;if(P.me){rmPush(1);rcAsk()}}
+function rcFinish(P){P.done=1;P.fin=MG.room?rmEl():MG.t;if(P.me)rmPush(1);P.moving=0;if(P.obj.userData.hip)P.obj.userData.cheer=3;if(!MG.done)rcEnd()}
 /* soalan: ikut subjek & tahun anak; dunia lebih tinggi → dunia subjek yang lebih sukar */
 function rcQ(){const M=MG;if(!M.pool.length){const S=SUBJ.find(x=>x.k===RD.sk)||SUBJ[0],ws=S.worlds.map((w,i)=>i).filter(i=>S.worlds[i][3]!=='eja'),len=ws.length,lo=Math.min(len-1,Math.floor(len*M.C.w/8)),hi=Math.min(len,lo+Math.ceil(len/2)+1);let out=[],g=0;
-    while(out.length<8&&g++<20){const w=ws[lo+Math.floor(Math.random()*(hi-lo))];out=out.concat(G.make(S.k,w,SV.lvl,4,EN).filter(q=>q.kind!=='spell'&&q.opts&&q.opts.length>=2))}M.pool=shufA(out)}
+    while(out.length<8&&g++<20){const w=ws[lo+Math.floor(Math.random()*(hi-lo))];out=out.concat(G.make(S.k,w,RD.from&&RD.from.yr!=null?RD.from.yr:SV.lvl,4,EN).filter(q=>q.kind!=='spell'&&q.opts&&q.opts.length>=2))}M.pool=shufA(out)}
   const q=M.pool.pop();if(q.opts.length>3){const a=q.opts[q.a],o=shufA([a].concat(shufA(q.opts.filter((x,i)=>i!==q.a)).slice(0,2)));q.opts=o;q.a=o.indexOf(a)}return q}
 function rcStat(ok,q){const st=SV.stat[RD.sk]=SV.stat[RD.sk]||{n:0,ok:0,t:0};st.n++;if(ok){st.ok++;RD.ok++}else{const x=q.exp||'';if(x){SV.wrong.push({sk:RD.sk,x:(q.show&&q.show.e?q.show.e+' ':'')+x});if(SV.wrong.length>30)SV.wrong.shift()}}}
 function rcHead(P){if(P.boss)return `👾 ${b('Bos Soalan','Question Boss')} ${P.bossN}/3`;if(P.lava)return `🌋 ${b('Lava: betul','Lava: right')} ${2-P.lava}/2`;if(P.lock)return `🔒 ${b('Berturut-turut','In a row')} ${P.streak}/3`;if(P.bonusQ)return `❓ ${b('Soalan bonus','Bonus question')} +15 🪙`;return `📍 ${P.cell}/${MG.C.N}`}
-function rcAsk(){const M=MG;if(!M||M.done)return;const P=M.P[0];if(P.done||P.moving)return;const q=rcQ();M.q=q;M.qa=0;RD.qs.push(q);RD.i=RD.qs.length-1;mgUI('');const cols=['c0','c1','c2'];
+function rcAsk(){const M=MG;if(!M||M.done)return;if(M.paused){M.resume='ask';return}const P=M.P[0];if(P.done||P.moving)return;const q=rcQ();M.q=q;M.qa=0;RD.qs.push(q);RD.i=RD.qs.length-1;mgUI('');const cols=['c0','c1','c2'];
   $('qcard').innerHTML=`<div class="qh">${RD.S.e} ${rcHead(P)}<button class="say" id="sayB">🔈</button></div><div class="qp">${esc(q.p[EN?1:0]||q.p[0])}</div>${qShowHTML(q)}
     <div class="rch">${q.opts.slice(0,3).map((o,i)=>`<button class="ab ${cols[i]}" data-rq="${i}">${o.big?`<span class="em">${o.t}</span>`:o.jawi?`<span class="jw">${esc(o.t)}</span>`:esc(o.t)}</button>`).join('')}</div><div id="fb"></div>`;$('qcard').classList.remove('hide');
   $('sayB').onclick=()=>say(q.p[EN?1:0]||q.p[0],RD.sk==='bi'||EN?'en':'ms');
   $('qcard').querySelectorAll('[data-rq]').forEach(x=>x.onclick=()=>rcAns(+x.dataset.rq))}
-function rcAns(i){const M=MG;if(!M||M.done||M.qa)return;M.qa=1;const P=M.P[0],q=M.q,ok=i===q.a,x=$('qcard').querySelector(`[data-rq="${i}"]`);rcStat(ok,q);P.n++;
+function rcAns(i){const M=MG;if(!M||M.done||M.qa||M.paused)return;M.qa=1;const P=M.P[0],q=M.q,ok=i===q.a,x=$('qcard').querySelector(`[data-rq="${i}"]`);rcStat(ok,q);P.n++;
   if(ok){P.ok++;const add=10+(P.bonusQ?15:0);P.bonusQ=0;P.coins+=add;P.streak++;sOk();sCoin();if(x)x.style.outline='4px solid #22c55e';$('fb').innerHTML=`<div class="fb ok">✅ ${b('Betul!','Correct!')} +${add} 🪙</div>`;
     let roll=true;
     if(P.boss){P.bossN++;roll=false;if(P.bossN>=3){P.boss=0;P.bossDone=1;banner('👾 '+b('Bos ditewaskan!','Boss defeated!'));return setTimeout(()=>{$('qcard').classList.add('hide');rcMove(P,1)},900)}}
@@ -3543,8 +3565,8 @@ function rcAns(i){const M=MG;if(!M||M.done||M.qa)return;M.qa=1;const P=M.P[0],q=
   else{P.coins=Math.max(0,P.coins-5);P.streak=0;P.bonusQ=0;sNo();if(x)x.style.opacity=.5;const a=q.opts[q.a];
     $('fb').innerHTML=`<div class="fb no">−5 🪙 · ${b('Jawapan betul','Right answer')}: <b class="${a.jawi?'jw':''}">${a.big?a.t:esc(a.t)}</b>${q.exp?`<small>${esc(q.exp)}</small>`:''}</div>`;if(P.obj.userData.hip)P.obj.userData.sad=.6;
     setTimeout(()=>{if(MG&&!MG.done)rcAsk()},2600)}
-  rcHud(true)}
-function rcRollBtn(){$('qcard').classList.add('hide');mgUI(`<button id="rcRoll" style="background:#16a34a;box-shadow:0 6px 0 #166534">🎲 ${b('Baling Dadu','Roll the Dice')}</button>`);$('rcRoll').onclick=()=>{mgUI('');rcRoll(MG.P[0])}}
+  rcHud(true);rmPush()}
+function rcRollBtn(){if(MG.paused){MG.resume='roll';return}$('qcard').classList.add('hide');mgUI(`<button id="rcRoll" style="background:#16a34a;box-shadow:0 6px 0 #166534">🎲 ${b('Baling Dadu','Roll the Dice')}</button>`);$('rcRoll').onclick=()=>{mgUI('');rcRoll(MG.P[0])}}
 function rcRoll(P){const v=1+Math.floor(Math.random()*6),d=rcDieMesh();d.scale.setScalar(1.5);d.position.copy(P.obj.position).add(new THREE.Vector3(1.9,2.4,.4));world.add(d);
   MG.die={m:d,v,t:0,P,y:d.position.y,q:new THREE.Quaternion().setFromEuler(new THREE.Euler(...RC_UP[v]))};tone(300,.08,'square',.05);tone(380,.08,'square',.05,.1);tone(460,.08,'square',.05,.2)}
 function rcDieTick(dt){const D=MG.die;D.t+=dt;const m=D.m;
@@ -3559,20 +3581,21 @@ function rcBotTick(P,dt){if(P.done||P.seg.length||P.moving)return;P.tm-=dt;if(P.
     if(P.lock){if(P.streak<3)return;P.unl.add(P.lock);P.lock=0}
     rcMove(P,1+Math.floor(Math.random()*6))}
   else{P.coins=Math.max(0,P.coins-5);P.streak=0;P.bonusQ=0}}
-function rcRank(){return MG.P.slice().sort((a,c)=>(c.done?1:0)-(a.done?1:0)||(a.done&&c.done?a.fin-c.fin:0)||c.cell-a.cell||c.coins-a.coins)}
+function rcRank(){return MG.P.slice().sort((a,c)=>(a.ri&&c.ri?a.ri-c.ri:0)||(c.done?1:0)-(a.done?1:0)||(a.done&&c.done?a.fin-c.fin:0)||c.cell-a.cell||c.coins-a.coins)}
 const rcT=s=>{s=Math.max(0,Math.round(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 function rcUI(on){let u=$('rcSide');document.body.classList.toggle('race',!!on);if(!on){if(u)u.remove();return}if(!u){u=document.createElement('div');u.id='rcSide';$('playUI').appendChild(u)}
   u.onclick=e=>{if(e.target.closest('[data-rv]')){sTap();MG.view=MG.view?0:1;rcHud(true)}};rcHud(true)}
-function rcHud(force){const M=MG,u=$('rcSide');if(!u||!M||!M.C)return;const C=M.C,P=M.P[0],tl=C.lim?C.lim-M.t:M.t;
-  u.innerHTML=`<div class="hd"><span>${C.lim?'⏳':'⏱'} ${rcT(tl)}</span><span>🪙 ${P.coins}</span><button data-rv="1">${M.view?'🎯':'🗺️'}</button></div>`+rcRank().map((Q,i)=>`<div class="r ${Q.me?'me':''}"><i>${['🥇','🥈','🥉'][i]||i+1}</i><b>${Q.me?esc(Q.name):'🤖 '+b('Robot','Robot')+' '+(Q.slot)}</b><span>📍${Q.cell}</span><span>🪙${Q.coins}</span></div>`).join('')}
+function rcHud(force){const M=MG,u=$('rcSide');if(!u||!M||!M.C)return;if(M.room&&ROOM&&ROOM.host)return rmHud();const C=M.C,P=M.P[0],tl=M.room?rmLeft()/1000:C.lim?C.lim-M.t:M.t;let rk=rcRank();if(rk.length>5)rk=rk.filter((Q,i)=>i<4||Q.me);
+  u.innerHTML=`<div class="hd"><span>${M.paused?'⏸':C.lim||M.room?'⏳':'⏱'} ${rcT(tl)}</span><span>🪙 ${P.coins}</span><button data-rv="1">${M.view?'🎯':'🗺️'}</button></div>`+rk.map(Q=>{const i=rcRank().indexOf(Q);return `<div class="r ${Q.me?'me':''}"><i>${['🥇','🥈','🥉'][i]||i+1}</i><b>${Q.bot?'🤖 '+b('Robot','Robot')+' '+Q.slot:esc(Q.name)}</b><span>📍${Q.cell}</span><span>🪙${Q.coins}</span></div>`}).join('')}
 function rcCam(dt){const M=MG,C=M.C,port=innerHeight>innerWidth;let T,o;
   if(M.pod){T=M.pod;o=new THREE.Vector3(0,port?5.5:3.6,port?12:8.5)}
-  else if(M.view){T=new THREE.Vector3(0,0,port?2:0);const s=Math.max(C.cols,C.rows)*RC_S*(port?1.35:1);o=new THREE.Vector3(0,s*.95,s*.72)}
+  else if(M.view){const hv=M.room&&ROOM&&ROOM.host&&!port;T=new THREE.Vector3(hv?C.cols*RC_S*.08:0,hv?1:0,port?2:hv?-C.rows*RC_S*.14:0);const s=Math.max(C.cols,C.rows)*RC_S*(port?1.35:hv?1.15:1);o=hv?new THREE.Vector3(0,s*.74,s*.98):new THREE.Vector3(0,s*.95,s*.72)}
   else{const qv=!$('qcard').classList.contains('hide');T=M.P[0].obj.position.clone();T.y=RC_H;T.z+=qv?(port?3.6:2.6):.6;o=port?new THREE.Vector3(0,16,11.5):new THREE.Vector3(0,9.5,10)}
   M.ct.lerp(T,Math.min(1,dt*3));cam.position.lerp(M.ct.clone().add(o),Math.min(1,dt*2.5));cam.lookAt(M.ct)}
 function rcTick(dt){const M=MG;M.t+=dt;for(const P of M.P){const mv=rcAnim(P,dt);if(P.obj.userData.hip)animKid(P.obj,dt,mv&&!M.pod,1.4);if(P.bot&&!M.done)rcBotTick(P,dt)}
   if(M.die)rcDieTick(dt);if(M.boss)M.boss.position.y=RC_H+1.6+Math.sin(M.t*3)*.15;rcCam(dt);
   M.hudT-=dt;if(M.hudT<=0&&!M.done){M.hudT=.3;rcHud()}
+  if(M.room)rmTick();
   if(!M.done&&M.C.lim&&M.t>=M.C.lim){banner('⏰ '+b('Masa tamat!','Time up!'));rcEnd()}}
 /* tamat: podium 1-2-3, bintang, syiling terus masuk ke profil anak */
 function rcEnd(){const M=MG;M.done=true;$('qcard').classList.add('hide');mgUI('');if(M.die){world.remove(M.die.m);M.die=null}
@@ -3582,9 +3605,9 @@ function rcEnd(){const M=MG;M.done=true;$('qcard').classList.add('hide');mgUI(''
     P.seg=[];P.obj.scale.setScalar(.75);P.obj.position.set(X[i],H[i],z);P.obj.rotation.y=0;if(P.obj.userData.hip)P.obj.userData.cheer=i===0?6:2});
   for(const P of rank.slice(3))P.obj.visible=false;
   M.pod=new THREE.Vector3(0,1.6,z);setTimeout(()=>confetti(new THREE.Vector3(0,1.7,z),70),500);setTimeout(rcResult,2300)}
-function rcResult(){const M=MG;if(!M||!M.C)return;const C=M.C,W=RC_W[C.w],P=M.P[0],rank=rcRank(),pos=rank.indexOf(P),win=pos===0,pct=P.n?P.ok/P.n:0;
+function rcResult(){const M=MG;if(!M||!M.C)return;if(M.room)return rmResult();const C=M.C,W=RC_W[C.w],P=M.P[0],rank=rcRank(),pos=rank.indexOf(P),win=pos===0,pct=P.n?P.ok/P.n:0;
   const st=win?(pct>=.8?(M.t<=C.tgt?3:2):1):0,R=rcSave(),prev=R.st[C.L]||0;R.st[C.L]=Math.max(prev,st);R.sk=RD.sk;
-  const bonus=win?W.bon:0,got=P.coins+bonus;SV.coins+=got;SV.played++;misi('round');
+  const bonus=win?W.bon:0,got=P.coins+bonus;payCoins(got);SV.played++;misi('round');
   let badge='';if(!R.bd[C.w]&&[0,1,2,3,4].every(k=>(R.st[C.w*5+k]||0)>=3)){R.bd[C.w]=1;badge=`<p style="font-size:18px;font-weight:700">🏅 ${b('Lencana baharu','New badge')}: ${W.e} ${esc(W.n[EN?1:0])}!</p>`}
   save();$('coinP').textContent='🪙 '+coinTxt();const nxt=C.L<29&&R.st[C.L]>0;
   const f=RD.from,sk=RD.sk;
@@ -3598,12 +3621,138 @@ function rcResult(){const M=MG;if(!M||!M.C)return;const C=M.C,W=RC_W[C.w],P=M.P[
 /* skrin pilih level: 6 dunia x 5 level */
 function paneRace(){if(!ST.cur)return paneName(true);const R=rcSave(),sk=SUBJ.some(s=>s.k===R.sk)?R.sk:SUBJ[0].k;
   pane(`<h2>${bkBtn('rcX')}🎲 ${b('Perlumbaan Kelas','Class Race')}</h2><p class="muted">${b('Jawab betul → baling dadu → maju! Naik 🪜 tangga, elak 🛝 gelongsor. Siapa sampai 🏁 dahulu menang.','Answer right → roll the dice → move! Climb 🪜 ladders, dodge 🛝 slides. First to 🏁 wins.')}</p>
+  <div class="rmBtns"><button class="big" id="rcHost" style="background:#7c3aed">🏫 ${b('Buat Bilik','Create Room')}</button><button class="big" id="rcJoin" style="background:#0284c7">🙋 ${b('Sertai','Join')}</button></div>
+  <div class="lab">🤖 ${b('Solo lawan robot','Solo vs robots')}</div>
   <div class="lab">📚 ${b('Subjek','Subject')}</div><div class="rcSub">${SUBJ.map(s=>`<button data-rk="${s.k}" class="${s.k===sk?'on':''}" style="--c:${s.c}">${s.e} ${esc(s.n[EN?1:0])}</button>`).join('')}</div>
   ${RC_W.map((W,w)=>{let tot=0;for(let k=0;k<5;k++)tot+=R.st[w*5+k]||0;return `<div class="rcW" style="--c:${W.pal[0]}"><div class="rcWh"><span class="em">${W.e}</span><b>${esc(W.n[EN?1:0])}</b><small>${W.lv[EN?1:0]} · ⭐ ${tot}/15${R.bd[w]?' · 🏅':''}</small></div>
     <div class="rcL">${[0,1,2,3,4].map(k=>{const L=w*5+k,open=L===0||(R.st[L-1]||0)>0,s=R.st[L]||0;return `<button data-rl="${L}" ${open?'':'disabled'}>${open?`<b>${L+1}</b><small>${'⭐'.repeat(s)}${'☆'.repeat(3-s)}</small>`:'🔒'}</button>`}).join('')}</div></div>`}).join('')}`);
   $('rcX').onclick=backTo(()=>{closePane();if(mode==='lobby')openSheet({k:'home'})});$('pane').onclick=e=>{if(e.target.id==='pane')closePane()};
-  $('pbox').querySelectorAll('[data-rk]').forEach(x=>x.onclick=()=>{sTap();rcSave().sk=x.dataset.rk;save();paneRace()});
+  $('pbox').querySelectorAll('[data-rk]').forEach(x=>x.onclick=()=>{sTap();rcSave().sk=x.dataset.rk;save();paneRace()});$('rcHost').onclick=()=>{sTap();paneRoomNew()};$('rcJoin').onclick=()=>{sTap();paneRoomJoin()};
   $('pbox').querySelectorAll('[data-rl]').forEach(x=>x.onclick=()=>{sTap();mgStart('race',sk,{lv:+x.dataset.rl})})}
+/* ===== 🏫 PERLUMBAAN KELAS berbilang peranti: guru buat bilik (kod 6 digit + QR), murid sertai, guru tekan Mula =====
+   Firestore rooms/{kod} (tetapan & keadaan) + rooms/{kod}/p/{uid_anak} (petak & syiling setiap murid).
+   Bilik tamat sendiri selepas 2 jam (peraturan Firestore menolak tulisan selepas 'exp'). Tiada chat — nama ringkas sahaja. */
+let ROOM=null,JOINQ='';try{const q=new URLSearchParams(location.search).get('join');if(/^\d{6}$/.test(q||''))JOINQ=q}catch(e){}
+const RM_MS=2*3600e3-600e3;
+function rmNeed(){if(!ST.cur){paneName(true);return false}if(!canPlay()){lockPane();return false}
+  if(!UID||!DB){pane(`<h2>${bkBtn('rmX')}🏫 ${b('Perlumbaan Kelas','Class Race')}</h2><p>${b('Mod kelas perlukan akaun. Log masuk di laman utama ProKuiz dahulu.','Class mode needs an account. Please log in on the ProKuiz home page first.')}</p><a class="big y" href="/" style="display:block;text-align:center;text-decoration:none">🔑 ${b('Log masuk','Log in')}</a>`);$('rmX').onclick=backTo(paneRace);return false}return true}
+/* guru: pilih subjek, tahun, level (yang sudah dibuka) & masa */
+function paneRoomNew(o){if(!rmNeed())return;const R=rcSave(),open=L=>L===0||(R.st[L-1]||0)>0;
+  o=o||{sk:SUBJ.some(s=>s.k===R.sk)?R.sk:SUBJ[0].k,yr:SV.lvl||1,L:0,m:10};
+  pane(`<h2>${bkBtn('rmX')}🏫 ${b('Buat Bilik','Create Room')}</h2><p class="muted">${b('Buka di skrin besar. Murid sertai dengan kod atau imbas QR.','Open on a big screen. Pupils join with the code or QR.')}</p>
+  <div class="lab">📚 ${b('Subjek','Subject')}</div><div class="rcSub">${SUBJ.map(s=>`<button data-hk="${s.k}" class="${s.k===o.sk?'on':''}" style="--c:${s.c}">${s.e} ${esc(s.n[EN?1:0])}</button>`).join('')}</div>
+  <div class="lab">🎒 ${b('Tahun','Year')}</div><div class="rcSub">${D.LEVELS.map((l,i)=>`<button data-hy="${i}" class="${i===o.yr?'on':''}" style="--c:#2563eb">${esc(l[EN?1:0])}</button>`).join('')}</div>
+  <div class="lab">🗺️ ${b('Level','Level')}</div><div class="rcSub">${Array.from({length:30},(_,L)=>open(L)?`<button data-hl="${L}" class="${L===o.L?'on':''}" style="--c:${RC_W[Math.floor(L/5)].pal[0]}">${RC_W[Math.floor(L/5)].e} ${L+1}</button>`:'').join('')}</div>
+  <div class="lab">⏱ ${b('Masa','Time')}</div><div class="rcSub">${[5,10,15,20].map(m=>`<button data-hm="${m}" class="${m===o.m?'on':''}" style="--c:#16a34a">${m} ${b('minit','min')}</button>`).join('')}</div>
+  <button class="big y" id="rmGo">🏫 ${b('Buat Bilik','Create Room')}</button>`);
+  $('rmX').onclick=backTo(paneRace);
+  $('pbox').querySelectorAll('[data-hk],[data-hy],[data-hl],[data-hm]').forEach(x=>x.onclick=()=>{sTap();const d=x.dataset;if(d.hk)o.sk=d.hk;if(d.hy)o.yr=+d.hy;if(d.hl)o.L=+d.hl;if(d.hm)o.m=+d.hm;paneRoomNew(o)});
+  $('rmGo').onclick=()=>{sTap();rmCreate(o)}}
+async function rmCreate(o){const bt=$('rmGo');if(bt){bt.disabled=true;bt.textContent='⏳'}const F=firebase.firestore,rid=Math.random().toString(36).slice(2,10);
+  for(let g=0;g<6;g++){const code=String(100000+Math.floor(Math.random()*900000)),ref=DB.doc('rooms/'+code);
+    try{const d=await ref.get();if(d.exists&&d.data().exp&&d.data().exp.toMillis()>Date.now())continue;
+      await ref.set({host:UID,rid,sk:o.sk,yr:o.yr,L:o.L,dur:o.m*60,st:'wait',left:o.m*60000,ts:F.FieldValue.serverTimestamp(),exp:F.Timestamp.fromMillis(Date.now()+RM_MS)});
+      rcSave().sk=o.sk;save();return rmEnter(code,true)}catch(e){console.warn('bilik',e&&e.code)}}
+  toast('⚠️ '+b('Tidak dapat buat bilik. Cuba lagi.','Could not create a room. Try again.'));if(bt){bt.disabled=false;bt.textContent='🏫 '+b('Buat Bilik','Create Room')}}
+/* murid: masukkan kod */
+function paneRoomJoin(code){if(!rmNeed())return;
+  pane(`<h2>${bkBtn('rmX')}🙋 ${b('Sertai Perlumbaan','Join Race')}</h2><p class="muted">${b('Masukkan kod 6 digit di skrin guru.','Enter the 6-digit code on the teacher’s screen.')}</p>
+  <input id="rmCode" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="123456" value="${code||''}" style="font:800 34px Fredoka,system-ui;letter-spacing:8px;text-align:center;width:100%;box-sizing:border-box;padding:12px;border-radius:16px;border:3px solid #cbd5e1">
+  <p id="rmErr" style="color:#dc2626;min-height:1.3em;font-weight:700;text-align:center"></p><button class="big y" id="rmGo">➜ ${b('Masuk','Join')}</button>`);
+  $('rmX').onclick=backTo(paneRace);const go=()=>{const c=$('rmCode').value.replace(/\D/g,'');if(c.length!==6){$('rmErr').textContent=b('Kod mesti 6 digit','Code must be 6 digits');return}sTap();rmJoin(c)};
+  $('rmGo').onclick=go;$('rmCode').onkeydown=e=>{if(e.key==='Enter')go()};if(code)go();else setTimeout(()=>{const i=$('rmCode');if(i)i.focus()},100)}
+async function rmJoin(code){const er=t=>{const e=$('rmErr');if(e)e.textContent=t},g=$('rmGo');if(g)g.disabled=true;
+  try{const d=await DB.doc('rooms/'+code).get(),r=d.exists&&d.data();
+    if(!r||!r.exp||r.exp.toMillis()<Date.now())throw b('Bilik tidak dijumpai','Room not found');
+    if(r.st==='end')throw b('Perlumbaan ini sudah tamat','This race has ended');
+    const ref=DB.doc('rooms/'+code+'/p/'+UID+'_'+ST.cur),pd=await ref.get().catch(()=>null);
+    if(!(pd&&pd.exists&&pd.data().rid===r.rid))await ref.set({rid:r.rid,n:(SV.name||b('Murid','Pupil')).slice(0,14),look:SV.look,cell:1,coins:0,ok:0,q:0,fin:0});
+    rmEnter(code,false)}catch(e){console.warn('sertai',e&&e.code);er(typeof e==='string'?e:b('Tidak dapat masuk. Semak kod.','Could not join. Check the code.'));if(g)g.disabled=false}}
+/* dengar bilik & pemain (masa nyata) */
+function rmEnter(code,host){rmLeave();ROOM={code,host,pid:host?'':UID+'_'+ST.cur,r:null,ps:{},un:[],seen:0};const R=ROOM;
+  R.un.push(DB.doc('rooms/'+code).onSnapshot(s=>{if(ROOM===R)rmRoom(s)},e=>console.warn('bilik',e&&e.code)));
+  R.un.push(DB.collection('rooms/'+code+'/p').onSnapshot(qs=>{if(ROOM!==R)return;qs.docChanges().forEach(c=>{if(c.type==='removed')delete R.ps[c.doc.id];else R.ps[c.doc.id]=c.doc.data()});rmPlayers()},e=>console.warn('pemain',e&&e.code)))}
+function rmLeave(){if(!ROOM)return;ROOM.un.forEach(u=>{try{u()}catch(e){}});ROOM=null}
+function rmQuit(){if(ROOM&&!ROOM.host&&ROOM.r&&ROOM.r.st==='wait')DB.doc('rooms/'+ROOM.code+'/p/'+ROOM.pid).delete().catch(()=>{});rmLeave()}
+const rmList=()=>ROOM&&ROOM.r?Object.keys(ROOM.ps).filter(id=>ROOM.ps[id].rid===ROOM.r.rid).map(id=>Object.assign({id},ROOM.ps[id])):[];
+const rmIn=()=>!!(MG&&MG.kind==='race'&&MG.room);
+/* baki masa (ms): ikut 'left' + cap masa pelayan semasa guru tekan Mula/Jeda */
+function rmLeft(){if(!ROOM||!ROOM.r)return 0;const r=ROOM.r;if(r.st==='run')return Math.max(0,ROOM.endAt-performance.now());return r.st==='end'?0:r.left}
+const rmEl=()=>ROOM&&ROOM.r?Math.max(1,Math.round(ROOM.r.dur*1000-rmLeft())):1;
+function rmRoom(s){const r=s.data({serverTimestamps:'estimate'});if(!r)return;const p=ROOM.r;ROOM.r=r;
+  if(!p||p.st!==r.st||p.left!==r.left){const el=ROOM.seen||!r.ts?0:Math.max(0,Math.min(r.left,Date.now()-r.ts.toMillis()));ROOM.endAt=performance.now()+r.left-(r.st==='run'?el:0)}
+  ROOM.seen=1;
+  if(ROOM.host){if(!ROOM.go){ROOM.go=1;mgStart('race',r.sk,{lv:r.L,room:ROOM.code,host:1,yr:r.yr})}if(rmIn())rcHud(true);if(r.st==='end'&&rmIn())rmFinish('end');return}
+  if(r.st==='wait'){if(!rmIn())rmWait();return}
+  if(r.st==='end'){if(rmIn())rmFinish('end');else{toast('🏁 '+b('Perlumbaan sudah tamat','The race has ended'));rmLeave();paneRace()}return}
+  if(!rmIn()){if(!ROOM.go){ROOM.go=1;mgStart('race',r.sk,{lv:r.L,room:ROOM.code,yr:r.yr})}return}
+  rmPause(r.st==='pause');rcHud(true)}
+/* ruang tunggu murid */
+function rmWait(){if(!ROOM||ROOM.host||rmIn())return;const ps=rmList();
+  pane(`<h2>${bkBtn('rmX')}🙋 ${b('Ruang Tunggu','Waiting Room')}</h2><p style="font:800 30px Fredoka,system-ui;text-align:center;margin:6px 0;letter-spacing:4px">🔑 ${ROOM.code}</p>
+  <p class="muted" style="text-align:center">⏳ ${b('Tunggu guru tekan Mula…','Wait for the teacher to press Start…')}</p>
+  <div class="rmWait">${ps.map(p=>`<span class="${p.id===ROOM.pid?'me':''}">${esc(p.n)}</span>`).join('')}</div>`);
+  $('rmX').onclick=backTo(()=>{rmQuit();paneRace()})}
+/* jeda dari guru: sembunyi soalan/dadu, sambung semula selepas itu */
+function rmPause(on){const M=MG;if(!M||M.done||M.hold||!!M.paused===on)return;M.paused=on;
+  if(on){if(!$('qcard').classList.contains('hide')&&!M.qa)M.resume='ask';else if($('rcRoll'))M.resume='roll';$('qcard').classList.add('hide');mgUI(`<div class="rmPz">⏸ ${b('Guru jeda sebentar…','Paused by the teacher…')}</div>`)}
+  else{mgUI('');const r=M.resume;M.resume=null;if(r==='roll')rcRollBtn();else if(r==='ask')rcAsk();banner('▶ '+b('Sambung!','Go!'))}}
+/* pemain lain: watak blok dengan nama, bergerak ke petak terkini */
+function rmPlayers(){if(!ROOM)return;if(!rmIn()){if(!ROOM.host&&ROOM.r&&ROOM.r.st==='wait'&&$('pbox').querySelector('.rmWait'))rmWait();return}
+  if(MG.done)return;
+  const M=MG,ps=rmList(),ids=new Set(ps.map(p=>p.id));
+  for(let i=M.P.length-1;i>=0;i--){const P=M.P[i];if(P.rm&&!ids.has(P.rm)){world.remove(P.obj);M.P.splice(i,1)}}
+  for(const d of ps){if(d.id===ROOM.pid)continue;let P=M.P.find(x=>x.rm===d.id);
+    if(!P){const o=makeKid(Object.assign({},DEF.look,d.look||{}),d.n);P=rcAdd({rm:d.id,name:d.n,obj:o,cell:Math.max(1,Math.min(M.C.N,d.cell||1))});if(o.userData.tag)o.userData.tag.scale.multiplyScalar(2.2);P.to=P.cell}
+    P.coins=d.coins||0;P.ok=d.ok||0;P.n=d.q||0;if(d.fin>0&&!P.done){P.done=1;P.fin=d.fin}P.to=Math.max(1,Math.min(M.C.N,d.cell||1));if(!M.done)rmHop(P)}
+  if(!M.done&&M.P.some(P=>P.done))rmFinish();rcHud(true)}
+function rmHop(P){if(P.seg.length||P.to===P.cell||MG.done)return;const to=P.to,segs=[];
+  if(to>P.cell&&to-P.cell<=6)for(let c=P.cell+1;c<=to;c++)segs.push({a:rcSpot(P,c-1),b:rcSpot(P,c),d:.27,h:.75});else segs.push({a:rcSpot(P,P.cell),b:rcSpot(P,to),d:1,h:2.4});
+  rcGo(P,segs,()=>{P.cell=to;rmHop(P)})}
+/* hantar kedudukan sendiri (sekali setiap ~0.6 saat; serta-merta bila sampai) */
+let rmPT=null;
+function rmPush(now){if(!ROOM||ROOM.host||!rmIn())return;const P=MG.P[0],R=ROOM;
+  const f=()=>{rmPT=null;if(ROOM!==R)return;DB.doc('rooms/'+R.code+'/p/'+R.pid).update({cell:P.cell,coins:P.coins,ok:P.ok,q:P.n,fin:P.fin||0}).catch(e=>console.warn('kedudukan',e&&e.code))};
+  if(now){clearTimeout(rmPT);f()}else if(!rmPT)rmPT=setTimeout(f,600)}
+function rmTick(){const M=MG;if(!ROOM||!ROOM.r||M.done)return;const r=ROOM.r;if(r.st==='run'&&rmLeft()<=0){banner('⏰ '+b('Masa tamat!','Time up!'));if(ROOM.host)rmEndHost();rmFinish()}}
+/* tamat: guru tulis keputusan rasmi (res) supaya semua skrin sama; murid tunggu keputusan guru (maks 4 saat) */
+function rmFinish(src){const M=MG;if(!rmIn()||M.done)return;
+  if(ROOM&&ROOM.host){rmEndHost();return rcEnd()}
+  if(src==='end'){rmApplyRes();return rcEnd()}
+  if(M.hold)return;M.hold=1;M.paused=1;$('qcard').classList.add('hide');mgUI(`<div class="rmPz">🏁 ${b('Tamat! Menunggu keputusan…','Finished! Waiting for results…')}</div>`);
+  setTimeout(()=>{if(MG===M&&!M.done){rmApplyRes();rcEnd()}},4000)}
+function rmApplyRes(){const M=MG,res=ROOM&&ROOM.r&&ROOM.r.res;if(!M||!Array.isArray(res))return;
+  res.forEach((x,i)=>{const P=x&&M.P.find(Q=>Q.me?x.i===ROOM.pid:Q.rm===x.i);if(!P)return;P.ri=i+1;P.cell=x.c;P.coins=x.k;P.ok=x.o;P.n=x.n;P.done=x.f>0?1:0;P.fin=x.f});rcHud(true)}
+function rmEndHost(){if(!ROOM||!ROOM.host||!ROOM.r||ROOM.r.st==='end')return;const res=rcRank().slice(0,60).map(P=>({i:P.rm,c:P.cell,k:P.coins,o:P.ok,n:P.n,f:P.fin||0}));
+  DB.doc('rooms/'+ROOM.code).update({st:'end',ts:firebase.firestore.FieldValue.serverTimestamp(),left:0,res}).catch(e=>console.warn('tamat',e&&e.code))}
+/* butang guru: Mula / Jeda / Sambung / Tamat */
+function rmCmd(c){if(!ROOM||!ROOM.host||!ROOM.r)return;const r=ROOM.r,ts=firebase.firestore.FieldValue.serverTimestamp(),ref=DB.doc('rooms/'+ROOM.code);sTap();
+  if(c==='go'){if(r.st==='wait')banner('🏁 '+b('Mula!','Go!'));ref.update({st:'run',ts,left:r.st==='wait'?r.dur*1000:Math.round(rmLeft())}).catch(e=>console.warn('mula',e&&e.code))}
+  else if(c==='pause')ref.update({st:'pause',ts,left:Math.round(rmLeft())}).catch(()=>{});
+  else if(c==='end'&&confirm(b('Tamatkan perlumbaan sekarang?','End the race now?')))rmFinish()}
+/* panel guru: kod besar + QR, ruang tunggu / kedudukan, butang kawalan */
+function rmHud(){const u=$('rcSide');if(!u||!ROOM||!ROOM.r)return;const r=ROOM.r;
+  if(!u.dataset.rm){u.dataset.rm=1;u.classList.add('rmHost');u.innerHTML=`<div class="hd"><span class="rmCode">🔑 ${ROOM.code.slice(0,3)} ${ROOM.code.slice(3)}</span><span id="rmT"></span></div><div id="rmQ"><div id="rmQR"></div><small>prokuiz.web.app/sekolah → 🎲 → 🙋</small></div><div id="rmL"></div><div id="rmB"></div>`;
+    u.onclick=e=>{const t=e.target.closest('[data-rb]');if(t&&!t.disabled)rmCmd(t.dataset.rb)};rmQR()}
+  const ps=rmList(),set=(id,h)=>{const e=$(id);if(e&&e.dataset.h!==h){e.dataset.h=h;e.innerHTML=h}};
+  $('rmT').textContent=(r.st==='pause'?'⏸ ':'⏳ ')+rcT(rmLeft()/1000);$('rmQ').style.display=r.st==='wait'?'':'none';
+  set('rmL',r.st==='wait'?`<div class="rmH">👥 ${b('Ruang Tunggu','Waiting Room')} · ${ps.length}</div>`+(ps.length?ps.map(p=>`<div class="r"><b>${esc(p.n)}</b><span>✓</span></div>`).join(''):`<p class="rmH" style="opacity:.75">${b('Menunggu murid…','Waiting for pupils…')}</p>`)
+    :rcRank().map((Q,i)=>`<div class="r"><i>${['🥇','🥈','🥉'][i]||i+1}</i><b>${esc(Q.name)}</b><span>📍${Q.cell}</span><span>🪙${Q.coins}</span></div>`).join('')||`<p class="rmH">${b('Tiada murid','No pupils')}</p>`);
+  set('rmB',r.st==='wait'?`<button data-rb="go" class="g" ${ps.length?'':'disabled'}>▶ ${b('Mula','Start')}</button>`:r.st==='run'?`<button data-rb="pause">⏸️ ${b('Jeda','Pause')}</button><button data-rb="end" class="r2">⏹️ ${b('Tamat','End')}</button>`:r.st==='pause'?`<button data-rb="go" class="g">▶ ${b('Sambung','Resume')}</button><button data-rb="end" class="r2">⏹️ ${b('Tamat','End')}</button>`:'')}
+/* kod QR (pustaka kecil dimuat hanya bila guru buat bilik) */
+function rmQR(){const el=$('rmQR');if(!el||!ROOM)return;const url=location.origin+'/sekolah/?join='+ROOM.code,mk=()=>{try{el.innerHTML='';new QRCode(el,{text:url,width:150,height:150,correctLevel:QRCode.CorrectLevel.M})}catch(e){}};
+  if(window.QRCode)return mk();const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';s.onload=mk;document.head.appendChild(s)}
+/* keputusan kelas: podium + ganjaran (Johan +30, Naib Johan +20, Ketiga +10) */
+function rmResult(){const M=MG,rank=rcRank(),P=M.P.find(x=>x.me),pos=P?rank.indexOf(P):-1,bon=[30,20,10][pos]||0,got=P?P.coins+bon:0,code=ROOM?ROOM.code:'';
+  if(P&&!M.paid){M.paid=1;payCoins(got);SV.played++;misi('round');save();$('coinP').textContent='🪙 '+coinTxt()}
+  const host=!P,f=RD.from;
+  pane(`<div class="res"><h2>${pos===0?'🏆 '+b('Johan!','Champion!'):pos===1?'🥈 '+b('Naib Johan','Runner-up'):pos===2?'🥉 '+b('Tempat Ketiga','Third place'):host?'🏁 '+b('Keputusan Kelas','Class Results'):'🎉 '+b('Syabas!','Well done!')}</h2>
+    <p class="muted">🏫 ${code} · ${RC_W[M.C.w].e} ${b('Level','Level')} ${M.C.L+1}${P?` · ✅ ${P.ok}/${P.n} ${b('betul','correct')} · ${b('Tempat','Place')} ${pos+1}/${rank.length}`:''}</p>
+    <div class="rcPod">${rank.slice(0,3).map((Q,i)=>`<div class="p${i+1}"><span>${['🥇','🥈','🥉'][i]}</span><b>${esc(Q.name)}</b><small>📍${Q.cell} · 🪙${Q.coins}</small></div>`).join('')}</div>
+    ${P?`<p style="font-size:20px;font-weight:700">🪙 +${got}${bon?` <small class="muted">(${b('bonus','bonus')} +${bon})</small>`:''}</p>`:`<div class="rmRank">${rank.map((Q,i)=>`<div><i>${i+1}</i><b>${esc(Q.name)}</b><span>📍${Q.cell}</span><span>🪙${Q.coins}</span><span>✅${Q.ok}/${Q.n}</span></div>`).join('')}</div>`}
+    <p class="muted" style="font-size:13px">🥇 +30 🪙 · 🥈 +20 🪙 · 🥉 +10 🪙</p>
+    ${host?`<button class="big y" id="rmNew">🏫 ${b('Bilik baharu','New room')}</button>`:''}<button class="big g" id="mBack">← ${b('Kembali','Back')}</button></div>`);
+  $('mBack').onclick=()=>{sTap();mgEndClean();toLobby(null);paneRace()};const dm=Math.round(((ROOM&&ROOM.r&&ROOM.r.dur)||600)/60)||10;if(host)$('rmNew').onclick=()=>{sTap();mgEndClean();toLobby(null);paneRoomNew({sk:RD.sk,yr:f.yr,L:f.lv,m:dm})}}
 /* ===== 🏪 KEDAI TYCOON: soalan cerita matematik membina kedai 3D ===== */
 const SHOP_T={buah:{e:'🍎',n:['Kedai Buah','Fruit Shop'],wall:'#fef3c7',roof:'#16a34a',aw:['#ef4444','#ffffff'],sign:'#15803d',it:[['epal','apples','🍎'],['oren','oranges','🍊'],['pisang','bananas','🍌']],ic:['#ef4444','#fb923c','#facc15']},
   kek:{e:'🧁',n:['Kedai Kek','Cake Shop'],wall:'#fce7f3',roof:'#db2777',aw:['#f472b6','#ffffff'],sign:'#be185d',it:[['kek cawan','cupcakes','🧁'],['biskut','biscuits','🍪'],['donat','doughnuts','🍩']],ic:['#f9a8d4','#d97706','#a16207']},
@@ -3630,8 +3779,8 @@ function shopQ(L,type){const T=SHOP_T[type],[it,itE,ie]=pick(T.it),A=pick(SHOP_N
   else if(op==='sub'){const m=L===1?18:L===2?90:900,a=R(5,m),c=R(1,a-1);ans=a-c;p=`Kedai ada ${a} ${it}. ${A} beli ${c} ${it}. Berapa ${it} tinggal?`;pe=`The shop has ${a} ${itE}. ${A} buys ${c} ${itE}. How many ${itE} are left?`;ex=`${a} − ${c} = ${ans}`;sp=L<=1?2:L===2?5:30}
   else if(op==='mul'){const t=L===2?pick([2,5,10]):R(2,9),k=R(2,L===2?5:9);ans=t*k;p=`Ada ${k} kotak. Setiap kotak ada ${t} ${it}. Berapa ${it} semuanya?`;pe=`There are ${k} boxes. Each box has ${t} ${itE}. How many ${itE} in total?`;ex=`${k} × ${t} = ${ans}`;sp=t}
   else if(op==='div'){const t=R(2,9),k=R(2,9);ans=t;p=`${A} ada ${t*k} ${it}. Dia bahagi sama rata kepada ${k} orang kawan. Berapa ${it} setiap orang dapat?`;pe=`${A} has ${t*k} ${itE}. They share them equally among ${k} friends. How many ${itE} does each friend get?`;ex=`${t*k} ÷ ${k} = ${ans}`;sp=2}
-  else if(op==='money'){const pr=R(2,19)*50/100+R(1,5),k=R(2,6);ans=Math.round(pr*k*100)/100;money=true;p=`Harga satu ${it} ialah RM${pr.toFixed(2)}. ${A} beli ${k}. Berapa jumlah harga?`;pe=`One ${itE.replace(/s$/,'')} costs RM${pr.toFixed(2)}. ${A} buys ${k}. What is the total price?`;ex=`RM${pr.toFixed(2)} × ${k} = RM${ans.toFixed(2)}`;sp=.5}
-  else if(op==='change'){const pr=R(3,17)*50/100+R(1,8),paid=pr<10?10:20;ans=Math.round((paid-pr)*100)/100;money=true;p=`${A} beli ${it} berharga RM${pr.toFixed(2)} dan bayar RM${paid}. Berapa baki wangnya?`;pe=`${A} buys ${itE} costing RM${pr.toFixed(2)} and pays RM${paid}. How much change?`;ex=`RM${paid}.00 − RM${pr.toFixed(2)} = RM${ans.toFixed(2)}`;sp=.5}
+  else if(op==='money'){const pr=R(2,19)*50/100+R(1,5),k=R(2,6);ans=Math.round(pr*k*100)/100;money=true;p=`Harga satu ${it} ialah ROOM${pr.toFixed(2)}. ${A} beli ${k}. Berapa jumlah harga?`;pe=`One ${itE.replace(/s$/,'')} costs ROOM${pr.toFixed(2)}. ${A} buys ${k}. What is the total price?`;ex=`ROOM${pr.toFixed(2)} × ${k} = ROOM${ans.toFixed(2)}`;sp=.5}
+  else if(op==='change'){const pr=R(3,17)*50/100+R(1,8),paid=pr<10?10:20;ans=Math.round((paid-pr)*100)/100;money=true;p=`${A} beli ${it} berharga ROOM${pr.toFixed(2)} dan bayar ROOM${paid}. Berapa baki wangnya?`;pe=`${A} buys ${itE} costing ROOM${pr.toFixed(2)} and pays ROOM${paid}. How much change?`;ex=`ROOM${paid}.00 − ROOM${pr.toFixed(2)} = ROOM${ans.toFixed(2)}`;sp=.5}
   else{const a=R(120,4800),c=R(60,3000);ans=a+c;p=`Minggu lepas kedai jual ${a} ${it}. Minggu ini jual ${c} ${it}. Berapa jumlah jualan?`;pe=`Last week the shop sold ${a} ${itE}. This week it sold ${c} ${itE}. How many were sold in total?`;ex=`${a} + ${c} = ${ans}`;sp=100}
   const f=v=>money?'RM'+v.toFixed(2):v.toLocaleString('en-US'),set=new Set([ans]);let g=0;while(set.size<3&&g++<50){const d=(1+Math.floor(Math.random()*3))*sp*(Math.random()<.5?-1:1),v=Math.round((ans+d)*100)/100;if(v>=0)set.add(v)}let k=1;while(set.size<3)set.add(ans+sp*k++);
   const vals=[...set].sort(()=>Math.random()-.5),opts=vals.map(v=>({t:f(v)}));return {kind:'pick',p:[p,pe],show,opts,a:vals.indexOf(ans),exp:ex,sk:'mt'}}
@@ -4064,7 +4213,7 @@ buildLobby();cam.position.set(0,12,20);
 $('load').remove();$('lobbyTop').classList.remove('hide');openSheet({k:'home'});
 setTimeout(()=>profilesReady(false),300);fbStart();
 loop();tell({k:'ready'});
-window.__sk={paneGift,kidSid,get GF(){return GF},get UID(){return UID},klStart,paneClass,get KL(){return KL},klQs,get IN(){return IN},get RN(){return RN},runMove,paneRunPick,paneGames,runJump,ORDS,PATHS,MYL,MYI,CT,saveKid:()=>save(),enterIn,get cam(){return cam},get me(){return me},get ADV(){return ADV},startAdv,get SV(){return SV},get ST(){return ST},get RD(){return RD},startRound,toLobby,G,mgStart,get MG(){return MG},paneRace,rcAns,rcCfg,shopQ,qNew,panePrep,diagRun,mgFire,paneMgSubj};
+window.__sk={paneGift,payCoins,get RM(){return ROOM},rmCmd,paneRoomNew,paneRoomJoin,kidSid,get GF(){return GF},get UID(){return UID},klStart,paneClass,get KL(){return KL},klQs,get IN(){return IN},get RN(){return RN},runMove,paneRunPick,paneGames,runJump,ORDS,PATHS,MYL,MYI,CT,saveKid:()=>save(),enterIn,get cam(){return cam},get me(){return me},get ADV(){return ADV},startAdv,get SV(){return SV},get ST(){return ST},get RD(){return RD},startRound,toLobby,G,mgStart,get MG(){return MG},paneRace,rcAns,rcCfg,shopQ,qNew,panePrep,diagRun,mgFire,paneMgSubj};
 })();
 </script>
 </body>

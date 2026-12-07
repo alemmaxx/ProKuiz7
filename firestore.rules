@@ -360,6 +360,42 @@ service cloud.firestore {
                       && (isAdmin() || earnOK(tot(request.resource.data) - tot(resource.data)) || claimOK(tot(request.resource.data) - tot(resource.data)));
       }
     }
+    // 🏫 Perlumbaan Kelas (Sekolah Pintar): bilik guru dengan kod 6 digit + pemain (murid).
+    // Bilik tamat sendiri selepas 2 jam: tiada tulisan diterima selepas 'exp'. Tiada chat; nama ringkas sahaja.
+    match /rooms/{code} {
+      function roomOK(d) {
+        return d.keys().hasOnly(['host', 'rid', 'sk', 'yr', 'L', 'dur', 'st', 'left', 'ts', 'exp', 'res'])
+          && (!('res' in d) || (d.res is list && d.res.size() <= 60))
+          && d.host == request.auth.uid && d.rid is string && d.rid.size() <= 20
+          && d.sk is string && d.sk.size() <= 20 && d.yr is int && d.yr >= 0 && d.yr <= 6
+          && d.L is int && d.L >= 0 && d.L <= 29 && d.dur is int && d.dur >= 60 && d.dur <= 3600
+          && d.st in ['wait', 'run', 'pause', 'end'] && d.left is int && d.left >= 0 && d.left <= 3600000
+          && d.ts == request.time && d.exp is timestamp && d.exp <= request.time + duration.value(2, 'h');
+      }
+      allow get: if request.auth != null;
+      allow list: if false;
+      allow create: if request.auth != null && code.matches('^[0-9]{6}$')
+                    && roomOK(request.resource.data) && request.resource.data.exp > request.time;
+      // guru kemas kini bilik sendiri (Mula/Jeda/Tamat) sebelum tamat tempoh; kod bilik yang sudah tamat boleh diguna semula
+      allow update: if request.auth != null && roomOK(request.resource.data)
+                    && ((resource.data.host == request.auth.uid && request.resource.data.exp == resource.data.exp && request.time < resource.data.exp)
+                        || (resource.data.exp < request.time && request.resource.data.exp > request.time));
+      allow delete: if request.auth != null && resource.data.host == request.auth.uid;
+      match /p/{pid} {
+        function room() { return get(/databases/$(database)/documents/rooms/$(code)).data; }
+        allow read: if request.auth != null;
+        allow create, update: if request.auth != null && pid.matches('^' + request.auth.uid + '_[A-Za-z0-9_-]{1,40}$')
+          && request.time < room().exp && room().st != 'end'
+          && request.resource.data.keys().hasOnly(['rid', 'n', 'look', 'cell', 'coins', 'ok', 'q', 'fin'])
+          && request.resource.data.rid == room().rid
+          && request.resource.data.n is string && request.resource.data.n.size() <= 14
+          && request.resource.data.look is map && request.resource.data.look.size() <= 20
+          && request.resource.data.cell is int && request.resource.data.cell >= 1 && request.resource.data.cell <= 100
+          && request.resource.data.coins is int && request.resource.data.coins >= 0 && request.resource.data.coins <= 5000
+          && request.resource.data.ok is int && request.resource.data.q is int && request.resource.data.fin is number;
+        allow delete: if request.auth != null && (pid.matches('^' + request.auth.uid + '_.*') || room().host == request.auth.uid);
+      }
+    }
     // Kod promo (akses percuma): superadmin cipta/urus. Pengguna tebus terus (satu batch):
     //   promoCodes/{kod}.used +1  +  promoCodes/{kod}/uses/{uid} dicipta  +  users/{uid}.subUntil dilanjutkan (maks 'days' hari).
     // Peraturan menyemak: kod aktif, belum luput, kuota belum penuh, satu akaun sekali sahaja.
