@@ -916,8 +916,8 @@ function paneMis(){const M=misToday(),inAdv=mode==='adv'&&ADV;if(inAdv)ADV.askin
   pane(`<h2>🎯 ${b('Misi hari ini','Today\'s missions')}<button class="x" id="msX">✕</button></h2>
   ${M.k.map(k=>{const m=MIS.find(x=>x[0]===k),v=M.p[k]||0,ok=v>=m[3];return `<div class="rep"><b>${ok?'✅':m[4]} ${m[EN?2:1]}</b> <span class="muted">· ${v}/${m[3]} · +10 🪙</span><div class="bar"><i style="width:${v/m[3]*100}%;background:${ok?'#22c55e':'#f59e0b'}"></i></div></div>`}).join('')}
   <p class="muted">🏆 ${b('Siapkan ketiga-tiga untuk bonus +10 🪙. Misi baharu setiap hari.','Finish all three for a +10 🪙 bonus. New missions every day.')}${SV.misDays?' · '+b('Hari lengkap','Full days')+': '+SV.misDays:''}</p>
-  <button class="big y" id="msDr">🔥 ${b('Ganjaran harian','Daily reward')} · ${b('Hari','Day')} ${drState().n}/7${drState().got?' ✅':' 🎁'}</button><button class="big b" id="msCe">📜 ${b('Sijil Pasport','Passport Certificates')}</button>`);
-  $('msDr').onclick=e=>{e.stopPropagation();sTap();paneDaily()};$('msCe').onclick=e=>{e.stopPropagation();sTap();paneCert()};
+  <button class="big y" id="msDr">🔥 ${b('Ganjaran harian','Daily reward')} · ${b('Hari','Day')} ${drState().n}/7${drState().got?' ✅':' 🎁'}</button><button class="big g" id="msHk">🗺️ ${b('Harta Karun Minggu Ini','This Week\'s Treasure')}${hkState().got?' ✅':''}</button><button class="big b" id="msCe">📜 ${b('Sijil Pasport','Passport Certificates')}</button>`);
+  $('msDr').onclick=e=>{e.stopPropagation();sTap();paneDaily()};$('msCe').onclick=e=>{e.stopPropagation();sTap();paneCert()};$('msHk').onclick=e=>{e.stopPropagation();sTap();paneHK()};
   const done=()=>{$('pane').onclick=null;closePane();if(inAdv&&ADV)ADV.asking=false};$('msX').onclick=e=>{e.stopPropagation();done()};$('pane').onclick=e=>{if(e.target.id==='pane')done()}}
 /* ---------- ADVENTURE: Kampung Halaman (peta ~530m x 530m) ---------- */
 const VEH=[['basikal','🚲',150],['skuter','🛴',250]],VSPD={basikal:11,skuter:15};
@@ -1455,6 +1455,37 @@ function mysBuild(){const x=95,z=-210,G=new THREE.Group();G.position.set(x,0,z);
   box(5,3.2,.3,'#1e3a8a',0,2.6,0,G);for(const s2 of [-1,1])box(.3,2.6,.3,'#78350f',s2*2.2,1.3,0,G);box(4.4,2.6,.1,'#f8fafc',0,2.6,.2,G);
   const el=label('🕵️ '+b('Misteri Kampung','Village Mystery'),{h:1.3,bg:'#1e3a8a'});el.position.set(0,5.6,0);G.add(el);
   ADV.pois.push({P:['misteri','Misteri Kampung','Village Mystery','🕵️',x,z,'bld','#1e3a8a',['c:safe']],id:'misteri',g:G,mk:el,x,z,h:1,r:2.5,tx:x,tz:z+3.5,rch:3,act:()=>true,fn:()=>paneMys()})}
+/* ---------- HARTA KARUN MINGGUAN (petunjuk arah mata angin; utara = -z) ---------- */
+function weekMY(){const d=new Date(todayMY()+'T00:00:00Z'),day=(d.getUTCDay()+6)%7;d.setUTCDate(d.getUTCDate()-day);return d.toISOString().slice(0,10)}
+const HKD=[[0,-1,'utara','north'],[0,1,'selatan','south'],[1,0,'timur','east'],[-1,0,'barat','west']];
+function hkSpot(wk){let h=11;for(const c of wk)h=(h*31+c.charCodeAt(0))>>>0;const R=skRand(h);
+  for(let g=0;g<400;g++){const P=POIS[Math.floor(R()*POIS.length)],D=HKD[Math.floor(R()*4)],d=14+Math.floor(R()*9),x=P[4]+D[0]*d,z=P[5]+D[1]*d;
+    if(Math.abs(x)>LIM-12||Math.abs(z)>LIM-12)continue;if(ROADS.some(v=>Math.abs(x-v)<9||Math.abs(z-v)<9))continue;
+    if(POIS.some(Q=>Math.hypot(Q[4]-x,Q[5]-z)<10)||Math.hypot(x-KBN.x,z-KBN.z)<14)continue;
+    if(ADV&&ADV.cols&&(ADV.cols.some(c=>Math.hypot(c.x-x,c.z-z)<(c.r||2)+2)||ADV.pois.some(o=>!o.coin&&Math.hypot(o.x-x,o.z-z)<10)))continue;
+    const Z=ZONES.find(q=>Math.hypot(q.x-x,q.z-z)<q.r)||ZONES.slice().sort((a,c)=>Math.hypot(a.x-x,a.z-z)-Math.hypot(c.x-x,c.z-z))[0];return {x,z,P,D,d,Z}}
+  return {x:-60,z:-60,P:POIS[0],D:HKD[0],d:20,Z:ZONES[0]}}
+function hkState(){const wk=weekMY(),H=SV.hk&&SV.hk.w===wk?SV.hk:(SV.hk={w:wk,got:0,n:(SV.hk&&SV.hk.n)||0});return H}
+const inKampung=()=>ADV&&!ADV.isle&&!ADV.zoo&&!ADV.jm&&!ADV.ctry&&!ADV.fly;
+function hkGet(){const H=hkState();if(H.s)return Object.assign({},H.s,{P:POIS[H.s.pi],D:HKD[H.s.di],Z:ZONES.find(z=>z.k===H.s.zk)});if(!inKampung())return null;const S=hkSpot(H.w);H.s={x:S.x,z:S.z,pi:POIS.indexOf(S.P),di:HKD.indexOf(S.D),d:S.d,zk:S.Z.k};save();return S}
+function hkTick(){if(!inKampung()||IN||!ST.cur)return;const H=hkState();if(H.got)return;const S=ADV.hkS||(ADV.hkS=hkGet()),d=Math.hypot(me.position.x-S.x,me.position.z-S.z);
+  if(d<14&&!ADV.hkG){const G=new THREE.Group();G.position.set(S.x,0,S.z);world.add(G);box(2.2,1.2,1.5,'#92400e',0,.6,0,G);box(2.3,.5,1.6,'#b45309',0,1.4,0,G);box(.5,.5,.1,'#facc15',0,1.1,.8,G);ADV.hkG=G;toast('✨ '+b('Ada sesuatu berkilat berhampiran!','Something is sparkling nearby!'))}
+  if(ADV.hkG)ADV.hkG.rotation.y+=.01;
+  if(d<4.5&&!ADV.asking){H.got=1;H.n++;payCoins(25);const g=giveGift(.35);save();sOk();confetti(me.position);banner('💰 '+b('Harta karun!','Treasure!'));toast('💰 '+b('Kamu jumpa harta karun minggu ini!','You found this week\'s treasure!')+' +25 🪙'+(g?' · '+g:''));if(ADV.hkG){world.remove(ADV.hkG);ADV.hkG=null}advHud()}}
+function paneHK(){const inAdv=mode==='adv'&&ADV;if(inAdv){ADV.asking=true;target=null}const H=hkState(),S=hkGet();
+  const done=()=>{$('pane').onclick=null;closePane();if(inAdv&&ADV)ADV.asking=false};
+  const inK=inAdv&&inKampung(),dist=inK?Math.hypot(me.position.x-S.x,me.position.z-S.z):null;
+  const heat=dist==null?'':dist<20?'🔥 '+b('Panas! Sangat dekat!','Hot! Very close!'):dist<50?'♨️ '+b('Hangat','Warm'):dist<120?'🌤️ '+b('Suam','Lukewarm'):'🧊 '+b('Sejuk. Masih jauh','Cold. Still far');
+  pane(`<h2>🗺️ ${b('Harta Karun Minggu Ini','This Week\'s Treasure')}<button class="x" id="hkX">✕</button></h2>
+  ${!S&&!H.got?`<p>🏡 ${b('Masuk ke Kampung Halaman untuk membuka peta harta karun minggu ini.','Go to your Hometown to open this week\'s treasure map.')}</p>`:H.got?`<div class="fb ok">💰 ${b('Sudah dijumpai minggu ini! Harta baharu setiap Isnin.','Found this week! A new treasure every Monday.')}</div>`:`
+  <div class="rep" style="font-size:16px;line-height:1.6"><b>📜 ${b('Petunjuk','Clues')}</b>
+   <div>1. ${b('Harta tersembunyi di kawasan','The treasure is hidden in')} <b>${S.Z.e} ${EN?S.Z.n[1]:S.Z.n[0]}</b>.</div>
+   <div>2. ${b('Mula di','Start at')} <b>${S.P[3]} ${EN?S.P[2]:S.P[1]}</b>.</div>
+   <div>3. ${b('Berjalan ke arah','Walk towards the')} <b>${EN?S.D[3].toUpperCase():S.D[2].toUpperCase()}</b> 🧭 ${b('kira-kira','about')} <b>${S.d}</b> ${b('langkah','steps')}.</div></div>
+  ${heat?`<p style="text-align:center;font-size:20px;font-weight:800">${heat}</p>`:`<p class="muted">${b('Masuk ke Kampung Halaman untuk mencari.','Go to your Hometown to search.')}</p>`}
+  <p class="muted">🧭 ${b('Ingat: UTARA di atas peta, SELATAN di bawah, TIMUR di kanan, BARAT di kiri.','Remember: NORTH is up on the map, SOUTH is down, EAST is right, WEST is left.')}</p>`}
+  <p class="muted">💰 +25 🪙 ${b('dan mungkin hadiah istimewa','and maybe a special gift')}${H.n?' · '+b('Dijumpai','Found')+': '+H.n:''}</p>`);
+  $('hkX').onclick=e=>{e.stopPropagation();sTap();done()};$('pane').onclick=e=>{if(e.target.id==='pane')done()}}
 let ADV=null;
 function startAdv(){if(!ST.cur)return paneName(true);if(!canPlay())return lockPane();if(timeLeft()<=0)return paneTimeUp();
   closePane();$('sheet').classList.add('hide');$('lobbyTop').classList.add('hide');$('advUI').classList.remove('hide');document.body.classList.add('play');tell({k:'play',on:1});
@@ -1665,7 +1696,7 @@ function updAdv(dt){
   if(!reach||(near&&ADV.snooze&&near.id!==ADV.snooze))ADV.snooze=reach?ADV.snooze:null;
   if(!DK)for(const gt of ADV.gates){const gd=Math.hypot(gt.x-me.position.x,gt.z-me.position.z);if(gd<10&&ADV.gateMsg!==gt.g[0]&&!ADV.asking){ADV.gateMsg=gt.g[0];if(gt.g[0]==='zoo')askZoo();else toast(gt.g[1]+' '+(EN?gt.g[3]:gt.g[2])+': '+b('akan datang!','coming soon!'))}else if(gd>16&&ADV.gateMsg===gt.g[0])ADV.gateMsg=''}
   /* kawasan */
-  const Z=ADV.zoneAt?ADV.zoneAt(me.position.x,me.position.z):(ADV.Z||ZONES).find(z=>Math.hypot(z.x-me.position.x,z.z-me.position.z)<z.r);const zk=Z?Z.k:'';
+  hkTick();const Z=ADV.zoneAt?ADV.zoneAt(me.position.x,me.position.z):(ADV.Z||ZONES).find(z=>Math.hypot(z.x-me.position.x,z.z-me.position.z)<z.r);const zk=Z?Z.k:'';
   if(zk!==ADV.zone){ADV.zone=zk;if(zk)misi('zone',zk);{const zn=Z?Z.n[EN?1:0]:b('Jalan-jalan','Exploring'),ze=$('advZone');ze.textContent=Z?Z.e:'🌳';ze.title=zn;ze.setAttribute('aria-label',zn)}if(Z)banner(Z.e+' '+Z.n[EN?1:0])}
   /* kamera tetap dari selatan */
   const port=innerHeight>innerWidth,zm=ZOOM,fr=DK?0:Math.max(0,Math.min(1,(1/zm-1)/6)),dist=DK?Math.min(DK.H*1.9,(port?19:16)/zm):(port?29.7:24.8)/zm,apd=(port?45:40)+(port?36:32)*fr,pd=CAMPITCH==null?apd:CAMPITCH,pr=pd*Math.PI/180,hd=Math.cos(pr)*dist,sy=Math.sin(CAMYAW),cy=Math.cos(CAMYAW);
@@ -5185,7 +5216,7 @@ buildLobby();cam.position.set(0,12,20);
 $('load').remove();$('lobbyTop').classList.remove('hide');openSheet({k:'home'});
 setTimeout(()=>profilesReady(false),300);fbStart();
 loop();tell({k:'ready'});
-window.__sk={paneMys,mysMake,paneSilang,skMake,SKW,paneCert,certState,REG,ctryPass,paneTeka,tekaPool,tekaRound,tekaHide,paneFish,FISH,fishPick,paneTrad,ckStart,ckSow,ckAI,bsStart,bsBtn,tradClose,get TG(){return TG},paneDuel,duelStart,duelAdult,get DU(){return DU},save,rebuildMe,paneKebun,paneDaily,kbn,kbnSt,drState,KBN,SEED,todayMY,paneMis,paneGift,payCoins,CTG,paneMap,enterMY,abroadEnter,JP,JU,jmAll,geoDec,paneJMMap,JST,JAP,JJT,JFR,JKS,JRAIL,jmRoute,goPlace,mapPlaces,DEST,leaveIsle,flyStart,get JMV(){return JMV},get RM(){return ROOM},rmCmd,paneRoomNew,paneRoomJoin,kidSid,get GF(){return GF},get UID(){return UID},klStart,paneClass,get KL(){return KL},klQs,get IN(){return IN},get RN(){return RN},runMove,paneRunPick,paneGames,runJump,ORDS,PATHS,MYL,MYI,CT,saveKid:()=>save(),enterIn,get cam(){return cam},get me(){return me},get ADV(){return ADV},startAdv,get SV(){return SV},get ST(){return ST},get RD(){return RD},startRound,toLobby,G,mgStart,get MG(){return MG},paneRace,rcAns,rcCfg,shopQ,qNew,panePrep,diagRun,mgFire,paneMgSubj};
+window.__sk={paneHK,hkSpot,hkState,weekMY,paneMys,mysMake,paneSilang,skMake,SKW,paneCert,certState,REG,ctryPass,paneTeka,tekaPool,tekaRound,tekaHide,paneFish,FISH,fishPick,paneTrad,ckStart,ckSow,ckAI,bsStart,bsBtn,tradClose,get TG(){return TG},paneDuel,duelStart,duelAdult,get DU(){return DU},save,rebuildMe,paneKebun,paneDaily,kbn,kbnSt,drState,KBN,SEED,todayMY,paneMis,paneGift,payCoins,CTG,paneMap,enterMY,abroadEnter,JP,JU,jmAll,geoDec,paneJMMap,JST,JAP,JJT,JFR,JKS,JRAIL,jmRoute,goPlace,mapPlaces,DEST,leaveIsle,flyStart,get JMV(){return JMV},get RM(){return ROOM},rmCmd,paneRoomNew,paneRoomJoin,kidSid,get GF(){return GF},get UID(){return UID},klStart,paneClass,get KL(){return KL},klQs,get IN(){return IN},get RN(){return RN},runMove,paneRunPick,paneGames,runJump,ORDS,PATHS,MYL,MYI,CT,saveKid:()=>save(),enterIn,get cam(){return cam},get me(){return me},get ADV(){return ADV},startAdv,get SV(){return SV},get ST(){return ST},get RD(){return RD},startRound,toLobby,G,mgStart,get MG(){return MG},paneRace,rcAns,rcCfg,shopQ,qNew,panePrep,diagRun,mgFire,paneMgSubj};
 })();
 </script>
 </body>
