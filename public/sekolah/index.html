@@ -164,6 +164,7 @@ body.race #qcard{top:auto;bottom:calc(10px + env(safe-area-inset-bottom));max-he
 .skL{font-size:14px;line-height:1.5}.skL b{display:block;margin-top:6px}.skL div{cursor:pointer}
 .hmG{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}.hmS{font-size:30px;padding:8px 4px;border-radius:14px;background:#f0fdf4;border:3px dashed #86efac;display:flex;flex-direction:column;align-items:center;gap:2px}.hmS small{font-size:12px;font-weight:700;color:#166534}.hmS.on{border:3px solid #f59e0b;background:#fffbeb}
 .muG{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0 8px}.muG span{font-size:26px;width:40px;height:40px;display:flex;align-items:center;justify-content:center;background:#f0fdf4;border-radius:10px}.muG span.no{background:#f1f5f9;opacity:.45;font-size:18px}
+.alG{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.alG img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;cursor:pointer}
 .mysP.out{opacity:.35;text-decoration:line-through}
 .ckSteps{margin:6px 0 4px 22px;padding:0;font-weight:700;color:#15803d}.shake{animation:bite .25s linear 2}
 .petBig{font-size:90px;text-align:center;line-height:1.2}.petBig.tr-lompat{animation:pj 1.2s}.petBig.tr-pusing{animation:ps 1.2s}.petBig.tr-menari{animation:pd .3s 4}.petBig.tr-duduk{animation:pz 1.2s}
@@ -285,7 +286,7 @@ body.trip #joy,body.trip #advVeh{display:none}
 <div id="advUI" class="hide">
   <div id="advTop"><button class="xb" id="advX">✕</button><span class="pill w" id="advZone">🗺️</span><span style="flex:1"></span><button class="pill" id="advHun" style="border:0">🍗 100%</button><button class="pill hide" id="advPass" style="border:0">🇲🇾</button><button class="pill" id="advMis" style="border:0">🎯 0/3</button><span class="pill" id="advCoin">🪙 0</span></div>
   <canvas id="advMap" width="260" height="260"></canvas>
-  <div id="advZoom"><button id="zIn" aria-label="Zoom masuk">＋</button><button id="zOut" aria-label="Zoom keluar">－</button><button id="zN" aria-label="Utara"><span id="zCmp" style="display:inline-block">🧭</span></button><button id="advNight" class="hide" aria-label="Malam">🌙</button></div>
+  <div id="advZoom"><button id="zIn" aria-label="Zoom masuk">＋</button><button id="zOut" aria-label="Zoom keluar">－</button><button id="zN" aria-label="Utara"><span id="zCmp" style="display:inline-block">🧭</span></button><button id="advNight" class="hide" aria-label="Malam">🌙</button><button id="advCam" aria-label="Kamera">📷</button></div>
   <div id="joy"><i id="joyK"></i></div>
   <button id="advVeh" class="hide">🚲</button>
 </div>
@@ -1830,6 +1831,25 @@ function paneMuzium(){const C=muCols();let got=0,all=0;for(const c of C)for(cons
    <div class="rep" style="text-align:center"><b style="font-size:22px">${got}/${all}</b> · ${pc}%<div style="height:10px;background:#e5e7eb;border-radius:6px;margin-top:6px"><div style="height:10px;width:${pc}%;background:linear-gradient(90deg,#f59e0b,#16a34a);border-radius:6px"></div></div></div>
    ${C.map(c=>{const n=c[2].filter(x=>x[2]).length;return `<div class="lab">${c[0]} ${c[1]} <span class="chip" style="font-size:12px">${n}/${c[2].length}</span></div><div class="muG">${c[2].map(x=>`<span title="${esc(x[2]?x[1]:'?')}" class="${x[2]?'':'no'}">${x[2]?x[0]:'❔'}</span>`).join('')}</div>`}).join('')}`);
   $('muX').onclick=()=>{sTap();paneMis()}}
+/* ---------- MOD FOTO & ALBUM (disimpan dalam peranti sahaja, 12 terkini) ---------- */
+const albK=()=>'pk_alb_'+(ST.cur||'x');
+function albGet(){try{const a=JSON.parse(localStorage.getItem(albK())||'[]');return Array.isArray(a)?a:[]}catch(e){return []}}
+function albSet(a){for(;;){try{localStorage.setItem(albK(),JSON.stringify(a));return true}catch(e){if(!a.length)return false;a.pop()}}}
+function snapPhoto(){if(!me||!R3)return null;R3.render(scene,cam);const k=520/Math.max(cv.width,cv.height,1),W=Math.round(cv.width*k),H=Math.round(cv.height*k),c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+  try{x.drawImage(cv,0,0,W,H)}catch(e){return null}x.fillStyle='rgba(15,23,42,.55)';x.fillRect(0,H-26,W,26);x.fillStyle='#fff';x.font='bold 14px system-ui,sans-serif';
+  const d=new Date().toLocaleDateString(EN?'en-GB':'ms-MY',{day:'numeric',month:'short',year:'numeric'});x.fillText('📷 '+(SV.name||'')+' · '+d,8,H-8);
+  let img;try{img=c.toDataURL('image/jpeg',.72)}catch(e){return null}const a=albGet();a.unshift({t:Date.now(),img});if(a.length>12)a.length=12;albSet(a);return img}
+function takePhoto(){const img=snapPhoto();if(!img){toast('⚠️ '+b('Gagal mengambil gambar','Could not take photo'));return}
+  tone&&tone(1200,.05);const f=document.createElement('div');f.style.cssText='position:fixed;inset:0;background:#fff;z-index:60;pointer-events:none;transition:opacity .5s';document.body.appendChild(f);requestAnimationFrame(()=>{f.style.opacity='0'});setTimeout(()=>f.remove(),600);
+  SV.photos=(SV.photos||0)+1;save();toast('📷 '+b('Gambar disimpan dalam album 🎒','Photo saved to album 🎒'))}
+function paneAlbum(i){const A=albGet(),back=()=>{sTap();if(mode==='adv'&&ADV)paneBag();else closePane()};
+  if(i!=null&&A[i]){const p=A[i];pane(`<h2>${bkBtn('alX')}📷 ${new Date(p.t).toLocaleString(EN?'en-GB':'ms-MY',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</h2><img src="${p.img}" alt="" style="display:block;max-width:100%;max-height:52vh;margin:0 auto;border-radius:14px">
+    <div class="row"><a class="big" id="alDl" download="prokuiz-${p.t}.jpg" href="${p.img}" style="text-align:center;text-decoration:none;flex:1">⬇️ ${b('Simpan','Save')}</a><button class="big" id="alDel" style="flex:1;background:#ef4444">🗑️ ${b('Padam','Delete')}</button></div>`);
+    $('alX').onclick=()=>{sTap();paneAlbum()};$('alDel').onclick=()=>{sTap();A.splice(i,1);albSet(A);paneAlbum()};return}
+  pane(`<h2>${bkBtn('alX')}📷 ${b('Album Saya','My Album')} <span class="chip" style="font-size:13px">${A.length}/12</span></h2>
+   ${A.length?`<div class="alG">${A.map((p,j)=>`<img data-i="${j}" src="${p.img}" alt="">`).join('')}</div>`:`<p class="muted" style="text-align:center">${b('Belum ada gambar. Tekan butang 📷 semasa menjelajah untuk bergambar!','No photos yet. Tap the 📷 button while exploring to take one!')}</p>`}
+   <p class="muted" style="font-size:12px;text-align:center">${b('Gambar disimpan dalam peranti ini sahaja.','Photos are kept on this device only.')}</p>`);
+  $('alX').onclick=back;$('pbox').querySelectorAll('[data-i]').forEach(x=>x.onclick=()=>{sTap();paneAlbum(+x.dataset.i)})}
 let ADV=null;
 function startAdv(){if(!ST.cur)return paneName(true);if(!canPlay())return lockPane();if(timeLeft()<=0)return paneTimeUp();
   closePane();$('sheet').classList.add('hide');$('lobbyTop').classList.add('hide');$('advUI').classList.remove('hide');document.body.classList.add('play');tell({k:'play',on:1});
@@ -2657,11 +2677,11 @@ function paneBag(){const inAdv=mode==='adv'&&ADV;if(inAdv)ADV.asking=true;const 
   <div class="lab">🍱 ${b('Makanan saya','My food')}</div>${fb.length?`<div class="shop">${fb.map(([k,n])=>{const f=FOOD.find(x=>x[0]===k);return f?`<button class="it" data-eat="${k}"><span class="em">${f[1]}</span>${esc(EN?f[3]:f[2])} ×${n}<small>😋 ${b('Makan','Eat')} +${f[5]}%</small></button>`:''}).join('')}</div>`:`<p class="muted">${b('Tiada makanan. Beli di 🛒 Kedai, atau dapatkan hadiah dari penjaga kedai.','No food. Buy some in the 🛒 Shop, or get gifts from shopkeepers.')}</p>`}
   <div class="lab">🎩 ${b('Topi','Hats')}</div><div class="shop"><button class="it ${!L.hat?'on':''}" data-wear="hat:"><span class="em">🚫</span>${b('Tiada','None')}</button>${wear('hat',HATS,L.hat)}</div>
   <div class="lab">✨ ${b('Aksesori','Accessories')}</div><div class="shop"><button class="it ${!L.acc?'on':''}" data-wear="acc:"><span class="em">🚫</span>${b('Tiada','None')}</button>${wear('acc',ACC,L.acc)}</div>
-  <div class="lab">🐾 ${b('Haiwan','Pets')}</div><div class="shop">${wear('pet',PETS,L.pet)}</div><button class="big" id="bgMail" style="background:linear-gradient(120deg,#ec4899,#f97316)">💌 ${b('Surat','Letters')} (${(SV.mail||[]).length})${mailUnread()?' 🆕':''}</button><button class="big b" id="bgPet">🐾 ${b('Jaga & latih haiwan','Care for & train your pet')} · ${b('Tahap','Lv')} ${petSt().lvl}</button>
+  <div class="lab">🐾 ${b('Haiwan','Pets')}</div><div class="shop">${wear('pet',PETS,L.pet)}</div><button class="big" id="bgAlb" style="background:linear-gradient(120deg,#0ea5e9,#6366f1)">📷 ${b('Album','Album')} (${albGet().length})</button><button class="big" id="bgMail" style="background:linear-gradient(120deg,#ec4899,#f97316)">💌 ${b('Surat','Letters')} (${(SV.mail||[]).length})${mailUnread()?' 🆕':''}</button><button class="big b" id="bgPet">🐾 ${b('Jaga & latih haiwan','Care for & train your pet')} · ${b('Tahap','Lv')} ${petSt().lvl}</button>
   ${VEH.some(v=>SV.own[v[0]])?`<div class="lab">🚲 ${b('Kenderaan','Rides')}</div><div class="shop">${wear('veh',VEH,L.veh)}</div>`:''}
   <button class="big y" id="bgShop">🛒 ${b('Ke Kedai','Go to the Shop')}</button>`);
   const done=()=>{$('pane').onclick=null;closePane();if(inAdv&&ADV)ADV.asking=false};
-  $('bgX').onclick=e=>{e.stopPropagation();done()};$('bgPet').onclick=e=>{e.stopPropagation();sTap();panePet()};$('bgMail').onclick=e=>{e.stopPropagation();sTap();paneMail()};$('pane').onclick=e=>{if(e.target.id==='pane')done()};
+  $('bgX').onclick=e=>{e.stopPropagation();done()};$('bgPet').onclick=e=>{e.stopPropagation();sTap();panePet()};$('bgAlb').onclick=e=>{e.stopPropagation();sTap();paneAlbum()};$('bgMail').onclick=e=>{e.stopPropagation();sTap();paneMail()};$('pane').onclick=e=>{if(e.target.id==='pane')done()};
   $('pbox').querySelectorAll('[data-eat]').forEach(x=>x.onclick=()=>{eat(x.dataset.eat);paneBag()});
   $('pbox').querySelectorAll('[data-wear]').forEach(x=>x.onclick=()=>{const [t,k]=x.dataset.wear.split(':');SV.look[t]=k;save();if(t==='veh'&&ADV)advHud();rebuildMe();if(ADV&&ADV.bike&&me)me.add(ADV.bike);sTap();paneBag()});
   $('bgShop').onclick=()=>{done();paneShop()}}
@@ -4616,7 +4636,7 @@ $('advMap').onclick=()=>{sTap();paneMap()};
 $('advMis').onclick=()=>{sTap();paneMis()};
 $('advHun').onclick=()=>{sTap();paneBag()};
 $('advPass').onclick=()=>{sTap();ADV&&ADV.jm?paneJMPass():ADV&&ADV.ctry?paneCPass(ADV.ctry):ADV&&ADV.zoo?panePass():ADV&&ADV.isle&&ADV.isle.k==='singapura'?paneSgPass():ADV&&ADV.isle&&ADV.isle.k==='indonesia'?paneIdPass():paneMyPass()};
-$('advNight').onclick=()=>{sTap();if(ADV){ADV.nightMan=!ADV.night;sgNight(ADV.nightMan);toast(ADV.night?'🌙 '+b('Malam','Night'):'☀️ '+b('Siang','Day'))}};
+$('advCam').onclick=e=>{e.stopPropagation();if(ADV&&!ADV.asking)takePhoto()};$('advNight').onclick=()=>{sTap();if(ADV){ADV.nightMan=!ADV.night;sgNight(ADV.nightMan);toast(ADV.night?'🌙 '+b('Malam','Night'):'☀️ '+b('Siang','Day'))}};
 $('inX').onclick=()=>{sTap();exitIn()};
 $('zIn').onclick=()=>{sTap();setZoom(ZOOM*1.25)};$('zN').onclick=()=>{sTap();CAMYAW=0;CAMPITCH=null};$('zOut').onclick=()=>{sTap();setZoom(ZOOM/1.25)};
 $('advVeh').onclick=()=>{sTap();ADV.ride=!ADV.ride;advHud();toast(ADV.ride?VEH.find(v=>v[0]===SV.look.veh)[1]+' '+b('Laju!','Fast!'):'🚶')};
@@ -5560,7 +5580,7 @@ buildLobby();cam.position.set(0,12,20);
 $('load').remove();$('lobbyTop').classList.remove('hide');openSheet({k:'home'});
 setTimeout(()=>profilesReady(false),300);fbStart();
 loop();tell({k:'ready'});
-window.__sk={paneMuzium,muCols,paneStory,stState,stCur,paneHome,home,wxRain,panePM,pmStalls,fruitNow,paneBudget,paneMail,paneMailNew,mailUnread,paneTeacher,get PETQ(){return PETQ},panePet,petSt,paneBag,paneJob,jobState,dir8,paneCook,paneKopi,RCP,seasonNow,EVS,paneFam,wkOk,wkEnsure,paneHK,hkSpot,hkState,weekMY,paneMys,mysMake,paneSilang,skMake,SKW,paneCert,certState,REG,ctryPass,paneTeka,tekaPool,tekaRound,tekaHide,paneFish,FISH,fishPick,paneTrad,ckStart,ckSow,ckAI,bsStart,bsBtn,tradClose,get TG(){return TG},paneDuel,duelStart,duelAdult,get DU(){return DU},save,rebuildMe,paneKebun,paneDaily,kbn,kbnSt,drState,KBN,SEED,todayMY,paneMis,paneGift,payCoins,CTG,paneMap,enterMY,abroadEnter,JP,JU,jmAll,geoDec,paneJMMap,JST,JAP,JJT,JFR,JKS,JRAIL,jmRoute,goPlace,mapPlaces,DEST,leaveIsle,flyStart,get JMV(){return JMV},get RM(){return ROOM},rmCmd,paneRoomNew,paneRoomJoin,kidSid,get GF(){return GF},get UID(){return UID},klStart,paneClass,get KL(){return KL},klQs,get IN(){return IN},get RN(){return RN},runMove,paneRunPick,paneGames,runJump,ORDS,PATHS,MYL,MYI,CT,saveKid:()=>save(),enterIn,get cam(){return cam},get me(){return me},get ADV(){return ADV},startAdv,get SV(){return SV},get ST(){return ST},get RD(){return RD},startRound,toLobby,G,mgStart,get MG(){return MG},paneRace,rcAns,rcCfg,shopQ,qNew,panePrep,diagRun,mgFire,paneMgSubj};
+window.__sk={takePhoto,albGet,paneAlbum,paneMuzium,muCols,paneStory,stState,stCur,paneHome,home,wxRain,panePM,pmStalls,fruitNow,paneBudget,paneMail,paneMailNew,mailUnread,paneTeacher,get PETQ(){return PETQ},panePet,petSt,paneBag,paneJob,jobState,dir8,paneCook,paneKopi,RCP,seasonNow,EVS,paneFam,wkOk,wkEnsure,paneHK,hkSpot,hkState,weekMY,paneMys,mysMake,paneSilang,skMake,SKW,paneCert,certState,REG,ctryPass,paneTeka,tekaPool,tekaRound,tekaHide,paneFish,FISH,fishPick,paneTrad,ckStart,ckSow,ckAI,bsStart,bsBtn,tradClose,get TG(){return TG},paneDuel,duelStart,duelAdult,get DU(){return DU},save,rebuildMe,paneKebun,paneDaily,kbn,kbnSt,drState,KBN,SEED,todayMY,paneMis,paneGift,payCoins,CTG,paneMap,enterMY,abroadEnter,JP,JU,jmAll,geoDec,paneJMMap,JST,JAP,JJT,JFR,JKS,JRAIL,jmRoute,goPlace,mapPlaces,DEST,leaveIsle,flyStart,get JMV(){return JMV},get RM(){return ROOM},rmCmd,paneRoomNew,paneRoomJoin,kidSid,get GF(){return GF},get UID(){return UID},klStart,paneClass,get KL(){return KL},klQs,get IN(){return IN},get RN(){return RN},runMove,paneRunPick,paneGames,runJump,ORDS,PATHS,MYL,MYI,CT,saveKid:()=>save(),enterIn,get cam(){return cam},get me(){return me},get ADV(){return ADV},startAdv,get SV(){return SV},get ST(){return ST},get RD(){return RD},startRound,toLobby,G,mgStart,get MG(){return MG},paneRace,rcAns,rcCfg,shopQ,qNew,panePrep,diagRun,mgFire,paneMgSubj};
 })();
 </script>
 </body>
