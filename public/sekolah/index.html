@@ -2430,7 +2430,7 @@ function sgModel(k,G,A){const gl=c=>new THREE.MeshBasicMaterial({color:c});
   if(k==='wetland'){const w=new THREE.Mesh(new THREE.CircleGeometry(8,20),mat('#5eead4'));w.rotation.x=-Math.PI/2;w.position.y=.06;G.add(w);for(let i=-6;i<=6;i+=2)box(1.8,.3,1.4,'#a16207',i,.6,0,G);['🦀','⭐','🐚'].forEach((e,i)=>{const s=label(e,{h:1.4,bg:'rgba(0,0,0,0)'});s.position.set(-4+i*4,.9,3);G.add(s)});return [2,4]}
   return [6,6]}
 /* pintu: pilih sisi (selatan, utara, timur, barat) yang di atas darat & tidak terhalang */
-function sgDoor(A,x,z,r){for(const [dx,dz] of [[0,1],[0,-1],[1,0],[-1,0],[.7,.7],[-.7,.7],[.7,-.7],[-.7,-.7]]){const tx=x+dx*r,tz=z+dz*r;if(sgLandOK(tx,tz)&&sgLandOK(x+dx*(r+2),z+dz*(r+2))&&!A.cols.some(c=>Math.hypot(c.x-x,c.z-z)>.5&&Math.hypot(c.x-tx,c.z-tz)<c.r+1))return [tx,tz,dx,dz]}return [x,z+r,0,1]}
+function sgDoor(A,x,z,r){for(const [dx,dz] of [[0,1],[0,-1],[1,0],[-1,0],[.7,.7],[-.7,.7],[.7,-.7],[-.7,-.7]]){const tx=x+dx*r,tz=z+dz*r;if(sgLandOK(tx,tz)&&sgLandOK(x+dx*(r+2),z+dz*(r+2))&&!A.cols.some(c=>Math.hypot(c.x-x,c.z-z)>.5&&Math.hypot(c.x-tx,c.z-tz)<c.r+1))return [tx,tz,dx,dz]}for(const [dx,dz] of [[0,1],[0,-1],[1,0],[-1,0],[.7,.7],[-.7,.7],[.7,-.7],[-.7,-.7]])for(const f of [1,1.5,2]){const tx=x+dx*r*f,tz=z+dz*r*f;if(sgLandOK(tx,tz))return [tx,tz,dx,dz]}return [x,z+r,0,1]}
 function enterSG(d){const A=ADV;A.saved=A.saved&&A.isle?A.saved:{pois:A.pois,cols:A.cols,bots:A.bots,gates:A.gates,zone:A.zone,coinIM:A.coinIM};
   const IW=new THREE.Group();scene.add(IW);A.IW=IW;IW.add(me);IW.add(pet);if(A.bike)A.bike.visible=false;A.ride=false;
   A.pois=[];A.cols=[];A.bots=[];A.gates=[];A.sgLights=[];A.isle={k:d.k,n:d.n,R:178};A.lim=172;A.zone='';A.landOK=sgLandOK;
@@ -2585,7 +2585,7 @@ function idStamp(key){const P=idPass();if(P.ok[key])return;P.ok[key]=1;SV.coins+
   if(n>=tot&&!P.badge){P.badge=1;SV.coins+=30;setTimeout(()=>{banner('🏅');toast('🏅 '+b('Lencana Pengembara Nusantara!','Nusantara Explorer badge!')+' +30 🪙')},2600)}save()}
 function idQuestion(k){const L=k[0]==='i'?IDI[+k.slice(1)]:IDL[+k.slice(1)],ops=EN?L[9]:L[8],o=shufA(ops);return {kind:'pick',p:['📋 '+L[4]+'\n\n'+L[6],'📋 '+L[5]+'\n\n'+L[7]],show:{e:L[1]},opts:o.map(t=>({t})),a:o.indexOf(ops[0]),sk:'sn',exp:EN?L[5]:L[4]}}
 function idFlag(){return canvasTex(90,60,(x,w,h)=>{x.fillStyle='#e11d2a';x.fillRect(0,0,w,h/2);x.fillStyle='#fff';x.fillRect(0,h/2,w,h/2)})}
-function landDoor(A,x,z,r,ok){for(const [dx,dz] of [[0,1],[0,-1],[1,0],[-1,0],[.7,.7],[-.7,.7],[.7,-.7],[-.7,-.7]]){const tx=x+dx*r,tz=z+dz*r;if(ok(tx,tz)&&ok(x+dx*(r+2),z+dz*(r+2))&&!A.cols.some(c=>Math.hypot(c.x-x,c.z-z)>.5&&Math.hypot(c.x-tx,c.z-tz)<c.r+1))return [tx,tz,dx,dz]}return [x,z+r,0,1]}
+function landDoor(A,x,z,r,ok){for(const [dx,dz] of [[0,1],[0,-1],[1,0],[-1,0],[.7,.7],[-.7,.7],[.7,-.7],[-.7,-.7]]){const tx=x+dx*r,tz=z+dz*r;if(ok(tx,tz)&&ok(x+dx*(r+2),z+dz*(r+2))&&!A.cols.some(c=>Math.hypot(c.x-x,c.z-z)>.5&&Math.hypot(c.x-tx,c.z-tz)<c.r+1))return [tx,tz,dx,dz]}for(const [dx,dz] of [[0,1],[0,-1],[1,0],[-1,0],[.7,.7],[-.7,.7],[.7,-.7],[-.7,-.7]])for(const f of [1,1.5,2]){const tx=x+dx*r*f,tz=z+dz*r*f;if(ok(tx,tz))return [tx,tz,dx,dz]}return [x,z+r,0,1]}
 function idModel(k,G,A){const em=(e,h,x,y,z)=>{const s=label(e,{h,bg:'rgba(0,0,0,0)'});s.position.set(x,y,z);G.add(s);return s},water=(r,c)=>{const w=new THREE.Mesh(new THREE.CircleGeometry(r,24),mat(c||'#0ea5e9'));w.rotation.x=-Math.PI/2;w.position.y=.07;G.add(w);return w};
   if(k==='monas'){box(12,2,12,'#e5e7eb',0,1,0,G);box(7,3,7,'#f8fafc',0,3.5,0,G);const t=new THREE.Mesh(new THREE.CylinderGeometry(.9,1.8,26,4),mat('#f8fafc'));t.rotation.y=Math.PI/4;t.position.y=18;G.add(t);box(2.8,1,2.8,'#cbd5e1',0,31.4,0,G);const f=new THREE.Mesh(new THREE.ConeGeometry(1.2,3.4,8),mat('#eab308'));f.position.y=33.6;G.add(f);return [36,7]}
   if(k==='istiqlal'){box(14,6,14,'#f8fafc',0,3,0,G);const d=new THREE.Mesh(new THREE.SphereGeometry(5.2,18,10,0,Math.PI*2,0,Math.PI/2),mat('#e2e8f0'));d.position.y=6;G.add(d);box(1.6,20,1.6,'#f8fafc',8.5,10,-6,G);const c=new THREE.Mesh(new THREE.ConeGeometry(1,2.4,8),mat('#94a3b8'));c.position.set(8.5,21.2,-6);G.add(c);for(let i=-2;i<=2;i++)box(1.8,3.6,.2,'#0f766e',i*2.6,1.8,7.05,G);return [12,10]}
@@ -2794,7 +2794,9 @@ function ctGeo(C){if(C._geo||!window.GEOC||!GEOC[C.k]||!CTG[C.k])return;C._geo=1
   /* pulau kecil yang tiada dalam data: bulatan kecil (contoh Phi Phi, Koh Rong, Palm Jumeirah) */
   const addIsle=(x,z,r)=>{const ring=[];for(let i=0;i<20;i++){const a=i/20*6.283;ring.push([x+Math.cos(a)*r*(1+.15*Math.sin(i*1.7)),z+Math.sin(a)*r*(1+.12*Math.cos(i*2.3))])}C.poly.push(ring);isl.push(ring);fill([ring],1)};
   const need=[];for(const L of C.L){const p=T.L[L[0]];if(p)need.push(P(...p))}for(const s of (C.hub&&C.hub.stops)||[]){const p=T.H[s[0]];if(p)need.push(P(...p))}
-  for(const [x,z] of need)if(!snap(x,z,5))addIsle(x,z,13);
+  const frac=(x,z,r)=>{let n=0,t=0;for(let dx=-r;dx<=r;dx+=2)for(let dz=-r;dz<=r;dz+=2){if(dx*dx+dz*dz>r*r)continue;t++;if(ok0(x+dx,z+dz))n++}return n/t};
+  for(const [x,z] of need){const q=snap(x,z,5);if(!q)addIsle(x,z,13);else if(frac(q[0],q[1],12)<.6)addIsle(q[0],q[1],12)}
+  if(C.deck){const L=C.L.find(q=>q[0]===C.deck.lm),p=L&&T.L[L[0]];if(p){const q=snap(...P(...p),20);if(q&&frac(q[0],q[1],18)<.8)addIsle(q[0],q[1],17)}}
   /* jambatan/deco & sungai */
   C.water=[];if(T.river){for(let i=1;i<T.river.length;i++){const [x1,z1]=P(...T.river[i-1]),[x2,z2]=P(...T.river[i]);C.water.push([x1,z1,x2,z2,6])}}
   const deco=(T.deco||[]).map(([a,c])=>{const p=P(...a),q=P(...c);return [p[0],p[1],q[0],q[1]]});
@@ -2808,7 +2810,7 @@ function ctGeo(C){if(C._geo||!window.GEOC||!GEOC[C.k]||!CTG[C.k])return;C._geo=1
     const old=C.runway,sp=C.spawn;C.runway=best||[...(snap(ax,az,60)||[ax,az]),'x'];C.spawn=snap(C.runway[0]+(sp[0]-old[0]),C.runway[1]+(sp[1]-old[1]),40)||[C.runway[0],C.runway[1]+12]}
   /* mercu tanda & hentian ke koordinat sebenar; yang lain ikut pemetaan */
   C.L.forEach(L=>{const p=T.L[L[0]];const q=p?snap(...P(...p),30):null;const [x,z]=q||MV(L[11],L[12]);L[11]=x;L[12]=z});
-  const near=(x,z,d,a)=>{for(let t=0;t<16;t++){const an=a+t*.8,q=snap(x+Math.cos(an)*d,z+Math.sin(an)*d,20);if(q&&Math.hypot(q[0]-x,q[1]-z)>d*.6)return q}return snap(x,z,40)||[x,z]};
+  const near=(x,z,d,a)=>{for(const fm of [.95,.7,0])for(let t=0;t<16;t++){const an=a+t*.8,q=snap(x+Math.cos(an)*d,z+Math.sin(an)*d,20);if(q&&Math.hypot(q[0]-x,q[1]-z)>d*.6&&frac(q[0],q[1],6)>=fm)return q}return snap(x,z,40)||[x,z]};
   C.I.forEach((I,i)=>{const L=C.L[(i*3+1)%C.L.length],[x,z]=near(L[11],L[12],18,i*2.1);I[10]=x;I[11]=z});[['sort',1.2],['stall',4]].forEach(([kk,a])=>{if(C[kk]){const [x,z]=near(C.spawn[0],C.spawn[1],26,a);C[kk].x=x;C[kk].z=z}})
   if(C.hub)C.hub.stops.forEach(s=>{const p=T.H[s[0]];const q=p?snap(...P(...p),30):null;const [x,z]=q||MV(s[3],s[4]);s[3]=x;s[4]=z});
   C.flags=(C.flags||[]).map(f=>MV(f[0],f[1]));C.deco=deco;
