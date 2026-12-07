@@ -1509,8 +1509,8 @@ function paneFam(){wkEnsure(SV);const ids=Object.keys(ST.kids).filter(id=>!(type
   <h3 style="margin:12px 0 4px">🏆 ${b('Papan markah minggu ini','This week\'s leaderboard')}</h3>
   ${K.map((x,i)=>`<div class="rep" style="display:flex;align-items:center;gap:10px;${x.id===ST.cur?'outline:3px solid #22c55e':''}"><span style="font-size:26px">${['🥇','🥈','🥉'][i]||'🎖️'}</span><b style="flex:1">${esc(x.k.name||'?')} <span class="muted">· ${D.LEVELS[x.k.lvl||0][EN?1:0]}</span></b><span style="font-weight:800">✅ ${x.v}</span></div>`).join('')}
   <p class="muted">${b('Hanya ahli keluarga dalam akaun ini. Markah = jawapan betul sejak Isnin.','Only family members in this account. Score = correct answers since Monday.')}</p>
-  <button class="big" id="fmDu" style="background:linear-gradient(120deg,#ef4444,#f59e0b)">⚔️ ${b('Duel Keluarga','Family Duel')}</button>`);
-  $('fmX').onclick=()=>{sTap();closePane()};$('fmDu').onclick=()=>{sTap();paneDuel()};
+  <button class="big" id="fmDu" style="background:linear-gradient(120deg,#ef4444,#f59e0b)">⚔️ ${b('Duel Keluarga','Family Duel')}</button><button class="big" id="fmBg" style="background:linear-gradient(120deg,#16a34a,#0ea5e9)">💰 ${b('Bajet Keluarga','Family Budget')}</button>`);
+  $('fmX').onclick=()=>{sTap();closePane()};$('fmDu').onclick=()=>{sTap();paneDuel()};$('fmBg').onclick=()=>{sTap();paneBudget()};
   if($('fmGo'))$('fmGo').onclick=()=>{SV.fam={w,got:1};payCoins(20);save();sOk();if(me)confetti(me.position);toast('🤝 +20 🪙');renderSheet();paneFam()}}
 /* ---------- ACARA MUSIM: hiasan pekan + 8 barang kutipan sehari (tarikh perayaan anggaran; julat ±beberapa hari) ---------- */
 const EVS=[['raya','🌙','Hari Raya Aidilfitri','Hari Raya Aidilfitri','Selamat Hari Raya, maaf zahir dan batin!','Happy Eid! Forgive us, body and soul!',['#16a34a','#facc15'],'🟩',[['2026-03-12','2026-04-05'],['2027-03-02','2027-03-25'],['2028-02-19','2028-03-13']]],
@@ -1649,6 +1649,57 @@ function paneMail(){const L=(SV.mail||[]).slice().reverse();const inAdv=mode==='
   ${L.length?L.map(x=>`<div class="letter${x.r?'':' new'}"><span class="ls">${x.s}</span><p>${esc(x.m)}</p><small>— ${esc(x.f)} · ${new Date(x.t).toLocaleDateString(EN?'en-GB':'ms-MY')}</small></div>`).join(''):`<p class="muted">${b('Belum ada surat.','No letters yet.')}</p>`}`);
   const n=mailUnread();(SV.mail||[]).forEach(x=>x.r=1);if(n){save();sOk()}renderSheet();
   const done=()=>{$('pane').onclick=null;closePane();if(inAdv&&ADV)ADV.asking=false};$('mlX').onclick=e=>{e.stopPropagation();sTap();done()};$('pane').onclick=e=>{if(e.target.id==='pane')done()}}
+/* ---------- PASAR MALAM (gerai bertukar setiap minggu; buah ikut musim) ---------- */
+/* [id, emoji, BM, EN, harga sen seunit, unit BM, unit EN, kenyang%] */
+const PMS=[['sate','🍢','Sate','Satay',80,'cucuk','sticks',6],['apam','🥞','Apam balik','Apam balik',150,'keping','pieces',10],['tebu','🧃','Air tebu','Sugarcane juice',250,'gelas','glasses',8],['lekor','🍡','Keropok lekor','Keropok lekor',50,'batang','sticks',4],
+ ['cendol','🍧','Cendol','Cendol',300,'mangkuk','bowls',12],['murtabak','🫓','Murtabak','Murtabak',500,'keping','pieces',20],['aiskrim','🍦','Ais krim','Ice cream',200,'batang','cones',8],['burger','🍔','Burger','Burger',400,'biji','burgers',18],
+ ['kuih','🍮','Kuih-muih','Malay cakes',60,'keping','pieces',4],['jagung','🌽','Jagung rebus','Boiled corn',200,'tongkol','cobs',10],['laksa','🍜','Laksa','Laksa',500,'mangkuk','bowls',22],['popia','🌯','Popia','Popiah',120,'batang','rolls',7]];
+/* musim buah (bulan 1-12, anggaran Semenanjung) */
+const FRT=[['durian','🍈','Durian','Durian',[6,7,8]],['rambutan','🔴','Rambutan','Rambutan',[7,8,12]],['manggis','🟣','Manggis','Mangosteen',[6,7,8]],['mangga','🥭','Mangga','Mango',[4,5]],['duku','🟤','Duku langsat','Duku',[8,9]],['nanas','🍍','Nanas','Pineapple',[1,2,3,4,5,6,7,8,9,10,11,12]],['tembikai','🍉','Tembikai','Watermelon',[1,2,3,4,5,6,7,8,9,10,11,12]],['ciku','🟫','Ciku','Sapodilla',[9,10,11]]];
+const fruitNow=()=>{const m=+todayMY().slice(5,7);return FRT.filter(f=>f[4].includes(m))};
+function pmStalls(){const wk=weekMY();let h=3;for(const c of wk)h=(h*31+c.charCodeAt(0))>>>0;const R=skRand(h);return PMS.slice().sort(()=>R()-.5).slice(0,4)}
+function panePM(st){const inAdv=mode==='adv'&&ADV;if(inAdv){ADV.asking=true;target=null}const done=()=>{$('pane').onclick=null;closePane();if(inAdv&&ADV){ADV.asking=false;ADV.snooze='pasarmalam'}};
+  const S=pmStalls(),F=fruitNow();
+  if(!st){pane(`<h2>🏮 ${b('Pasar Malam','Night Market')}<span class="chip" style="font-size:14px">🪙 ${SV.coins}</span><button class="x" id="pmX">✕</button></h2>
+    <p class="muted" style="margin-top:0">${b('Gerai bertukar setiap Isnin! Kira harga dengan betul untuk membeli. 1 🪙 = RM1.','Stalls change every Monday! Work out the price to buy. 1 🪙 = RM1.')}</p>
+    <div class="shop">${S.map(g=>`<button class="it" data-g="${g[0]}"><span class="em">${g[1]}</span>${esc(EN?g[3]:g[2])}<small>${rm(g[4])} / ${EN?g[6].replace(/s$/,''):g[5]}</small></button>`).join('')}</div>
+    <div class="lab">🍉 ${b('Buah musim ini','Fruit in season')}</div><div class="shop">${F.map(f=>`<button class="it" data-f="${f[0]}"><span class="em">${f[1]}</span>${esc(EN?f[3]:f[2])}<small>${rm(200)} / ${b('biji','each')}</small></button>`).join('')}</div>`);
+    $('pmX').onclick=e=>{e.stopPropagation();sTap();done()};$('pane').onclick=e=>{if(e.target.id==='pane')done()};
+    $('pbox').querySelectorAll('[data-g]').forEach(x=>x.onclick=()=>{sTap();const g=S.find(y=>y[0]===x.dataset.g);panePM({g,n:2+Math.floor(Math.random()*4)})});
+    $('pbox').querySelectorAll('[data-f]').forEach(x=>x.onclick=()=>{sTap();const f=F.find(y=>y[0]===x.dataset.f);panePM({g:[f[0],f[1],f[2],f[3],200,'biji','pieces',8],n:2+Math.floor(Math.random()*3)})});return}
+  window.__pm=st;const g=st.g,tot=g[4]*st.n,o=st.o||(st.o=shufA([tot,tot+g[4],Math.max(g[4],tot-g[4])].filter((v,i,a)=>a.indexOf(v)===i)));const cost=Math.ceil(tot/100);
+  pane(`<h2>${g[1]} ${esc(EN?g[3]:g[2])}<button class="x" id="pmX">✕</button></h2><div style="font-size:48px;text-align:center">${g[1].repeat(Math.min(st.n,6))}</div>
+  <div class="qp">${b(`Kamu mahu ${st.n} ${g[5]} ${g[2]}. Harga ${rm(g[4])} se${g[5]}. Berapa perlu dibayar?`,`You want ${st.n} ${g[6]} of ${g[3]} at ${rm(g[4])} each. How much do you pay?`)}</div><div id="pmFb"></div>
+  <div class="row" style="flex-wrap:nowrap">${o.map((v,j)=>`<button class="ab c${j}" data-v="${v}">${rm(v)}</button>`).join('')}</div>`);
+  $('pmX').onclick=e=>{e.stopPropagation();sTap();panePM()};
+  $('pbox').querySelectorAll('[data-v]').forEach(x=>x.onclick=()=>{if(+x.dataset.v!==tot){sNo();x.disabled=true;x.classList.add('dim');$('pmFb').innerHTML=`<div class="fb no">${b('Darab harga dengan bilangan.','Multiply the price by the number.')}</div>`;return}
+    if(SV.coins<cost){sNo();$('pmFb').innerHTML=`<div class="fb no">${b('Betul! Tapi syiling tidak cukup','Correct! But not enough coins')} (${cost} 🪙)</div>`;return}
+    SV.coins-=cost;SV.hun=Math.min(100,hunger()+g[7]*Math.min(st.n,4));SV.pm=(SV.pm||0)+1;save();sCoin();sOk();if(ADV){advHud();hungerTick(0)}
+    pane(`<h2>${g[1]} ${b('Sedap!','Yummy!')}<button class="x" id="pmX">✕</button></h2><div style="font-size:64px;text-align:center">😋${g[1]}</div><p style="text-align:center">${b('Betul','Correct')}: ${rm(tot)} · −${cost} 🪙 · 🍗 +${g[7]*Math.min(st.n,4)}%</p><button class="big" id="pmBk">🏮 ${b('Gerai lain','Other stalls')}</button>`);
+    $('pmX').onclick=e=>{e.stopPropagation();sTap();done()};$('pmBk').onclick=()=>{sTap();panePM()}})}
+function pmBuild(){const x=34,z=-66,G=new THREE.Group();G.position.set(x,0,z);world.add(G);const cols=['#dc2626','#f59e0b','#16a34a','#2563eb'];
+  for(let i=0;i<4;i++){const gx=(i-1.5)*5.2;box(4.4,1,2.2,'#e7e5e4',gx,.5,0,G);for(const s2 of [-1,1])box(.2,3,.2,'#475569',gx+s2*2.1,1.5,1,G);box(4.8,.25,3,cols[i],gx,3.1,0,G);
+    const l=new THREE.Mesh(new THREE.SphereGeometry(.35,8,6),new THREE.MeshBasicMaterial({color:'#fde047'}));l.position.set(gx,2.6,1);G.add(l)}
+  const el=label('🏮 '+b('Pasar Malam','Night Market'),{h:1.4,bg:'#b91c1c'});el.position.set(0,5.6,0);G.add(el);ADV.cols.push({x,z:z-.5,r:4});
+  ADV.pois.push({P:['pasarmalam','Pasar Malam','Night Market','🏮',x,z,'stall','#b91c1c',['mt:1']],id:'pasarmalam',g:G,mk:el,x,z,h:1,r:4,tx:x,tz:z+4.5,rch:3.5,act:()=>true,fn:()=>panePM()})}
+/* ---------- BAJET KELUARGA: keperluan vs kehendak + kira simpanan ---------- */
+const BGI=[['Sewa rumah','House rent',1],['Beras & lauk','Rice & groceries',1],['Bil elektrik','Electricity bill',1],['Tambang bas sekolah','School bus fare',1],['Ubat','Medicine',1],['Buku sekolah','School books',1],['Air minuman','Drinking water',1],
+ ['Permainan video baharu','New video game',0],['Kasut berjenama mahal','Expensive branded shoes',0],['Makan di restoran mewah','Fancy restaurant dinner',0],['Mainan robot','Robot toy',0],['Telefon baharu (yang lama masih elok)','New phone (old one still works)',0],['Gula-gula','Sweets',0],['Tiket wayang','Cinema tickets',0]];
+function paneBudget(st){const done=()=>{sTap();paneFam()};
+  if(!st)st={it:shufA(BGI).slice(0,8),i:0,ok:0,ph:0};window.__bud=st;
+  if(st.ph===0&&st.i<st.it.length){const x=st.it[st.i];pane(`<h2>${bkBtn('bgX2')}💰 ${b('Bajet Keluarga','Family Budget')} <span class="chip" style="font-size:13px">${st.i+1}/8</span></h2>
+    <div class="qp">${b('Keperluan atau kehendak?','Need or want?')}</div><div class="qs t">${esc(EN?x[1]:x[0])}</div><div id="bgFb"></div>
+    <div class="row" style="flex-wrap:nowrap"><button class="ab c2" data-n="1">✅ ${b('Keperluan','Need')}</button><button class="ab c1" data-n="0">🎁 ${b('Kehendak','Want')}</button></div>`);$('bgX2').onclick=done;
+    $('pbox').querySelectorAll('[data-n]').forEach(bt=>bt.onclick=()=>{if(bt.disabled)return;const ok=+bt.dataset.n===x[2];if(ok){st.ok++;sOk()}else sNo();$('pbox').querySelectorAll('[data-n]').forEach(y=>y.disabled=true);
+      $('bgFb').innerHTML=`<div class="fb ${ok?'ok':'no'}">${x[2]?b('Keperluan: kita mesti ada untuk hidup.','A need: we must have it to live.'):b('Kehendak: seronok, tetapi boleh tunggu.','A want: fun, but it can wait.')}</div>`;setTimeout(()=>{st.i++;if(st.i>=st.it.length)st.ph=1;paneBudget(st)},900)});return}
+  if(st.ph===1){if(!st.q){const inc=pick([2500,3000,3500,4000]),ns=[pick([800,900,1000]),pick([500,600,700]),pick([150,200,250]),pick([100,150,200])],sp=ns.reduce((a,c)=>a+c,0),sv=inc-sp;st.q={inc,ns,sv,o:shufA([sv,sv+100,sv-100])}}const q=st.q,L=[['Sewa','Rent'],['Makanan','Food'],['Bil','Bills'],['Pengangkutan','Transport']];
+    pane(`<h2>${bkBtn('bgX2')}💰 ${b('Bajet Keluarga','Family Budget')}</h2><div class="rep"><b>💵 ${b('Gaji sebulan','Monthly income')}: RM${q.inc}</b>${q.ns.map((v,i)=>`<div>− ${L[i][EN?1:0]}: RM${v}</div>`).join('')}</div>
+    <div class="qp">${b('Berapakah baki untuk simpanan?','How much is left for savings?')}</div><div id="bgFb"></div><div class="row" style="flex-wrap:nowrap">${q.o.map((v,j)=>`<button class="ab c${j}" data-v="${v}">RM${v}</button>`).join('')}</div>`);$('bgX2').onclick=done;
+    $('pbox').querySelectorAll('[data-v]').forEach(bt=>bt.onclick=()=>{if(+bt.dataset.v!==q.sv){sNo();bt.disabled=true;bt.classList.add('dim');$('bgFb').innerHTML=`<div class="fb no">${b('Tolak semua perbelanjaan daripada gaji.','Subtract all spending from the income.')}</div>`;return}
+      sOk();st.ok++;st.ph=2;paneBudget(st)});return}
+  const c=dayCap('budD',st.ok>=8?6:3,2);SV.bud=(SV.bud||0)+1;save();
+  pane(`<h2>${bkBtn('bgX2')}💰 ${b('Tahniah!','Well done!')}</h2><div style="font-size:60px;text-align:center">🐷💰</div><p style="text-align:center">${b('Markah','Score')}: ${st.ok}/9 ${c?'· +'+c+' 🪙':''}</p><p class="muted" style="text-align:center">${b('Tip: utamakan keperluan, simpan sedikit setiap bulan, kemudian baru kehendak.','Tip: needs first, save a little every month, then wants.')}</p><button class="big" id="bgAg">🔁 ${b('Main lagi','Play again')}</button>`);
+  $('bgX2').onclick=done;$('bgAg').onclick=()=>{sTap();paneBudget()}}
 let ADV=null;
 function startAdv(){if(!ST.cur)return paneName(true);if(!canPlay())return lockPane();if(timeLeft()<=0)return paneTimeUp();
   closePane();$('sheet').classList.add('hide');$('lobbyTop').classList.add('hide');$('advUI').classList.remove('hide');document.body.classList.add('play');tell({k:'play',on:1});
@@ -1706,7 +1757,7 @@ function buildAdv(){
   ADV={cols:[],pois:[],gates:[],bots:[],towers:[],t:0,zone:'',near:null,asking:false,ride:false,mmT:0,cool:{}};
   try{ADV.cool=JSON.parse(sessionStorage.getItem('pk_advcool')||'{}')}catch(e){}
   for(const P of POIS)ADV.pois.push(buildPoi(P,rr));
-  buildWarisan(rr);kbnBuild();fishBuild();tekaBuild();mysBuild();cookBuild();jobBuild();evBuild();
+  buildWarisan(rr);kbnBuild();fishBuild();tekaBuild();mysBuild();cookBuild();jobBuild();evBuild();pmBuild();
   for(const g of GATES){const G2=new THREE.Group();G2.position.set(g[4],0,g[5]);world.add(G2);const gc=g[0]==='zoo'?['#15803d','#22c55e']:['#7c3aed','#a855f7'];box(1.2,9,1.2,gc[0],-6,4.5,0,G2);box(1.2,9,1.2,gc[0],6,4.5,0,G2);box(14,1.6,1.4,gc[1],0,9.6,0,G2);
     const l=label(g[1]+' '+(EN?g[3]:g[2])+(g[0]==='zoo'?' 🎟️':' 🔒'),{h:1.6,bg:g[0]==='zoo'?'#16a34a':'#7c3aed'});l.position.set(0,12,0);G2.add(l);ADV.gates.push({g,x:g[4],z:g[5]})}
   /* pokok di luar kawasan */
@@ -5379,7 +5430,7 @@ buildLobby();cam.position.set(0,12,20);
 $('load').remove();$('lobbyTop').classList.remove('hide');openSheet({k:'home'});
 setTimeout(()=>profilesReady(false),300);fbStart();
 loop();tell({k:'ready'});
-window.__sk={paneMail,paneMailNew,mailUnread,paneTeacher,get PETQ(){return PETQ},panePet,petSt,paneBag,paneJob,jobState,dir8,paneCook,paneKopi,RCP,seasonNow,EVS,paneFam,wkOk,wkEnsure,paneHK,hkSpot,hkState,weekMY,paneMys,mysMake,paneSilang,skMake,SKW,paneCert,certState,REG,ctryPass,paneTeka,tekaPool,tekaRound,tekaHide,paneFish,FISH,fishPick,paneTrad,ckStart,ckSow,ckAI,bsStart,bsBtn,tradClose,get TG(){return TG},paneDuel,duelStart,duelAdult,get DU(){return DU},save,rebuildMe,paneKebun,paneDaily,kbn,kbnSt,drState,KBN,SEED,todayMY,paneMis,paneGift,payCoins,CTG,paneMap,enterMY,abroadEnter,JP,JU,jmAll,geoDec,paneJMMap,JST,JAP,JJT,JFR,JKS,JRAIL,jmRoute,goPlace,mapPlaces,DEST,leaveIsle,flyStart,get JMV(){return JMV},get RM(){return ROOM},rmCmd,paneRoomNew,paneRoomJoin,kidSid,get GF(){return GF},get UID(){return UID},klStart,paneClass,get KL(){return KL},klQs,get IN(){return IN},get RN(){return RN},runMove,paneRunPick,paneGames,runJump,ORDS,PATHS,MYL,MYI,CT,saveKid:()=>save(),enterIn,get cam(){return cam},get me(){return me},get ADV(){return ADV},startAdv,get SV(){return SV},get ST(){return ST},get RD(){return RD},startRound,toLobby,G,mgStart,get MG(){return MG},paneRace,rcAns,rcCfg,shopQ,qNew,panePrep,diagRun,mgFire,paneMgSubj};
+window.__sk={panePM,pmStalls,fruitNow,paneBudget,paneMail,paneMailNew,mailUnread,paneTeacher,get PETQ(){return PETQ},panePet,petSt,paneBag,paneJob,jobState,dir8,paneCook,paneKopi,RCP,seasonNow,EVS,paneFam,wkOk,wkEnsure,paneHK,hkSpot,hkState,weekMY,paneMys,mysMake,paneSilang,skMake,SKW,paneCert,certState,REG,ctryPass,paneTeka,tekaPool,tekaRound,tekaHide,paneFish,FISH,fishPick,paneTrad,ckStart,ckSow,ckAI,bsStart,bsBtn,tradClose,get TG(){return TG},paneDuel,duelStart,duelAdult,get DU(){return DU},save,rebuildMe,paneKebun,paneDaily,kbn,kbnSt,drState,KBN,SEED,todayMY,paneMis,paneGift,payCoins,CTG,paneMap,enterMY,abroadEnter,JP,JU,jmAll,geoDec,paneJMMap,JST,JAP,JJT,JFR,JKS,JRAIL,jmRoute,goPlace,mapPlaces,DEST,leaveIsle,flyStart,get JMV(){return JMV},get RM(){return ROOM},rmCmd,paneRoomNew,paneRoomJoin,kidSid,get GF(){return GF},get UID(){return UID},klStart,paneClass,get KL(){return KL},klQs,get IN(){return IN},get RN(){return RN},runMove,paneRunPick,paneGames,runJump,ORDS,PATHS,MYL,MYI,CT,saveKid:()=>save(),enterIn,get cam(){return cam},get me(){return me},get ADV(){return ADV},startAdv,get SV(){return SV},get ST(){return ST},get RD(){return RD},startRound,toLobby,G,mgStart,get MG(){return MG},paneRace,rcAns,rcCfg,shopQ,qNew,panePrep,diagRun,mgFire,paneMgSubj};
 })();
 </script>
 </body>
