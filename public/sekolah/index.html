@@ -1177,14 +1177,15 @@ function paneTrad(){const W=SV.trad||{};
   <button class="advcard" id="tgC1" style="padding:14px 16px;background:linear-gradient(120deg,#a16207,#d97706)"><span class="em" style="font-size:40px">🥥</span><span style="font-size:20px">${b('Congkak lawan komputer','Congkak vs computer')}<small>${b('Kira biji, isi rumah kamu sebanyak mungkin','Count the seeds, fill your store')}${W.ck?' · 🏆 '+W.ck:''}</small></span></button>
   <button class="advcard" id="tgC2" style="padding:14px 16px;background:linear-gradient(120deg,#92400e,#b45309)"><span class="em" style="font-size:40px">👨‍👧</span><span style="font-size:20px">${b('Congkak 2 pemain','Congkak 2 players')}<small>${b('Main dengan ibu, ayah atau atuk','Play with mum, dad or grandpa')}</small></span></button>
   <button class="advcard" id="tgS" style="padding:14px 16px;background:linear-gradient(120deg,#db2777,#f472b6)"><span class="em" style="font-size:40px">🔺</span><span style="font-size:20px">${b('Batu Seremban','Batu Seremban')}<small>${b('Lambung, kutip, tangkap! Buah 1 hingga 4','Toss, pick up, catch! Rounds 1 to 4')}${W.bs?' · 🏆 '+W.bs:''}</small></span></button>
+  <button class="advcard" id="tgK" style="padding:14px 16px;background:linear-gradient(120deg,#991b1b,#dc2626)"><span class="em" style="font-size:40px">🥁</span><span style="font-size:20px">${b('Pukul Kompang','Kompang Beat')}<small>${b('Ikut irama: DUM di tengah, TAK di tepi','Follow the beat: DUM in the middle, TAK on the rim')}${W.kp?' · ⭐ '+W.kp:''}</small></span></button>
   <h3 style="margin:10px 0 4px">${b('Bilangan biji congkak','Congkak seeds per hole')}</h3><div><button class="pill" data-ck="4" style="border:0;margin:3px;${(SV.ckN||4)===4?'background:#22c55e;color:#fff':''}">⚡ 4 ${b('(cepat)','(quick)')}</button><button class="pill" data-ck="7" style="border:0;margin:3px;${SV.ckN===7?'background:#22c55e;color:#fff':''}">🥥 7 ${b('(tradisional)','(traditional)')}</button></div>
   <p class="muted">🪙 ${b('Menang: +8 🪙 (3 kali bersyiling sehari).','Win: +8 🪙 (3 coin wins a day).')}</p>`);
-  $('tgX').onclick=()=>{sTap();closePane()};$('tgC1').onclick=()=>{sTap();closePane();ckStart(1)};$('tgC2').onclick=()=>{sTap();closePane();ckStart(0)};$('tgS').onclick=()=>{sTap();closePane();bsStart()};
+  $('tgX').onclick=()=>{sTap();closePane()};$('tgC1').onclick=()=>{sTap();closePane();ckStart(1)};$('tgC2').onclick=()=>{sTap();closePane();ckStart(0)};$('tgS').onclick=()=>{sTap();closePane();bsStart()};$('tgK').onclick=()=>{sTap();closePane();kpStart()};
   $('pbox').querySelectorAll('[data-ck]').forEach(x=>x.onclick=()=>{SV.ckN=+x.dataset.ck;save();sTap();paneTrad()})}
 function tradShell(title){const el=document.createElement('div');el.id='trad';document.body.appendChild(el);
   el.innerHTML=`<div class="tgTop"><button class="xb" id="tgQ">✕</button><b>${title}</b><span id="tgInfo"></span></div><div id="tgBody"></div>`;
   $('tgQ').onclick=()=>{sTap();tradClose()};return el}
-function tradClose(){if(TG&&TG.raf)cancelAnimationFrame(TG.raf);if(TG&&TG.tm)clearTimeout(TG.tm);TG=null;const e=$('trad');if(e)e.remove();if(mode==='lobby')renderSheet()}
+function tradClose(){if(TG&&TG.key)removeEventListener('keydown',TG.key);if(TG&&TG.raf)cancelAnimationFrame(TG.raf);if(TG&&TG.tm)clearTimeout(TG.tm);TG=null;const e=$('trad');if(e)e.remove();if(mode==='lobby')renderSheet()}
 /* ===== CONGKAK: 0..6 lubang pemain A, 7 rumah A, 8..14 lubang B, 15 rumah B ===== */
 const CK={own:(s,i)=>s?i>=8&&i<=14:i>=0&&i<=6,store:s=>s?15:7,opp:i=>14-i};
 function ckSow(B,s,h,cb){/* simulasi penuh (tanpa animasi); kembalikan {B,extra} */let n=B[h],pos=h,guard=0;B[h]=0;
@@ -1880,6 +1881,30 @@ function bkrEnd(fin){const R=ADV.race;R.on=false;R.rings.forEach(m=>m.visible=fa
 function bkrTick(){const R=ADV&&ADV.race;if(!R||!R.on)return;const dt=Math.min(.5,Math.max(0,ADV.t-R.lt));R.lt=ADV.t;if(ADV.asking||IN)return bkrHud();
   if(!inKampung())return bkrEnd(false);if(R.cd>0){R.cd-=dt;if(R.cd<=0)tone(880,.2);return bkrHud()}R.t+=dt;if(R.t>300)return bkrEnd(false);
   const k=R.i%R.cps.length,p=R.cps[k];if(Math.hypot(me.position.x-p.x,me.position.z-p.z)<3.6){tone(660+R.i*40,.08);if(k===0)return bkrEnd(true);R.i++}bkrHud()}
+/* ---------- PUKUL KOMPANG: permainan irama (Dum = tengah, Tak = tepi) ---------- */
+const KPP=[['D',0,'T','T','D',0,'T',0],['D','T','D','T','D',0,'D',0],['D',0,'D','T',0,'T','D',0],['T','T','D',0,'T','T','D',0],['D',0,'T',0,'D','D','T',0]];
+function kpStart(){tradShell('🥁 '+b('Pukul Kompang','Kompang Beat'));const bpm=84,bt=60/bpm/2;
+  const seq=[];let t=2.2;const R=skRand(Date.now()%100000);for(let k=0;k<6;k++){const P=KPP[Math.floor(R()*KPP.length)];for(const n of P){if(n)seq.push({t,k:n,h:0});t+=bt}}
+  $('tgBody').innerHTML=`<canvas id="kpC" style="flex:1;min-height:0;width:100%"></canvas><div class="row" style="flex-wrap:nowrap;padding:10px;gap:10px"><button class="big" id="kpD" style="flex:1;background:#b91c1c;font-size:24px;padding:22px 0">🥁 DUM</button><button class="big" id="kpT" style="flex:1;background:#d97706;font-size:24px;padding:22px 0">👋 TAK</button></div>`;
+  const cv=$('kpC');TG={k:'kp',seq,t0:performance.now()/1000,sc:0,hit:0,ok:0,end:t+1,cv,x:cv.getContext('2d'),fx:[]};
+  const hitK=k=>{const T=TG;if(!T||T.k!=='kp'||T.done)return;const now=performance.now()/1000-T.t0;k==='D'?tone(110,.18,'sine',.25):tone(520,.07,'square',.06);
+    let best=null;for(const n of T.seq){if(n.h||n.k!==k)continue;const d=Math.abs(n.t-now);if(d<.22&&(!best||d<Math.abs(best.t-now)))best=n}
+    if(best){const d=Math.abs(best.t-now),g=d<.09?2:1;best.h=g;T.sc+=g;T.ok++;T.fx.push({k,g,t:now})}else T.fx.push({k,g:0,t:now})};
+  for(const [id,k] of [['kpD','D'],['kpT','T']]){$(id).addEventListener('pointerdown',e=>{e.preventDefault();hitK(k)})}
+  TG.key=e=>{if(e.key==='f'||e.key==='ArrowLeft')hitK('D');if(e.key==='j'||e.key==='ArrowRight')hitK('T')};addEventListener('keydown',TG.key);
+  const loop=()=>{const T=TG;if(!T||T.k!=='kp')return;const c=T.cv,W=c.width=c.clientWidth*devicePixelRatio,H=c.height=c.clientHeight*devicePixelRatio,x=T.x,now=performance.now()/1000-T.t0,hy=H*.82,sp=H*.55;
+    x.clearRect(0,0,W,H);for(const [i,k] of [[0,'D'],[1,'T']]){const cx=W*(.28+.44*i);x.fillStyle=i?'rgba(217,119,6,.15)':'rgba(185,28,28,.12)';x.fillRect(cx-W*.16,0,W*.32,H);
+      x.beginPath();x.arc(cx,hy,Math.min(W*.1,H*.075),0,7);x.strokeStyle=i?'#d97706':'#b91c1c';x.lineWidth=6*devicePixelRatio;x.stroke()}
+    for(const n of T.seq){if(n.h)continue;const y=hy-(n.t-now)*sp;if(y<-40||y>H+40)continue;const cx=W*(n.k==='D'?.28:.72);x.beginPath();x.arc(cx,y,Math.min(W*.075,H*.06),0,7);x.fillStyle=n.k==='D'?'#b91c1c':'#f59e0b';x.fill()}
+    T.fx=T.fx.filter(f=>now-f.t<.5);for(const f of T.fx){x.font=`800 ${22*devicePixelRatio}px system-ui`;x.textAlign='center';x.fillStyle=f.g===2?'#15803d':f.g?'#2563eb':'#9ca3af';x.fillText(f.g===2?b('Hebat!','Perfect!'):f.g?b('Bagus','Good'):'✗',W*(f.k==='D'?.28:.72),hy-H*.14-(now-f.t)*60)}
+    const tot=T.seq.length,miss=T.seq.filter(n=>!n.h&&now-n.t>.22).length;$('tgInfo').textContent=`⭐ ${T.sc} · ${T.ok}/${tot}`;
+    if(now>T.end)return kpEnd();T.raf=requestAnimationFrame(loop)};TG.raf=requestAnimationFrame(loop)}
+function kpEnd(){const T=TG;T.done=1;removeEventListener('keydown',T.key);const tot=T.seq.length,pc=Math.round(T.ok/tot*100),win=pc>=70;let rew=0;SV.trad=SV.trad||{};
+  if(win){SV.trad.kp=Math.max(SV.trad.kp||0,T.sc);rew=tradPay(8)}save();
+  const d=document.createElement('div');d.className='tgEnd';d.innerHTML=`<div style="font-size:64px">${win?'🥁🏆':'🥁'}</div><h2>${win?b('Irama yang hebat!','Great rhythm!'):b('Cuba lagi! Dengar rentaknya.','Try again! Feel the beat.')}</h2><p>${b('Kena','Hit')} ${T.ok}/${tot} (${pc}%) · ⭐ ${T.sc}</p>${rew?`<p>🪙 +${rew}</p>`:''}
+   <p class="muted">${b('Kompang dimainkan beramai-ramai semasa majlis perkahwinan dan sambutan.','The kompang is played in groups at weddings and celebrations.')}</p>
+   <button class="big" id="tgAg">🔁 ${b('Main lagi','Play again')}</button><button class="big b" id="tgBk">🏠 ${b('Kembali','Back')}</button>`;$('trad').appendChild(d);
+  $('tgAg').onclick=()=>{sTap();tradClose();kpStart()};$('tgBk').onclick=()=>{sTap();tradClose()}}
 let ADV=null;
 function startAdv(){if(!ST.cur)return paneName(true);if(!canPlay())return lockPane();if(timeLeft()<=0)return paneTimeUp();
   closePane();$('sheet').classList.add('hide');$('lobbyTop').classList.add('hide');$('advUI').classList.remove('hide');document.body.classList.add('play');tell({k:'play',on:1});
@@ -5610,7 +5635,7 @@ buildLobby();cam.position.set(0,12,20);
 $('load').remove();$('lobbyTop').classList.remove('hide');openSheet({k:'home'});
 setTimeout(()=>profilesReady(false),300);fbStart();
 loop();tell({k:'ready'});
-window.__sk={paneBkr,bkrStart,takePhoto,albGet,paneAlbum,paneMuzium,muCols,paneStory,stState,stCur,paneHome,home,wxRain,panePM,pmStalls,fruitNow,paneBudget,paneMail,paneMailNew,mailUnread,paneTeacher,get PETQ(){return PETQ},panePet,petSt,paneBag,paneJob,jobState,dir8,paneCook,paneKopi,RCP,seasonNow,EVS,paneFam,wkOk,wkEnsure,paneHK,hkSpot,hkState,weekMY,paneMys,mysMake,paneSilang,skMake,SKW,paneCert,certState,REG,ctryPass,paneTeka,tekaPool,tekaRound,tekaHide,paneFish,FISH,fishPick,paneTrad,ckStart,ckSow,ckAI,bsStart,bsBtn,tradClose,get TG(){return TG},paneDuel,duelStart,duelAdult,get DU(){return DU},save,rebuildMe,paneKebun,paneDaily,kbn,kbnSt,drState,KBN,SEED,todayMY,paneMis,paneGift,payCoins,CTG,paneMap,enterMY,abroadEnter,JP,JU,jmAll,geoDec,paneJMMap,JST,JAP,JJT,JFR,JKS,JRAIL,jmRoute,goPlace,mapPlaces,DEST,leaveIsle,flyStart,get JMV(){return JMV},get RM(){return ROOM},rmCmd,paneRoomNew,paneRoomJoin,kidSid,get GF(){return GF},get UID(){return UID},klStart,paneClass,get KL(){return KL},klQs,get IN(){return IN},get RN(){return RN},runMove,paneRunPick,paneGames,runJump,ORDS,PATHS,MYL,MYI,CT,saveKid:()=>save(),enterIn,get cam(){return cam},get me(){return me},get ADV(){return ADV},startAdv,get SV(){return SV},get ST(){return ST},get RD(){return RD},startRound,toLobby,G,mgStart,get MG(){return MG},paneRace,rcAns,rcCfg,shopQ,qNew,panePrep,diagRun,mgFire,paneMgSubj};
+window.__sk={kpStart,paneBkr,bkrStart,takePhoto,albGet,paneAlbum,paneMuzium,muCols,paneStory,stState,stCur,paneHome,home,wxRain,panePM,pmStalls,fruitNow,paneBudget,paneMail,paneMailNew,mailUnread,paneTeacher,get PETQ(){return PETQ},panePet,petSt,paneBag,paneJob,jobState,dir8,paneCook,paneKopi,RCP,seasonNow,EVS,paneFam,wkOk,wkEnsure,paneHK,hkSpot,hkState,weekMY,paneMys,mysMake,paneSilang,skMake,SKW,paneCert,certState,REG,ctryPass,paneTeka,tekaPool,tekaRound,tekaHide,paneFish,FISH,fishPick,paneTrad,ckStart,ckSow,ckAI,bsStart,bsBtn,tradClose,get TG(){return TG},paneDuel,duelStart,duelAdult,get DU(){return DU},save,rebuildMe,paneKebun,paneDaily,kbn,kbnSt,drState,KBN,SEED,todayMY,paneMis,paneGift,payCoins,CTG,paneMap,enterMY,abroadEnter,JP,JU,jmAll,geoDec,paneJMMap,JST,JAP,JJT,JFR,JKS,JRAIL,jmRoute,goPlace,mapPlaces,DEST,leaveIsle,flyStart,get JMV(){return JMV},get RM(){return ROOM},rmCmd,paneRoomNew,paneRoomJoin,kidSid,get GF(){return GF},get UID(){return UID},klStart,paneClass,get KL(){return KL},klQs,get IN(){return IN},get RN(){return RN},runMove,paneRunPick,paneGames,runJump,ORDS,PATHS,MYL,MYI,CT,saveKid:()=>save(),enterIn,get cam(){return cam},get me(){return me},get ADV(){return ADV},startAdv,get SV(){return SV},get ST(){return ST},get RD(){return RD},startRound,toLobby,G,mgStart,get MG(){return MG},paneRace,rcAns,rcCfg,shopQ,qNew,panePrep,diagRun,mgFire,paneMgSubj};
 })();
 </script>
 </body>
