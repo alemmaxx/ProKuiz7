@@ -164,6 +164,8 @@ body.race #qcard{top:auto;bottom:calc(10px + env(safe-area-inset-bottom));max-he
 .skL{font-size:14px;line-height:1.5}.skL b{display:block;margin-top:6px}.skL div{cursor:pointer}
 .mysP.out{opacity:.35;text-decoration:line-through}
 .ckSteps{margin:6px 0 4px 22px;padding:0;font-weight:700;color:#15803d}.shake{animation:bite .25s linear 2}
+.petBig{font-size:90px;text-align:center;line-height:1.2}.petBig.tr-lompat{animation:pj 1.2s}.petBig.tr-pusing{animation:ps 1.2s}.petBig.tr-menari{animation:pd .3s 4}.petBig.tr-duduk{animation:pz 1.2s}
+@keyframes pj{50%{transform:translateY(-50px)}}@keyframes ps{to{transform:rotate(360deg)}}@keyframes pd{25%{transform:rotate(-15deg)}75%{transform:rotate(15deg)}}@keyframes pz{50%{transform:scaleY(.7) translateY(15px)}}
 #trad{position:fixed;inset:0;z-index:9000;background:linear-gradient(#fef3c7,#fde68a);display:flex;flex-direction:column;color:#3b2a10}
 #trad .tgTop{display:flex;align-items:center;gap:10px;padding:10px 12px;font-size:18px}#trad .tgTop b{flex:1}#trad #tgBody{flex:1;min-height:0;display:flex;flex-direction:column}
 #trad .tgEnd{position:absolute;inset:0;background:rgba(254,243,199,.96);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;text-align:center}#trad .tgEnd .big{max-width:380px}
@@ -1604,6 +1606,26 @@ function jobTick(){if(!inKampung()||IN||!ST.cur)return;const J=SV.job;if(!J||!J.
 function jobBuild(){const x=52,z=62,G=new THREE.Group();G.position.set(x,0,z);world.add(G);box(4.4,3,.3,'#92400e',0,2.4,0,G);for(const s2 of [-1,1])box(.3,2.4,.3,'#78350f',s2*2,1.2,0,G);for(let i=0;i<3;i++)box(1,1.2,.05,['#fde68a','#bfdbfe','#fecaca'][i],-1.3+i*1.3,2.5,.18,G);
   const el=label('📋 '+b('Kerja Sambilan','Part-time Jobs'),{h:1.3,bg:'#92400e'});el.position.set(0,5.2,0);G.add(el);
   ADV.pois.push({P:['kerja','Kerja Sambilan','Part-time Jobs','📋',x,z,'bld','#92400e',['mt:1']],id:'kerja',g:G,mk:el,x,z,h:1,r:2.5,tx:x,tz:z+3.5,rch:3,act:()=>true,fn:()=>paneJob()})}
+/* ---------- HAIWAN PELIHARAAN MEMBESAR: beri makan, main (jawab soalan), naik tahap, belajar trick ---------- */
+let PETQ=null;const PXP=[0,30,80,150,250],PTR=[['duduk','sit','🪑',2],['lompat','jump','⬆️',3],['pusing','spin','🔄',4],['menari','dance','💃',5]];
+function petSt(){const k=SV.look.pet||'kucing',A=SV.pets=SV.pets||{},P=A[k]=A[k]||{xp:0};const T=todayMY();if(P.d!==T){P.d=T;P.f=0;P.p=0}let l=1;for(let i=0;i<PXP.length;i++)if(P.xp>=PXP[i])l=i+1;P.lvl=l;return P}
+function petTrick(k){if(!pet)return;const t0=performance.now(),y0=pet.rotation.y;const f=()=>{const t=(performance.now()-t0)/1000;if(t>1.2){pet.rotation.set(0,y0,0);pet.scale.setScalar(1);return}
+  if(k==='pusing')pet.rotation.y=y0+t*Math.PI*2/1.2;else if(k==='lompat')pet.scale.set(1,1+Math.sin(t/1.2*Math.PI)*.6,1);else if(k==='menari'){pet.rotation.z=Math.sin(t*12)*.35;pet.rotation.y=y0+Math.sin(t*6)*.6}else if(k==='duduk')pet.scale.set(1,.7,1.1);requestAnimationFrame(f)};f()}
+function panePet(msg){const inAdv=mode==='adv'&&ADV;if(inAdv){ADV.asking=true;target=null}const P=petSt(),k=SV.look.pet||'kucing',pp=PETS.find(x=>x[0]===k)||PETS[0],nx=PXP[P.lvl]||null;
+  const done=()=>{$('pane').onclick=null;closePane();if(inAdv&&ADV)ADV.asking=false};const fb=Object.entries(SV.food||{}).filter(([q,n])=>n>0);
+  pane(`<h2>🐾 ${esc(nmOf('pet',k))} · ${b('Tahap','Level')} ${P.lvl}<button class="x" id="ptX">✕</button></h2>
+  <div class="petBig" id="ptE">${pp[1]}</div>${msg?`<p style="text-align:center;font-weight:800">${msg}</p>`:''}
+  <div class="bar"><i style="width:${nx?Math.min(100,(P.xp-PXP[P.lvl-1])/(nx-PXP[P.lvl-1])*100):100}%;background:#a855f7"></i></div><p class="muted" style="text-align:center;margin:2px 0">⭐ ${P.xp}${nx?' / '+nx:' · '+b('Tahap maksimum!','Max level!')}</p>
+  <div class="row"><button class="big y" id="ptF" style="flex:1" ${P.f>=2||!fb.length?'disabled':''}>🍖 ${b('Beri makan','Feed')} (${2-P.f})</button><button class="big b" id="ptP" style="flex:1" ${P.p>=3?'disabled':''}>🎾 ${b('Main & belajar','Play & learn')} (${3-P.p})</button></div>
+  ${!fb.length&&P.f<2?`<p class="muted">${b('Tiada makanan dalam beg. Beli di Kedai atau tuai dari Kebun.','No food in your bag. Buy some at the Shop or harvest from your Garden.')}</p>`:''}
+  <div class="lab">🎪 ${b('Trick','Tricks')}</div><div class="shop">${PTR.map(t=>P.lvl>=t[3]?`<button class="it" data-tr="${t[0]}"><span class="em">${t[2]}</span>${EN?t[1]:t[0]}<small>✅ ${b('Tunjuk','Show')}</small></button>`:`<div class="it" style="opacity:.45"><span class="em">🔒</span>${EN?t[1]:t[0]}<small>${b('Tahap','Level')} ${t[3]}</small></div>`).join('')}</div>`);
+  $('ptX').onclick=e=>{e.stopPropagation();sTap();done()};$('pane').onclick=e=>{if(e.target.id==='pane')done()};
+  const gain=(n,why)=>{const l0=P.lvl;P.xp+=n;petSt();save();if(P.lvl>l0){sOk();banner('🐾 '+b('Tahap','Level')+' '+P.lvl+'!');const t=PTR.find(x=>x[3]===P.lvl);panePet('🎉 '+b('Naik tahap! Trick baharu','Level up! New trick')+(t?': '+t[2]+' '+(EN?t[1]:t[0]):''));return}panePet(why)};
+  $('ptF').onclick=()=>{if(P.f>=2||!fb.length)return;const [q]=fb[0];SV.food[q]--;if(!SV.food[q])delete SV.food[q];P.f++;sTap();gain(10,'😋 '+b('Sedap! +10 ⭐','Yummy! +10 ⭐'))};
+  $('ptP').onclick=()=>{if(P.p>=3)return;let q=null;for(let i=0;i<6&&!q;i++)q=poiQuestion(['pet','','','',0,0,'','',[pick(['sn:1','mt:0','bm:0','bi:0','mt:1'])]]);if(!q)return;
+    pane(`<h2>🎾 ${b('Main & belajar','Play & learn')}</h2><div class="qp">${esc(q.p[EN?1:0]||q.p[0])}</div>${qShowHTML(q)}<div class="row" style="flex-wrap:nowrap;margin-top:10px">${q.opts.map((op,j)=>`<button class="ab c${j}" data-q="${j}" style="min-height:66px">${op.big?`<span class="em">${op.t}</span>`:op.jawi?`<span class="jw">${esc(op.t)}</span>`:esc(op.t)}</button>`).join('')}</div>`);
+    PETQ=q;$('pbox').querySelectorAll('[data-q]').forEach(btn=>btn.onclick=()=>{const ok=+btn.dataset.q===q.a;P.p++;const sk=q.sk||'sn',st2=SV.stat[sk]=SV.stat[sk]||{n:0,ok:0,t:0};st2.n++;if(ok){st2.ok++;sOk();gain(15,'🎾 '+b('Betul! +15 ⭐','Correct! +15 ⭐'))}else{sNo();save();panePet('🙈 '+b('Belum betul, cuba lagi nanti','Not quite, try again later'))}})};
+  $('pbox').querySelectorAll('[data-tr]').forEach(x=>x.onclick=()=>{const t=x.dataset.tr,e=$('ptE');e.className='petBig tr-'+t;void e.offsetWidth;sTap();petTrick(t);setTimeout(()=>{const e2=$('ptE');if(e2)e2.className='petBig'},1300)})}
 let ADV=null;
 function startAdv(){if(!ST.cur)return paneName(true);if(!canPlay())return lockPane();if(timeLeft()<=0)return paneTimeUp();
   closePane();$('sheet').classList.add('hide');$('lobbyTop').classList.add('hide');$('advUI').classList.remove('hide');document.body.classList.add('play');tell({k:'play',on:1});
@@ -2431,11 +2453,11 @@ function paneBag(){const inAdv=mode==='adv'&&ADV;if(inAdv)ADV.asking=true;const 
   <div class="lab">🍱 ${b('Makanan saya','My food')}</div>${fb.length?`<div class="shop">${fb.map(([k,n])=>{const f=FOOD.find(x=>x[0]===k);return f?`<button class="it" data-eat="${k}"><span class="em">${f[1]}</span>${esc(EN?f[3]:f[2])} ×${n}<small>😋 ${b('Makan','Eat')} +${f[5]}%</small></button>`:''}).join('')}</div>`:`<p class="muted">${b('Tiada makanan. Beli di 🛒 Kedai, atau dapatkan hadiah dari penjaga kedai.','No food. Buy some in the 🛒 Shop, or get gifts from shopkeepers.')}</p>`}
   <div class="lab">🎩 ${b('Topi','Hats')}</div><div class="shop"><button class="it ${!L.hat?'on':''}" data-wear="hat:"><span class="em">🚫</span>${b('Tiada','None')}</button>${wear('hat',HATS,L.hat)}</div>
   <div class="lab">✨ ${b('Aksesori','Accessories')}</div><div class="shop"><button class="it ${!L.acc?'on':''}" data-wear="acc:"><span class="em">🚫</span>${b('Tiada','None')}</button>${wear('acc',ACC,L.acc)}</div>
-  <div class="lab">🐾 ${b('Haiwan','Pets')}</div><div class="shop">${wear('pet',PETS,L.pet)}</div>
+  <div class="lab">🐾 ${b('Haiwan','Pets')}</div><div class="shop">${wear('pet',PETS,L.pet)}</div><button class="big b" id="bgPet">🐾 ${b('Jaga & latih haiwan','Care for & train your pet')} · ${b('Tahap','Lv')} ${petSt().lvl}</button>
   ${VEH.some(v=>SV.own[v[0]])?`<div class="lab">🚲 ${b('Kenderaan','Rides')}</div><div class="shop">${wear('veh',VEH,L.veh)}</div>`:''}
   <button class="big y" id="bgShop">🛒 ${b('Ke Kedai','Go to the Shop')}</button>`);
   const done=()=>{$('pane').onclick=null;closePane();if(inAdv&&ADV)ADV.asking=false};
-  $('bgX').onclick=e=>{e.stopPropagation();done()};$('pane').onclick=e=>{if(e.target.id==='pane')done()};
+  $('bgX').onclick=e=>{e.stopPropagation();done()};$('bgPet').onclick=e=>{e.stopPropagation();sTap();panePet()};$('pane').onclick=e=>{if(e.target.id==='pane')done()};
   $('pbox').querySelectorAll('[data-eat]').forEach(x=>x.onclick=()=>{eat(x.dataset.eat);paneBag()});
   $('pbox').querySelectorAll('[data-wear]').forEach(x=>x.onclick=()=>{const [t,k]=x.dataset.wear.split(':');SV.look[t]=k;save();if(t==='veh'&&ADV)advHud();rebuildMe();if(ADV&&ADV.bike&&me)me.add(ADV.bike);sTap();paneBag()});
   $('bgShop').onclick=()=>{done();paneShop()}}
@@ -5334,7 +5356,7 @@ buildLobby();cam.position.set(0,12,20);
 $('load').remove();$('lobbyTop').classList.remove('hide');openSheet({k:'home'});
 setTimeout(()=>profilesReady(false),300);fbStart();
 loop();tell({k:'ready'});
-window.__sk={paneJob,jobState,dir8,paneCook,paneKopi,RCP,seasonNow,EVS,paneFam,wkOk,wkEnsure,paneHK,hkSpot,hkState,weekMY,paneMys,mysMake,paneSilang,skMake,SKW,paneCert,certState,REG,ctryPass,paneTeka,tekaPool,tekaRound,tekaHide,paneFish,FISH,fishPick,paneTrad,ckStart,ckSow,ckAI,bsStart,bsBtn,tradClose,get TG(){return TG},paneDuel,duelStart,duelAdult,get DU(){return DU},save,rebuildMe,paneKebun,paneDaily,kbn,kbnSt,drState,KBN,SEED,todayMY,paneMis,paneGift,payCoins,CTG,paneMap,enterMY,abroadEnter,JP,JU,jmAll,geoDec,paneJMMap,JST,JAP,JJT,JFR,JKS,JRAIL,jmRoute,goPlace,mapPlaces,DEST,leaveIsle,flyStart,get JMV(){return JMV},get RM(){return ROOM},rmCmd,paneRoomNew,paneRoomJoin,kidSid,get GF(){return GF},get UID(){return UID},klStart,paneClass,get KL(){return KL},klQs,get IN(){return IN},get RN(){return RN},runMove,paneRunPick,paneGames,runJump,ORDS,PATHS,MYL,MYI,CT,saveKid:()=>save(),enterIn,get cam(){return cam},get me(){return me},get ADV(){return ADV},startAdv,get SV(){return SV},get ST(){return ST},get RD(){return RD},startRound,toLobby,G,mgStart,get MG(){return MG},paneRace,rcAns,rcCfg,shopQ,qNew,panePrep,diagRun,mgFire,paneMgSubj};
+window.__sk={get PETQ(){return PETQ},panePet,petSt,paneBag,paneJob,jobState,dir8,paneCook,paneKopi,RCP,seasonNow,EVS,paneFam,wkOk,wkEnsure,paneHK,hkSpot,hkState,weekMY,paneMys,mysMake,paneSilang,skMake,SKW,paneCert,certState,REG,ctryPass,paneTeka,tekaPool,tekaRound,tekaHide,paneFish,FISH,fishPick,paneTrad,ckStart,ckSow,ckAI,bsStart,bsBtn,tradClose,get TG(){return TG},paneDuel,duelStart,duelAdult,get DU(){return DU},save,rebuildMe,paneKebun,paneDaily,kbn,kbnSt,drState,KBN,SEED,todayMY,paneMis,paneGift,payCoins,CTG,paneMap,enterMY,abroadEnter,JP,JU,jmAll,geoDec,paneJMMap,JST,JAP,JJT,JFR,JKS,JRAIL,jmRoute,goPlace,mapPlaces,DEST,leaveIsle,flyStart,get JMV(){return JMV},get RM(){return ROOM},rmCmd,paneRoomNew,paneRoomJoin,kidSid,get GF(){return GF},get UID(){return UID},klStart,paneClass,get KL(){return KL},klQs,get IN(){return IN},get RN(){return RN},runMove,paneRunPick,paneGames,runJump,ORDS,PATHS,MYL,MYI,CT,saveKid:()=>save(),enterIn,get cam(){return cam},get me(){return me},get ADV(){return ADV},startAdv,get SV(){return SV},get ST(){return ST},get RD(){return RD},startRound,toLobby,G,mgStart,get MG(){return MG},paneRace,rcAns,rcCfg,shopQ,qNew,panePrep,diagRun,mgFire,paneMgSubj};
 })();
 </script>
 </body>
