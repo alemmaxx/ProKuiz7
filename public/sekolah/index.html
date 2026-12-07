@@ -926,8 +926,8 @@ function paneMis(){const M=misToday(),inAdv=mode==='adv'&&ADV;if(inAdv)ADV.askin
   pane(`<h2>🎯 ${b('Misi hari ini','Today\'s missions')}<button class="x" id="msX">✕</button></h2>
   ${M.k.map(k=>{const m=MIS.find(x=>x[0]===k),v=M.p[k]||0,ok=v>=m[3];return `<div class="rep"><b>${ok?'✅':m[4]} ${m[EN?2:1]}</b> <span class="muted">· ${v}/${m[3]} · +10 🪙</span><div class="bar"><i style="width:${v/m[3]*100}%;background:${ok?'#22c55e':'#f59e0b'}"></i></div></div>`}).join('')}
   <p class="muted">🏆 ${b('Siapkan ketiga-tiga untuk bonus +10 🪙. Misi baharu setiap hari.','Finish all three for a +10 🪙 bonus. New missions every day.')}${SV.misDays?' · '+b('Hari lengkap','Full days')+': '+SV.misDays:''}</p>
-  <button class="big y" id="msDr">🔥 ${b('Ganjaran harian','Daily reward')} · ${b('Hari','Day')} ${drState().n}/7${drState().got?' ✅':' 🎁'}</button><button class="big g" id="msHk">🗺️ ${b('Harta Karun Minggu Ini','This Week\'s Treasure')}${hkState().got?' ✅':''}</button><button class="big b" id="msCe">📜 ${b('Sijil Pasport','Passport Certificates')}</button>`);
-  $('msDr').onclick=e=>{e.stopPropagation();sTap();paneDaily()};$('msCe').onclick=e=>{e.stopPropagation();sTap();paneCert()};$('msHk').onclick=e=>{e.stopPropagation();sTap();paneHK()};
+  <button class="big y" id="msDr">🔥 ${b('Ganjaran harian','Daily reward')} · ${b('Hari','Day')} ${drState().n}/7${drState().got?' ✅':' 🎁'}</button><button class="big" id="msSt" style="background:linear-gradient(120deg,#7c3aed,#db2777)">📖 ${b('Kisah Minggu Ini','This Week\'s Story')} · ${stState().ch}/5${stToday()?' 🆕':''}</button><button class="big g" id="msHk">🗺️ ${b('Harta Karun Minggu Ini','This Week\'s Treasure')}${hkState().got?' ✅':''}</button><button class="big b" id="msCe">📜 ${b('Sijil Pasport','Passport Certificates')}</button>`);
+  $('msDr').onclick=e=>{e.stopPropagation();sTap();paneDaily()};$('msCe').onclick=e=>{e.stopPropagation();sTap();paneCert()};$('msHk').onclick=e=>{e.stopPropagation();sTap();paneHK()};$('msSt').onclick=e=>{e.stopPropagation();sTap();paneStory()};
   const done=()=>{$('pane').onclick=null;closePane();if(inAdv&&ADV)ADV.asking=false};$('msX').onclick=e=>{e.stopPropagation();done()};$('pane').onclick=e=>{if(e.target.id==='pane')done()}}
 /* ---------- ADVENTURE: Kampung Halaman (peta ~530m x 530m) ---------- */
 const VEH=[['basikal','🚲',150],['skuter','🛴',250]],VSPD={basikal:11,skuter:15};
@@ -1760,6 +1760,61 @@ function paneHome(sel){const inAdv=mode==='adv'&&ADV;if(inAdv){ADV.asking=true;t
     const j=H.s.indexOf(d[0]);if(j>=0)H.s[j]=null;H.s[sel]=d[0];save();homeDraw();if(ADV)advHud();
     if(H.own.length===DECO.length&&!H.all){H.all=1;payCoins(30);save();banner('🏡 '+b('Rumah idaman!','Dream house!'));toast('+30 🪙')}
     const nx=H.s.indexOf(null);paneHome(nx>=0?nx:sel)})}
+/* ---------- KISAH MINGGU INI: cerita bersambung, satu bab sehari (5 bab) ---------- */
+/* bab: [poi, tag soalan, teks BM, teks EN] */
+const STORY=[
+ {e:'🐱',n:['Si Comel Hilang','The Missing Kitten'],end:['Si Comel ditemui tidur di dalam bakul roti! Nenek sangat gembira dan memelukmu.','Comel was found asleep in the bread basket! Grandma is so happy she hugs you.'],ch:[
+  ['tokwan','bm:0','Nenek sedih: kucingnya, Si Comel, hilang sejak pagi. Tok Wan kata dia nampak Comel berlari ke pasar.','Grandma is sad: her kitten Comel has been missing since morning. Grandpa saw Comel running to the market.'],
+  ['pasar','mt:0','Pak cik ikan kata Comel mencuri seekor ikan bilis lalu lari ke arah klinik!','The fish seller says Comel stole an anchovy and ran towards the clinic!'],
+  ['klinik','sn:0','Jururawat ternampak jejak tapak kaki kecil menuju ke taman permainan.','The nurse saw tiny paw prints leading to the playground.'],
+  ['taman','bi:0','Kanak-kanak di taman kata mereka dengar bunyi "meow" dari arah kedai roti.','Kids at the playground heard a "meow" near the bakery.'],
+  ['roti','mt:1','Bau roti panas… dan sesuatu bergerak di dalam bakul!','The smell of warm bread… and something is moving in the basket!']]},
+ {e:'📮',n:['Surat Misteri','The Mystery Letter'],end:['Surat itu daripada sepupumu di bandar! Dia akan datang bercuti minggu depan. Hore!','The letter is from your cousin in the city! They are coming to visit next week. Hooray!'],ch:[
+  ['sekolah','bm:0','Cikgu memberimu sepucuk surat tanpa nama. Hanya ada petunjuk: "Cari aku di tempat buku tinggal."','Teacher hands you a letter with no name. The only clue: "Find me where books live."'],
+  ['pustaka','bi:0','Di perpustakaan, ada nota kedua dalam buku cerita: "Aku suka bunga yang berwarna-warni."','In the library, a second note sits in a storybook: "I love colourful flowers."'],
+  ['bunga','sn:1','Di bawah pasu bunga ada peta kecil menunjukkan stesen keretapi.','Under a flower pot is a tiny map pointing to the train station.'],
+  ['stesen','mt:1','Ketua stesen kata seseorang akan tiba dari bandar. Dia minta kamu tanya posmen di balai polis.','The stationmaster says someone is arriving from the city, and to ask the postman at the police station.'],
+  ['polis','bm:0','Encik polis tersenyum dan memberikan sampul terakhir dengan setem bandar raya.','The police officer smiles and hands over the last envelope with a city stamp.']]},
+ {e:'🌾',n:['Benih Ajaib','The Magic Seed'],end:['Benih ajaib tumbuh menjadi pokok padi emas! Seluruh kampung datang melihat.','The magic seed grows into golden rice! The whole village comes to see.'],ch:[
+  ['dusun','mt:0','Seorang pekebun tua memberimu benih bercahaya. "Tanamlah di sawah," katanya.','An old farmer gives you a glowing seed. "Plant it in the paddy field," he says.'],
+  ['sawah','sn:2','Tanah sawah terlalu kering. Kamu perlu air dari kolam ikan.','The paddy soil is too dry. You need water from the fish pond.'],
+  ['kolam','sn:1','Air kolam sudah diambil! Benih perlu baja asli dari kandang lembu.','Pond water collected! The seed needs natural fertiliser from the cow shed.'],
+  ['lembu','bi:0','Baja sudah ada. Makmal sains boleh periksa sama ada benih ini sihat.','Fertiliser ready. The science lab can check if the seed is healthy.'],
+  ['makmal','sn:2','Saintis berkata: "Benih ini perlukan cahaya matahari penuh!" Kembali ke sawah esok…','The scientist says: "This seed needs full sunlight!" Back to the paddy field…']]},
+ {e:'🎪',n:['Pesta Kampung','The Village Fair'],end:['Pesta kampung berjaya! Semua orang menari dan makan bersama. Kamulah wira pesta!','The village fair is a success! Everyone dances and eats together. You are the hero of the fair!'],ch:[
+  ['dataran','bm:0','Ketua kampung minta bantuanmu menyediakan pesta di dataran hujung minggu ini.','The village head asks you to help prepare a fair at the square this weekend.'],
+  ['bank','mt:1','Bank memberi peruntukan wang. Kira bajet untuk belanja barang pesta!','The bank gives a budget. Work out the money for fair supplies!'],
+  ['runcit','mt:0','Belon dan bendera sudah dibeli di kedai runcit. Sekarang perlu jemput bomba untuk keselamatan.','Balloons and flags are bought. Now invite the firefighters for safety.'],
+  ['bomba','sn:0','Bomba setuju datang! Kamu perlu edarkan poster di perhentian bas.','The firefighters will come! Hand out posters at the bus stop.'],
+  ['bas','bi:0','Poster sudah ditampal. Penduduk dari kampung sebelah pun mahu datang!','Posters are up. People from the next village want to come too!']]}];
+function stWeek(){return weekMY()}
+function stCur(){let h=5;for(const c of stWeek())h=(h*31+c.charCodeAt(0))>>>0;return STORY[h%STORY.length]}
+function stState(){const wk=stWeek(),S=SV.story&&SV.story.wk===wk?SV.story:(SV.story={wk,ch:0,d:''});return S}
+const stCh=()=>{const S=stState(),St=stCur();return S.ch<5?St.ch[S.ch]:null};
+const stToday=()=>{const S=stState();return S.ch<5&&S.d!==todayMY()};
+function stPoi(id){return ADV&&ADV.pois.find(o=>o.id===id)}
+function stBuild(){const el=label('📖',{h:1.6,bg:'#7c3aed'});el.visible=false;world.add(el);ADV.st={el,at:null}}
+function stTick(){const V=ADV&&ADV.st;if(!V)return;const c=stToday()&&inKampung()&&!IN?stCh():null,o=c&&stPoi(c[0]);if(!o){V.el.visible=false;V.at=null;return}
+  const x=o.tx+7,z=o.tz+1;V.at={x,z};V.el.visible=true;V.el.position.set(x,2.4+Math.sin(ADV.t*3)*.25,z);
+  if(!ADV.asking&&ADV.snooze!=='kisah'&&Math.hypot(me.position.x-x,me.position.z-z)<2.6)paneStory(1);
+  if(ADV.snooze==='kisah'&&Math.hypot(me.position.x-x,me.position.z-z)>5)ADV.snooze=null}
+function paneStory(ask){const inAdv=mode==='adv'&&ADV;if(inAdv){ADV.asking=true;target=null}const done=()=>{$('pane').onclick=null;closePane();if(inAdv&&ADV){ADV.asking=false;if(ask)ADV.snooze='kisah'}};
+  const S=stState(),St=stCur(),c=stCh(),T=(m,e)=>EN?e:m;const poiNm=id=>{const o=stPoi(id);return o?(EN?o.P[2]:o.P[1]):id};
+  const dots=St.ch.map((_,i)=>`<span style="font-size:22px">${i<S.ch?'✅':i===S.ch&&S.ch<5?'📖':'⬜'}</span>`).join(' ');
+  if(ask&&c&&stToday()){let q=null;for(let i=0;i<16&&!q;i++)q=poiQuestion(['kisah','','','',0,0,'','',[i<8?c[1]:pick(['mt:0','mt:1','sn:1','sn:2','bi:0'])]]);if(!q)return done();window.__stq=q;
+    pane(`<h2>${St.e} ${T(...St.n)} · ${b('Bab','Chapter')} ${S.ch+1}<button class="x" id="stX">✕</button></h2><div class="letter">${esc(T(c[2],c[3]))}</div>
+     <p class="muted">${b('Jawab soalan untuk teruskan cerita:','Answer to continue the story:')}</p><div class="qp">${esc(q.p[EN?1:0]||q.p[0])}</div>${qShowHTML(q)}<div id="stFb"></div><div class="row" style="flex-wrap:nowrap">${q.opts.map((o,j)=>`<button class="ab c${j}" data-q="${j}">${esc(o.t)}</button>`).join('')}</div>`);
+    $('stX').onclick=e=>{e.stopPropagation();sTap();done()};
+    $('pbox').querySelectorAll('[data-q]').forEach(bt=>bt.onclick=()=>{if(+bt.dataset.q!==q.a){sNo();bt.disabled=true;bt.classList.add('dim');$('stFb').innerHTML=`<div class="fb no">${b('Cuba lagi!','Try again!')}</div>`;return}
+      sOk();S.ch++;S.d=todayMY();payCoins(5);let extra='';if(S.ch>=5){payCoins(25);extra=' +25 🪙';SV.storyN=(SV.storyN||0)+1;if(me)confetti(me.position)}save();if(ADV)advHud();
+      pane(`<h2>${St.e} ${S.ch>=5?b('Tamat!','The End!'):b('Bab','Chapter')+' '+S.ch+' ✅'}<button class="x" id="stX">✕</button></h2><div style="text-align:center">${dots.replace(/📖/,'✅')}</div>
+       ${S.ch>=5?`<div class="letter">${esc(T(...St.end))}</div>`:`<p style="text-align:center">${b('Bab seterusnya dibuka esok. Nantikan!','The next chapter unlocks tomorrow. Stay tuned!')}</p>`}<p style="text-align:center;font-weight:800">+5 🪙${extra}</p><button class="big" id="stOk">👍 OK</button>`);
+      $('stX').onclick=$('stOk').onclick=e=>{e.stopPropagation();sTap();done()}});return}
+  const nx=c?poiNm(c[0]):'';
+  pane(`<h2>📖 ${b('Kisah Minggu Ini','This Week\'s Story')}<button class="x" id="stX">✕</button></h2><div style="font-size:54px;text-align:center">${St.e}</div><h3 style="text-align:center;margin:0">${T(...St.n)}</h3><div style="text-align:center;margin:8px 0">${dots}</div>
+   <p style="text-align:center">${S.ch>=5?b('Cerita minggu ini sudah tamat. Cerita baharu setiap Isnin!','This week\'s story is finished. A new story every Monday!'):stToday()?b('Bab hari ini: pergi ke','Today\'s chapter: go to')+` <b>${esc(nx)}</b> ${b('dan cari','and find')} 📖`:b('Bab seterusnya dibuka esok.','The next chapter unlocks tomorrow.')}</p>
+   ${stToday()&&inAdv&&ADV.st&&ADV.st.at&&me?(()=>{const a=ADV.st.at,d=dir8(a.x-me.position.x,a.z-me.position.z),m=Math.round(Math.hypot(a.x-me.position.x,a.z-me.position.z));return `<div class="rep" id="stDir" style="text-align:center;font-size:18px">${d[2]} ${b('Arah','Head')} <b>${EN?d[1]:d[0]}</b> · ${m} m</div>`})():''}`);
+  $('stX').onclick=e=>{e.stopPropagation();sTap();done()};}
 let ADV=null;
 function startAdv(){if(!ST.cur)return paneName(true);if(!canPlay())return lockPane();if(timeLeft()<=0)return paneTimeUp();
   closePane();$('sheet').classList.add('hide');$('lobbyTop').classList.add('hide');$('advUI').classList.remove('hide');document.body.classList.add('play');tell({k:'play',on:1});
@@ -1817,7 +1872,7 @@ function buildAdv(){
   ADV={cols:[],pois:[],gates:[],bots:[],towers:[],t:0,zone:'',near:null,asking:false,ride:false,mmT:0,cool:{}};
   try{ADV.cool=JSON.parse(sessionStorage.getItem('pk_advcool')||'{}')}catch(e){}
   for(const P of POIS)ADV.pois.push(buildPoi(P,rr));
-  buildWarisan(rr);kbnBuild();fishBuild();tekaBuild();mysBuild();cookBuild();jobBuild();evBuild();pmBuild();homeBuild();wxBuild();
+  buildWarisan(rr);kbnBuild();fishBuild();tekaBuild();mysBuild();cookBuild();jobBuild();evBuild();pmBuild();homeBuild();wxBuild();stBuild();
   for(const g of GATES){const G2=new THREE.Group();G2.position.set(g[4],0,g[5]);world.add(G2);const gc=g[0]==='zoo'?['#15803d','#22c55e']:['#7c3aed','#a855f7'];box(1.2,9,1.2,gc[0],-6,4.5,0,G2);box(1.2,9,1.2,gc[0],6,4.5,0,G2);box(14,1.6,1.4,gc[1],0,9.6,0,G2);
     const l=label(g[1]+' '+(EN?g[3]:g[2])+(g[0]==='zoo'?' 🎟️':' 🔒'),{h:1.6,bg:g[0]==='zoo'?'#16a34a':'#7c3aed'});l.position.set(0,12,0);G2.add(l);ADV.gates.push({g,x:g[4],z:g[5]})}
   /* pokok di luar kawasan */
@@ -1970,7 +2025,7 @@ function updAdv(dt){
   if(!reach||(near&&ADV.snooze&&near.id!==ADV.snooze))ADV.snooze=reach?ADV.snooze:null;
   if(!DK)for(const gt of ADV.gates){const gd=Math.hypot(gt.x-me.position.x,gt.z-me.position.z);if(gd<10&&ADV.gateMsg!==gt.g[0]&&!ADV.asking){ADV.gateMsg=gt.g[0];if(gt.g[0]==='zoo')askZoo();else toast(gt.g[1]+' '+(EN?gt.g[3]:gt.g[2])+': '+b('akan datang!','coming soon!'))}else if(gd>16&&ADV.gateMsg===gt.g[0])ADV.gateMsg=''}
   /* kawasan */
-  hkTick();evTick();jobTick();wxTick();const Z=ADV.zoneAt?ADV.zoneAt(me.position.x,me.position.z):(ADV.Z||ZONES).find(z=>Math.hypot(z.x-me.position.x,z.z-me.position.z)<z.r);const zk=Z?Z.k:'';
+  hkTick();evTick();jobTick();wxTick();stTick();const Z=ADV.zoneAt?ADV.zoneAt(me.position.x,me.position.z):(ADV.Z||ZONES).find(z=>Math.hypot(z.x-me.position.x,z.z-me.position.z)<z.r);const zk=Z?Z.k:'';
   if(zk!==ADV.zone){ADV.zone=zk;if(zk)misi('zone',zk);{const zn=Z?Z.n[EN?1:0]:b('Jalan-jalan','Exploring'),ze=$('advZone');ze.textContent=Z?Z.e:'🌳';ze.title=zn;ze.setAttribute('aria-label',zn)}if(Z)banner(Z.e+' '+Z.n[EN?1:0])}
   /* kamera tetap dari selatan */
   const port=innerHeight>innerWidth,zm=ZOOM,fr=DK?0:Math.max(0,Math.min(1,(1/zm-1)/6)),dist=DK?Math.min(DK.H*1.9,(port?19:16)/zm):(port?29.7:24.8)/zm,apd=(port?45:40)+(port?36:32)*fr,pd=CAMPITCH==null?apd:CAMPITCH,pr=pd*Math.PI/180,hd=Math.cos(pr)*dist,sy=Math.sin(CAMYAW),cy=Math.cos(CAMYAW);
@@ -5490,7 +5545,7 @@ buildLobby();cam.position.set(0,12,20);
 $('load').remove();$('lobbyTop').classList.remove('hide');openSheet({k:'home'});
 setTimeout(()=>profilesReady(false),300);fbStart();
 loop();tell({k:'ready'});
-window.__sk={paneHome,home,wxRain,panePM,pmStalls,fruitNow,paneBudget,paneMail,paneMailNew,mailUnread,paneTeacher,get PETQ(){return PETQ},panePet,petSt,paneBag,paneJob,jobState,dir8,paneCook,paneKopi,RCP,seasonNow,EVS,paneFam,wkOk,wkEnsure,paneHK,hkSpot,hkState,weekMY,paneMys,mysMake,paneSilang,skMake,SKW,paneCert,certState,REG,ctryPass,paneTeka,tekaPool,tekaRound,tekaHide,paneFish,FISH,fishPick,paneTrad,ckStart,ckSow,ckAI,bsStart,bsBtn,tradClose,get TG(){return TG},paneDuel,duelStart,duelAdult,get DU(){return DU},save,rebuildMe,paneKebun,paneDaily,kbn,kbnSt,drState,KBN,SEED,todayMY,paneMis,paneGift,payCoins,CTG,paneMap,enterMY,abroadEnter,JP,JU,jmAll,geoDec,paneJMMap,JST,JAP,JJT,JFR,JKS,JRAIL,jmRoute,goPlace,mapPlaces,DEST,leaveIsle,flyStart,get JMV(){return JMV},get RM(){return ROOM},rmCmd,paneRoomNew,paneRoomJoin,kidSid,get GF(){return GF},get UID(){return UID},klStart,paneClass,get KL(){return KL},klQs,get IN(){return IN},get RN(){return RN},runMove,paneRunPick,paneGames,runJump,ORDS,PATHS,MYL,MYI,CT,saveKid:()=>save(),enterIn,get cam(){return cam},get me(){return me},get ADV(){return ADV},startAdv,get SV(){return SV},get ST(){return ST},get RD(){return RD},startRound,toLobby,G,mgStart,get MG(){return MG},paneRace,rcAns,rcCfg,shopQ,qNew,panePrep,diagRun,mgFire,paneMgSubj};
+window.__sk={paneStory,stState,stCur,paneHome,home,wxRain,panePM,pmStalls,fruitNow,paneBudget,paneMail,paneMailNew,mailUnread,paneTeacher,get PETQ(){return PETQ},panePet,petSt,paneBag,paneJob,jobState,dir8,paneCook,paneKopi,RCP,seasonNow,EVS,paneFam,wkOk,wkEnsure,paneHK,hkSpot,hkState,weekMY,paneMys,mysMake,paneSilang,skMake,SKW,paneCert,certState,REG,ctryPass,paneTeka,tekaPool,tekaRound,tekaHide,paneFish,FISH,fishPick,paneTrad,ckStart,ckSow,ckAI,bsStart,bsBtn,tradClose,get TG(){return TG},paneDuel,duelStart,duelAdult,get DU(){return DU},save,rebuildMe,paneKebun,paneDaily,kbn,kbnSt,drState,KBN,SEED,todayMY,paneMis,paneGift,payCoins,CTG,paneMap,enterMY,abroadEnter,JP,JU,jmAll,geoDec,paneJMMap,JST,JAP,JJT,JFR,JKS,JRAIL,jmRoute,goPlace,mapPlaces,DEST,leaveIsle,flyStart,get JMV(){return JMV},get RM(){return ROOM},rmCmd,paneRoomNew,paneRoomJoin,kidSid,get GF(){return GF},get UID(){return UID},klStart,paneClass,get KL(){return KL},klQs,get IN(){return IN},get RN(){return RN},runMove,paneRunPick,paneGames,runJump,ORDS,PATHS,MYL,MYI,CT,saveKid:()=>save(),enterIn,get cam(){return cam},get me(){return me},get ADV(){return ADV},startAdv,get SV(){return SV},get ST(){return ST},get RD(){return RD},startRound,toLobby,G,mgStart,get MG(){return MG},paneRace,rcAns,rcCfg,shopQ,qNew,panePrep,diagRun,mgFire,paneMgSubj};
 })();
 </script>
 </body>
