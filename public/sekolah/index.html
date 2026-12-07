@@ -155,6 +155,8 @@ body.race #qcard{top:auto;bottom:calc(10px + env(safe-area-inset-bottom));max-he
 .fishW{height:110px;border-radius:18px;background:linear-gradient(#7dd3fc,#0284c7);display:flex;align-items:center;justify-content:center;font-size:46px;overflow:hidden}
 .fishW.wait #fsB{animation:bob 1.2s ease-in-out infinite}.fishW.bite #fsB{animation:bite .25s linear infinite}
 @keyframes bob{50%{transform:translateY(6px)}}@keyframes bite{25%{transform:translate(-4px,8px)}75%{transform:translate(4px,12px)}}
+.cert{border:6px double #16a34a;border-radius:18px;padding:16px;text-align:center;background:linear-gradient(#f0fdf4,#fff)}.cert.gold{border-color:#ca8a04;background:linear-gradient(#fefce8,#fff)}
+.cert .cE{font-size:52px}.cert h1{font-size:30px;margin:4px 0;color:#1e3a8a}.cert h2{margin:4px 0}.cert .cF{font-size:26px;letter-spacing:3px;margin:8px 0}
 #trad{position:fixed;inset:0;z-index:9000;background:linear-gradient(#fef3c7,#fde68a);display:flex;flex-direction:column;color:#3b2a10}
 #trad .tgTop{display:flex;align-items:center;gap:10px;padding:10px 12px;font-size:18px}#trad .tgTop b{flex:1}#trad #tgBody{flex:1;min-height:0;display:flex;flex-direction:column}
 #trad .tgEnd{position:absolute;inset:0;background:rgba(254,243,199,.96);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;text-align:center}#trad .tgEnd .big{max-width:380px}
@@ -906,8 +908,8 @@ function paneMis(){const M=misToday(),inAdv=mode==='adv'&&ADV;if(inAdv)ADV.askin
   pane(`<h2>🎯 ${b('Misi hari ini','Today\'s missions')}<button class="x" id="msX">✕</button></h2>
   ${M.k.map(k=>{const m=MIS.find(x=>x[0]===k),v=M.p[k]||0,ok=v>=m[3];return `<div class="rep"><b>${ok?'✅':m[4]} ${m[EN?2:1]}</b> <span class="muted">· ${v}/${m[3]} · +10 🪙</span><div class="bar"><i style="width:${v/m[3]*100}%;background:${ok?'#22c55e':'#f59e0b'}"></i></div></div>`}).join('')}
   <p class="muted">🏆 ${b('Siapkan ketiga-tiga untuk bonus +10 🪙. Misi baharu setiap hari.','Finish all three for a +10 🪙 bonus. New missions every day.')}${SV.misDays?' · '+b('Hari lengkap','Full days')+': '+SV.misDays:''}</p>
-  <button class="big y" id="msDr">🔥 ${b('Ganjaran harian','Daily reward')} · ${b('Hari','Day')} ${drState().n}/7${drState().got?' ✅':' 🎁'}</button>`);
-  $('msDr').onclick=e=>{e.stopPropagation();sTap();paneDaily()};
+  <button class="big y" id="msDr">🔥 ${b('Ganjaran harian','Daily reward')} · ${b('Hari','Day')} ${drState().n}/7${drState().got?' ✅':' 🎁'}</button><button class="big b" id="msCe">📜 ${b('Sijil Pasport','Passport Certificates')}</button>`);
+  $('msDr').onclick=e=>{e.stopPropagation();sTap();paneDaily()};$('msCe').onclick=e=>{e.stopPropagation();sTap();paneCert()};
   const done=()=>{$('pane').onclick=null;closePane();if(inAdv&&ADV)ADV.asking=false};$('msX').onclick=e=>{e.stopPropagation();done()};$('pane').onclick=e=>{if(e.target.id==='pane')done()}}
 /* ---------- ADVENTURE: Kampung Halaman (peta ~530m x 530m) ---------- */
 const VEH=[['basikal','🚲',150],['skuter','🛴',250]],VSPD={basikal:11,skuter:15};
@@ -1319,6 +1321,31 @@ function tekaBuild(){const x=-200,z=92,G=new THREE.Group();G.position.set(x,0,z)
   for(let i=0;i<5;i++){const c=new THREE.Mesh(new THREE.SphereGeometry(.55,8,6),mat('#22c55e'));const a=i*1.3,bb=(i%3-1)*.6;c.position.set(Math.cos(a)*1.25*Math.cos(bb),3.1+Math.sin(bb)*1.3,Math.sin(a)*1.25*Math.cos(bb));c.scale.set(1,.5,1);G.add(c)}
   const el=label('🧭 '+b('Teka Tempat','Guess the Place'),{h:1.3,bg:'#7c3aed'});el.position.set(0,6,0);G.add(el);
   ADV.pois.push({P:['tekatempat','Teka Tempat','Guess the Place','🧭',x,z,'bld','#7c3aed',['sn:4']],id:'tekatempat',g:G,mk:el,x,z,h:1,r:2.5,tx:x,tz:z+4,rch:3,act:()=>true,fn:()=>paneTeka()})}
+/* ---------- SIJIL PASPORT ikut rantau (cop semua negara → sijil; lencana semua negara → sijil emas) ---------- */
+const REG=[['sea','🌴','Asia Tenggara','Southeast Asia',['malaysia','singapura','indonesia','thailand','brunei','filipina','vietnam','kemboja','laos','myanmar','timor']],
+  ['east','🏯','Asia Timur','East Asia',['japan','korea','china']],['south','🛕','Asia Selatan','South Asia',['india','srilanka','maldives','nepal','bangladesh','pakistan']],
+  ['west','🕌','Asia Barat & Afrika Utara','West Asia & North Africa',['saudi','uae','qatar','oman','kuwait','bahrain','jordan','mesir','turki']]];
+function ctryPass(k){const P=k==='malaysia'?SV.jmp:k==='singapura'?SV.sgpass:k==='indonesia'?SV.idpass:(SV.cpass||{})[k];if(!P)return {v:0,g:0};
+  const v=Object.keys(P.ok||{}).length+Object.keys(P.v||{}).length>0;return {v:v?1:0,g:(k==='malaysia'?P.sb:P.badge)?1:0}}
+function regKs(R){return R[4].filter(k=>{const d=DEST.find(y=>y.k===k);return d&&d.ready})}
+function certState(R){const ks=regKs(R),st=ks.map(ctryPass);return {ks,v:st.filter(s=>s.v).length,g:st.filter(s=>s.g).length,n:ks.length,st}}
+function paneCert(show){const inAdv=mode==='adv'&&ADV;if(inAdv){ADV.asking=true;target=null}const CE=SV.cert=SV.cert||{};
+  const done=()=>{$('pane').onclick=null;closePane();if(inAdv&&ADV)ADV.asking=false};
+  if(show){const R=REG.find(r=>r[0]===show),S=certState(R),gold=CE[show]===2;
+    pane(`<div class="cert ${gold?'gold':''}"><div class="cE">${R[1]}</div><h2>${gold?b('Sijil Emas','Gold Certificate'):b('Sijil Pengembara','Explorer Certificate')}</h2><p>${b('Dengan ini disahkan bahawa','This certifies that')}</p><h1>${esc(SV.name||'')}</h1>
+      <p>${b('telah menjelajah semua negara di','has explored every country in')} <b>${EN?R[3]:R[2]}</b></p><div class="cF">${S.ks.map(k=>DEST.find(y=>y.k===k).e).join(' ')}</div><p class="muted">ProKuiz · ${(SV.certD||{})[show]||todayMY()}</p></div>
+      <button class="big" id="ceBk">← ${b('Kembali','Back')}</button>`);$('ceBk').onclick=()=>{sTap();paneCert()};$('pane').onclick=e=>{if(e.target.id==='pane')done()};return}
+  pane(`<h2>📜 ${b('Sijil Pasport','Passport Certificates')}<button class="x" id="ceX">✕</button></h2>
+  <p class="muted" style="margin-top:0">${b('Dapatkan cop di setiap negara dalam satu rantau untuk sijil (+40 🪙). Kumpul lencana semua negara di rantau itu untuk sijil emas (+60 🪙).','Get a stamp in every country of a region for a certificate (+40 🪙). Earn every country badge in that region for a gold certificate (+60 🪙).')}</p>
+  ${REG.map(R=>{const S=certState(R),c=CE[R[0]]||0,canV=S.v===S.n&&c<1,canG=S.g===S.n&&c<2;
+    return `<div class="rep"><b>${R[1]} ${EN?R[3]:R[2]}</b> <span class="muted">· 🛂 ${S.v}/${S.n} · 🏅 ${S.g}/${S.n}</span><div class="bar"><i style="width:${S.v/S.n*100}%;background:${c===2?'#facc15':'#22c55e'}"></i></div>
+      <div style="font-size:20px;letter-spacing:2px;margin:4px 0">${S.ks.map((k,i)=>`<span style="${S.st[i].v?'':'opacity:.25;filter:grayscale(1)'}">${DEST.find(y=>y.k===k).e}</span>`).join('')}</div>
+      ${canV||canG?`<button class="big g" data-cl="${R[0]}">🎁 ${canG?b('Tuntut sijil emas','Claim gold certificate'):b('Tuntut sijil','Claim certificate')}</button>`:c?`<button class="big y" data-sh="${R[0]}">📜 ${b('Lihat sijil','View certificate')}${c===2?' ✨':''}</button>`:''}</div>`}).join('')}`);
+  $('ceX').onclick=e=>{e.stopPropagation();sTap();done()};$('pane').onclick=e=>{if(e.target.id==='pane')done()};
+  $('pbox').querySelectorAll('[data-sh]').forEach(x=>x.onclick=()=>{sTap();paneCert(x.dataset.sh)});
+  $('pbox').querySelectorAll('[data-cl]').forEach(x=>x.onclick=()=>{const k=x.dataset.cl,R=REG.find(r=>r[0]===k),S=certState(R);let c=CE[k]||0,pay=0;
+    if(c<1&&S.v===S.n){c=1;pay+=40}if(c<2&&S.g===S.n){c=2;pay+=60}if(!pay)return;CE[k]=c;SV.certD=SV.certD||{};SV.certD[k]=todayMY();payCoins(pay);save();sOk();if(me)confetti(me.position);
+    banner('📜 '+(EN?R[3]:R[2]));toast('📜 +'+pay+' 🪙');if(ADV)advHud();else renderSheet();paneCert(k)})}
 let ADV=null;
 function startAdv(){if(!ST.cur)return paneName(true);if(!canPlay())return lockPane();if(timeLeft()<=0)return paneTimeUp();
   closePane();$('sheet').classList.add('hide');$('lobbyTop').classList.add('hide');$('advUI').classList.remove('hide');document.body.classList.add('play');tell({k:'play',on:1});
@@ -5049,7 +5076,7 @@ buildLobby();cam.position.set(0,12,20);
 $('load').remove();$('lobbyTop').classList.remove('hide');openSheet({k:'home'});
 setTimeout(()=>profilesReady(false),300);fbStart();
 loop();tell({k:'ready'});
-window.__sk={paneTeka,tekaPool,tekaRound,tekaHide,paneFish,FISH,fishPick,paneTrad,ckStart,ckSow,ckAI,bsStart,bsBtn,tradClose,get TG(){return TG},paneDuel,duelStart,duelAdult,get DU(){return DU},save,rebuildMe,paneKebun,paneDaily,kbn,kbnSt,drState,KBN,SEED,todayMY,paneMis,paneGift,payCoins,CTG,paneMap,enterMY,abroadEnter,JP,JU,jmAll,geoDec,paneJMMap,JST,JAP,JJT,JFR,JKS,JRAIL,jmRoute,goPlace,mapPlaces,DEST,leaveIsle,flyStart,get JMV(){return JMV},get RM(){return ROOM},rmCmd,paneRoomNew,paneRoomJoin,kidSid,get GF(){return GF},get UID(){return UID},klStart,paneClass,get KL(){return KL},klQs,get IN(){return IN},get RN(){return RN},runMove,paneRunPick,paneGames,runJump,ORDS,PATHS,MYL,MYI,CT,saveKid:()=>save(),enterIn,get cam(){return cam},get me(){return me},get ADV(){return ADV},startAdv,get SV(){return SV},get ST(){return ST},get RD(){return RD},startRound,toLobby,G,mgStart,get MG(){return MG},paneRace,rcAns,rcCfg,shopQ,qNew,panePrep,diagRun,mgFire,paneMgSubj};
+window.__sk={paneCert,certState,REG,ctryPass,paneTeka,tekaPool,tekaRound,tekaHide,paneFish,FISH,fishPick,paneTrad,ckStart,ckSow,ckAI,bsStart,bsBtn,tradClose,get TG(){return TG},paneDuel,duelStart,duelAdult,get DU(){return DU},save,rebuildMe,paneKebun,paneDaily,kbn,kbnSt,drState,KBN,SEED,todayMY,paneMis,paneGift,payCoins,CTG,paneMap,enterMY,abroadEnter,JP,JU,jmAll,geoDec,paneJMMap,JST,JAP,JJT,JFR,JKS,JRAIL,jmRoute,goPlace,mapPlaces,DEST,leaveIsle,flyStart,get JMV(){return JMV},get RM(){return ROOM},rmCmd,paneRoomNew,paneRoomJoin,kidSid,get GF(){return GF},get UID(){return UID},klStart,paneClass,get KL(){return KL},klQs,get IN(){return IN},get RN(){return RN},runMove,paneRunPick,paneGames,runJump,ORDS,PATHS,MYL,MYI,CT,saveKid:()=>save(),enterIn,get cam(){return cam},get me(){return me},get ADV(){return ADV},startAdv,get SV(){return SV},get ST(){return ST},get RD(){return RD},startRound,toLobby,G,mgStart,get MG(){return MG},paneRace,rcAns,rcCfg,shopQ,qNew,panePrep,diagRun,mgFire,paneMgSubj};
 })();
 </script>
 </body>
