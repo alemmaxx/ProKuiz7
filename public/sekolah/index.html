@@ -97,6 +97,19 @@ body.kelas #qcard{top:auto;bottom:calc(10px + env(safe-area-inset-bottom));max-h
 .klb{position:absolute;left:0;top:0;max-width:min(270px,62vw);width:max-content;background:#fff;border-radius:16px;padding:7px 11px;font:600 15px/1.3 Fredoka,system-ui;color:#1f2937;box-shadow:0 4px 0 rgba(0,0,0,.18)}
 .klb::after{content:'';position:absolute;left:50%;bottom:-8px;margin-left:-8px;border:8px solid transparent;border-top-color:#fff;border-bottom:0}
 .klb b{display:block;font-size:12px;color:#2563eb}.klb.t{background:#fef9c3}.klb.t::after{border-top-color:#fef9c3}.klb.t b{color:#b45309}
+body.race #qcard{top:auto;bottom:calc(10px + env(safe-area-inset-bottom));max-height:46vh;overflow:auto}
+#rcSide{position:fixed;right:10px;top:calc(var(--top) + 56px + env(safe-area-inset-top));z-index:8;width:210px;background:rgba(23,33,58,.82);color:#fff;border-radius:16px;padding:8px;font:600 13px Fredoka,system-ui;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+#rcSide .hd{display:flex;gap:8px;align-items:center;justify-content:space-between;font-weight:800;font-size:15px;padding:0 4px 6px;border-bottom:1px solid rgba(255,255,255,.18);margin-bottom:4px}#rcSide .hd button{border:0;border-radius:10px;background:#fff;color:#17213a;font-size:16px;padding:3px 8px}
+#rcSide .r{display:flex;gap:6px;align-items:center;padding:4px 6px;border-radius:10px}#rcSide .r.me{background:rgba(250,204,21,.28)}#rcSide .r i{font-style:normal;min-width:20px;text-align:center}#rcSide .r b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (orientation:portrait),(max-width:640px){#rcSide{left:10px;right:10px;width:auto;display:flex;flex-wrap:wrap;gap:4px;padding:6px}#rcSide .hd{width:100%;border:0;margin:0;padding:0 2px}#rcSide .r{padding:2px 7px;background:rgba(255,255,255,.1);font-size:12px}#rcSide .r b{max-width:76px}}
+.rcSub{display:flex;flex-wrap:wrap;gap:6px}.rcSub button{border:0;border-radius:12px;padding:8px 11px;font:700 14px Fredoka,system-ui;background:#eef2f8;color:#17213a}.rcSub button.on{background:var(--c);color:#fff;box-shadow:0 3px 0 rgba(0,0,0,.2)}
+.rcW{margin-top:12px;border-radius:18px;padding:10px;background:linear-gradient(135deg,color-mix(in srgb,var(--c) 22%,#fff),#fff);border:2px solid color-mix(in srgb,var(--c) 45%,#fff)}
+.rcWh{display:flex;align-items:center;gap:8px;margin-bottom:8px}.rcWh .em{font-size:28px}.rcWh b{font-size:17px}.rcWh small{margin-left:auto;color:#475569;font-weight:600}
+.rcL{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}.rcL button{border:0;border-radius:14px;padding:8px 2px;background:var(--c);color:#fff;font:800 20px Fredoka,system-ui;box-shadow:0 4px 0 rgba(0,0,0,.18);display:flex;flex-direction:column;align-items:center;min-height:58px;justify-content:center}
+.rcL button small{font-size:10px;letter-spacing:-1px}.rcL button:disabled{background:#cbd5e1;box-shadow:none;font-size:18px}
+.rcPod{display:flex;align-items:flex-end;justify-content:center;gap:6px;margin:10px 0}.rcPod div{flex:1;max-width:120px;border-radius:14px 14px 4px 4px;padding:8px 4px;display:flex;flex-direction:column;align-items:center;color:#1f2937;min-width:0}
+.rcPod span{font-size:28px}.rcPod b{font-size:14px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rcPod small{font-size:11px}.rcPod .p1{order:2;background:#fde68a;min-height:120px}.rcPod .p2{order:1;background:#e2e8f0;min-height:95px}.rcPod .p3{order:3;background:#fed7aa;min-height:80px}
+
 #mgUI{position:fixed;left:10px;right:10px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:9;display:flex;gap:12px;max-width:560px;margin:0 auto}#mgUI.hide{display:none}#mgUI button{flex:1;border:0;border-radius:18px;padding:20px 6px;font:800 26px Fredoka,system-ui;color:#fff;background:#2563eb;box-shadow:0 6px 0 #1e3a8a;touch-action:none;user-select:none;-webkit-user-select:none}
 #runUI{position:fixed;left:10px;right:10px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:9;display:flex;gap:10px;max-width:560px;margin:0 auto}#runUI.hide{display:none}#runUI button{flex:1;border:0;border-radius:18px;padding:18px 6px;font:800 24px Fredoka,system-ui;color:#fff;background:#2563eb;box-shadow:0 6px 0 #1e3a8a;touch-action:manipulation}#runUI #rJ{flex:1.6;background:#16a34a;box-shadow:0 6px 0 #166534;font-size:20px}
 #qcard .rch{display:flex;gap:6px;margin-top:8px}#qcard .rch .ab{flex:1;min-height:54px;font-size:15px;padding:6px}#qcard .rch .ab.on{outline:4px solid #facc15;outline-offset:1px}
@@ -521,6 +534,7 @@ function renderSheet(){
     s.innerHTML=`<div class="grab" data-a="tog"></div><div class="sh-h"><h2>${b('Hai','Hi')}, ${esc(SV.name||b('kawan','friend'))}! 👋</h2><button class="ib ibw" data-a="who" title="${b('Tukar, tambah & edit anak','Switch, add & edit children')}">👥 ${b('Tukar anak','Switch child')}</button><button class="ib" data-a="parent" title="${b('Ibu bapa','Parents')}">👨‍👩‍👧</button><button class="ib" data-a="name" title="${b('Edit nama & rupa','Edit name & look')}">✏️</button></div>
     <p class="sh-p">${b('Belajar sambil menjelajah. Jawab soalan, masuk kedai & kumpul syiling!','Learn while you explore. Answer questions, visit shops & collect coins!')} ${b('Tekan watak kamu untuk buka beg 🎒.','Tap your character to open your bag 🎒.')}</p>
     <button class="advcard" data-a="games" style="padding:14px 16px;background:linear-gradient(120deg,#f59e0b,#ec4899)"><span class="em" style="font-size:40px">🎮</span><span style="font-size:20px">${b('Permainan Terbuka','Open Games')}<small>${b('Larian Pintar & permainan belajar lain','Smart Run & other learning games')}</small></span></button>
+    <button class="advcard" data-a="race" style="padding:14px 16px;background:linear-gradient(120deg,#22c55e,#14b8a6)"><span class="em" style="font-size:40px">🎲</span><span style="font-size:20px">${b('Perlumbaan Kelas','Class Race')}<small>${b('Jawab betul, baling dadu & sampai 🏁 dahulu','Answer right, roll the dice & reach 🏁 first')}</small></span></button>
     <button class="advcard" data-a="class" style="padding:14px 16px;background:linear-gradient(120deg,#0ea5e9,#6366f1)"><span class="em" style="font-size:40px">🏫</span><span style="font-size:20px">${b('Bilik Darjah','Classroom')}<small>${b('Belajar bersama cikgu & 20 rakan sekelas','Learn with the teacher & 20 classmates')}</small></span></button>
     <button class="advcard" data-a="adv" style="padding:20px 16px"><span class="em" style="font-size:48px">🗺️</span><span style="font-size:22px">${b('Jom jelajah!','Let\'s explore!')}<small>${b('Kampung Halaman · soalan ikut','Hometown · questions for')} ${D.LEVELS[SV.lvl][EN?1:0]}</small></span></button>`;
   }else if(v.k==='subj'){
@@ -540,6 +554,7 @@ $('sheet').addEventListener('click',e=>{const t=e.target.closest('[data-a],[data
   if(t.dataset.a==='adv')return startAdv();
   if(t.dataset.a==='games')return paneGames();
   if(t.dataset.a==='class')return paneClass();
+  if(t.dataset.a==='race')return paneRace();
   if(t.dataset.a==='prep')return panePrep(sheetView.sk);
   if(t.dataset.a==='diag')return diagRun(sheetView.sk);
   if(t.dataset.a==='parent')return pinGate(paneTeacher);
@@ -607,10 +622,10 @@ function profilesReady(fromCloud){const n=kidCount();
 function paneGo(){if(mode!=='lobby'||!ST.cur)return;pane(`<div class="res"><div class="stars" style="font-size:64px">🌍</div>
   <h2>${b('Hai','Hi')} ${esc(SV.name||'')}! ${b('Jom jelajah dunia yang seronok?','Ready to explore a fun world?')}</h2>
   <p class="muted">🎒 ${D.LEVELS[SV.lvl][EN?1:0]}${timeLeft()!==Infinity?' · ⏰ '+Math.max(0,Math.ceil(timeLeft()/60))+' '+b('minit lagi','min left'):''} · ${b('Jawab soalan ❗, masuk kedai, ke Zoo & kumpul syiling. Semua soalan ikut tahun kamu.','Answer ❗ questions, visit shops, the Zoo & collect coins. All questions match your school year.')}</p>
-  <button class="big b" id="goCls" style="font-size:20px;padding:15px">🏫 ${b('Bilik Darjah','Classroom')}</button><button class="big y" id="goRun" style="font-size:20px;padding:15px">🎮 ${b('Permainan Terbuka','Open Games')}</button>
+  <button class="big b" id="goCls" style="font-size:20px;padding:15px">🏫 ${b('Bilik Darjah','Classroom')}</button><button class="big y" id="goRun" style="font-size:20px;padding:15px">🎮 ${b('Permainan Terbuka','Open Games')}</button><button class="big" id="goRace" style="font-size:20px;padding:15px;background:linear-gradient(120deg,#22c55e,#14b8a6)">🎲 ${b('Perlumbaan Kelas','Class Race')}</button>
   <button class="big" id="goAdv" style="font-size:22px;padding:18px">🗺️ ${b('Ya, jom jelajah!','Yes, let\'s explore!')}</button>
   <button class="big g" id="goWho">👥 ${b('Tukar / tambah anak','Switch / add child')}</button></div>`);
-  $('goAdv').onclick=()=>{closePane();startAdv()};$('goRun').onclick=()=>{sTap();paneGames()};$('goCls').onclick=()=>{sTap();paneClass()};const w=$('goWho');if(w)w.onclick=()=>paneWho(false)}
+  $('goAdv').onclick=()=>{closePane();startAdv()};$('goRun').onclick=()=>{sTap();paneGames()};$('goCls').onclick=()=>{sTap();paneClass()};$('goRace').onclick=()=>{sTap();paneRace()};const w=$('goWho');if(w)w.onclick=()=>paneWho(false)}
 const SKIN=['#f7d7b5','#f2c79b','#e0ac69','#c68642','#8d5524'],SHIRT=['#3b82f6','#ef4444','#22c55e','#f59e0b','#a855f7','#ec4899','#14b8a6','#f8fafc'],PANTS=['#1e3a8a','#334155','#7c2d12','#065f46','#111827'],HAIR=['#3b2416','#111827','#6b3f1d','#d4a017','#9ca3af'];
 function panePlayer(){const L=SV.look,sw=(k,arr)=>`<div class="row">${arr.map(c=>`<button class="sw ${L[k]===c?'on':''}" style="background:${c}" data-k="${k}" data-c="${c}"></button>`).join('')}</div>`;
   const ownH=HATS.filter(h=>SV.own[h[0]]),ownP=PETS.filter(p=>SV.own[p[0]]);
@@ -3254,10 +3269,10 @@ function mgStart(kind,sk,from){if(!ST.cur)return paneName(true);if(!canPlay())re
   closePane();$('sheet').classList.add('hide');$('lobbyTop').classList.add('hide');$('playUI').classList.remove('hide');document.body.classList.add('play','mgame');tell({k:'play',on:1});
   ['ans','letters','go','runUI'].forEach(id=>$(id).classList.add('hide'));$('rSpd').classList.add('hide');
   clearWorld();parts.length=0;MG={kind,t:0,objs:[],score:0,done:false,x:0,tx:null,spawn:0};
-  if(kind==='fruit')mgFruitBuild();else if(kind==='monster')mgMonBuild();else if(kind==='shop')shopBuild();
+  if(kind==='fruit')mgFruitBuild();else if(kind==='monster')mgMonBuild();else if(kind==='shop')shopBuild();else if(kind==='race')rcBuild();
   mode='play';$('coinP').textContent='🪙 '+coinTxt()}
-function mgEndClean(){MG=null;document.body.classList.remove('mgame');mgUI('')}
-function mgBack(){const k=RD&&RD.kind,f=RD&&RD.from;mgEndClean();toLobby(null);if(f&&f.run)paneRunWorlds(f.sk);else paneGames()}
+function mgEndClean(){MG=null;document.body.classList.remove('mgame');mgUI('');rcUI(false);$('qcard').classList.add('hide')}
+function mgBack(){const k=RD&&RD.kind,f=RD&&RD.from;mgEndClean();toLobby(null);if(k==='race')return paneRace();if(f&&f.run)paneRunWorlds(f.sk);else paneGames()}
 function mgResult(o){mgEndClean();const st=o.st;if(st>0)confetti(me.position,50);SV.coins+=o.bonus;SV.played++;misi('round');save();$('coinP').textContent='🪙 '+coinTxt();
   const kind=RD.kind,sk=RD.sk,f=RD.from;
   pane(`<div class="res"><div class="stars">${'⭐'.repeat(st)}${'☆'.repeat(3-st)}</div><h2>${o.title}</h2><p class="muted">${o.line}</p>
@@ -3265,8 +3280,8 @@ function mgResult(o){mgEndClean();const st=o.st;if(st>0)confetti(me.position,50)
     <button class="big" id="mAgain">↻ ${b('Main lagi','Play again')}</button>${f&&f.run?`<button class="big b" id="mRun">🏃 ${b('Sambung larian','Back to running')} ➜</button>`:''}<button class="big g" id="mBack">← ${b('Permainan','Games')}</button></div>`);
   $('mAgain').onclick=()=>{sTap();mgStart(kind,sk,f)};$('mBack').onclick=()=>{sTap();toLobby(null);paneGames()};
   if(f&&f.run)$('mRun').onclick=()=>{sTap();runSafe(f.sk,f.w)}}
-function mgTick(dt){if(!MG||MG.done)return;if(MG.kind==='fruit')mgFruitTick(dt);else if(MG.kind==='monster')mgMonTick(dt);else if(MG.kind==='shop')shopTick(dt)}
-function mgKey(e){if(!MG)return;const k=e.key.toLowerCase();if(MG.kind==='monster'&&(k===' '||k==='enter')){e.preventDefault();mgMonAuto()}}
+function mgTick(dt){if(!MG||MG.done)return;if(MG.kind==='fruit')mgFruitTick(dt);else if(MG.kind==='monster')mgMonTick(dt);else if(MG.kind==='shop')shopTick(dt);else if(MG.kind==='race')rcTick(dt)}
+function mgKey(e){if(!MG)return;const k=e.key.toLowerCase();if(MG.kind==='race'){if(/^[1-3]$/.test(k)&&MG.q&&!MG.qa&&!$('qcard').classList.contains('hide')){rcAns(+k-1);return}if((k===' '||k==='enter')&&$('rcRoll')){e.preventDefault();$('rcRoll').click()}return}if(MG.kind==='monster'&&(k===' '||k==='enter')){e.preventDefault();mgMonAuto()}}
 /* sentuh / seret pada kanvas */
 const MG_RAY=new THREE.Raycaster(),MG_V2=new THREE.Vector2(),MG_PL=new THREE.Plane(new THREE.Vector3(0,1,0),-1.2),MG_P=new THREE.Vector3();
 function mgPtrX(e){MG_V2.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);MG_RAY.setFromCamera(MG_V2,cam);return MG_RAY.ray.intersectPlane(MG_PL,MG_P)?MG_P.x:null}
@@ -3390,6 +3405,205 @@ function paneMgSubj(kind){const T={monster:['👾',b('Tembak Raksasa','Monster B
   <div class="gcards">${SUBJ.map(s=>`<button class="gcard" data-ms="${s.k}" style="background:${s.c}"><span class="ge">${s.e}</span><b>${esc(s.n[EN?1:0])}</b></button>`).join('')}</div>`);
   $('msX').onclick=backTo(paneGames);$('pane').onclick=e=>{if(e.target.id==='pane')closePane()};
   $('pbox').querySelectorAll('[data-ms]').forEach(x=>x.onclick=()=>{sTap();mgStart(kind,x.dataset.ms)})}
+/* ===== 🎲 PERLUMBAAN KELAS (asli ProKuiz): jawab betul → baling dadu → maju. 🪜 tangga naik, 🛝 gelongsor turun ===== */
+const RC_S=2.4,RC_H=.7;
+const RC_W=[
+ {e:'🌈',n:['Taman Pelangi','Rainbow Park'],sky:'#9be3ff',gr:'#86d96b',pal:['#f472b6','#60a5fa','#facc15','#34d399','#a78bfa','#fb923c'],bon:20,lv:['Mudah','Easy']},
+ {e:'🍭',n:['Pulau Gula-gula','Candy Island'],sky:'#ffd9f1',gr:'#f9a8d4',pal:['#f472b6','#c084fc','#fde047','#5eead4','#fb7185','#93c5fd'],bon:30,lv:['Mudah+','Easy+']},
+ {e:'🌊',n:['Laut Biru','Blue Sea'],sky:'#bae6fd',gr:'#38bdf8',pal:['#0ea5e9','#22d3ee','#fde68a','#34d399','#818cf8','#f0abfc'],bon:40,lv:['Sederhana','Medium']},
+ {e:'🌋',n:['Gunung Berapi','Volcano Peak'],sky:'#fed7aa',gr:'#78716c',pal:['#f97316','#ef4444','#facc15','#a16207','#fb7185','#fdba74'],bon:60,lv:['Sukar','Hard']},
+ {e:'🏰',n:['Istana Awan','Cloud Castle'],sky:'#dbeafe',gr:'#f1f5f9',pal:['#93c5fd','#c4b5fd','#f9a8d4','#fde68a','#a5f3fc','#bbf7d0'],bon:80,lv:['Pakar','Expert']},
+ {e:'👑',n:['Adventure Raja','Royal Adventure'],sky:'#fde68a',gr:'#4ade80',pal:['#eab308','#f97316','#a855f7','#22c55e','#3b82f6','#ef4444'],bon:100,lv:['Raja','Master']}];
+const RC_IC={q:'❓',wave:'🌊',lava:'🌋',lock:'🔒',tele:'🌀',chest:'🎁',boss:'👾'};
+function rcSave(){const R=SV.race=SV.race||{};R.st=R.st||{};R.bd=R.bd||{};return R}
+/* tetapan level: 30 level = 6 dunia x 5 */
+function rcCfg(L){const w=Math.floor(L/5),k=L%5,N=[[30,35,40,45,50][k],50,[60,60,65,70,70][k],80,100,100][w];
+  const sp={};if(w===2){sp.q=3+k;sp.wave=3+k}if(w===3)sp.lava=3+k;if(w===4)sp.lock=2;if(w===5){sp.q=3;sp.wave=3;sp.lava=2;sp.lock=1;sp.tele=3;sp.chest=3}
+  const cols=N<50?Math.ceil(N/5):10;
+  return {L,w,k,N,cols,rows:Math.ceil(N/cols),lad:Math.round(N/[7,10,10,11,11,10][w]),sl:Math.max(2,Math.round(N/[18,9,10,10,10,10][w])),sp,
+    bots:[1,2,2,3,3,3][w],acc:[.55,.6,.65,.78,.8,.84][w]+k*.01,iv:[11,10.5,10,9,8.5,8][w]-k*.2,tgt:Math.round(N*[5,5,5.5,6,6,6.5][w]),lim:w>=4?Math.round(N*9):0,boss:w===5}}
+/* jana papan (rawak tetap ikut level): tangga, gelongsor & petak khas tidak bertindih */
+function rcGen(C){const rr=(s=>()=>(s=(s*16807)%2147483647)/2147483647)(C.L*7919+101),N=C.N,cols=C.cols,used=new Set([1,N,N-1]),F={},lad=[],sl=[];
+  const free=(a,b2)=>{a=Math.max(2,a);b2=Math.min(N-2,b2);if(b2<a)return 0;for(let g=0;g<200;g++){const c=a+Math.floor(rr()*(b2-a+1));if(!used.has(c)){used.add(c);return c}}return 0};
+  for(let i=0;i<C.lad;i++){const lo=free(2,N-cols-2);if(!lo)continue;const hi=free(lo+cols-1,lo+cols*3);if(!hi){used.delete(lo);continue}lad.push([lo,hi]);F[lo]={t:'lad',to:hi}}
+  for(let i=0;i<C.sl;i++){const hd=free(cols+2,N-2);if(!hd)continue;const tl=free(hd-cols*3,hd-cols+1);if(!tl){used.delete(hd);continue}sl.push([hd,tl]);F[hd]={t:'sl',to:tl}}
+  for(const t of ['q','wave','lava','chest'])for(let i=0;i<(C.sp[t]||0);i++){const c=free(4,N-3);if(c)F[c]={t}}
+  for(let i=0;i<(C.sp.lock||0);i++){const m=Math.round(N*(i+1)/((C.sp.lock||0)+1)),c=free(m-4,m+4);if(c)F[c]={t:'lock'}}
+  for(let i=0;i<(C.sp.tele||0);i++){const c=free(4,N-16);if(!c)continue;const to=free(c+6,c+12);if(!to){used.delete(c);continue}F[c]={t:'tele',to}}
+  if(C.boss)F[N-1]={t:'boss'};
+  return {F,ladL:lad,slL:sl}}
+function rcPos(C,i){const r=Math.floor((i-1)/C.cols);let c=(i-1)%C.cols;if(r%2)c=C.cols-1-c;return new THREE.Vector3((c-(C.cols-1)/2)*RC_S,RC_H,((C.rows-1)/2-r)*RC_S)}
+const RC_SL=[[-.5,-.45],[.5,-.45],[-.5,.45],[.5,.45],[0,0]];
+function rcOff(P){const o=RC_SL[P.slot%RC_SL.length];return new THREE.Vector3(o[0]*.9,0,o[1]*.9)}
+function rcSpot(P,cell){return rcPos(MG.C,cell).add(rcOff(P))}
+function rcSlideCurve(C,hd,tl){const p=rcPos(C,hd),q=rcPos(C,tl),d=new THREE.Vector3().subVectors(q,p),n=new THREE.Vector3(-d.z,0,d.x).normalize(),pts=[];
+  for(let i=0;i<=8;i++){const t=i/8,w=Math.sin(t*Math.PI*2)*.75*(1-t*.4);pts.push(new THREE.Vector3(p.x+d.x*t+n.x*w,RC_H+.32+1.2*Math.pow(1-t,1.6),p.z+d.z*t+n.z*w))}
+  return new THREE.CatmullRomCurve3(pts)}
+function rcRobot(c){const g=new THREE.Group();box(.34,.5,.34,'#475569',-.24,.25,0,g);box(.34,.5,.34,'#475569',.24,.25,0,g);box(1,1,.72,c,0,1,0,g);box(.82,.72,.72,'#e2e8f0',0,1.9,0,g);
+  box(.62,.22,.06,'#22d3ee',0,1.95,.37,g);box(.06,.38,.06,'#475569',0,2.42,0,g);const bl=new THREE.Mesh(new THREE.SphereGeometry(.13,10,8),mat('#ef4444'));bl.position.y=2.66;g.add(bl);
+  box(.26,.8,.3,c,-.64,1.05,0,g);box(.26,.8,.3,c,.64,1.05,0,g);g.userData.rob=1;return g}
+function rcPip(v){const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,128,128);x.strokeStyle='#cbd5e1';x.lineWidth=10;x.strokeRect(5,5,118,118);x.fillStyle=v===1?'#ef4444':'#1e293b';
+  const P={1:[[64,64]],2:[[34,34],[94,94]],3:[[30,30],[64,64],[98,98]],4:[[34,34],[94,34],[34,94],[94,94]],5:[[30,30],[98,30],[64,64],[30,98],[98,98]],6:[[34,28],[94,28],[34,64],[94,64],[34,100],[94,100]]}[v];
+  for(const [a,c2] of P){x.beginPath();x.arc(a,c2,v===1?20:12,0,7);x.fill()}return new THREE.CanvasTexture(c)}
+const RC_UP={1:[0,0,0],6:[Math.PI,0,0],2:[-Math.PI/2,0,0],5:[Math.PI/2,0,0],3:[0,0,Math.PI/2],4:[0,0,-Math.PI/2]};
+let RC_DIE=null;
+function rcDieMesh(){if(!RC_DIE)RC_DIE=new THREE.Mesh(new THREE.BoxGeometry(1,1,1),[3,4,1,6,2,5].map(v=>new THREE.MeshLambertMaterial({map:rcPip(v)})));return RC_DIE}
+function rcDeco(C,W){const R=C.rows*RC_S/2,X=C.cols*RC_S/2,rr=(s=>()=>(s=(s*16807)%2147483647)/2147483647)(C.L+7);
+  /* pelangi & awan di belakang papan */
+  const rb=new THREE.Group();rb.position.set(0,0,-R-14);world.add(rb);['#ef4444','#f97316','#facc15','#22c55e','#3b82f6','#8b5cf6'].forEach((c,i)=>{const t=new THREE.Mesh(new THREE.TorusGeometry(X+10-i*.9,.45,8,60,Math.PI),new THREE.MeshBasicMaterial({color:c}));rb.add(t)});
+  for(let i=0;i<9;i++){const g=new THREE.Group(),x=(rr()-.5)*(X*2+40),z=-R-6-rr()*20,y=8+rr()*10;g.position.set(x,y,z);for(let k=0;k<4;k++){const s=new THREE.Mesh(MG_SPH,new THREE.MeshLambertMaterial({color:'#ffffff'}));const r=1.2+rr()*1.3;s.scale.set(r*1.3,r,r);s.position.set(k*1.6-2.4,rr()*.6,rr()*.8);g.add(s)}world.add(g)}
+  for(let i=0;i<22;i++){const a=rr()*Math.PI*2,d=Math.max(X,R)+5+rr()*16,x=Math.cos(a)*d,z=Math.sin(a)*d;if(z<-R-3)continue;
+    if(C.w===1)mgMesh(MG_SPH,W.pal[i%6],.9,.9,.25,x,2.4,z,world)&&box(.12,2.2,.12,'#f8fafc',x,1.1,z,world);
+    else if(C.w===2)mgMesh(MG_CONE,'#f8fafc',.8,1.6,.8,x,.8,z,world);
+    else if(C.w===3)mgMesh(MG_CONE,i%3?'#57534e':'#ef4444',1.6,2.6,1.6,x,1.3,z,world);
+    else if(C.w===4)mgMesh(MG_SPH,'#ffffff',2,1,2,x,.6,z,world);
+    else props.push(prop(rr()<.6?'tree':'flower',x,z,world,rr))}
+  if(C.w===3){const v=mgMesh(MG_CONE,'#57534e',14,16,14,-X-16,8,-R-8,world);mgMesh(MG_SPH,'#f97316',3,1.2,3,-X-16,15.8,-R-8,world)}
+  if(C.w>=4){const c=new THREE.Group();c.position.set(X+10,0,-R-6);world.add(c);box(8,7,6,'#e2e8f0',0,3.5,0,c);for(const [x,z] of [[-4,-3],[4,-3],[-4,3],[4,3]]){mgMesh(MG_CYL,'#f8fafc',1.2,10,1.2,x,5,z,c);mgMesh(MG_CONE,C.w===5?'#eab308':'#8b5cf6',1.5,2.4,1.5,x,11.2,z,c)}}}
+function rcBuild(){const C=rcCfg(RD.from.lv),W=RC_W[C.w];Object.assign(C,rcGen(C));MG.C=C;MG.t=0;MG.P=[];MG.pool=[];MG.view=0;MG.die=null;MG.pod=null;MG.hudT=0;
+  RD.wd=[W.e,W.n[1],W.e];scene.background=new THREE.Color(W.sky);scene.fog=new THREE.Fog(W.sky,70,170);world.add(ground(W.gr,220,220,90,0));
+  const B=new THREE.Group();world.add(B);
+  box(C.cols*RC_S+1.4,.36,C.rows*RC_S+1.4,'#f8fafc',0,.18,0,B);
+  for(let i=1;i<=C.N;i++){const p=rcPos(C,i);box(RC_S*.95,RC_H,RC_S*.95,W.pal[(i+Math.floor((i-1)/C.cols))%W.pal.length],p.x,RC_H/2,p.z,B)}
+  /* nombor & ikon petak: satu kanvas untuk seluruh papan */
+  const cw=C.cols*96,ch=C.rows*96,cn=document.createElement('canvas');cn.width=cw;cn.height=ch;const x=cn.getContext('2d');x.textAlign='center';x.textBaseline='middle';x.lineJoin='round';
+  for(let i=1;i<=C.N;i++){const r=Math.floor((i-1)/C.cols);let c=(i-1)%C.cols;if(r%2)c=C.cols-1-c;const cx=c*96+48,cy=(C.rows-1-r)*96+48,f=C.F[i],ic=f&&RC_IC[f.t];
+    x.fillStyle='rgba(255,255,255,.22)';x.fillRect(c*96+8,(C.rows-1-r)*96+8,80,80);
+    const t=i===1?b('MULA','START'):i===C.N?'🏁':String(i);x.font=(i===1?'800 24px':'800 36px')+' Fredoka,system-ui';x.strokeStyle='rgba(15,23,42,.45)';x.lineWidth=7;x.fillStyle='#fff';
+    x.strokeText(t,cx,cy-(ic?15:0));x.fillText(t,cx,cy-(ic?15:0));if(ic){x.font='30px system-ui';x.fillText(ic,cx,cy+24)}}
+  const tx=new THREE.CanvasTexture(cn);tx.anisotropy=4;const pl=new THREE.Mesh(new THREE.PlaneGeometry(C.cols*RC_S,C.rows*RC_S),new THREE.MeshBasicMaterial({map:tx,transparent:true}));pl.rotation.x=-Math.PI/2;pl.position.y=RC_H+.012;B.add(pl);
+  /* tangga */
+  for(const [a,c] of C.ladL){const p=rcPos(C,a),q=rcPos(C,c),g=new THREE.Group(),L=p.distanceTo(q);g.position.set((p.x+q.x)/2,RC_H+.42,(p.z+q.z)/2);g.rotation.y=Math.atan2(q.x-p.x,q.z-p.z);
+    box(.13,.13,L,'#0284c7',-.4,0,0,g);box(.13,.13,L,'#0284c7',.4,0,0,g);for(let z=-L/2+.35;z<L/2-.1;z+=.55)box(.8,.08,.14,'#fde047',0,0,z,g);
+    for(const z of [-L/2,L/2])for(const s of [-.4,.4])box(.13,.42,.13,'#0369a1',s,-.21,z,g);B.add(g)}
+  /* gelongsor */
+  C.slL.forEach(([hd,tl],i)=>{const cu=rcSlideCurve(C,hd,tl);C.F[hd].curve=cu;const col=['#22d3ee','#f472b6','#facc15','#a78bfa','#34d399','#fb923c'][i%6];
+    const tb=new THREE.Mesh(new THREE.TubeGeometry(cu,70,.3,10,false),new THREE.MeshLambertMaterial({color:col}));B.add(tb);
+    const s0=cu.getPoint(0);mgMesh(MG_CYL,'#f8fafc',.22,s0.y-RC_H,.22,s0.x,(s0.y+RC_H)/2,s0.z,B)});
+  /* pintu berkunci & peti harta: model kecil */
+  for(const i in C.F){const f=C.F[i],p=rcPos(C,+i);if(f.t==='lock'){box(.14,1.6,.14,'#7c3aed',p.x-1,RC_H+.8,p.z,B);box(.14,1.6,.14,'#7c3aed',p.x+1,RC_H+.8,p.z,B);box(2.14,.24,.2,'#a78bfa',p.x,RC_H+1.6,p.z,B)}
+    if(f.t==='chest'){box(.7,.45,.5,'#a16207',p.x+.75,RC_H+.23,p.z-.7,B);box(.74,.16,.54,'#eab308',p.x+.75,RC_H+.5,p.z-.7,B)}
+    if(f.t==='boss'){const bs=label('👾',{h:1.4,bg:'rgba(0,0,0,0)'});bs.position.set(p.x,RC_H+1.6,p.z);B.add(bs);MG.boss=bs}}
+  rcDeco(C,W);
+  /* pemain: anak + robot */
+  me=makeKid(SV.look,SV.name||b('Saya','Me'));rcAdd({me:1,name:SV.name||b('Saya','Me'),obj:me});if(me.userData.tag)me.userData.tag.scale.multiplyScalar(2.2);
+  for(let i=0;i<C.bots;i++)rcAdd({bot:1,name:'🤖',obj:rcRobot(['#94a3b8','#a78bfa','#f59e0b'][i]),acc:C.acc,iv:C.iv,tm:C.iv*(.5+Math.random()*.7)});
+  MG.ct=MG.P[0].obj.position.clone();cam.position.copy(MG.ct).add(new THREE.Vector3(0,30,30));
+  rcUI(true);$('pRound').textContent=`${W.e} ${b('Level','Level')} ${C.L+1}`;banner(W.e+' '+W.n[EN?1:0]);setTimeout(rcAsk,900)}
+function rcAdd(o){const P=Object.assign({cell:1,coins:0,ok:0,n:0,seg:[],slot:MG.P.length,streak:0,lava:0,lock:0,boss:0,bossN:0,bossDone:0,unl:new Set(),chest:new Set()},o);
+  P.obj.scale.setScalar(.45);P.obj.position.copy(rcSpot(P,1));P.obj.rotation.y=Math.PI;world.add(P.obj);MG.P.push(P);return P}
+/* animasi pergerakan: senarai segmen (lompat petak / tangga / gelongsor) */
+function rcGo(P,segs,cb){P.seg=segs;P.si=0;P.st=0;P.cb=cb}
+function rcAnim(P,dt){if(!P.seg.length){if(P.obj.userData.rob)P.obj.position.y=RC_H+Math.abs(Math.sin(performance.now()/300+P.slot))*.06;return false}
+  const s=P.seg[P.si];P.st+=dt/s.d;const k=Math.min(1,P.st);
+  if(s.c){const v=s.c.getPointAt(k).add(s.off);P.obj.position.copy(v);const tg=s.c.getTangentAt(Math.min(.99,k));P.obj.rotation.y=Math.atan2(tg.x,tg.z)}
+  else{const v=s.a.clone().lerp(s.b,k);v.y+=Math.sin(k*Math.PI)*s.h;P.obj.position.copy(v);const dx=s.b.x-s.a.x,dz=s.b.z-s.a.z;if(Math.abs(dx)+Math.abs(dz)>.01)P.obj.rotation.y=Math.atan2(dx,dz)}
+  if(k>=1){if(s.fx)s.fx();P.si++;P.st=0;if(P.si>=P.seg.length){P.seg=[];const cb=P.cb;P.cb=null;if(cb)cb()}}return true}
+function rcMove(P,steps){const C=MG.C;let t=Math.min(C.N,P.cell+steps);
+  if(C.boss&&!P.bossDone&&P.cell<C.N-1&&t>=C.N-1)t=C.N-1;
+  for(let c=P.cell+1;c<=t;c++){const f=C.F[c];if(f&&f.t==='lock'&&!P.unl.has(c)){t=c;break}}
+  const segs=[];for(let c=P.cell+1;c<=t;c++){const cc=c;segs.push({a:rcSpot(P,c-1),b:rcSpot(P,c),d:.27,h:.75,fx:()=>{if(P.me)tone(440+cc%6*70,.05,'triangle',.05)}})}
+  P.moving=1;if(!segs.length)return rcLand(P);rcGo(P,segs,()=>{P.cell=t;rcLand(P)})}
+function rcLand(P){const C=MG.C,f=C.F[P.cell],say=t=>{if(P.me)banner(t)},next=()=>{P.moving=0;rcAfter(P)};
+  if(P.cell>=C.N)return rcFinish(P);
+  if(!f)return next();
+  if(f.t==='lad'){say('🪜 '+b('Naik tangga!','Up the ladder!'));if(P.me){tone(523,.1,'triangle',.06);tone(784,.15,'triangle',.06,.12)}
+    return rcGo(P,[{a:rcSpot(P,P.cell),b:rcSpot(P,f.to),d:Math.max(.9,(f.to-P.cell)/C.cols*.75),h:.8}],()=>{P.cell=f.to;next()})}
+  if(f.t==='sl'){say('🛝 '+b('Gelongsor! Turun…','Slide! Down you go…'));if(P.me){tone(700,.5,'sine',.05);tone(300,.4,'sine',.04,.3)}
+    return rcGo(P,[{c:f.curve,off:rcOff(P).setY(.32),d:Math.max(1.3,f.curve.getLength()/8)}],()=>{P.cell=f.to;P.obj.position.copy(rcSpot(P,f.to));next()})}
+  if(f.t==='wave'){say('🌊 '+b('Ombak! Undur 2 petak','Wave! Back 2 squares'));const to=Math.max(1,P.cell-2),segs=[];for(let c=P.cell-1;c>=to;c--)segs.push({a:rcSpot(P,c+1),b:rcSpot(P,c),d:.3,h:.5});
+    return rcGo(P,segs,()=>{P.cell=to;next()})}
+  if(f.t==='tele'){say('🌀 '+b('Teleport!','Teleport!'));return rcGo(P,[{a:rcSpot(P,P.cell),b:rcSpot(P,f.to),d:1,h:5}],()=>{P.cell=f.to;next()})}
+  if(f.t==='chest'&&!P.chest.has(P.cell)){P.chest.add(P.cell);const g=5+Math.floor(Math.random()*5)*5;P.coins+=g;say('🎁 +'+g+' 🪙');if(P.me)sCoin()}
+  if(f.t==='q')P.bonusQ=1,say('❓ '+b('Soalan bonus! +15 🪙','Bonus question! +15 🪙'));
+  if(f.t==='lava'){P.lava=2;say('🌋 '+b('Lava! Jawab 2 betul untuk keluar','Lava! Answer 2 right to escape'))}
+  if(f.t==='lock'&&!P.unl.has(P.cell)){P.lock=P.cell;P.streak=0;say('🔒 '+b('Pintu berkunci! 3 betul berturut-turut','Locked gate! 3 right in a row'))}
+  if(f.t==='boss'&&!P.bossDone){P.boss=1;P.bossN=0;say('👾 '+b('Bos Soalan! Jawab 3 betul','Question Boss! Answer 3 right'))}
+  next()}
+function rcAfter(P){if(!MG||MG.done)return;if(P.me)rcAsk()}
+function rcFinish(P){P.done=1;P.fin=MG.t;P.moving=0;if(P.obj.userData.hip)P.obj.userData.cheer=3;if(!MG.done)rcEnd()}
+/* soalan: ikut subjek & tahun anak; dunia lebih tinggi → dunia subjek yang lebih sukar */
+function rcQ(){const M=MG;if(!M.pool.length){const S=SUBJ.find(x=>x.k===RD.sk)||SUBJ[0],ws=S.worlds.map((w,i)=>i).filter(i=>S.worlds[i][3]!=='eja'),len=ws.length,lo=Math.min(len-1,Math.floor(len*M.C.w/8)),hi=Math.min(len,lo+Math.ceil(len/2)+1);let out=[],g=0;
+    while(out.length<8&&g++<20){const w=ws[lo+Math.floor(Math.random()*(hi-lo))];out=out.concat(G.make(S.k,w,SV.lvl,4,EN).filter(q=>q.kind!=='spell'&&q.opts&&q.opts.length>=2))}M.pool=shufA(out)}
+  const q=M.pool.pop();if(q.opts.length>3){const a=q.opts[q.a],o=shufA([a].concat(shufA(q.opts.filter((x,i)=>i!==q.a)).slice(0,2)));q.opts=o;q.a=o.indexOf(a)}return q}
+function rcStat(ok,q){const st=SV.stat[RD.sk]=SV.stat[RD.sk]||{n:0,ok:0,t:0};st.n++;if(ok){st.ok++;RD.ok++}else{const x=q.exp||'';if(x){SV.wrong.push({sk:RD.sk,x:(q.show&&q.show.e?q.show.e+' ':'')+x});if(SV.wrong.length>30)SV.wrong.shift()}}}
+function rcHead(P){if(P.boss)return `👾 ${b('Bos Soalan','Question Boss')} ${P.bossN}/3`;if(P.lava)return `🌋 ${b('Lava: betul','Lava: right')} ${2-P.lava}/2`;if(P.lock)return `🔒 ${b('Berturut-turut','In a row')} ${P.streak}/3`;if(P.bonusQ)return `❓ ${b('Soalan bonus','Bonus question')} +15 🪙`;return `📍 ${P.cell}/${MG.C.N}`}
+function rcAsk(){const M=MG;if(!M||M.done)return;const P=M.P[0];if(P.done||P.moving)return;const q=rcQ();M.q=q;M.qa=0;RD.qs.push(q);RD.i=RD.qs.length-1;mgUI('');const cols=['c0','c1','c2'];
+  $('qcard').innerHTML=`<div class="qh">${RD.S.e} ${rcHead(P)}<button class="say" id="sayB">🔈</button></div><div class="qp">${esc(q.p[EN?1:0]||q.p[0])}</div>${qShowHTML(q)}
+    <div class="rch">${q.opts.slice(0,3).map((o,i)=>`<button class="ab ${cols[i]}" data-rq="${i}">${o.big?`<span class="em">${o.t}</span>`:o.jawi?`<span class="jw">${esc(o.t)}</span>`:esc(o.t)}</button>`).join('')}</div><div id="fb"></div>`;$('qcard').classList.remove('hide');
+  $('sayB').onclick=()=>say(q.p[EN?1:0]||q.p[0],RD.sk==='bi'||EN?'en':'ms');
+  $('qcard').querySelectorAll('[data-rq]').forEach(x=>x.onclick=()=>rcAns(+x.dataset.rq))}
+function rcAns(i){const M=MG;if(!M||M.done||M.qa)return;M.qa=1;const P=M.P[0],q=M.q,ok=i===q.a,x=$('qcard').querySelector(`[data-rq="${i}"]`);rcStat(ok,q);P.n++;
+  if(ok){P.ok++;const add=10+(P.bonusQ?15:0);P.bonusQ=0;P.coins+=add;P.streak++;sOk();sCoin();if(x)x.style.outline='4px solid #22c55e';$('fb').innerHTML=`<div class="fb ok">✅ ${b('Betul!','Correct!')} +${add} 🪙</div>`;
+    let roll=true;
+    if(P.boss){P.bossN++;roll=false;if(P.bossN>=3){P.boss=0;P.bossDone=1;banner('👾 '+b('Bos ditewaskan!','Boss defeated!'));return setTimeout(()=>{$('qcard').classList.add('hide');rcMove(P,1)},900)}}
+    else if(P.lava>0){P.lava--;roll=P.lava===0;if(roll)banner('🌋 '+b('Berjaya keluar!','Escaped!'))}
+    else if(P.lock){if(P.streak>=3){P.unl.add(P.lock);P.lock=0;banner('🔓 '+b('Pintu terbuka!','Gate open!'))}else roll=false}
+    setTimeout(()=>{if(!MG||MG.done)return;if(roll)rcRollBtn();else rcAsk()},900)}
+  else{P.coins=Math.max(0,P.coins-5);P.streak=0;P.bonusQ=0;sNo();if(x)x.style.opacity=.5;const a=q.opts[q.a];
+    $('fb').innerHTML=`<div class="fb no">−5 🪙 · ${b('Jawapan betul','Right answer')}: <b class="${a.jawi?'jw':''}">${a.big?a.t:esc(a.t)}</b>${q.exp?`<small>${esc(q.exp)}</small>`:''}</div>`;if(P.obj.userData.hip)P.obj.userData.sad=.6;
+    setTimeout(()=>{if(MG&&!MG.done)rcAsk()},2600)}
+  rcHud(true)}
+function rcRollBtn(){$('qcard').classList.add('hide');mgUI(`<button id="rcRoll" style="background:#16a34a;box-shadow:0 6px 0 #166534">🎲 ${b('Baling Dadu','Roll the Dice')}</button>`);$('rcRoll').onclick=()=>{mgUI('');rcRoll(MG.P[0])}}
+function rcRoll(P){const v=1+Math.floor(Math.random()*6),d=rcDieMesh();d.scale.setScalar(1.5);d.position.copy(P.obj.position).add(new THREE.Vector3(1.9,2.4,.4));world.add(d);
+  MG.die={m:d,v,t:0,P,y:d.position.y,q:new THREE.Quaternion().setFromEuler(new THREE.Euler(...RC_UP[v]))};tone(300,.08,'square',.05);tone(380,.08,'square',.05,.1);tone(460,.08,'square',.05,.2)}
+function rcDieTick(dt){const D=MG.die;D.t+=dt;const m=D.m;
+  if(D.t<.85){m.rotation.x+=dt*15;m.rotation.y+=dt*11;m.rotation.z+=dt*8;m.position.y=D.y+Math.abs(Math.sin(D.t*9))*.7}
+  else{m.position.y=D.y;m.quaternion.slerp(D.q,Math.min(1,dt*14));if(!D.shown){D.shown=1;banner('🎲 '+D.v);tone(880,.15,'triangle',.06)}}
+  if(D.t>1.6){world.remove(m);MG.die=null;rcMove(D.P,D.v)}}
+/* robot: "menjawab" setiap beberapa saat ikut ketepatan dunia */
+function rcBotTick(P,dt){if(P.done||P.seg.length||P.moving)return;P.tm-=dt;if(P.tm>0)return;P.tm=P.iv*(.7+Math.random()*.6);P.n++;
+  if(Math.random()<P.acc){P.ok++;P.coins+=10+(P.bonusQ?15:0);P.bonusQ=0;P.streak++;
+    if(P.boss){P.bossN++;if(P.bossN>=3){P.boss=0;P.bossDone=1;rcMove(P,1)}return}
+    if(P.lava>0){P.lava--;return}
+    if(P.lock){if(P.streak<3)return;P.unl.add(P.lock);P.lock=0}
+    rcMove(P,1+Math.floor(Math.random()*6))}
+  else{P.coins=Math.max(0,P.coins-5);P.streak=0;P.bonusQ=0}}
+function rcRank(){return MG.P.slice().sort((a,c)=>(c.done?1:0)-(a.done?1:0)||(a.done&&c.done?a.fin-c.fin:0)||c.cell-a.cell||c.coins-a.coins)}
+const rcT=s=>{s=Math.max(0,Math.round(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+function rcUI(on){let u=$('rcSide');document.body.classList.toggle('race',!!on);if(!on){if(u)u.remove();return}if(!u){u=document.createElement('div');u.id='rcSide';$('playUI').appendChild(u)}
+  u.onclick=e=>{if(e.target.closest('[data-rv]')){sTap();MG.view=MG.view?0:1;rcHud(true)}};rcHud(true)}
+function rcHud(force){const M=MG,u=$('rcSide');if(!u||!M||!M.C)return;const C=M.C,P=M.P[0],tl=C.lim?C.lim-M.t:M.t;
+  u.innerHTML=`<div class="hd"><span>${C.lim?'⏳':'⏱'} ${rcT(tl)}</span><span>🪙 ${P.coins}</span><button data-rv="1">${M.view?'🎯':'🗺️'}</button></div>`+rcRank().map((Q,i)=>`<div class="r ${Q.me?'me':''}"><i>${['🥇','🥈','🥉'][i]||i+1}</i><b>${Q.me?esc(Q.name):'🤖 '+b('Robot','Robot')+' '+(Q.slot)}</b><span>📍${Q.cell}</span><span>🪙${Q.coins}</span></div>`).join('')}
+function rcCam(dt){const M=MG,C=M.C,port=innerHeight>innerWidth;let T,o;
+  if(M.pod){T=M.pod;o=new THREE.Vector3(0,port?5.5:3.6,port?12:8.5)}
+  else if(M.view){T=new THREE.Vector3(0,0,port?2:0);const s=Math.max(C.cols,C.rows)*RC_S*(port?1.35:1);o=new THREE.Vector3(0,s*.95,s*.72)}
+  else{const qv=!$('qcard').classList.contains('hide');T=M.P[0].obj.position.clone();T.y=RC_H;T.z+=qv?(port?3.6:2.6):.6;o=port?new THREE.Vector3(0,16,11.5):new THREE.Vector3(0,9.5,10)}
+  M.ct.lerp(T,Math.min(1,dt*3));cam.position.lerp(M.ct.clone().add(o),Math.min(1,dt*2.5));cam.lookAt(M.ct)}
+function rcTick(dt){const M=MG;M.t+=dt;for(const P of M.P){const mv=rcAnim(P,dt);if(P.obj.userData.hip)animKid(P.obj,dt,mv&&!M.pod,1.4);if(P.bot&&!M.done)rcBotTick(P,dt)}
+  if(M.die)rcDieTick(dt);if(M.boss)M.boss.position.y=RC_H+1.6+Math.sin(M.t*3)*.15;rcCam(dt);
+  M.hudT-=dt;if(M.hudT<=0&&!M.done){M.hudT=.3;rcHud()}
+  if(!M.done&&M.C.lim&&M.t>=M.C.lim){banner('⏰ '+b('Masa tamat!','Time up!'));rcEnd()}}
+/* tamat: podium 1-2-3, bintang, syiling terus masuk ke profil anak */
+function rcEnd(){const M=MG;M.done=true;$('qcard').classList.add('hide');mgUI('');if(M.die){world.remove(M.die.m);M.die=null}
+  const rank=rcRank(),C=M.C,z=C.rows*RC_S/2+5.5,g=new THREE.Group();g.position.set(0,0,z);world.add(g);
+  const H=[1.7,1.15,.75],X=[0,-2.3,2.3],COL=['#facc15','#cbd5e1','#f59e0b'];
+  rank.slice(0,3).forEach((P,i)=>{box(2.1,H[i],2.1,COL[i],X[i],H[i]/2,0,g);const s=label(String(i+1),{h:.9,bg:'rgba(0,0,0,0)',fg:'#1f2937'});s.position.set(X[i],H[i]/2,1.08);g.add(s);
+    P.seg=[];P.obj.scale.setScalar(.75);P.obj.position.set(X[i],H[i],z);P.obj.rotation.y=0;if(P.obj.userData.hip)P.obj.userData.cheer=i===0?6:2});
+  for(const P of rank.slice(3))P.obj.visible=false;
+  M.pod=new THREE.Vector3(0,1.6,z);setTimeout(()=>confetti(new THREE.Vector3(0,1.7,z),70),500);setTimeout(rcResult,2300)}
+function rcResult(){const M=MG;if(!M||!M.C)return;const C=M.C,W=RC_W[C.w],P=M.P[0],rank=rcRank(),pos=rank.indexOf(P),win=pos===0,pct=P.n?P.ok/P.n:0;
+  const st=win?(pct>=.8?(M.t<=C.tgt?3:2):1):0,R=rcSave(),prev=R.st[C.L]||0;R.st[C.L]=Math.max(prev,st);R.sk=RD.sk;
+  const bonus=win?W.bon:0,got=P.coins+bonus;SV.coins+=got;SV.played++;misi('round');
+  let badge='';if(!R.bd[C.w]&&[0,1,2,3,4].every(k=>(R.st[C.w*5+k]||0)>=3)){R.bd[C.w]=1;badge=`<p style="font-size:18px;font-weight:700">🏅 ${b('Lencana baharu','New badge')}: ${W.e} ${esc(W.n[EN?1:0])}!</p>`}
+  save();$('coinP').textContent='🪙 '+coinTxt();const nxt=C.L<29&&R.st[C.L]>0;
+  const f=RD.from,sk=RD.sk;
+  pane(`<div class="res"><div class="stars">${'⭐'.repeat(st)}${'☆'.repeat(3-st)}</div><h2>${win?'🏆 '+b('Johan!','You win!'):['','🥈 '+b('Tempat ke-2','2nd place'),'🥉 '+b('Tempat ke-3','3rd place')][pos]||b('Cuba lagi!','Try again!')}</h2>
+    <p class="muted">${W.e} ${b('Level','Level')} ${C.L+1} · ✅ ${P.ok}/${P.n} ${b('betul','correct')} · ⏱ ${rcT(M.t)}</p>
+    <div class="rcPod">${rank.slice(0,3).map((Q,i)=>`<div class="p${i+1}"><span>${['🥇','🥈','🥉'][i]}</span><b>${Q.me?esc(Q.name):'🤖'}</b><small>📍${Q.cell} · 🪙${Q.coins}</small></div>`).join('')}</div>
+    <p style="font-size:20px;font-weight:700">🪙 +${got}${bonus?` <small class="muted">(${b('bonus menang','win bonus')} +${bonus})</small>`:''}</p>${badge}
+    <p class="muted" style="font-size:13px">⭐ ${b('menang','win')} · ⭐⭐ ${b('betul ≥80%','≥80% correct')} · ⭐⭐⭐ ${b('dalam','within')} ${rcT(C.tgt)}</p>
+    ${nxt?`<button class="big y" id="rcNext">➜ ${b('Level seterusnya','Next level')} ${C.L+2}</button>`:''}<button class="big" id="mAgain">↻ ${b('Main lagi','Play again')}</button><button class="big g" id="mBack">← ${b('Pilih level','Choose level')}</button></div>`);
+  $('mAgain').onclick=()=>{sTap();mgStart('race',sk,f)};$('mBack').onclick=()=>{sTap();mgEndClean();toLobby(null);paneRace()};if(nxt)$('rcNext').onclick=()=>{sTap();mgStart('race',sk,{lv:C.L+1})}}
+/* skrin pilih level: 6 dunia x 5 level */
+function paneRace(){if(!ST.cur)return paneName(true);const R=rcSave(),sk=SUBJ.some(s=>s.k===R.sk)?R.sk:SUBJ[0].k;
+  pane(`<h2>${bkBtn('rcX')}🎲 ${b('Perlumbaan Kelas','Class Race')}</h2><p class="muted">${b('Jawab betul → baling dadu → maju! Naik 🪜 tangga, elak 🛝 gelongsor. Siapa sampai 🏁 dahulu menang.','Answer right → roll the dice → move! Climb 🪜 ladders, dodge 🛝 slides. First to 🏁 wins.')}</p>
+  <div class="lab">📚 ${b('Subjek','Subject')}</div><div class="rcSub">${SUBJ.map(s=>`<button data-rk="${s.k}" class="${s.k===sk?'on':''}" style="--c:${s.c}">${s.e} ${esc(s.n[EN?1:0])}</button>`).join('')}</div>
+  ${RC_W.map((W,w)=>{let tot=0;for(let k=0;k<5;k++)tot+=R.st[w*5+k]||0;return `<div class="rcW" style="--c:${W.pal[0]}"><div class="rcWh"><span class="em">${W.e}</span><b>${esc(W.n[EN?1:0])}</b><small>${W.lv[EN?1:0]} · ⭐ ${tot}/15${R.bd[w]?' · 🏅':''}</small></div>
+    <div class="rcL">${[0,1,2,3,4].map(k=>{const L=w*5+k,open=L===0||(R.st[L-1]||0)>0,s=R.st[L]||0;return `<button data-rl="${L}" ${open?'':'disabled'}>${open?`<b>${L+1}</b><small>${'⭐'.repeat(s)}${'☆'.repeat(3-s)}</small>`:'🔒'}</button>`}).join('')}</div></div>`}).join('')}`);
+  $('rcX').onclick=backTo(()=>{closePane();if(mode==='lobby')openSheet({k:'home'})});$('pane').onclick=e=>{if(e.target.id==='pane')closePane()};
+  $('pbox').querySelectorAll('[data-rk]').forEach(x=>x.onclick=()=>{sTap();rcSave().sk=x.dataset.rk;save();paneRace()});
+  $('pbox').querySelectorAll('[data-rl]').forEach(x=>x.onclick=()=>{sTap();mgStart('race',sk,{lv:+x.dataset.rl})})}
 /* ===== 🏪 KEDAI TYCOON: soalan cerita matematik membina kedai 3D ===== */
 const SHOP_T={buah:{e:'🍎',n:['Kedai Buah','Fruit Shop'],wall:'#fef3c7',roof:'#16a34a',aw:['#ef4444','#ffffff'],sign:'#15803d',it:[['epal','apples','🍎'],['oren','oranges','🍊'],['pisang','bananas','🍌']],ic:['#ef4444','#fb923c','#facc15']},
   kek:{e:'🧁',n:['Kedai Kek','Cake Shop'],wall:'#fce7f3',roof:'#db2777',aw:['#f472b6','#ffffff'],sign:'#be185d',it:[['kek cawan','cupcakes','🧁'],['biskut','biscuits','🍪'],['donat','doughnuts','🍩']],ic:['#f9a8d4','#d97706','#a16207']},
@@ -3850,7 +4064,7 @@ buildLobby();cam.position.set(0,12,20);
 $('load').remove();$('lobbyTop').classList.remove('hide');openSheet({k:'home'});
 setTimeout(()=>profilesReady(false),300);fbStart();
 loop();tell({k:'ready'});
-window.__sk={paneGift,kidSid,get GF(){return GF},get UID(){return UID},klStart,paneClass,get KL(){return KL},klQs,get IN(){return IN},get RN(){return RN},runMove,paneRunPick,paneGames,runJump,ORDS,PATHS,MYL,MYI,CT,saveKid:()=>save(),enterIn,get cam(){return cam},get me(){return me},get ADV(){return ADV},startAdv,get SV(){return SV},get ST(){return ST},get RD(){return RD},startRound,toLobby,G,mgStart,get MG(){return MG},shopQ,qNew,panePrep,diagRun,mgFire,paneMgSubj};
+window.__sk={paneGift,kidSid,get GF(){return GF},get UID(){return UID},klStart,paneClass,get KL(){return KL},klQs,get IN(){return IN},get RN(){return RN},runMove,paneRunPick,paneGames,runJump,ORDS,PATHS,MYL,MYI,CT,saveKid:()=>save(),enterIn,get cam(){return cam},get me(){return me},get ADV(){return ADV},startAdv,get SV(){return SV},get ST(){return ST},get RD(){return RD},startRound,toLobby,G,mgStart,get MG(){return MG},paneRace,rcAns,rcCfg,shopQ,qNew,panePrep,diagRun,mgFire,paneMgSubj};
 })();
 </script>
 </body>
