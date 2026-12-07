@@ -166,6 +166,7 @@ body.race #qcard{top:auto;bottom:calc(10px + env(safe-area-inset-bottom));max-he
 .ckSteps{margin:6px 0 4px 22px;padding:0;font-weight:700;color:#15803d}.shake{animation:bite .25s linear 2}
 .petBig{font-size:90px;text-align:center;line-height:1.2}.petBig.tr-lompat{animation:pj 1.2s}.petBig.tr-pusing{animation:ps 1.2s}.petBig.tr-menari{animation:pd .3s 4}.petBig.tr-duduk{animation:pz 1.2s}
 @keyframes pj{50%{transform:translateY(-50px)}}@keyframes ps{to{transform:rotate(360deg)}}@keyframes pd{25%{transform:rotate(-15deg)}75%{transform:rotate(15deg)}}@keyframes pz{50%{transform:scaleY(.7) translateY(15px)}}
+.letter{position:relative;background:#fff7ed;border:2px dashed #fb923c;border-radius:14px;padding:12px 12px 8px 56px;margin:8px 0}.letter.new{background:#fdf2f8;border-color:#ec4899}.letter .ls{position:absolute;left:10px;top:8px;font-size:34px}.letter p{margin:0 0 4px;font-weight:700}
 #trad{position:fixed;inset:0;z-index:9000;background:linear-gradient(#fef3c7,#fde68a);display:flex;flex-direction:column;color:#3b2a10}
 #trad .tgTop{display:flex;align-items:center;gap:10px;padding:10px 12px;font-size:18px}#trad .tgTop b{flex:1}#trad #tgBody{flex:1;min-height:0;display:flex;flex-direction:column}
 #trad .tgEnd{position:absolute;inset:0;background:rgba(254,243,199,.96);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;text-align:center}#trad .tgEnd .big{max-width:380px}
@@ -589,6 +590,7 @@ function renderSheet(){
   if(v.k==='home'){
     s.innerHTML=`<div class="grab" data-a="tog"></div><div class="sh-h"><h2>${b('Hai','Hi')}, ${esc(SV.name||b('kawan','friend'))}! 👋</h2><button class="ib ibw" data-a="who" title="${b('Tukar, tambah & edit anak','Switch, add & edit children')}">👥 ${b('Tukar anak','Switch child')}</button><button class="ib" data-a="parent" title="${b('Ibu bapa','Parents')}">👨‍👩‍👧</button><button class="ib" data-a="name" title="${b('Edit nama & rupa','Edit name & look')}">✏️</button></div>
     <p class="sh-p">${b('Belajar sambil menjelajah. Jawab soalan, masuk kedai & kumpul syiling!','Learn while you explore. Answer questions, visit shops & collect coins!')} ${b('Tekan watak kamu untuk buka beg 🎒.','Tap your character to open your bag 🎒.')}</p>
+    ${mailUnread()?`<button class="advcard" data-a="mail" style="padding:12px 16px;background:linear-gradient(120deg,#ec4899,#f97316)"><span class="em" style="font-size:40px">💌</span><span style="font-size:20px">${b('Ada surat untuk kamu!','You have a letter!')}<small>${mailUnread()} ${b('surat baharu','new letter(s)')}</small></span></button>`:''}
     <button class="advcard" data-a="games" style="padding:14px 16px;background:linear-gradient(120deg,#f59e0b,#ec4899)"><span class="em" style="font-size:40px">🎮</span><span style="font-size:20px">${b('Permainan Terbuka','Open Games')}<small>${b('Larian Pintar & permainan belajar lain','Smart Run & other learning games')}</small></span></button>
     <button class="advcard" data-a="race" style="padding:14px 16px;background:linear-gradient(120deg,#22c55e,#14b8a6)"><span class="em" style="font-size:40px">🎲</span><span style="font-size:20px">${b('Perlumbaan Kelas','Class Race')}<small>${b('Jawab betul, baling dadu & sampai 🏁 dahulu','Answer right, roll the dice & reach 🏁 first')}</small></span></button>
     <button class="advcard" data-a="fam" style="padding:14px 16px;background:linear-gradient(120deg,#16a34a,#0d9488)"><span class="em" style="font-size:40px">👨‍👩‍👧</span><span style="font-size:20px">${b('Keluarga','Family')}<small>${b('Papan markah adik-beradik & misi keluarga','Sibling leaderboard & family mission')}</small></span></button>
@@ -619,6 +621,7 @@ $('sheet').addEventListener('click',e=>{const t=e.target.closest('[data-a],[data
   if(t.dataset.a==='trad')return paneTrad();
   if(t.dataset.a==='silang')return paneSilang();
   if(t.dataset.a==='fam')return paneFam();
+  if(t.dataset.a==='mail')return paneMail();
   if(t.dataset.a==='prep')return panePrep(sheetView.sk);
   if(t.dataset.a==='diag')return diagRun(sheetView.sk);
   if(t.dataset.a==='parent')return pinGate(paneTeacher);
@@ -741,6 +744,7 @@ function paneTeacher(){const TL=[0,15,30,45,60,90,120],tu=timeUse(),lim=SV.tlim|
   <div class="lab">⏰ ${b('Had masa main sehari','Daily play-time limit')}</div><div class="row" style="flex-wrap:wrap">${TL.map(m=>`<button class="lv" style="background:${m===lim?'#ffd43b':'#eef2f8'};color:#17213a" data-tl="${m}">${m?m+' '+b('minit','min'):b('Tiada had','No limit')}</button>`).join('')}</div>
   <p class="muted">${b('Hari ini','Today')}: ${Math.floor(tu.s/60)} ${b('minit dimain','min played')}${lim?` · ${b('baki','left')} ${Math.max(0,Math.ceil(timeLeft()/60))} ${b('minit','min')}${tu.extra?` (+${tu.extra} ${b('minit tambahan','extra min')})`:''}`:''}. ${b('Bila masa habis, anak dibawa ke lobi dan tidak boleh main sehingga esok.','When time is up, your child returns to the lobby and cannot play until tomorrow.')}</p>
   ${lim?`<button class="big g" id="tAdd">➕ ${b('Tambah 15 minit untuk hari ini','Add 15 minutes for today')}</button>`:''}
+  <button class="big" id="tMail" style="background:linear-gradient(120deg,#ec4899,#f97316)">💌 ${b('Hantar surat semangat','Send an encouragement letter')}</button>
   <div class="row" style="margin-top:10px"><button class="big b" id="tRep" style="margin:0">📊 ${b('Laporan','Report')}</button><button class="big g" id="tWho" style="margin:0">👥 ${b('Tukar anak','Switch child')}</button></div>
   <div class="lab">${b('Tahap murid','Pupil level')}</div><div class="row">${D.LEVELS.map((l,i)=>`<button class="lv" style="background:${i===SV.lvl?'#ffd43b':'#eef2f8'};color:#17213a" data-l="${i}">${l[EN?1:0]}</button>`).join('')}</div>
   <p class="muted">${b('Soalan menyesuaikan dengan tahap yang dipilih. Bintang disimpan berasingan untuk setiap tahap.','Questions adapt to the chosen level. Stars are kept separately per level.')}</p>
@@ -755,7 +759,7 @@ function paneTeacher(){const TL=[0,15,30,45,60,90,120],tu=timeUse(),lim=SV.tlim|
   $('tSnd').onclick=()=>{$('sndB').click();paneTeacher()};
   $('pbox').querySelectorAll('[data-tl]').forEach(x=>x.onclick=()=>{SV.tlim=+x.dataset.tl;save();sTap();toast('⏰ '+(SV.tlim?SV.tlim+' '+b('minit sehari','min a day'):b('Tiada had','No limit')));paneTeacher()});
   if($('tAdd'))$('tAdd').onclick=()=>{const u=timeUse();u.extra=(u.extra||0)+15;save();sOk();toast('➕ 15 '+b('minit','min'));paneTeacher()};
-  $('tRep').onclick=()=>paneReport();$('tWho').onclick=()=>paneWho(false);
+  $('tRep').onclick=()=>paneReport();$('tMail').onclick=()=>{sTap();paneMailNew()};$('tWho').onclick=()=>paneWho(false);
   if($('tInf'))$('tInf').onclick=()=>{const on=!infOn();try{localStorage.setItem('pk_inf',on?'1':'0')}catch(e){}if(on){SV.infBak=SV.coins;infTop()}else{if(SV.infBak!=null)SV.coins=SV.infBak;delete SV.infBak}save();sOk();toast(on?'♾️ '+b('Syiling tanpa had dihidupkan','Unlimited coins on'):b('Syiling kembali asal','Coins back to normal'));try{advHud()}catch(e){}paneTeacher()};
   $('tRst').onclick=()=>{if(!confirm(b('Padam semua laporan dan bintang? Syiling dan barang kedai kekal.','Clear all reports and stars? Coins and shop items stay.')))return;SV.stars={};SV.stat={};SV.wrong=[];SV.played=0;save();renderSheet();paneTeacher()}}
 /* ---------- PUSINGAN ---------- */
@@ -1626,6 +1630,25 @@ function panePet(msg){const inAdv=mode==='adv'&&ADV;if(inAdv){ADV.asking=true;ta
     pane(`<h2>🎾 ${b('Main & belajar','Play & learn')}</h2><div class="qp">${esc(q.p[EN?1:0]||q.p[0])}</div>${qShowHTML(q)}<div class="row" style="flex-wrap:nowrap;margin-top:10px">${q.opts.map((op,j)=>`<button class="ab c${j}" data-q="${j}" style="min-height:66px">${op.big?`<span class="em">${op.t}</span>`:op.jawi?`<span class="jw">${esc(op.t)}</span>`:esc(op.t)}</button>`).join('')}</div>`);
     PETQ=q;$('pbox').querySelectorAll('[data-q]').forEach(btn=>btn.onclick=()=>{const ok=+btn.dataset.q===q.a;P.p++;const sk=q.sk||'sn',st2=SV.stat[sk]=SV.stat[sk]||{n:0,ok:0,t:0};st2.n++;if(ok){st2.ok++;sOk();gain(15,'🎾 '+b('Betul! +15 ⭐','Correct! +15 ⭐'))}else{sNo();save();panePet('🙈 '+b('Belum betul, cuba lagi nanti','Not quite, try again later'))}})};
   $('pbox').querySelectorAll('[data-tr]').forEach(x=>x.onclick=()=>{const t=x.dataset.tr,e=$('ptE');e.className='petBig tr-'+t;void e.offsetWidth;sTap();petTrick(t);setTimeout(()=>{const e2=$('ptE');if(e2)e2.className='petBig'},1300)})}
+/* ---------- SURAT SEMANGAT dari ibu bapa (dalam akaun sendiri sahaja) ---------- */
+const MLS=['⭐','❤️','🏆','🌈','🦄','🚀','🌻','🎉'],MLP=[['Ibu bangga dengan kamu! Teruskan usaha.','I am so proud of you! Keep going.'],['Hebat! Kamu dah belajar banyak hari ini.','Amazing! You learned a lot today.'],['Jangan lupa minum air dan rehat ya.','Remember to drink water and rest.'],['Sayang kamu! Jumpa nanti 🤗','Love you! See you soon 🤗']];
+function paneMailNew(){let st=MLS[0];pane(`<h2>${bkBtn('mlX')}💌 ${b('Surat semangat untuk','Encouragement letter for')} ${esc(SV.name||'')}</h2>
+  <div class="lab">${b('Pelekat','Sticker')}</div><div>${MLS.map(s=>`<button class="pill" data-st="${s}" style="border:0;margin:3px;font-size:26px${s===st?';background:#22c55e':''}">${s}</button>`).join('')}</div>
+  <div class="lab">${b('Mesej','Message')}</div>${MLP.map((m,i)=>`<button class="pill" data-mp="${i}" style="border:0;margin:3px;text-align:left">${esc(m[EN?1:0])}</button>`).join('')}
+  <textarea class="inp" id="mlT" maxlength="120" rows="3" style="width:100%;margin-top:8px" placeholder="${b('Tulis mesej (maks 120 huruf)','Write a message (max 120 characters)')}"></textarea>
+  <input class="inp" id="mlF" maxlength="14" style="width:100%;margin-top:6px" placeholder="${b('Daripada (cth. Ibu)','From (e.g. Mum)')}" value="${esc(ST.mailFrom||b('Ibu','Mum'))}">
+  <button class="big" id="mlGo">💌 ${b('Hantar ke beg','Send to bag')}</button>`);
+  $('mlX').onclick=()=>{sTap();paneTeacher()};
+  $('pbox').querySelectorAll('[data-st]').forEach(x=>x.onclick=()=>{st=x.dataset.st;$('pbox').querySelectorAll('[data-st]').forEach(y=>y.style.background=y===x?'#22c55e':'');sTap()});
+  $('pbox').querySelectorAll('[data-mp]').forEach(x=>x.onclick=()=>{$('mlT').value=MLP[+x.dataset.mp][EN?1:0];sTap()});
+  $('mlGo').onclick=()=>{const m=$('mlT').value.trim().slice(0,120),f=$('mlF').value.trim().slice(0,14)||b('Ibu','Mum');if(!m)return toast(b('Tulis mesej dahulu','Write a message first'));
+    ST.mailFrom=f;SV.mail=(SV.mail||[]).slice(-19);SV.mail.push({t:Date.now(),m,f,s:st,r:0});save();sOk();toast('💌 '+b('Surat dihantar ke beg','Letter sent to the bag')+' '+(SV.name||''));renderSheet();paneTeacher()}}
+const mailUnread=()=>(SV.mail||[]).filter(x=>!x.r).length;
+function paneMail(){const L=(SV.mail||[]).slice().reverse();const inAdv=mode==='adv'&&ADV;if(inAdv){ADV.asking=true;target=null}
+  pane(`<h2>💌 ${b('Surat untuk','Letters for')} ${esc(SV.name||'')}<button class="x" id="mlX">✕</button></h2>
+  ${L.length?L.map(x=>`<div class="letter${x.r?'':' new'}"><span class="ls">${x.s}</span><p>${esc(x.m)}</p><small>— ${esc(x.f)} · ${new Date(x.t).toLocaleDateString(EN?'en-GB':'ms-MY')}</small></div>`).join(''):`<p class="muted">${b('Belum ada surat.','No letters yet.')}</p>`}`);
+  const n=mailUnread();(SV.mail||[]).forEach(x=>x.r=1);if(n){save();sOk()}renderSheet();
+  const done=()=>{$('pane').onclick=null;closePane();if(inAdv&&ADV)ADV.asking=false};$('mlX').onclick=e=>{e.stopPropagation();sTap();done()};$('pane').onclick=e=>{if(e.target.id==='pane')done()}}
 let ADV=null;
 function startAdv(){if(!ST.cur)return paneName(true);if(!canPlay())return lockPane();if(timeLeft()<=0)return paneTimeUp();
   closePane();$('sheet').classList.add('hide');$('lobbyTop').classList.add('hide');$('advUI').classList.remove('hide');document.body.classList.add('play');tell({k:'play',on:1});
@@ -2453,11 +2476,11 @@ function paneBag(){const inAdv=mode==='adv'&&ADV;if(inAdv)ADV.asking=true;const 
   <div class="lab">🍱 ${b('Makanan saya','My food')}</div>${fb.length?`<div class="shop">${fb.map(([k,n])=>{const f=FOOD.find(x=>x[0]===k);return f?`<button class="it" data-eat="${k}"><span class="em">${f[1]}</span>${esc(EN?f[3]:f[2])} ×${n}<small>😋 ${b('Makan','Eat')} +${f[5]}%</small></button>`:''}).join('')}</div>`:`<p class="muted">${b('Tiada makanan. Beli di 🛒 Kedai, atau dapatkan hadiah dari penjaga kedai.','No food. Buy some in the 🛒 Shop, or get gifts from shopkeepers.')}</p>`}
   <div class="lab">🎩 ${b('Topi','Hats')}</div><div class="shop"><button class="it ${!L.hat?'on':''}" data-wear="hat:"><span class="em">🚫</span>${b('Tiada','None')}</button>${wear('hat',HATS,L.hat)}</div>
   <div class="lab">✨ ${b('Aksesori','Accessories')}</div><div class="shop"><button class="it ${!L.acc?'on':''}" data-wear="acc:"><span class="em">🚫</span>${b('Tiada','None')}</button>${wear('acc',ACC,L.acc)}</div>
-  <div class="lab">🐾 ${b('Haiwan','Pets')}</div><div class="shop">${wear('pet',PETS,L.pet)}</div><button class="big b" id="bgPet">🐾 ${b('Jaga & latih haiwan','Care for & train your pet')} · ${b('Tahap','Lv')} ${petSt().lvl}</button>
+  <div class="lab">🐾 ${b('Haiwan','Pets')}</div><div class="shop">${wear('pet',PETS,L.pet)}</div><button class="big" id="bgMail" style="background:linear-gradient(120deg,#ec4899,#f97316)">💌 ${b('Surat','Letters')} (${(SV.mail||[]).length})${mailUnread()?' 🆕':''}</button><button class="big b" id="bgPet">🐾 ${b('Jaga & latih haiwan','Care for & train your pet')} · ${b('Tahap','Lv')} ${petSt().lvl}</button>
   ${VEH.some(v=>SV.own[v[0]])?`<div class="lab">🚲 ${b('Kenderaan','Rides')}</div><div class="shop">${wear('veh',VEH,L.veh)}</div>`:''}
   <button class="big y" id="bgShop">🛒 ${b('Ke Kedai','Go to the Shop')}</button>`);
   const done=()=>{$('pane').onclick=null;closePane();if(inAdv&&ADV)ADV.asking=false};
-  $('bgX').onclick=e=>{e.stopPropagation();done()};$('bgPet').onclick=e=>{e.stopPropagation();sTap();panePet()};$('pane').onclick=e=>{if(e.target.id==='pane')done()};
+  $('bgX').onclick=e=>{e.stopPropagation();done()};$('bgPet').onclick=e=>{e.stopPropagation();sTap();panePet()};$('bgMail').onclick=e=>{e.stopPropagation();sTap();paneMail()};$('pane').onclick=e=>{if(e.target.id==='pane')done()};
   $('pbox').querySelectorAll('[data-eat]').forEach(x=>x.onclick=()=>{eat(x.dataset.eat);paneBag()});
   $('pbox').querySelectorAll('[data-wear]').forEach(x=>x.onclick=()=>{const [t,k]=x.dataset.wear.split(':');SV.look[t]=k;save();if(t==='veh'&&ADV)advHud();rebuildMe();if(ADV&&ADV.bike&&me)me.add(ADV.bike);sTap();paneBag()});
   $('bgShop').onclick=()=>{done();paneShop()}}
@@ -5356,7 +5379,7 @@ buildLobby();cam.position.set(0,12,20);
 $('load').remove();$('lobbyTop').classList.remove('hide');openSheet({k:'home'});
 setTimeout(()=>profilesReady(false),300);fbStart();
 loop();tell({k:'ready'});
-window.__sk={get PETQ(){return PETQ},panePet,petSt,paneBag,paneJob,jobState,dir8,paneCook,paneKopi,RCP,seasonNow,EVS,paneFam,wkOk,wkEnsure,paneHK,hkSpot,hkState,weekMY,paneMys,mysMake,paneSilang,skMake,SKW,paneCert,certState,REG,ctryPass,paneTeka,tekaPool,tekaRound,tekaHide,paneFish,FISH,fishPick,paneTrad,ckStart,ckSow,ckAI,bsStart,bsBtn,tradClose,get TG(){return TG},paneDuel,duelStart,duelAdult,get DU(){return DU},save,rebuildMe,paneKebun,paneDaily,kbn,kbnSt,drState,KBN,SEED,todayMY,paneMis,paneGift,payCoins,CTG,paneMap,enterMY,abroadEnter,JP,JU,jmAll,geoDec,paneJMMap,JST,JAP,JJT,JFR,JKS,JRAIL,jmRoute,goPlace,mapPlaces,DEST,leaveIsle,flyStart,get JMV(){return JMV},get RM(){return ROOM},rmCmd,paneRoomNew,paneRoomJoin,kidSid,get GF(){return GF},get UID(){return UID},klStart,paneClass,get KL(){return KL},klQs,get IN(){return IN},get RN(){return RN},runMove,paneRunPick,paneGames,runJump,ORDS,PATHS,MYL,MYI,CT,saveKid:()=>save(),enterIn,get cam(){return cam},get me(){return me},get ADV(){return ADV},startAdv,get SV(){return SV},get ST(){return ST},get RD(){return RD},startRound,toLobby,G,mgStart,get MG(){return MG},paneRace,rcAns,rcCfg,shopQ,qNew,panePrep,diagRun,mgFire,paneMgSubj};
+window.__sk={paneMail,paneMailNew,mailUnread,paneTeacher,get PETQ(){return PETQ},panePet,petSt,paneBag,paneJob,jobState,dir8,paneCook,paneKopi,RCP,seasonNow,EVS,paneFam,wkOk,wkEnsure,paneHK,hkSpot,hkState,weekMY,paneMys,mysMake,paneSilang,skMake,SKW,paneCert,certState,REG,ctryPass,paneTeka,tekaPool,tekaRound,tekaHide,paneFish,FISH,fishPick,paneTrad,ckStart,ckSow,ckAI,bsStart,bsBtn,tradClose,get TG(){return TG},paneDuel,duelStart,duelAdult,get DU(){return DU},save,rebuildMe,paneKebun,paneDaily,kbn,kbnSt,drState,KBN,SEED,todayMY,paneMis,paneGift,payCoins,CTG,paneMap,enterMY,abroadEnter,JP,JU,jmAll,geoDec,paneJMMap,JST,JAP,JJT,JFR,JKS,JRAIL,jmRoute,goPlace,mapPlaces,DEST,leaveIsle,flyStart,get JMV(){return JMV},get RM(){return ROOM},rmCmd,paneRoomNew,paneRoomJoin,kidSid,get GF(){return GF},get UID(){return UID},klStart,paneClass,get KL(){return KL},klQs,get IN(){return IN},get RN(){return RN},runMove,paneRunPick,paneGames,runJump,ORDS,PATHS,MYL,MYI,CT,saveKid:()=>save(),enterIn,get cam(){return cam},get me(){return me},get ADV(){return ADV},startAdv,get SV(){return SV},get ST(){return ST},get RD(){return RD},startRound,toLobby,G,mgStart,get MG(){return MG},paneRace,rcAns,rcCfg,shopQ,qNew,panePrep,diagRun,mgFire,paneMgSubj};
 })();
 </script>
 </body>
