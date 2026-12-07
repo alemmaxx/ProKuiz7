@@ -152,6 +152,9 @@ body.race #qcard{top:auto;bottom:calc(10px + env(safe-area-inset-bottom));max-he
 #duel .duO{display:flex;gap:8px;flex-wrap:nowrap}#duel .duO .ab{min-height:64px;font-size:17px}
 #duel .duMid{display:flex;align-items:center;justify-content:center;gap:14px;padding:6px;background:#1e293b;font-weight:800;font-size:22px}
 #duel .duEnd{margin:auto;max-width:440px;width:100%;padding:20px;text-align:center}
+.fishW{height:110px;border-radius:18px;background:linear-gradient(#7dd3fc,#0284c7);display:flex;align-items:center;justify-content:center;font-size:46px;overflow:hidden}
+.fishW.wait #fsB{animation:bob 1.2s ease-in-out infinite}.fishW.bite #fsB{animation:bite .25s linear infinite}
+@keyframes bob{50%{transform:translateY(6px)}}@keyframes bite{25%{transform:translate(-4px,8px)}75%{transform:translate(4px,12px)}}
 #trad{position:fixed;inset:0;z-index:9000;background:linear-gradient(#fef3c7,#fde68a);display:flex;flex-direction:column;color:#3b2a10}
 #trad .tgTop{display:flex;align-items:center;gap:10px;padding:10px 12px;font-size:18px}#trad .tgTop b{flex:1}#trad #tgBody{flex:1;min-height:0;display:flex;flex-direction:column}
 #trad .tgEnd{position:absolute;inset:0;background:rgba(254,243,199,.96);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;text-align:center}#trad .tgEnd .big{max-width:380px}
@@ -1219,7 +1222,7 @@ function bsLoop(){const T=TG,cv=T.cv,r=cv.getBoundingClientRect(),dpr=Math.min(2
   const x=T.x,W=cv.width,H=cv.height;x.fillStyle='#fde68a';x.fillRect(0,0,W,H);x.fillStyle='#b45309';for(let i=0;i<8;i++)x.fillRect(0,H*(.32+i*.09),W,2*dpr);/* lantai papan */
   const zy=H*.8;
   const tri=(cx,cy,s,c)=>{x.fillStyle=c;x.beginPath();x.moveTo(cx,cy-s);x.lineTo(cx+s*.95,cy+s*.6);x.lineTo(cx-s*.95,cy+s*.6);x.closePath();x.fill();x.strokeStyle='rgba(0,0,0,.25)';x.lineWidth=2*dpr;x.stroke();x.fillStyle='rgba(255,255,255,.35)';x.beginPath();x.arc(cx-s*.2,cy-s*.05,s*.18,0,7);x.fill()};
-  const S=Math.min(W,H)*.045;let k=0;for(const s of T.stones){if(s.up){tri(W*.5-S*1.2+k*S*.8,zy+S*1.2,S*.7,s.c);k++}else tri(s.x*W,s.y*H*.9,S,s.c)}
+  const S=Math.min(W,H)*.06;let k=0;for(const s of T.stones){if(s.up){tri(W*.5-S*1.2+k*S*.8,zy+S*1.2,S*.7,s.c);k++}else tri(s.x*W,s.y*H*.9,S,s.c)}
   /* tangan */x.fillStyle='#f2c79b';x.beginPath();x.ellipse(W*.5,zy+S*1.6,S*2.4,S*1.1,0,0,7);x.fill();
   let by=zy,cat=0;if(T.ph==='air'){const f=(performance.now()-T.th)/1000/bsT();if(f>=1.08){bsResolve(false,'drop');return}by=zy-Math.sin(Math.min(1,f)*Math.PI)*H*.62;cat=f>.66}
   if(cat){x.fillStyle='rgba(34,197,94,.35)';x.beginPath();x.arc(W*.5,by,S*2.2,0,7);x.fill()}tri(W*.5,by,S*1.15,cat?'#16a34a':'#e11d48')}
@@ -1227,6 +1230,58 @@ function bsEnd(win){const T=TG;let rew=0;if(win){SV.trad=SV.trad||{};SV.trad.bs=
   const d=document.createElement('div');d.className='tgEnd';d.innerHTML=`<div style="font-size:64px">${win?'🏆':'💪'}</div><h2>${win?b('Tahniah! Semua buah lulus!','Well done! All rounds cleared!'):b('Cuba lagi!','Try again!')}</h2><p>${b('Sampai buah','Reached round')} ${Math.min(4,T.st+(win?0:1))}/4</p>${rew?`<p>🪙 +${rew}</p>`:''}
   <button class="big" id="tgAg">🔁 ${b('Main lagi','Play again')}</button><button class="big b" id="tgBk">🏠 ${b('Kembali','Back')}</button>`;$('trad').appendChild(d);
   $('tgAg').onclick=()=>{sTap();tradClose();bsStart()};$('tgBk').onclick=()=>{sTap();tradClose()}}
+/* ---------- MEMANCING di Kolam Ikan + album ikan air tawar Malaysia ---------- */
+/* [id, emoji, BM, EN, kekerapan, syiling, fakta BM, fakta EN] */
+const FISH=[['tilapia','🐟','Tilapia','Tilapia',14,1,'Tilapia mudah dipelihara dan cepat membiak.','Tilapia are easy to farm and breed quickly.'],
+ ['keli','🐟','Ikan keli','Walking catfish',12,1,'Ikan keli boleh bernafas di udara dan merayap di tanah lembap.','Walking catfish can breathe air and crawl on wet ground.'],
+ ['sepat','🐠','Ikan sepat','Snakeskin gourami',12,1,'Ikan sepat selalu dibuat ikan masin.','Snakeskin gourami are often salted and dried.'],
+ ['puyu','🐠','Ikan puyu','Climbing perch',10,1,'Ikan puyu boleh hidup lama di luar air.','Climbing perch can survive a long time out of water.'],
+ ['lampam','🐟','Ikan lampam','Tinfoil barb',9,2,'Lampam bersisik perak berkilat seperti kerajang.','Tinfoil barbs have shiny silver scales like foil.'],
+ ['haruan','🐍','Ikan haruan','Snakehead',8,2,'Haruan dipercayai membantu menyembuhkan luka.','Snakehead fish soup is believed to help wounds heal.'],
+ ['patin','🐟','Ikan patin','Pangasius',7,2,'Patin masak tempoyak ialah masakan terkenal Pahang.','Patin in tempoyak sauce is a famous Pahang dish.'],
+ ['baung','🐟','Ikan baung','Baung catfish',6,3,'Baung ialah sejenis ikan keli sungai yang bermisai panjang.','Baung is a river catfish with long whiskers.'],
+ ['udang','🦐','Udang galah','Giant river prawn',6,3,'Udang galah mempunyai sepit biru yang panjang.','Giant river prawns have long blue claws.'],
+ ['jelawat','🐟','Ikan jelawat','Jelawat',5,3,'Jelawat hidup di sungai besar dan makan buah yang jatuh.','Jelawat live in big rivers and eat fallen fruit.'],
+ ['sebarau','🐟','Ikan sebarau','Hampala barb',5,4,'Sebarau ada tompok hitam di badannya.','Hampala barbs have a black patch on their body.'],
+ ['toman','🐊','Ikan toman','Giant snakehead',4,4,'Toman ialah pemangsa besar yang menjaga anaknya.','Giant snakeheads are big hunters that guard their babies.'],
+ ['tapah','🐋','Ikan tapah','Wallago catfish',3,5,'Tapah boleh membesar lebih 1.5 meter!','Wallago catfish can grow over 1.5 metres long!'],
+ ['belida','🗡️','Ikan belida','Clown knifefish',3,5,'Belida berbentuk seperti pisau dan berenang mengundur.','Knifefish are shaped like a knife and can swim backwards.'],
+ ['temoleh','💎','Ikan temoleh','Temoleh',2,6,'Temoleh ialah ikan sungai yang jarang ditemui.','Temoleh is a rare river fish.'],
+ ['kelah','👑','Ikan kelah','Malaysian mahseer',2,7,'Kelah digelar "raja sungai". Ia hidup di sungai jernih seperti di Taman Negara.','The mahseer is called the "king of the river". It lives in clear rivers like those in Taman Negara.'],
+ ['kelisa','🐉','Ikan kelisa','Asian arowana',1,8,'Kelisa (arowana) ialah spesies dilindungi. Ia menjaga telur di dalam mulutnya.','The Asian arowana is protected. It keeps its eggs in its mouth.'],
+ ['kasut','👢','Kasut buruk','Old boot',4,0,'Jangan buang sampah ke dalam kolam dan sungai!','Never throw rubbish into ponds and rivers!']];
+function fishPick(){const tot=FISH.reduce((a,f)=>a+f[4],0);let r=Math.random()*tot;for(const f of FISH){r-=f[4];if(r<=0)return f}return FISH[0]}
+function fishBuild(){const x=-72,z=-100,G=new THREE.Group();G.position.set(x,0,z);world.add(G);
+  box(12,.35,3,'#a16207',-4.5,.5,0,G);for(const px of [-9,-5,-1])for(const pz of [-1.3,1.3])box(.35,1,.35,'#78350f',px,.3,pz,G);
+  const pole=box(.12,4,.12,'#78350f',-9.5,2.2,0,G);pole.rotation.z=.6;box(.5,.5,.5,'#ef4444',-12,.25,0,G);
+  const el=label('🎣 '+b('Memancing','Fishing'),{h:1.3,bg:'#0284c7'});el.position.set(-3,4.6,0);G.add(el);
+  ADV.pois.push({P:['pancing','Memancing','Fishing','🎣',x,z,'pond','#0284c7',['sn:1']],id:'pancing',g:G,mk:el,x,z,h:1,r:3,tx:x+2.5,tz:z,rch:3.5,act:()=>true,fn:()=>paneFish()})}
+function paneFish(view){const inAdv=mode==='adv'&&ADV;if(inAdv){ADV.asking=true;target=null}const F=SV.fish=SV.fish||{},T=todayMY();const fd=SV.fishD&&SV.fishD.d===T?SV.fishD:(SV.fishD={d:T,n:0});
+  const done=()=>{$('pane').onclick=null;if(ADV){clearTimeout(ADV.fishT);clearInterval(ADV.fishI)}closePane();if(inAdv&&ADV){ADV.asking=false;ADV.snooze='pancing'}};
+  const got=FISH.filter(f=>f[5]>0&&F[f[0]]).length,tot=FISH.filter(f=>f[5]>0).length;
+  if(view==='album'){pane(`<h2>📒 ${b('Album Ikan','Fish Album')} <span class="chip" style="font-size:14px">${got}/${tot}</span><button class="x" id="fsX">✕</button></h2>
+    <div class="shop" style="grid-template-columns:repeat(3,1fr)">${FISH.filter(f=>f[5]>0).map(f=>F[f[0]]?`<div class="it" style="cursor:default" title="${esc(EN?f[7]:f[6])}"><span class="em">${f[1]}</span>${esc(EN?f[3]:f[2])}<small>× ${F[f[0]]} · ${'⭐'.repeat(Math.ceil(f[5]/2))}</small></div>`:`<div class="it" style="cursor:default;opacity:.5"><span class="em">❔</span>???<small>${'⭐'.repeat(Math.ceil(f[5]/2))}</small></div>`).join('')}</div>
+    <p class="muted">🏅 ${b('Lengkapkan album untuk lencana Kaki Pancing (+50 🪙).','Complete the album for the Master Angler badge (+50 🪙).')}</p>`);
+    $('fsX').onclick=e=>{e.stopPropagation();sTap();paneFish()};return}
+  pane(`<h2>🎣 ${b('Memancing','Fishing')}<button class="x" id="fsX">✕</button></h2>
+  <div class="fishW" id="fsW"><span id="fsB">🎣</span></div><div id="fsQ"></div>
+  <button class="big b" id="fsGo">🎣 ${b('Lempar joran','Cast your line')}</button><button class="big y" id="fsAl">📒 ${b('Album ikan','Fish album')} (${got}/${tot})</button>
+  <p class="muted">${b('Tunggu umpan dimakan, kemudian jawab soalan dengan cepat untuk tarik ikan! Ikan jarang lebih susah didapati.','Wait for a bite, then answer the question quickly to reel it in! Rare fish are harder to find.')} ${fd.n>=15?'· '+b('Syiling memancing hari ini sudah penuh (album masih dikira).','Fishing coins are full for today (the album still counts).'):''}</p>`);
+  $('fsX').onclick=e=>{e.stopPropagation();sTap();done()};$('pane').onclick=e=>{if(e.target.id==='pane')done()};$('fsAl').onclick=()=>{sTap();paneFish('album')};
+  $('fsGo').onclick=()=>{sTap();$('fsGo').classList.add('hide');$('fsAl').classList.add('hide');$('fsB').textContent='🔴';$('fsW').classList.add('wait');$('fsQ').innerHTML=`<p style="text-align:center;font-weight:700">⏳ ${b('Tunggu…','Wait…')}</p>`;
+    ADV.fishT=setTimeout(()=>{if(!$('fsQ'))return;$('fsW').classList.remove('wait');$('fsW').classList.add('bite');tone(880,.08,'square',.06,.1);
+      let q=null;for(let i=0;i<6&&!q;i++)q=poiQuestion(['pancing','','','',0,0,'','',[pick(['sn:1','sn:2','mt:0','mt:1','bm:0','bi:0'])]]);if(!q)return paneFish();ADV.fishQ=q;
+      const lim=15000,t0=Date.now();$('fsQ').innerHTML=`<p style="text-align:center;font-weight:800;font-size:20px">❗ ${b('Ada ikan! Jawab cepat!','A bite! Answer fast!')}</p><div class="bar"><i id="fsT" style="width:100%;background:#0ea5e9"></i></div>
+        <div class="qp">${esc(q.p[EN?1:0]||q.p[0])}</div>${qShowHTML(q)}<div class="row" style="flex-wrap:nowrap;margin-top:10px">${q.opts.map((op,j)=>`<button class="ab c${j}" data-q="${j}" style="min-height:66px">${op.big?`<span class="em">${op.t}</span>`:op.jawi?`<span class="jw">${esc(op.t)}</span>`:esc(op.t)}</button>`).join('')}</div><div id="fsFb"></div>`;
+      let over=0;const fin=(ok)=>{if(over)return;over=1;clearInterval(ADV.fishI);$('fsW').classList.remove('bite');$('pbox').querySelectorAll('[data-q]').forEach((x2,j)=>{x2.disabled=true;x2.classList.toggle('ok',j===q.a)});
+        const sk=q.sk||'sn',st2=SV.stat[sk]=SV.stat[sk]||{n:0,ok:0,t:0};st2.n++;let msg;
+        if(ok){st2.ok++;const f=fishPick(),first=!F[f[0]]&&f[5]>0;F[f[0]]=(F[f[0]]||0)+1;SV.fishN=(SV.fishN||0)+1;let c=0;if(f[5]>0&&fd.n<15){fd.n++;c=f[5]+(first?2:0);payCoins(c)}sOk();$('fsB').textContent=f[1];
+          msg=`<div class="fb ${f[5]?'ok':'no'}"><span style="font-size:40px">${f[1]}</span><br>${f[5]?b('Dapat','You caught')+' <b>'+esc(EN?f[3]:f[2])+'</b>':'<b>'+esc(EN?f[3]:f[2])+'</b> 😅'}${first?' · 🆕 '+b('Baharu dalam album!','New in your album!'):''}${c?' · +'+c+' 🪙':''}<small>${esc(EN?f[7]:f[6])}</small></div>`;
+          const nGot=FISH.filter(f2=>f2[5]>0&&F[f2[0]]).length;if(nGot===tot&&!SV.fishAll){SV.fishAll=1;payCoins(50);setTimeout(()=>{banner('🏅 '+b('Kaki Pancing!','Master Angler!'));toast('🏅 '+b('Album ikan lengkap!','Fish album complete!')+' +50 🪙')},900)}}
+        else{sNo();$('fsB').textContent='💨';msg=`<div class="fb no">🐟💨 ${b('Ikan terlepas!','The fish got away!')}${q.exp?`<small>${esc(q.exp)}</small>`:''}</div>`}
+        $('fsFb').innerHTML=msg;save();if(ADV)advHud();$('fsGo').classList.remove('hide');$('fsAl').classList.remove('hide');$('fsGo').innerHTML='🎣 '+b('Lempar lagi','Cast again');$('fsAl').innerHTML='📒 '+b('Album ikan','Fish album')+' ('+FISH.filter(f2=>f2[5]>0&&F[f2[0]]).length+'/'+tot+')'};
+      $('pbox').querySelectorAll('[data-q]').forEach(btn=>btn.onclick=()=>fin(+btn.dataset.q===q.a));
+      ADV.fishI=setInterval(()=>{const e=$('fsT');if(!e){clearInterval(ADV.fishI);return}const r=1-(Date.now()-t0)/lim;e.style.width=Math.max(0,r*100)+'%';if(r<=0)fin(false)},100)},1200+Math.random()*1800)}}
 let ADV=null;
 function startAdv(){if(!ST.cur)return paneName(true);if(!canPlay())return lockPane();if(timeLeft()<=0)return paneTimeUp();
   closePane();$('sheet').classList.add('hide');$('lobbyTop').classList.add('hide');$('advUI').classList.remove('hide');document.body.classList.add('play');tell({k:'play',on:1});
@@ -1284,7 +1339,7 @@ function buildAdv(){
   ADV={cols:[],pois:[],gates:[],bots:[],towers:[],t:0,zone:'',near:null,asking:false,ride:false,mmT:0,cool:{}};
   try{ADV.cool=JSON.parse(sessionStorage.getItem('pk_advcool')||'{}')}catch(e){}
   for(const P of POIS)ADV.pois.push(buildPoi(P,rr));
-  buildWarisan(rr);kbnBuild();
+  buildWarisan(rr);kbnBuild();fishBuild();
   for(const g of GATES){const G2=new THREE.Group();G2.position.set(g[4],0,g[5]);world.add(G2);const gc=g[0]==='zoo'?['#15803d','#22c55e']:['#7c3aed','#a855f7'];box(1.2,9,1.2,gc[0],-6,4.5,0,G2);box(1.2,9,1.2,gc[0],6,4.5,0,G2);box(14,1.6,1.4,gc[1],0,9.6,0,G2);
     const l=label(g[1]+' '+(EN?g[3]:g[2])+(g[0]==='zoo'?' 🎟️':' 🔒'),{h:1.6,bg:g[0]==='zoo'?'#16a34a':'#7c3aed'});l.position.set(0,12,0);G2.add(l);ADV.gates.push({g,x:g[4],z:g[5]})}
   /* pokok di luar kawasan */
@@ -4957,7 +5012,7 @@ buildLobby();cam.position.set(0,12,20);
 $('load').remove();$('lobbyTop').classList.remove('hide');openSheet({k:'home'});
 setTimeout(()=>profilesReady(false),300);fbStart();
 loop();tell({k:'ready'});
-window.__sk={paneTrad,ckStart,ckSow,ckAI,bsStart,bsBtn,tradClose,get TG(){return TG},paneDuel,duelStart,duelAdult,get DU(){return DU},save,rebuildMe,paneKebun,paneDaily,kbn,kbnSt,drState,KBN,SEED,todayMY,paneMis,paneGift,payCoins,CTG,paneMap,enterMY,abroadEnter,JP,JU,jmAll,geoDec,paneJMMap,JST,JAP,JJT,JFR,JKS,JRAIL,jmRoute,goPlace,mapPlaces,DEST,leaveIsle,flyStart,get JMV(){return JMV},get RM(){return ROOM},rmCmd,paneRoomNew,paneRoomJoin,kidSid,get GF(){return GF},get UID(){return UID},klStart,paneClass,get KL(){return KL},klQs,get IN(){return IN},get RN(){return RN},runMove,paneRunPick,paneGames,runJump,ORDS,PATHS,MYL,MYI,CT,saveKid:()=>save(),enterIn,get cam(){return cam},get me(){return me},get ADV(){return ADV},startAdv,get SV(){return SV},get ST(){return ST},get RD(){return RD},startRound,toLobby,G,mgStart,get MG(){return MG},paneRace,rcAns,rcCfg,shopQ,qNew,panePrep,diagRun,mgFire,paneMgSubj};
+window.__sk={paneFish,FISH,fishPick,paneTrad,ckStart,ckSow,ckAI,bsStart,bsBtn,tradClose,get TG(){return TG},paneDuel,duelStart,duelAdult,get DU(){return DU},save,rebuildMe,paneKebun,paneDaily,kbn,kbnSt,drState,KBN,SEED,todayMY,paneMis,paneGift,payCoins,CTG,paneMap,enterMY,abroadEnter,JP,JU,jmAll,geoDec,paneJMMap,JST,JAP,JJT,JFR,JKS,JRAIL,jmRoute,goPlace,mapPlaces,DEST,leaveIsle,flyStart,get JMV(){return JMV},get RM(){return ROOM},rmCmd,paneRoomNew,paneRoomJoin,kidSid,get GF(){return GF},get UID(){return UID},klStart,paneClass,get KL(){return KL},klQs,get IN(){return IN},get RN(){return RN},runMove,paneRunPick,paneGames,runJump,ORDS,PATHS,MYL,MYI,CT,saveKid:()=>save(),enterIn,get cam(){return cam},get me(){return me},get ADV(){return ADV},startAdv,get SV(){return SV},get ST(){return ST},get RD(){return RD},startRound,toLobby,G,mgStart,get MG(){return MG},paneRace,rcAns,rcCfg,shopQ,qNew,panePrep,diagRun,mgFire,paneMgSubj};
 })();
 </script>
 </body>
