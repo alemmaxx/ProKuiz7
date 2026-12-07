@@ -144,6 +144,15 @@ body.race #qcard{top:auto;bottom:calc(10px + env(safe-area-inset-bottom));max-he
 .ab:active{transform:translateY(2px)}
 .ab.c0{background:#ef4444}.ab.c1{background:#3b82f6}.ab.c2{background:#16a34a}
 .ab.ok{outline:5px solid #fde047}.ab.dim{opacity:.4}
+#duel{position:fixed;inset:0;z-index:9000;background:#0f172a;display:flex;flex-direction:column;color:#fff;font-family:inherit}
+#duel .duH{flex:1;display:flex;flex-direction:column;justify-content:center;padding:10px 14px;gap:8px;min-height:0;overflow:hidden;transition:background .2s}
+#duel #duH1{transform:rotate(180deg)}#duel .duH.duOk{background:#14532d}#duel .duH.duNo{background:#7f1d1d}
+#duel .duTop{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:14px;font-size:18px}#duel .duTop span{flex:1;text-align:center;letter-spacing:2px;font-size:14px;overflow:hidden;white-space:nowrap}
+#duel .duQp{font-size:18px;font-weight:700;text-align:center}#duel .qs{background:#fff;color:#0f172a;border-radius:16px;padding:6px;text-align:center;font-size:26px;font-weight:800}#duel .qs:empty{display:none}#duel .qs .e{font-size:44px}
+#duel .duO{display:flex;gap:8px;flex-wrap:nowrap}#duel .duO .ab{min-height:64px;font-size:17px}
+#duel .duMid{display:flex;align-items:center;justify-content:center;gap:14px;padding:6px;background:#1e293b;font-weight:800;font-size:22px}
+#duel .duEnd{margin:auto;max-width:440px;width:100%;padding:20px;text-align:center}
+@media (orientation:landscape){#duel{flex-direction:row}#duel #duH1{transform:none;order:3}#duel #duH0{order:1}#duel .duMid{order:2;flex-direction:column;width:110px}}
 #letters{position:fixed;left:8px;right:8px;bottom:calc(10px + env(safe-area-inset-bottom));display:flex;gap:6px;flex-wrap:wrap;justify-content:center;z-index:8;max-width:640px;margin:0 auto}
 .lt{width:54px;height:58px;border-radius:14px;background:#fff;color:var(--ink);font-size:28px;font-weight:700;box-shadow:0 5px 0 #c9d3e3}
 .lt.used{opacity:.25;pointer-events:none}.lt.bad{background:#fecaca}
@@ -555,6 +564,7 @@ function renderSheet(){
     <p class="sh-p">${b('Belajar sambil menjelajah. Jawab soalan, masuk kedai & kumpul syiling!','Learn while you explore. Answer questions, visit shops & collect coins!')} ${b('Tekan watak kamu untuk buka beg 🎒.','Tap your character to open your bag 🎒.')}</p>
     <button class="advcard" data-a="games" style="padding:14px 16px;background:linear-gradient(120deg,#f59e0b,#ec4899)"><span class="em" style="font-size:40px">🎮</span><span style="font-size:20px">${b('Permainan Terbuka','Open Games')}<small>${b('Larian Pintar & permainan belajar lain','Smart Run & other learning games')}</small></span></button>
     <button class="advcard" data-a="race" style="padding:14px 16px;background:linear-gradient(120deg,#22c55e,#14b8a6)"><span class="em" style="font-size:40px">🎲</span><span style="font-size:20px">${b('Perlumbaan Kelas','Class Race')}<small>${b('Jawab betul, baling dadu & sampai 🏁 dahulu','Answer right, roll the dice & reach 🏁 first')}</small></span></button>
+    <button class="advcard" data-a="duel" style="padding:14px 16px;background:linear-gradient(120deg,#ef4444,#f59e0b)"><span class="em" style="font-size:40px">⚔️</span><span style="font-size:20px">${b('Duel Keluarga','Family Duel')}<small>${b('Ibu/ayah lawan anak, soalan ikut umur masing-masing','Parent vs child, questions for each age')}</small></span></button>
     <button class="advcard" data-a="class" style="padding:14px 16px;background:linear-gradient(120deg,#0ea5e9,#6366f1)"><span class="em" style="font-size:40px">🏫</span><span style="font-size:20px">${b('Bilik Darjah','Classroom')}<small>${b('Belajar bersama cikgu & 20 rakan sekelas','Learn with the teacher & 20 classmates')}</small></span></button>
     <button class="advcard" data-a="adv" style="padding:20px 16px"><span class="em" style="font-size:48px">🗺️</span><span style="font-size:22px">${b('Jom jelajah!','Let\'s explore!')}<small>${b('Kampung Halaman · soalan ikut','Hometown · questions for')} ${D.LEVELS[SV.lvl][EN?1:0]}</small></span></button>`;
   }else if(v.k==='subj'){
@@ -575,6 +585,7 @@ $('sheet').addEventListener('click',e=>{const t=e.target.closest('[data-a],[data
   if(t.dataset.a==='games')return paneGames();
   if(t.dataset.a==='class')return paneClass();
   if(t.dataset.a==='race')return paneRace();
+  if(t.dataset.a==='duel')return paneDuel();
   if(t.dataset.a==='prep')return panePrep(sheetView.sk);
   if(t.dataset.a==='diag')return diagRun(sheetView.sk);
   if(t.dataset.a==='parent')return pinGate(paneTeacher);
@@ -1020,6 +1031,102 @@ function paneDaily(auto){const inAdv=mode==='adv'&&ADV;if(inAdv){ADV.asking=true
     let msg='+'+c+' 🪙';if(S.n===7){if(!SV.own.tanjak){SV.own.tanjak=1;msg+=' · 🎖️ '+b('Tanjak eksklusif!','Exclusive Tanjak!')}else{payCoins(20);msg+=' · +20 🪙 bonus'}}
     save();if(ADV)advHud();renderSheet();toast('🔥 '+b('Hari','Day')+' '+S.n+': '+msg);if(S.n===7)banner('🎖️ '+b('Hari ke-7!','Day 7!'));paneDaily()}}
 function dailyAuto(){if(!ST.cur||drState().got)return;setTimeout(()=>{if(mode==='adv'&&ADV&&!ADV.asking&&$('pane').classList.contains('hide'))paneDaily(1)},2600)}
+/* ---------- DUEL KELUARGA (Ibu/Ayah vs Anak, satu peranti, tanpa internet) ---------- */
+/* soalan dewasa: [soalan BM, betul, salah1, salah2, soalan EN, betul, salah1, salah2] */
+const ADQ=[
+ ['Maksud peribahasa "bagai aur dengan tebing"?','Saling membantu','Selalu bergaduh','Hidup bersendirian','Meaning of the Malay proverb "bagai aur dengan tebing"?','Helping each other','Always quarrelling','Living alone'],
+ ['Maksud peribahasa "seperti katak di bawah tempurung"?','Berpengetahuan sempit','Sangat rajin','Suka menolong','Meaning of "seperti katak di bawah tempurung"?','Narrow-minded','Very hard-working','Likes to help'],
+ ['Maksud "hangat-hangat tahi ayam"?','Semangat tidak lama','Sangat marah','Cepat kaya','Meaning of "hangat-hangat tahi ayam"?','Enthusiasm that fades fast','Very angry','Getting rich fast'],
+ ['Maksud "bagai menatang minyak yang penuh"?','Menjaga dengan teliti','Membazir','Bekerja keras','Meaning of "bagai menatang minyak yang penuh"?','Caring for something very carefully','Being wasteful','Working hard'],
+ ['Maksud "air dicincang tidak akan putus"?','Saudara tetap bersaudara','Air sukar dipotong','Kerja sia-sia','Meaning of "air dicincang tidak akan putus"?','Family stays family','Water is hard to cut','Wasted effort'],
+ ['Maksud "berat sama dipikul, ringan sama dijinjing"?','Bekerjasama susah dan senang','Angkat barang berat','Berjalan jauh','Meaning of "berat sama dipikul, ringan sama dijinjing"?','Sharing hardship and joy together','Lifting heavy things','Walking far'],
+ ['Malaysia mencapai kemerdekaan pada tahun…','1957','1963','1945','Malaya gained independence in…','1957','1963','1945'],
+ ['Malaysia dibentuk pada 16 September…','1963','1957','1965','Malaysia was formed on 16 September…','1963','1957','1965'],
+ ['Perdana Menteri Malaysia yang pertama ialah…','Tunku Abdul Rahman','Tun Abdul Razak','Tun Hussein Onn','Malaysia\'s first Prime Minister was…','Tunku Abdul Rahman','Tun Abdul Razak','Tun Hussein Onn'],
+ ['Singapura keluar dari Malaysia pada tahun…','1965','1963','1969','Singapore left Malaysia in…','1965','1963','1969'],
+ ['Kesultanan Melayu Melaka diasaskan oleh…','Parameswara','Hang Tuah','Sultan Mansur Shah','The Melaka Sultanate was founded by…','Parameswara','Hang Tuah','Sultan Mansur Shah'],
+ ['Melaka jatuh ke tangan Portugis pada tahun…','1511','1641','1824','Melaka fell to the Portuguese in…','1511','1641','1824'],
+ ['Gunung tertinggi di Malaysia ialah…','Gunung Kinabalu','Gunung Tahan','Gunung Ledang','The highest mountain in Malaysia is…','Mount Kinabalu','Mount Tahan','Mount Ledang'],
+ ['Sungai terpanjang di Malaysia ialah…','Sungai Rajang','Sungai Pahang','Sungai Perak','The longest river in Malaysia is…','Rajang River','Pahang River','Perak River'],
+ ['Negeri terbesar di Malaysia ialah…','Sarawak','Sabah','Pahang','The largest state in Malaysia is…','Sarawak','Sabah','Pahang'],
+ ['Ibu negeri Sabah ialah…','Kota Kinabalu','Sandakan','Tawau','The capital of Sabah is…','Kota Kinabalu','Sandakan','Tawau'],
+ ['Ibu negeri Terengganu ialah…','Kuala Terengganu','Kemaman','Dungun','The capital of Terengganu is…','Kuala Terengganu','Kemaman','Dungun'],
+ ['Rukun Negara diisytiharkan pada tahun…','1970','1957','1981','The Rukun Negara was proclaimed in…','1970','1957','1981'],
+ ['Planet terbesar dalam sistem suria ialah…','Musytari','Zuhal','Bumi','The largest planet in the solar system is…','Jupiter','Saturn','Earth'],
+ ['Simbol kimia bagi emas ialah…','Au','Ag','Fe','The chemical symbol for gold is…','Au','Ag','Fe'],
+ ['Organ yang mengepam darah ialah…','Jantung','Paru-paru','Hati','The organ that pumps blood is the…','Heart','Lungs','Liver'],
+ ['Gas yang kita sedut untuk bernafas ialah…','Oksigen','Karbon dioksida','Nitrogen','The gas we breathe in to live is…','Oxygen','Carbon dioxide','Nitrogen'],
+ ['Air mendidih pada suhu…','100 °C','50 °C','212 °C','Water boils at…','100 °C','50 °C','0 °C'],
+ ['Benua terbesar di dunia ialah…','Asia','Afrika','Eropah','The largest continent is…','Asia','Africa','Europe'],
+ ['Lautan terbesar di dunia ialah…','Lautan Pasifik','Lautan Hindi','Lautan Atlantik','The largest ocean is the…','Pacific Ocean','Indian Ocean','Atlantic Ocean'],
+ ['Ibu negara Jepun ialah…','Tokyo','Osaka','Kyoto','The capital of Japan is…','Tokyo','Osaka','Kyoto'],
+ ['Ibu negara Australia ialah…','Canberra','Sydney','Melbourne','The capital of Australia is…','Canberra','Sydney','Melbourne'],
+ ['Kata sendi yang betul: "Dia pergi ___ Ipoh."','ke','kepada','pada','Correct Malay preposition: "Dia pergi ___ Ipoh."','ke','kepada','pada'],
+ ['Penjodoh bilangan untuk "rumah" ialah…','buah','ekor','orang','The Malay classifier for "rumah" (house) is…','buah','ekor','orang'],
+ ['Antonim bagi "rajin" ialah…','malas','pandai','cergas','The Malay opposite of "rajin" (diligent) is…','malas','pandai','cergas'],
+ ['Bunga kebangsaan Malaysia ialah…','Bunga raya','Orkid','Melur','Malaysia\'s national flower is the…','Hibiscus','Orchid','Jasmine'],
+ ['Matawang Malaysia ialah…','Ringgit','Rupiah','Baht','Malaysia\'s currency is the…','Ringgit','Rupiah','Baht'],
+ ['Bulan puasa dalam kalendar Hijrah ialah…','Ramadan','Syawal','Muharram','The fasting month in the Hijri calendar is…','Ramadan','Shawwal','Muharram'],
+ ['Wang simpanan sebaiknya sekurang-kurangnya … gaji.','10%','1%','90%','A good habit is to save at least … of your salary.','10%','1%','90%'],
+ ['Barang KEPERLUAN ialah…','Makanan','Permainan video','Kasut berjenama','Which one is a NEED?','Food','Video games','Branded shoes'],
+ ['Faedah simpanan bank dipanggil…','Dividen / faedah','Cukai','Denda','Money the bank pays on savings is called…','Interest','Tax','A fine']];
+function duelAdult(en){const r=Math.random(),R=(a,b2)=>a+Math.floor(Math.random()*(b2-a+1));
+  if(r<.5){/* kira cepat */let p,a,w;const t=R(0,5);
+    if(t===0){const x=R(12,19),y=R(3,9);a=x*y;p=`${x} × ${y} = ?`;w=[a+y,a-x]}
+    else if(t===1){const pc=pick([10,20,25,50,75]),n=pick([40,60,80,120,160,200,240]);a=n*pc/100;p=en?`${pc}% of ${n} = ?`:`${pc}% daripada ${n} = ?`;w=[a+n/10,Math.max(1,a-n/20)]}
+    else if(t===2){const y=R(6,12),a2=R(7,15);a=a2;p=`${y*a2} ÷ ${y} = ?`;w=[a+1,a+2]}
+    else if(t===3){const d=pick([3,4,6,8]),n=d*R(5,12),k=R(1,d-1);a=n/d*k;p=en?`${k}/${d} of ${n} = ?`:`${k}/${d} daripada ${n} = ?`;w=[n/d*(k+1),a+d]}
+    else if(t===4){const s=R(2,9),k=R(3,7);a=s+k*4;p=`${s}, ${s+k}, ${s+2*k}, ${s+3*k}, ?`;w=[a+1,a+k]}
+    else{const x=R(25,98),y=R(25,98);a=x+y;p=`${x} + ${y} = ?`;w=[a+10,a-1]}
+    w=w.map(v=>Math.round(v*100)/100).filter((v,i,A)=>v!==a&&A.indexOf(v)===i);while(w.length<2)w.push(a+w.length+3);const o=shufA([a,w[0],w[1]]);
+    return {kind:'pick',p:[en?'Quick maths':'Kira cepat',en?'Quick maths':'Kira cepat'],show:{t:p},opts:o.map(v=>({t:String(v)})),a:o.indexOf(a)}}
+  const x=pick(ADQ),o=en?[x[5],x[6],x[7]]:[x[1],x[2],x[3]],s=shufA(o);return {kind:'pick',p:[x[0],x[4]],show:{},opts:s.map(v=>({t:v})),a:s.indexOf(o[0]),tq:en?x[4]:x[0]}}
+let DU=null;
+function duelQ(pl){if(pl.lv==='ad')return duelAdult(EN);const sk=DU.sk==='mix'?pick(['bm','bi','mt','sn']):DU.sk;
+  for(let i=0;i<8;i++){const q=G.make(sk,Math.floor(Math.random()*6),pl.lv,1,EN)[0];if(q&&q.kind==='pick')return q}return duelAdult(EN)}
+function paneDuel(){const P=DU&&DU.cfg||{nm2:b('Ibu','Mum'),lv2:'ad',sk:'mix',goal:10};
+  const nms=[[b('Ibu','Mum'),'👩'],[b('Ayah','Dad'),'👨'],[b('Kakak','Sister'),'👧'],[b('Abang','Brother'),'👦'],[b('Atuk','Grandpa'),'👴'],[b('Nenek','Grandma'),'👵']];
+  const LV=[['ad','🧠 '+b('Dewasa','Adult')]].concat(D.LEVELS.map((l,i)=>[i,l[EN?1:0]]));
+  const SKS=[['mix','🎲 '+b('Campur','Mixed')],['bm','📚 BM'],['bi','🔤 BI'],['mt','🔢 '+b('Matematik','Maths')],['sn','🔬 '+b('Sains','Science')]];
+  const chip=(k,v,on,t)=>`<button class="pill" data-${k}="${v}" style="border:0;margin:3px;${on?'background:#22c55e;color:#fff':''}">${t}</button>`;
+  pane(`<h2>${bkBtn('duX')}⚔️ ${b('Duel Keluarga','Family Duel')}</h2>
+  <p class="muted" style="margin-top:0">${b('Dua pemain, satu skrin. Duduk bertentangan. Setiap pemain dapat soalan ikut tahapnya sendiri. Siapa dulu dapat '+P.goal+' markah menang!','Two players, one screen. Sit facing each other. Each player gets questions at their own level. First to '+P.goal+' points wins!')}</p>
+  <h3 style="margin:8px 0 4px">🧒 ${esc(SV.name||b('Anak','Child'))} · ${D.LEVELS[SV.lvl][EN?1:0]}</h3>
+  <h3 style="margin:12px 0 4px">${b('Lawan','Opponent')}</h3><div>${nms.map(n=>chip('nm',n[0],P.nm2===n[0],n[1]+' '+n[0])).join('')}</div>
+  <h3 style="margin:12px 0 4px">${b('Tahap soalan lawan','Opponent question level')}</h3><div>${LV.map(l=>chip('lv',l[0],String(P.lv2)===String(l[0]),l[1])).join('')}</div>
+  <h3 style="margin:12px 0 4px">${b('Subjek','Subject')}</h3><div>${SKS.map(s=>chip('sk',s[0],P.sk===s[0],s[1])).join('')}</div>
+  <h3 style="margin:12px 0 4px">${b('Sasaran markah','Target score')}</h3><div>${[5,10,15].map(g=>chip('gl',g,P.goal===g,'🎯 '+g)).join('')}</div>
+  <button class="big" id="duGo" style="background:linear-gradient(120deg,#ef4444,#f59e0b)">⚔️ ${b('Mula duel!','Start duel!')}</button>
+  <p class="muted">🏆 ${b('Anak dapat +5 🪙 setiap duel dan +10 🪙 lagi jika menang (3 duel bersyiling sehari).','The child earns +5 🪙 per duel and +10 🪙 more for a win (3 coin duels a day).')}${SV.duel?' · '+b('Menang','Wins')+' '+(SV.duel.w||0)+' / '+(SV.duel.n||0):''}</p>`);
+  DU={cfg:P};const re=()=>{sTap();paneDuel()};
+  $('duX').onclick=()=>{sTap();closePane()};
+  $('pbox').querySelectorAll('[data-nm]').forEach(x=>x.onclick=()=>{P.nm2=x.dataset.nm;re()});
+  $('pbox').querySelectorAll('[data-lv]').forEach(x=>x.onclick=e=>{e.stopPropagation();P.lv2=x.dataset.lv==='ad'?'ad':+x.dataset.lv;re()});
+  $('pbox').querySelectorAll('[data-sk]').forEach(x=>x.onclick=e=>{e.stopPropagation();P.sk=x.dataset.sk;re()});
+  $('pbox').querySelectorAll('[data-gl]').forEach(x=>x.onclick=()=>{P.goal=+x.dataset.gl;re()});
+  $('duGo').onclick=()=>{sTap();closePane();duelStart(P)}}
+function duelStart(P){const el=document.createElement('div');el.id='duel';document.body.appendChild(el);
+  DU={cfg:P,sk:P.sk,goal:P.goal,on:1,t0:Date.now(),pl:[{nm:SV.name||b('Anak','Child'),e:'🧒',lv:SV.lvl,s:0,lock:0,c:'#3b82f6'},{nm:P.nm2,e:'⭐',lv:P.lv2,s:0,lock:0,c:'#ef4444'}]};
+  el.innerHTML=`<div class="duH" id="duH1"></div><div class="duMid"><span id="duS">0 : 0</span><button id="duQ" class="pill" style="border:0">✕ ${b('Keluar','Quit')}</button></div><div class="duH" id="duH0"></div>`;
+  $('duQ').onclick=()=>{sTap();duelEnd(true)};duelAsk(0);duelAsk(1)}
+function duelAsk(i){if(!DU||!DU.on)return;const pl=DU.pl[i],q=duelQ(pl),h=$('duH'+i);pl.q=q;pl.lock=0;
+  const pr=q.tq||q.p[EN?1:0]||q.p[0];
+  h.innerHTML=`<div class="duTop" style="background:${pl.c}"><b>${pl.e} ${esc(pl.nm)}</b><span>${'●'.repeat(pl.s)}${'○'.repeat(Math.max(0,DU.goal-pl.s))}</span><b>${pl.s}</b></div>
+  <div class="duQp">${esc(pr)}</div>${qShowHTML(q)}<div class="row duO">${q.opts.map((op,j)=>`<button class="ab c${j}" data-dq="${j}">${op.big?`<span class="em">${op.t}</span>`:op.jawi?`<span class="jw">${esc(op.t)}</span>`:esc(op.t)}</button>`).join('')}</div>`;
+  h.querySelectorAll('[data-dq]').forEach(btn=>btn.onclick=()=>{if(!DU||!DU.on||pl.lock||pl.q!==q)return;pl.lock=1;const j=+btn.dataset.dq,ok=j===q.a;
+    h.querySelectorAll('[data-dq]').forEach((x,k)=>{x.classList.toggle('ok',k===q.a);x.classList.toggle('dim',k!==q.a&&k!==j)});
+    if(ok){pl.s++;sOk();h.classList.add('duOk')}else{sNo();h.classList.add('duNo')}$('duS').textContent=DU.pl[0].s+' : '+DU.pl[1].s;
+    if(pl.s>=DU.goal)return setTimeout(()=>duelEnd(false,i),500);
+    setTimeout(()=>{h.classList.remove('duOk','duNo');duelAsk(i)},ok?550:1400)})}
+function duelEnd(quit,win){if(!DU)return;DU.on=0;const el=$('duel');
+  if(quit){if(el)el.remove();DU={cfg:DU.cfg};return}
+  const P=DU.pl,kid=win===0,T=todayMY(),dd=SV.duelD&&SV.duelD.d===T?SV.duelD:{d:T,n:0};let rew=0;
+  SV.duel=SV.duel||{n:0,w:0};SV.duel.n++;if(kid)SV.duel.w++;if(dd.n<3){rew=5+(kid?10:0);dd.n++;payCoins(rew)}SV.duelD=dd;save();sCoin();
+  el.innerHTML=`<div class="duEnd"><div style="font-size:72px">🏆</div><h2>${esc(P[win].nm)} ${b('menang!','wins!')}</h2><p style="font-size:22px;font-weight:800">${esc(P[0].nm)} ${P[0].s} : ${P[1].s} ${esc(P[1].nm)}</p>
+  ${rew?`<p>🪙 ${esc(P[0].nm)} +${rew}</p>`:''}<p class="muted">${kid?b('Hebat! Cuba lagi dengan sasaran lebih tinggi?','Awesome! Try a higher target?'):b('Tak apa! Main lagi untuk menang!','Never mind! Play again to win!')}</p>
+  <button class="big" id="duAg">🔁 ${b('Main lagi','Play again')}</button><button class="big b" id="duBk">🏠 ${b('Kembali','Back')}</button></div>`;
+  $('duAg').onclick=()=>{sTap();const c=DU.cfg;el.remove();duelStart(c)};$('duBk').onclick=()=>{sTap();el.remove();DU={cfg:DU.cfg};renderSheet()};
+  if(typeof confetti==='function'&&me)confetti(me.position);banner('🏆 '+P[win].nm)}
 let ADV=null;
 function startAdv(){if(!ST.cur)return paneName(true);if(!canPlay())return lockPane();if(timeLeft()<=0)return paneTimeUp();
   closePane();$('sheet').classList.add('hide');$('lobbyTop').classList.add('hide');$('advUI').classList.remove('hide');document.body.classList.add('play');tell({k:'play',on:1});
@@ -4750,7 +4857,7 @@ buildLobby();cam.position.set(0,12,20);
 $('load').remove();$('lobbyTop').classList.remove('hide');openSheet({k:'home'});
 setTimeout(()=>profilesReady(false),300);fbStart();
 loop();tell({k:'ready'});
-window.__sk={save,rebuildMe,paneKebun,paneDaily,kbn,kbnSt,drState,KBN,SEED,todayMY,paneMis,paneGift,payCoins,CTG,paneMap,enterMY,abroadEnter,JP,JU,jmAll,geoDec,paneJMMap,JST,JAP,JJT,JFR,JKS,JRAIL,jmRoute,goPlace,mapPlaces,DEST,leaveIsle,flyStart,get JMV(){return JMV},get RM(){return ROOM},rmCmd,paneRoomNew,paneRoomJoin,kidSid,get GF(){return GF},get UID(){return UID},klStart,paneClass,get KL(){return KL},klQs,get IN(){return IN},get RN(){return RN},runMove,paneRunPick,paneGames,runJump,ORDS,PATHS,MYL,MYI,CT,saveKid:()=>save(),enterIn,get cam(){return cam},get me(){return me},get ADV(){return ADV},startAdv,get SV(){return SV},get ST(){return ST},get RD(){return RD},startRound,toLobby,G,mgStart,get MG(){return MG},paneRace,rcAns,rcCfg,shopQ,qNew,panePrep,diagRun,mgFire,paneMgSubj};
+window.__sk={paneDuel,duelStart,duelAdult,get DU(){return DU},save,rebuildMe,paneKebun,paneDaily,kbn,kbnSt,drState,KBN,SEED,todayMY,paneMis,paneGift,payCoins,CTG,paneMap,enterMY,abroadEnter,JP,JU,jmAll,geoDec,paneJMMap,JST,JAP,JJT,JFR,JKS,JRAIL,jmRoute,goPlace,mapPlaces,DEST,leaveIsle,flyStart,get JMV(){return JMV},get RM(){return ROOM},rmCmd,paneRoomNew,paneRoomJoin,kidSid,get GF(){return GF},get UID(){return UID},klStart,paneClass,get KL(){return KL},klQs,get IN(){return IN},get RN(){return RN},runMove,paneRunPick,paneGames,runJump,ORDS,PATHS,MYL,MYI,CT,saveKid:()=>save(),enterIn,get cam(){return cam},get me(){return me},get ADV(){return ADV},startAdv,get SV(){return SV},get ST(){return ST},get RD(){return RD},startRound,toLobby,G,mgStart,get MG(){return MG},paneRace,rcAns,rcCfg,shopQ,qNew,panePrep,diagRun,mgFire,paneMgSubj};
 })();
 </script>
 </body>
