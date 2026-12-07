@@ -165,6 +165,7 @@ body.race #qcard{top:auto;bottom:calc(10px + env(safe-area-inset-bottom));max-he
 .hmG{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}.hmS{font-size:30px;padding:8px 4px;border-radius:14px;background:#f0fdf4;border:3px dashed #86efac;display:flex;flex-direction:column;align-items:center;gap:2px}.hmS small{font-size:12px;font-weight:700;color:#166534}.hmS.on{border:3px solid #f59e0b;background:#fffbeb}
 .muG{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0 8px}.muG span{font-size:26px;width:40px;height:40px;display:flex;align-items:center;justify-content:center;background:#f0fdf4;border-radius:10px}.muG span.no{background:#f1f5f9;opacity:.45;font-size:18px}
 .alG{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.alG img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;cursor:pointer}
+#raceT{position:fixed;left:50%;transform:translateX(-50%);top:calc(var(--top) + 64px + env(safe-area-inset-top));background:#111827;color:#fff;font-weight:800;font-size:20px;padding:6px 14px;border-radius:14px;z-index:9;white-space:nowrap}
 .mysP.out{opacity:.35;text-decoration:line-through}
 .ckSteps{margin:6px 0 4px 22px;padding:0;font-weight:700;color:#15803d}.shake{animation:bite .25s linear 2}
 .petBig{font-size:90px;text-align:center;line-height:1.2}.petBig.tr-lompat{animation:pj 1.2s}.petBig.tr-pusing{animation:ps 1.2s}.petBig.tr-menari{animation:pd .3s 4}.petBig.tr-duduk{animation:pz 1.2s}
@@ -1850,10 +1851,39 @@ function paneAlbum(i){const A=albGet(),back=()=>{sTap();if(mode==='adv'&&ADV)pan
    ${A.length?`<div class="alG">${A.map((p,j)=>`<img data-i="${j}" src="${p.img}" alt="">`).join('')}</div>`:`<p class="muted" style="text-align:center">${b('Belum ada gambar. Tekan butang 📷 semasa menjelajah untuk bergambar!','No photos yet. Tap the 📷 button while exploring to take one!')}</p>`}
    <p class="muted" style="font-size:12px;text-align:center">${b('Gambar disimpan dalam peranti ini sahaja.','Photos are kept on this device only.')}</p>`);
   $('alX').onclick=back;$('pbox').querySelectorAll('[data-i]').forEach(x=>x.onclick=()=>{sTap();paneAlbum(+x.dataset.i)})}
+/* ---------- LUMBA BASIKAL: litar 8 cincin di blok paling lapang, pemasa & rekod ---------- */
+function bkrFree(x,z){const A=ADV;if(ROADS.some(v=>Math.abs(x-v)<10||Math.abs(z-v)<10))return false;
+  return !A.cols.some(c=>Math.hypot(c.x-x,c.z-z)<(c.r||2)+3)&&!A.pois.some(o=>!o.coin&&Math.hypot(o.x-x,o.z-z)<7)}
+function bkrBuild(){const A=ADV;let best=null;for(const [qx,qz] of [[75,75],[-75,75],[75,-75],[-75,-75]]){const n=A.cols.filter(c=>Math.hypot(c.x-qx,c.z-qz)<60).length;if(!best||n<best.n)best={qx,qz,n}}
+  const cps=[];for(let i=0;i<8;i++){const a=i/8*Math.PI*2;let p=null;for(let r=48;r>=20&&!p;r-=4)for(const da of [0,.12,-.12,.24,-.24]){const x=best.qx+Math.cos(a+da)*r,z=best.qz+Math.sin(a+da)*r;if(bkrFree(x,z)){p={x,z};break}}if(p)cps.push(p)}
+  if(cps.length<5)return;const G=new THREE.Group();world.add(G);const rings=cps.map((p,i)=>{const m=new THREE.Mesh(new THREE.TorusGeometry(2.6,.28,8,24),new THREE.MeshBasicMaterial({color:i?'#f59e0b':'#16a34a'}));m.position.set(p.x,2.8,p.z);m.visible=false;G.add(m);return m});
+  const s=cps[0],F=new THREE.Group();F.position.set(s.x,0,s.z);world.add(F);for(const d of [-3,3])box(.3,4,.3,'#e5e7eb',d,2,0,F);const bn=box(6.3,.9,.2,'#111827',0,4,0,F);
+  const el=label('🚲 '+b('Lumba Basikal','Bike Race'),{h:1.3,bg:'#16a34a'});el.position.set(0,5.6,0);F.add(el);
+  A.race={cps,rings,on:false};A.pois.push({P:['lumba','Lumba Basikal','Bike Race','🚲',s.x,s.z,'race','#16a34a',['mt:0']],id:'lumba',g:F,mk:el,x:s.x,z:s.z,h:1,r:3,tx:s.x,tz:s.z+4,rch:3,act:()=>!A.race.on,fn:()=>paneBkr()})}
+const bkrFmt=t=>t.toFixed(1)+' s';
+function paneBkr(){const A=ADV;if(!A||!A.race)return;A.asking=true;target=null;const done=()=>{$('pane').onclick=null;closePane();A.asking=false;A.snooze='lumba'};
+  pane(`<h2>🚲 ${b('Lumba Basikal','Bike Race')}<button class="x" id="bkX">✕</button></h2><div style="font-size:56px;text-align:center">🏁🚲</div>
+   <p>${b(`Lalu semua <b>${A.race.cps.length}</b> cincin 🟠 mengikut turutan dan kembali ke garisan mula secepat mungkin!`,`Ride through all <b>${A.race.cps.length}</b> 🟠 rings in order and come back to the start as fast as you can!`)}</p>
+   <div class="rep" style="text-align:center">🏆 ${b('Rekod kamu','Your record')}: <b>${SV.raceBest?bkrFmt(SV.raceBest):'–'}</b></div>
+   ${A.ride?'':`<p class="muted">💡 ${b('Naik basikal atau skuter (butang kenderaan) supaya lebih laju.','Hop on a bike or scooter (vehicle button) to go faster.')}</p>`}
+   <button class="big" id="rcGo">🏁 ${b('Mula!','Start!')}</button>`);
+  $('bkX').onclick=e=>{e.stopPropagation();sTap();done()};$('rcGo').onclick=()=>{sTap();done();bkrStart()}}
+function bkrStart(){const R=ADV.race;R.on=true;R.i=1;R.t=0;R.cd=3;R.lt=ADV.t;R.rings.forEach((m,i)=>m.visible=true);const s=R.cps[0];me.position.set(s.x,0,s.z-2);
+  let el=$('raceT');if(!el){el=document.createElement('div');el.id='raceT';$('advUI').appendChild(el)}el.classList.remove('hide');bkrHud()}
+function bkrHud(){const R=ADV.race,el=$('raceT');if(!el)return;el.innerHTML=R.cd>0?'⏱️ '+Math.ceil(R.cd):`⏱️ ${bkrFmt(R.t)} · 🟠 ${R.i-1}/${R.cps.length}`;
+  R.rings.forEach((m,i)=>{const nx=i===(R.i%R.cps.length);m.material.color.set(nx?'#f59e0b':i===0?'#16a34a':'#94a3b8');m.scale.setScalar(nx?1.15+Math.sin(ADV.t*6)*.08:1)})}
+function bkrEnd(fin){const R=ADV.race;R.on=false;R.rings.forEach(m=>m.visible=false);const el=$('raceT');if(el)el.classList.add('hide');if(!fin){toast('⏹️ '+b('Lumba dibatalkan','Race cancelled'));return}
+  const t=Math.round(R.t*10)/10,old=SV.raceBest,rec=!old||t<old;if(rec)SV.raceBest=t;SV.raceN=(SV.raceN||0)+1;const c=dayCap('raceD',6,2),bon=rec&&old?(payCoins(5),5):0;save();advHud();sOk();if(me)confetti(me.position);
+  ADV.asking=true;pane(`<h2>🏁 ${b('Tamat!','Finished!')}<button class="x" id="bkX">✕</button></h2><div style="font-size:52px;text-align:center">${rec?'🏆':'🚲'}</div><p style="text-align:center;font-size:24px;font-weight:800">⏱️ ${bkrFmt(t)}</p>
+   <p style="text-align:center">${rec?b('Rekod baharu!','New record!'):b('Rekod','Record')+': '+bkrFmt(old)} ${c+bon?'· +'+(c+bon)+' 🪙':''}</p><button class="big" id="rcAg">🔁 ${b('Lumba lagi','Race again')}</button>`);
+  const cl=()=>{$('pane').onclick=null;closePane();ADV.asking=false;ADV.snooze='lumba'};$('bkX').onclick=e=>{e.stopPropagation();sTap();cl()};$('rcAg').onclick=()=>{sTap();cl();bkrStart()}}
+function bkrTick(){const R=ADV&&ADV.race;if(!R||!R.on)return;const dt=Math.min(.5,Math.max(0,ADV.t-R.lt));R.lt=ADV.t;if(ADV.asking||IN)return bkrHud();
+  if(!inKampung())return bkrEnd(false);if(R.cd>0){R.cd-=dt;if(R.cd<=0)tone(880,.2);return bkrHud()}R.t+=dt;if(R.t>300)return bkrEnd(false);
+  const k=R.i%R.cps.length,p=R.cps[k];if(Math.hypot(me.position.x-p.x,me.position.z-p.z)<3.6){tone(660+R.i*40,.08);if(k===0)return bkrEnd(true);R.i++}bkrHud()}
 let ADV=null;
 function startAdv(){if(!ST.cur)return paneName(true);if(!canPlay())return lockPane();if(timeLeft()<=0)return paneTimeUp();
   closePane();$('sheet').classList.add('hide');$('lobbyTop').classList.add('hide');$('advUI').classList.remove('hide');document.body.classList.add('play');tell({k:'play',on:1});
-  buildAdv();mode='adv';geocLoad(()=>{});advHud();misHud();hungerTick(0);dailyAuto();toast('🗺️ '+b('Selamat datang ke Kampung Halaman!','Welcome to your Hometown!'));
+  buildAdv();bkrBuild();mode='adv';geocLoad(()=>{});advHud();misHud();hungerTick(0);dailyAuto();toast('🗺️ '+b('Selamat datang ke Kampung Halaman!','Welcome to your Hometown!'));
   const dl=SV.loc&&DEST.find(d=>d.k===SV.loc&&d.abroad&&d.ready);if(dl&&dl.k==='malaysia')enterMY(dl,{xz:SV.jmAt});else if(dl){abroadEnter(dl.k,dl);setTimeout(()=>toast(dl.e+' '+b('Kamu masih di '+dl.n[0]+'. Beli tiket di lapangan terbang untuk pulang.','You are still in '+dl.n[1]+'. Buy a ticket at the airport to go home.')),1800)}}
 /* tekstur tanah sebenar (kanvas, berulang) */
 const gTexC={};
@@ -2060,7 +2090,7 @@ function updAdv(dt){
   if(!reach||(near&&ADV.snooze&&near.id!==ADV.snooze))ADV.snooze=reach?ADV.snooze:null;
   if(!DK)for(const gt of ADV.gates){const gd=Math.hypot(gt.x-me.position.x,gt.z-me.position.z);if(gd<10&&ADV.gateMsg!==gt.g[0]&&!ADV.asking){ADV.gateMsg=gt.g[0];if(gt.g[0]==='zoo')askZoo();else toast(gt.g[1]+' '+(EN?gt.g[3]:gt.g[2])+': '+b('akan datang!','coming soon!'))}else if(gd>16&&ADV.gateMsg===gt.g[0])ADV.gateMsg=''}
   /* kawasan */
-  hkTick();evTick();jobTick();wxTick();stTick();const Z=ADV.zoneAt?ADV.zoneAt(me.position.x,me.position.z):(ADV.Z||ZONES).find(z=>Math.hypot(z.x-me.position.x,z.z-me.position.z)<z.r);const zk=Z?Z.k:'';
+  hkTick();evTick();jobTick();wxTick();stTick();bkrTick();const Z=ADV.zoneAt?ADV.zoneAt(me.position.x,me.position.z):(ADV.Z||ZONES).find(z=>Math.hypot(z.x-me.position.x,z.z-me.position.z)<z.r);const zk=Z?Z.k:'';
   if(zk!==ADV.zone){ADV.zone=zk;if(zk)misi('zone',zk);{const zn=Z?Z.n[EN?1:0]:b('Jalan-jalan','Exploring'),ze=$('advZone');ze.textContent=Z?Z.e:'🌳';ze.title=zn;ze.setAttribute('aria-label',zn)}if(Z)banner(Z.e+' '+Z.n[EN?1:0])}
   /* kamera tetap dari selatan */
   const port=innerHeight>innerWidth,zm=ZOOM,fr=DK?0:Math.max(0,Math.min(1,(1/zm-1)/6)),dist=DK?Math.min(DK.H*1.9,(port?19:16)/zm):(port?29.7:24.8)/zm,apd=(port?45:40)+(port?36:32)*fr,pd=CAMPITCH==null?apd:CAMPITCH,pr=pd*Math.PI/180,hd=Math.cos(pr)*dist,sy=Math.sin(CAMYAW),cy=Math.cos(CAMYAW);
@@ -5580,7 +5610,7 @@ buildLobby();cam.position.set(0,12,20);
 $('load').remove();$('lobbyTop').classList.remove('hide');openSheet({k:'home'});
 setTimeout(()=>profilesReady(false),300);fbStart();
 loop();tell({k:'ready'});
-window.__sk={takePhoto,albGet,paneAlbum,paneMuzium,muCols,paneStory,stState,stCur,paneHome,home,wxRain,panePM,pmStalls,fruitNow,paneBudget,paneMail,paneMailNew,mailUnread,paneTeacher,get PETQ(){return PETQ},panePet,petSt,paneBag,paneJob,jobState,dir8,paneCook,paneKopi,RCP,seasonNow,EVS,paneFam,wkOk,wkEnsure,paneHK,hkSpot,hkState,weekMY,paneMys,mysMake,paneSilang,skMake,SKW,paneCert,certState,REG,ctryPass,paneTeka,tekaPool,tekaRound,tekaHide,paneFish,FISH,fishPick,paneTrad,ckStart,ckSow,ckAI,bsStart,bsBtn,tradClose,get TG(){return TG},paneDuel,duelStart,duelAdult,get DU(){return DU},save,rebuildMe,paneKebun,paneDaily,kbn,kbnSt,drState,KBN,SEED,todayMY,paneMis,paneGift,payCoins,CTG,paneMap,enterMY,abroadEnter,JP,JU,jmAll,geoDec,paneJMMap,JST,JAP,JJT,JFR,JKS,JRAIL,jmRoute,goPlace,mapPlaces,DEST,leaveIsle,flyStart,get JMV(){return JMV},get RM(){return ROOM},rmCmd,paneRoomNew,paneRoomJoin,kidSid,get GF(){return GF},get UID(){return UID},klStart,paneClass,get KL(){return KL},klQs,get IN(){return IN},get RN(){return RN},runMove,paneRunPick,paneGames,runJump,ORDS,PATHS,MYL,MYI,CT,saveKid:()=>save(),enterIn,get cam(){return cam},get me(){return me},get ADV(){return ADV},startAdv,get SV(){return SV},get ST(){return ST},get RD(){return RD},startRound,toLobby,G,mgStart,get MG(){return MG},paneRace,rcAns,rcCfg,shopQ,qNew,panePrep,diagRun,mgFire,paneMgSubj};
+window.__sk={paneBkr,bkrStart,takePhoto,albGet,paneAlbum,paneMuzium,muCols,paneStory,stState,stCur,paneHome,home,wxRain,panePM,pmStalls,fruitNow,paneBudget,paneMail,paneMailNew,mailUnread,paneTeacher,get PETQ(){return PETQ},panePet,petSt,paneBag,paneJob,jobState,dir8,paneCook,paneKopi,RCP,seasonNow,EVS,paneFam,wkOk,wkEnsure,paneHK,hkSpot,hkState,weekMY,paneMys,mysMake,paneSilang,skMake,SKW,paneCert,certState,REG,ctryPass,paneTeka,tekaPool,tekaRound,tekaHide,paneFish,FISH,fishPick,paneTrad,ckStart,ckSow,ckAI,bsStart,bsBtn,tradClose,get TG(){return TG},paneDuel,duelStart,duelAdult,get DU(){return DU},save,rebuildMe,paneKebun,paneDaily,kbn,kbnSt,drState,KBN,SEED,todayMY,paneMis,paneGift,payCoins,CTG,paneMap,enterMY,abroadEnter,JP,JU,jmAll,geoDec,paneJMMap,JST,JAP,JJT,JFR,JKS,JRAIL,jmRoute,goPlace,mapPlaces,DEST,leaveIsle,flyStart,get JMV(){return JMV},get RM(){return ROOM},rmCmd,paneRoomNew,paneRoomJoin,kidSid,get GF(){return GF},get UID(){return UID},klStart,paneClass,get KL(){return KL},klQs,get IN(){return IN},get RN(){return RN},runMove,paneRunPick,paneGames,runJump,ORDS,PATHS,MYL,MYI,CT,saveKid:()=>save(),enterIn,get cam(){return cam},get me(){return me},get ADV(){return ADV},startAdv,get SV(){return SV},get ST(){return ST},get RD(){return RD},startRound,toLobby,G,mgStart,get MG(){return MG},paneRace,rcAns,rcCfg,shopQ,qNew,panePrep,diagRun,mgFire,paneMgSubj};
 })();
 </script>
 </body>
