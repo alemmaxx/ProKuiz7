@@ -2819,7 +2819,7 @@ function ctGeo(C){if(C._geo||!window.GEOC||!GEOC[C.k]||!CTG[C.k])return;C._geo=1
   const gx=it=>it.obj?it.o.x:it.o[it.xi],gz=it=>it.obj?it.o.z:it.o[it.xi+1],sx=(it,x,z)=>{if(it.obj){it.o.x=x;it.o.z=z}else{it.o[it.xi]=x;it.o[it.xi+1]=z}};
   const RW=C.runway,inRW=(x,z)=>RW[2]==='x'?Math.abs(x-RW[0])<26&&Math.abs(z-RW[1])<10:Math.abs(z-RW[1])<26&&Math.abs(x-RW[0])<10;
   for(let it=0;it<80;it++){let mv=0;for(const a of items){let x=gx(a),z=gz(a);if(inRW(x,z)){const dz=RW[2]==='x'?(z>=RW[1]?1:-1)*1.5:0,dx=RW[2]==='x'?0:(x>=RW[0]?1:-1)*1.5;if(ok0(x+dx,z+dz)){sx(a,x+dx,z+dz);mv++;continue}}
-    for(const c of items){if(a===c)continue;const dx=x-gx(c),dz=z-gz(c),d=Math.hypot(dx,dz)||.01,need=a.r+c.r+2.5;if(d<need){const f=(need-d)*.5,nx=x+dx/d*f,nz=z+dz/d*f;if(ok0(nx,nz)&&ok0(nx+dx/d*a.r*.6,nz+dz/d*a.r*.6)){x=nx;z=nz;sx(a,x,z);mv++}}}}if(!mv)break}
+    for(const c of items){if(a===c||a.xi===11&&c.xi!==11)continue;const dx=x-gx(c),dz=z-gz(c),d=Math.hypot(dx,dz)||.01,need=a.r+c.r+2.5;if(d<need){const f=(need-d)*(c.xi===11&&a.xi!==11?1:.5),nx=x+dx/d*f,nz=z+dz/d*f;if(ok0(nx,nz)&&ok0(nx+dx/d*a.r*.6,nz+dz/d*a.r*.6)){x=nx;z=nz;sx(a,x,z);mv++}}}}if(!mv)break}
   C.mask={at,g,N};C._ok=(x,z)=>at(x,z)===1||deco.some(s=>segDist(x,z,s)<2.6)}
 const cLandOK=C=>C._ok||((x,z)=>C.land.some(([cx,cz,rx,rz])=>((x-cx)/rx)**2+((z-cz)/rz)**2<1));
 function enterCountry(C,d){cScale(C);const A=ADV;A.saved=A.saved&&A.isle?A.saved:{pois:A.pois,cols:A.cols,bots:A.bots,gates:A.gates,zone:A.zone,coinIM:A.coinIM};
