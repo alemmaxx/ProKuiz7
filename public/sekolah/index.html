@@ -2979,7 +2979,7 @@ function jmBuild(A,IW,opt){const GD=geoDec(),M=jmMask(GD),J=A.jm;J.M=M;const rr=
     jmStrip(IW,segs,2.8,'#a8a29e',.1);jmStrip(IW,segs,.9,R.c,.11);segs.forEach(s=>A.trails.push(s));return {R,pts}});
   /* lebuh raya & sungai sebenar (Natural Earth) */
   {const R=window.GEOR&&GEOR.malaysia;if(R){const sg=(arr,cls)=>{const o=[];for(const a of arr||[]){if(cls&&a[0]!==cls)continue;let x=0,y=0,pv=null;for(let i=1;i<a.length;i+=2){x+=a[i];y+=a[i+1];const p=JP(x/R.q,y/R.q);if(pv)o.push([pv[0],pv[1],p[0],p[1]]);pv=p}}return o};
-    jmStrip(IW,sg(R.rv,1),4,'#38bdf8',.075);jmStrip(IW,sg(R.rv,2),2.4,'#38bdf8',.074);const r1=sg(R.rd,1),r2=sg(R.rd,2);jmStrip(IW,r2,2.2,'#78716c',.08);jmStrip(IW,r1,3,'#57534e',.082);jmStrip(IW,r1,.25,'#fde047',.084);r1.concat(r2).forEach(s=>A.trails.push(s));J.roads=r1.length+r2.length}}
+    jmStrip(IW,sg(R.rv,1),4,'#38bdf8',.075);jmStrip(IW,sg(R.rv,2),2.4,'#38bdf8',.074);const r1=sg(R.rd,1),r2=sg(R.rd,2);jmStrip(IW,r2,2.2,'#78716c',.08);jmStrip(IW,r1,3,'#57534e',.082);jmStrip(IW,r1,.25,'#fde047',.084);r1.concat(r2).forEach(s=>A.trails.push(s));J.roads=r1.length+r2.length;A.bigLbl=[];A.bigF=0;ctNear(IW,A,JP,'malaysia',JLON,JLAT,17,2300)}}
   /* lapangan terbang */
   const apPOI=[];for(const ap of JAP){let [x,z]=JP(ap[3],ap[4]);[x,z]=jmSnap(M,x,z,0,30)||[x,z];const G2=new THREE.Group();G2.position.set(x,0,z);IW.add(G2);box(36,.12,7,'#475569',0,.13,0,G2);for(let i=0;i<5;i++)box(3,.14,.5,'#f8fafc',-14+i*7,.15,0,G2);
     const pl=mkPlane();pl.position.set(-8,2.2,0);pl.rotation.y=Math.PI/2;G2.add(pl);box(8,4,5,'#e2e8f0',6,2,7,G2);const el=label('✈️ '+(EN?ap[2]:ap[1]),{h:1.4,bg:'#2563eb'});el.position.set(0,8,0);G2.add(el);A.cols.push({x,z,r:6});
@@ -3267,7 +3267,7 @@ function paneJMMap(){const A=ADV;if(!window.GEO){A.asking=true;target=null;toast
   cv.onwheel=e=>{e.preventDefault();const r=cv.getBoundingClientRect();zoom(Math.exp(-e.deltaY*.0018),(e.clientX-r.left)*sc(),(e.clientY-r.top)*sc())}}
 function ptIn(p,r){let c=false;for(let i=0,j=r.length-1;i<r.length;j=i++){const a=r[i],q=r[j];if((a[1]>p[1])!==(q[1]>p[1])&&p[0]<(q[0]-a[0])*(p[1]-a[1])/(q[1]-a[1])+a[0])c=!c}return c}
 /* negara data-sahaja: masuk melalui enjin generik */
-function abroadEnter(k,d){const go=()=>{const r=ABROAD[k]?ABROAD[k](d):enterCountry(CT[k],d);if(JBACK[k])jmAddBack(k);bxAdd(k);return r};if(CTG[k]&&(!window.GEOC||!window.GEOR)){const A=ADV;if(A){A.asking=true;target=null}toast('🗺️ '+b('Memuatkan peta…','Loading the map…'));let n=0;const fin=()=>{if(++n<2)return;if(ADV!==A)return;if(A)A.asking=false;go()};geocLoad(fin);georLoad(fin);return}return go()}
+function abroadEnter(k,d){const go=()=>{const r=ABROAD[k]?ABROAD[k](d):enterCountry(CT[k],d);if(JBACK[k])jmAddBack(k);bxAdd(k);return r};if(CTG[k]&&(!window.GEOC||!window.GEOR||!window.GEO)){const A=ADV;if(A){A.asking=true;target=null}toast('🗺️ '+b('Memuatkan peta…','Loading the map…'));let n=0;const fin=()=>{if(++n<3)return;if(ADV!==A)return;if(A)A.asking=false;go()};geocLoad(fin);georLoad(fin);geoLoad(fin,fin);return}return go()}
 function askLeaveIsle(){const A=ADV;A.asking=true;target=null;const cur=DEST.find(x=>x.k===A.isle.k)||DEST[0];
   const done=()=>{$('pane').onclick=null;closePane();if(ADV)ADV.asking=false};const bind=()=>{$('liX').onclick=e=>{e.stopPropagation();A.snooze='isle_exit';done()};$('pane').onclick=e=>{if(e.target.id==='pane'){A.snooze='isle_exit';done()}}};
   if(!cur.abroad){pane(`<h2>✈️ ${b('Pulang ke Kampung Halaman?','Fly back to your Hometown?')}<button class="x" id="liX">✕</button></h2><p class="muted">${b('Tiket pergi & balik sudah dibayar.','Your return ticket is already paid.')}</p><button class="big" id="liGo">✈️ ${b('Terbang pulang','Fly home')}</button>`);bind();
@@ -3741,7 +3741,7 @@ function enterID(d){const GC=idGeo();if(GC)GC.on=1;const A=ADV;A.saved=A.saved&&
   A.pois=[];A.cols=[];A.bots=[];A.gates=[];A.sgLights=[];A.isle={k:d.k,n:d.n,R:GC?GC.R:240*ID_K};A.lim=GC?GC.R-4:236*ID_K;A.zone='';A.landOK=idLandOK;A.idGeo=GC;
   A.Z=(GC?GC.Zg.map(([cx,cz,r,bm,en])=>[cx,cz,r,r,bm,en]):ID_LAND).map(([cx,cz,rx,rz,bm,en])=>({k:'id_'+bm,n:[bm,en],e:'🏝️',x:cx,z:cz,r:Math.max(rx,rz)+4})).sort((a,c)=>a.r-c.r);
   const rr=(s=>()=>(s=(s*16807)%2147483647)/2147483647)(77);const ok=idLandOK;
-  const sea=new THREE.Mesh(new THREE.PlaneGeometry(2200,2200),mat('#0ea5e9'));sea.rotation.x=-Math.PI/2;IW.add(sea);
+  const sea=new THREE.Mesh(new THREE.PlaneGeometry(8000,8000),mat('#0ea5e9'));sea.rotation.x=-Math.PI/2;IW.add(sea);
   if(GC)ctLand(GC,IW);else for(const [cx,cz,rx,rz] of ID_LAND){const sd=new THREE.Mesh(new THREE.CircleGeometry(1,64),mat('#fde68a'));sd.scale.set(rx+4,rz+4,1);sd.rotation.x=-Math.PI/2;sd.position.set(cx,.03,cz);IW.add(sd);
     const g=new THREE.Mesh(new THREE.CircleGeometry(1,64),gMat('grass',rx/4,rz/4));g.scale.set(rx+1,rz+1,1);g.rotation.x=-Math.PI/2;g.position.set(cx,.06,cz);IW.add(g)}
   const fm=new THREE.MeshLambertMaterial({map:idFlag(),side:THREE.DoubleSide});for(let [x,z] of GC?GC.fl:[[-92,64],[-62,64],[4,72],[-30,-26]].map(([a,c])=>[a*ID_K,c*ID_K])){if(!ok(x,z))continue;box(.25,8,.25,'#e5e7eb',x,4,z,IW);const f=new THREE.Mesh(new THREE.PlaneGeometry(2.7,1.8),fm);f.position.set(x+1.35,7,z);IW.add(f);A.cols.push({x,z,r:.5})}
@@ -3773,7 +3773,7 @@ function enterID(d){const GC=idGeo();if(GC)GC.on=1;const A=ADV;A.saved=A.saved&&
     A.pois.push({P:['ferry_'+id,b('Feri','Ferry')+' '+bm,'Ferry '+en,'⛴️',x,z],id:'ferry_'+id,g:null,mk,x,z,h:1.6,r:2.6,tx,tz,rch:2.6,act:()=>true,fn:()=>paneFerry(id),mrt:1})}
   A.pois.push({P:['isle_exit',b('Lapangan Terbang Soekarno-Hatta','Soekarno-Hatta Airport'),'Soekarno-Hatta Airport','✈️',ex0,ez0],id:'isle_exit',g:pl,mk:el,x:ex0,z:ez0,h:1,r:0,tx:ex0,tz:ez0,rch:4,act:()=>true,fn:askLeaveIsle});
   /* jalan, rel, sungai & bandar sebenar */
-  const RG=GC?segGrid(8):null;if(GC){ctReal(GC,A,IW,ok);GC._realSeg.forEach(RG.add)}
+  const RG=GC?segGrid(8):null;if(GC){ctReal(GC,A,IW,ok);GC._realSeg.forEach(RG.add);ctNear(IW,A,GC.P,'indonesia',...GEOC.indonesia.c,GC.R*2.6)}
   /* pokok & syiling */
   const free=(x,z,m)=>ok(x,z)&&!A.cols.some(c=>Math.hypot(x-c.x,z-c.z)<c.r+m)&&!A.pois.some(o=>Math.hypot((o.tx??o.x)-x,(o.tz??o.z)-z)<m+3)&&!(RX?Math.abs(x-RWX)<23&&Math.abs(z-RWZ)<7:Math.abs(z-RWZ)<23&&Math.abs(x-RWX)<7)&&!(RG&&RG.near(x,z,Math.min(m,3)+1));
   const WX=GC?GC.R*2:460*ID_K,WZ=GC?GC.R*2:240*ID_K,TP=[];for(let i=0;i<(GC?20000:7000)&&TP.length<(GC?2400:1900);i++){const x=(rr()-.5)*WX,z=(rr()-.5)*WZ;if(!free(x,z,4))continue;TP.push([x,z,.8+rr()*.8])}
@@ -3958,6 +3958,20 @@ function ctReal(C,A,IW,ok){C._realSeg=[];A.bigLbl=[];A.bigF=0;if(!C.P)return;con
     BX.forEach(([x,z,w,dd,h],i)=>{D.position.set(x,h/2,z);D.rotation.set(0,0,0);D.scale.set(w,h,dd);D.updateMatrix();wall.setMatrixAt(i,D.matrix);wall.setColorAt(i,c.set(WC[i%WC.length]));D.position.set(x,h+.15,z);D.scale.set(w+.3,.3,dd+.3);D.updateMatrix();roof.setMatrixAt(i,D.matrix);roof.setColorAt(i,c.set(RC[(i*7)%RC.length]));A.cols.push({x,z,r:Math.max(w,dd)*.62})});
     IW.add(wall);IW.add(roof)}
   A.bigLbl.sort((a,c)=>(c.userData.pr||0)-(a.userData.pr||0));C._towns=BX.length}
+/* negara jiran: tanah, jalan, rel, sungai, bandar & nama — untuk dilihat bila zum keluar (tidak boleh dijelajah) */
+function rectClip(r,L){const E=[[p=>p[0]>=-L,(a,b)=>{const t=(-L-a[0])/(b[0]-a[0]);return [-L,a[1]+t*(b[1]-a[1])]}],[p=>p[0]<=L,(a,b)=>{const t=(L-a[0])/(b[0]-a[0]);return [L,a[1]+t*(b[1]-a[1])]}],
+  [p=>p[1]>=-L,(a,b)=>{const t=(-L-a[1])/(b[1]-a[1]);return [a[0]+t*(b[0]-a[0]),-L]}],[p=>p[1]<=L,(a,b)=>{const t=(L-a[1])/(b[1]-a[1]);return [a[0]+t*(b[0]-a[0]),L]}]];
+  let o=r;for(const [ins,X] of E){const I=o;o=[];for(let i=0;i<I.length;i++){const a=I[i],b=I[(i+1)%I.length];if(ins(b)){if(!ins(a))o.push(X(a,b));o.push(b)}else if(ins(a))o.push(X(a,b))}if(!o.length)break}return o}
+function ctNear(IW,A,P0,self,lo0,la0,span,lim){if(!window.GEOR)return;A.bigLbl=A.bigLbl||[];const P=(lo,la)=>P0(lo0+((lo-lo0+540)%360-180),la),inW=(x,z)=>Math.abs(x)<lim&&Math.abs(z)<lim,cs=Math.cos(la0*Math.PI/180);
+  const cen=k=>k==='malaysia'?[109.5,4,17]:window.GEOC&&GEOC[k]?GEOC[k].c:null;
+  if(window.GEO&&self!=='malaysia'){const GD=geoDec(),rings=[];for(const [n,rs] of GD.w){if(n==='Antarctica')continue;let nr=false;for(const r of rs){const st=Math.max(1,r.length>>5);for(let i=0;i<r.length&&!nr;i+=st){const [x,z]=P(r[i][0],r[i][1]);if(inW(x,z))nr=true}if(nr)break}if(!nr)continue;for(const r of rs){const U=r.map(([lo,la])=>lo0+((lo-lo0+540)%360-180));if(U.some((u,i)=>i&&Math.abs(u-U[i-1])>180))continue;const q=rectClip(r.map(([lo,la])=>P(lo,la)),lim*1.3);if(q.length>2)rings.push(q)}}
+    if(rings.length){const gT=gTex(CT[self]&&CT[self].sand?'sand':'grass'),m=new THREE.MeshLambertMaterial({map:gT.clone(),color:jmTint('#c9c08f',.25)});m.map.needsUpdate=true;m.map.repeat.set(.12,.12);jmShape(IW,rings,m,.015)}}
+  for(const k in GEOR){if(k===self)continue;const c=cen(k);if(!c||Math.hypot((c[0]-lo0)*cs,c[1]-la0)>(span+c[2])/2+span*.6+3)continue;const R=GEOR[k],d=DEST.find(q=>q.k===k);
+    const sg=(arr,f)=>{const o=[];for(const a of arr||[]){if(f&&a[0]!==f)continue;let x=0,y=0,pv=null;for(let i=1;i<a.length;i+=2){x+=a[i];y+=a[i+1];const p=P(x/R.q,y/R.q);if(pv&&(inW(...pv)||inW(...p)))o.push([pv[0],pv[1],p[0],p[1]]);pv=p}}return o};
+    jmStrip(IW,sg(R.rv),2.2,'#38bdf8',.06);jmStrip(IW,sg(R.rd),1.7,'#8b8580',.064);jmStrip(IW,sg(R.rl),1,'#78716c',.066);
+    for(const [n,lo,la,pop,cap] of R.t.slice(0,14)){const [x,z]=P(lo/R.q,la/R.q);if(!inW(x,z))continue;const l=label((cap===2?'⭐ ':'🏙️ ')+n,{h:cap===2?1.3:1,bg:'rgba(15,23,42,.72)'});l.position.set(x,cap===2?16:10,z);l.userData.pr=cap*1e6+pop-1;IW.add(l);A.bigLbl.push(l)}
+    if(d){let [x,z]=P(c[0],c[1]);if(!inW(x,z)){const t=lim*.92/Math.max(Math.abs(x),Math.abs(z));x*=t;z*=t}const l=label(d.e+' '+d.n[EN?1:0],{h:2.6,bg:'#1e293b'});l.position.set(x,24,z);l.userData.pr=9e7;IW.add(l);A.bigLbl.push(l)}}
+  A.bigLbl.sort((a,c)=>(c.userData.pr||0)-(a.userData.pr||0))}
 function geocLoad(cb){if(window.GEOC)return cb();if(GEOCQ)return GEOCQ.push(cb);GEOCQ=[cb];const s=document.createElement('script');s.src='geoc.js?v=2';const fin=()=>{const L=GEOCQ;GEOCQ=null;L.forEach(f=>f())};s.onload=fin;s.onerror=()=>{s.remove();fin()};document.head.appendChild(s)}
 /* tukar dunia negara kepada bentuk sebenar: tanah poligon, topeng darat, tempat dipindah ke koordinat sebenar */
 function ctGeo(C){if(C._geo||!window.GEOC||!GEOC[C.k]||!CTG[C.k])return;C._geo=1;const D=GEOC[C.k],T=CTG[C.k],R=C.R,[lon0,lat0,span]=D.c,cs=Math.cos(lat0*Math.PI/180),k=R*2*.86/span;
@@ -4008,7 +4022,7 @@ function enterCountry(C,d){cScale(C);const A=ADV;A.saved=A.saved&&A.isle?A.saved
   A.pois=[];A.cols=[];A.bots=[];A.gates=[];A.sgLights=[];A.isle={k:d.k,n:d.n,R:C.R};A.lim=C.R-4;A.zone='';A.landOK=ok;A.ctry=C;
   A.Z=(C.Zg||C.land).map(([cx,cz,rx,rz,bm,en])=>C.Zg?{k:C.k+'_'+rz,n:[rz,bm],e:C.e,x:cx,z:cz,r:rx+2}:{k:C.k+'_'+bm,n:[bm,en],e:C.e,x:cx,z:cz,r:Math.max(rx,rz)+2}).sort((a,c)=>a.r-c.r);
   const rr=(s=>()=>(s=(s*16807)%2147483647)/2147483647)(C.seed||91);
-  const sea=new THREE.Mesh(new THREE.PlaneGeometry(2200,2200),mat('#0ea5e9'));sea.rotation.x=-Math.PI/2;IW.add(sea);
+  const sea=new THREE.Mesh(new THREE.PlaneGeometry(8000,8000),mat('#0ea5e9'));sea.rotation.x=-Math.PI/2;IW.add(sea);
   if(C.poly)ctLand(C,IW);else for(const [cx,cz,rx,rz] of C.land){const sd=new THREE.Mesh(new THREE.CircleGeometry(1,64),mat('#fde68a'));sd.scale.set(rx+4,rz+4,1);sd.rotation.x=-Math.PI/2;sd.position.set(cx,.03,cz);IW.add(sd);
     const g=new THREE.Mesh(new THREE.CircleGeometry(1,64),gMat(C.sand?'sand':'grass',rx/4,rz/4));g.scale.set(rx+1,rz+1,1);g.rotation.x=-Math.PI/2;g.position.set(cx,.06,cz);IW.add(g)}
   for(const [x1,z1,x2,z2,wd] of C.water||[]){const L=Math.hypot(x2-x1,z2-z1),w=new THREE.Mesh(new THREE.PlaneGeometry(wd,L),mat('#0284c7'));w.rotation.x=-Math.PI/2;w.rotation.z=Math.atan2(x2-x1,z2-z1);w.position.set((x1+x2)/2,.065,(z1+z2)/2);IW.add(w)}
@@ -4039,7 +4053,7 @@ function enterCountry(C,d){cScale(C);const A=ADV;A.saved=A.saved&&A.isle?A.saved
   {const ex=RW[0]+(RW[2]==='x'?2:0),ez=RW[1]+(RW[2]==='x'?0:2);A.pois.push({P:['isle_exit',C.airport[0],C.airport[1],'✈️',ex,ez],id:'isle_exit',g:pl,mk:el,x:ex,z:ez,h:1,r:0,tx:ex,tz:ez,rch:4,act:()=>true,fn:askLeaveIsle})}
   const inRW=(x,z)=>RW[2]==='x'?Math.abs(x-RW[0])<23&&Math.abs(z-RW[1])<7:Math.abs(z-RW[1])<23&&Math.abs(x-RW[0])<7;
   const free=(x,z,m)=>ok(x,z)&&!A.cols.some(c=>Math.hypot(x-c.x,z-c.z)<c.r+m)&&!A.pois.some(o=>Math.hypot((o.tx??o.x)-x,(o.tz??o.z)-z)<m+3)&&!inRW(x,z)&&!trailNear(A,x,z,Math.min(m,3)+1);
-  ctReal(C,A,IW,ok);natCountry(C,A,IW,ok,free,rr);
+  ctReal(C,A,IW,ok);ctNear(IW,A,C.P,C.k,...GEOC[C.k].c,C.R*2.6);natCountry(C,A,IW,ok,free,rr);
   const TP=[];for(let i=0;i<6000&&TP.length<Math.round((C.trees||700)*.8);i++){const x=(rr()-.5)*2*C.R,z=(rr()-.5)*2*C.R;if(!free(x,z,4))continue;TP.push([x,z,.8+rr()*.8])}
   const keep=world;world=IW;instTrees(TP,rr);world=keep;
   for(let i=0,n=0;i<1500&&n<(C.palms||0);i++){const x=(rr()-.5)*2*C.R,z=(rr()-.5)*2*C.R;if(!free(x,z,4))continue;prop('palm',x,z,IW,rr);A.cols.push({x,z,r:.6});n++}
@@ -4052,7 +4066,8 @@ function ctLand(C,IW){const M=C.mask,gT=gTex(C.sand?'sand':'grass'),mk=(col,t)=>
   if(C.nbpoly.length)jmShape(IW,C.nbpoly,mk('#c9c08f',.25),.03);jmShape(IW,C.poly,mk('#ffffff',1),.06);
   const coast=[],nbc=[],brd=[];const cls=(rings,out,mine)=>{for(const r of rings)for(let i=0;i<r.length;i++){const a=r[i],c=r[(i+1)%r.length],L=Math.hypot(c[0]-a[0],c[1]-a[1]);if(L<.05)continue;const nx=-(c[1]-a[1])/L,nz=(c[0]-a[0])/L,mx=(a[0]+c[0])/2,mz=(a[1]+c[1])/2,p=M.at(mx+nx*2,mz+nz*2),q=M.at(mx-nx*2,mz-nz*2);
     if(p===0||q===0)out.push([a[0],a[1],c[0],c[1]]);else if(mine&&p!==q)brd.push([a[0],a[1],c[0],c[1]])}};
-  cls(C.poly,coast,true);cls(C.nbpoly,nbc,false);jmStrip(IW,coast.concat(nbc),12,'#5fd4e6',.005,.85);jmStrip(IW,nbc,2.6,'#fde68a',.02);jmStrip(IW,coast,2.6,'#fde68a',.04);jmStrip(IW,brd,1.4,'#dc2626',.095,.9);
+  cls(C.poly,coast,true);cls(C.nbpoly,nbc,false);{let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(const r of C.nbpoly)for(const [x,z] of r){x0=Math.min(x0,x);x1=Math.max(x1,x);z0=Math.min(z0,z);z1=Math.max(z1,z)}const e=(v,w)=>Math.abs(v-w)<2;
+    for(let i=nbc.length-1;i>=0;i--){const [ax,az,cx,cz]=nbc[i];if((e(ax,x0)||e(ax,x1))&&(e(cx,x0)||e(cx,x1))||(e(az,z0)||e(az,z1))&&(e(cz,z0)||e(cz,z1)))nbc.splice(i,1)}}jmStrip(IW,coast.concat(nbc),12,'#5fd4e6',.005,.85);jmStrip(IW,nbc,2.6,'#fde68a',.02);jmStrip(IW,coast,2.6,'#fde68a',.04);jmStrip(IW,brd,1.4,'#dc2626',.095,.9);
   const H=C.hub;C._rail=null;if(H&&H.train){const st=H.stops.filter(s=>s[5]!=='🚤'),inT=[st[0]],out=st.slice(1),E=[];while(out.length){let bi=0,bj=0,bd=1e9;inT.forEach((a,i)=>out.forEach((c,j)=>{const d=Math.hypot(a[3]-c[3],a[4]-c[4]);if(d<bd){bd=d;bi=i;bj=j}}));const c=out.splice(bj,1)[0];E.push([inT[bi],c]);inT.push(c)}
     const segs=E.map(([a,c])=>[a[3],a[4],c[3],c[4]]);jmStrip(IW,segs,2.6,'#a8a29e',.1);jmStrip(IW,segs,.8,'#475569',.11);C._rail={E:E.map(([a,c])=>[[a[3],a[4]],[c[3],c[4]]]),adj:E.map(([a,c])=>[a[0],c[0]])};ADV.trails=(ADV.trails||[]);C._railSeg=segs}}
 function ctRailPath(C,from,to,fr,o){const adj={};for(const [a,c] of C._rail.adj){(adj[a]=adj[a]||[]).push(c);(adj[c]=adj[c]||[]).push(a)}const prev={[from]:null},Q=[from];while(Q.length){const u=Q.shift();if(u===to)break;for(const v of adj[u]||[])if(!(v in prev)){prev[v]=u;Q.push(v)}}
