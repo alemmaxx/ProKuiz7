@@ -2086,7 +2086,7 @@ function occFade(A){const cx=cam.position.x,cz=cam.position.z,px=me.position.x,p
 function updAdv(dt){
   if(ADV.fly){updFly(dt);return}
   ADV.nT=(ADV.nT||0)-dt;if(ADV.nT<=0){ADV.nT=1;nightTick()}
-  ADV.ocT=(ADV.ocT||0)-dt;if(ADV.ocT<=0){ADV.ocT=.15;occFade(ADV)}
+  ADV.ocT=(ADV.ocT||0)-dt;if(ADV.ocT<=0){ADV.ocT=.15;occFade(ADV);if((ADV.isle||ADV.jm)&&!IN&&world.visible)world.visible=false}
   const ox0=me.position.x,oz0=me.position.z;
   ADV.t+=dt;hungerTick(dt);let moving=false;const spd=ADV.peek?Math.min(700,10+glD(ZOOM)*.7):(ADV.ride?(VSPD[SV.look.veh]||10):6)*(hunger()<=0?.55:1);
   let mx=(keys.arrowright||keys.d?1:0)-(keys.arrowleft||keys.a?1:0)+JOY.x,mz=(keys.arrowdown||keys.s?1:0)-(keys.arrowup||keys.w?1:0)+JOY.y;
@@ -2219,7 +2219,7 @@ function askEnter(o){ADV.asking=true;target=null;sTap();const P=o.P,I=INSIDE[o.i
   const done=()=>{$('pane').onclick=null;closePane();if(ADV)ADV.asking=false};
   $('enX').onclick=e=>{e.stopPropagation();ADV.snooze=o.id;done()};$('pane').onclick=e=>{if(e.target.id==='pane'){ADV.snooze=o.id;done()}};
   $('enGo').onclick=()=>{ADV.snooze=o.id;done();enterIn(o)}}
-function enterIn(o){const I=INSIDE[o.id],R=new THREE.Group();scene.add(R);world.visible=false;
+let IN_WV=true;function enterIn(o){const I=INSIDE[o.id],R=new THREE.Group();scene.add(R);IN_WV=world.visible;world.visible=false;
   IN={o,id:o.id,R,t:0,bg:scene.background,fog:scene.fog,far:cam.far};HEMI.intensity=.85;sun.intensity=.7;cam.near=.1;cam.updateProjectionMatrix();scene.background=new THREE.Color(I.wall);scene.fog=null;
   const fl=new THREE.Mesh(new THREE.PlaneGeometry(16,12),gMat('walk',4,3));fl.material.color=new THREE.Color(I.floor);fl.rotation.x=-Math.PI/2;R.add(fl);
   box(16,8,.3,I.wall,0,4,-6,R);box(.3,8,12,I.wall,-8,4,0,R);box(.3,8,12,I.wall,8,4,0,R);box(16,.4,.4,'#ffffff',0,7.8,-5.8,R);
@@ -2242,7 +2242,7 @@ function enterIn(o){const I=INSIDE[o.id],R=new THREE.Group();scene.add(R);world.
   const kid=makeKid(SV.look,SV.name||b('Saya','Me'));kid.position.set(2.8,0,.9);kid.rotation.y=Math.atan2(-2.8,-4.5);R.add(kid);IN.keeper=keeper;IN.kid=kid;
   $('advUI').classList.add('hide');$('inUI').classList.remove('hide');$('inName').textContent=o.P[3]+' '+(EN?o.P[2]:o.P[1]);inHud();
   ({runcit:actShop,roti:actBake,bank:actBank,pasar:actMarket,kbuku:actBook,dataran:actShadow,masjid:actMosque,kafa:actKafa,lapangan:actAirport})[o.id]()}
-function exitIn(){if(!IN)return;scene.remove(IN.R);IN.R.traverse(x=>{if(x.geometry&&x.geometry!==BOX)x.geometry.dispose()});scene.background=IN.bg;scene.fog=IN.fog;cam.far=IN.far;cam.updateProjectionMatrix();world.visible=true;IN=null;if(ADV)ADV.nightApplied=null;
+function exitIn(){if(!IN)return;scene.remove(IN.R);IN.R.traverse(x=>{if(x.geometry&&x.geometry!==BOX)x.geometry.dispose()});scene.background=IN.bg;scene.fog=IN.fog;cam.far=IN.far;cam.updateProjectionMatrix();world.visible=IN_WV&&!(ADV&&(ADV.isle||ADV.jm));IN=null;if(ADV)ADV.nightApplied=null;
   $('inUI').classList.add('hide');$('advUI').classList.remove('hide');if(ADV){ADV.asking=false;advHud()}}
 function inHud(){$('inCoin').textContent='🪙 '+coinTxt()}
 function updInside(dt){IN.t+=dt;animKid(IN.kid,dt,false);animKid(IN.keeper,dt,false);
@@ -5881,7 +5881,7 @@ buildLobby();cam.position.set(0,12,20);
 $('load').remove();$('lobbyTop').classList.remove('hide');openSheet({k:'home'});
 setTimeout(()=>profilesReady(false),300);fbStart();
 loop();tell({k:'ready'});
-window.__sk={get GL(){return GL},glOpen,glZoom,glEnter,glHome,glClose,glCard,pkBack,glCountryAt,BORD,JMV,wmMe,setZoom,get ZOOM(){return ZOOM},kpStart,paneBkr,bkrStart,takePhoto,albGet,paneAlbum,paneMuzium,muCols,paneStory,stState,stCur,paneHome,home,wxRain,panePM,pmStalls,fruitNow,paneBudget,paneMail,paneMailNew,mailUnread,paneTeacher,get PETQ(){return PETQ},panePet,petSt,paneBag,paneJob,jobState,dir8,paneCook,paneKopi,RCP,seasonNow,EVS,paneFam,wkOk,wkEnsure,paneHK,hkSpot,hkState,weekMY,paneMys,mysMake,paneSilang,skMake,SKW,paneCert,certState,REG,ctryPass,paneTeka,tekaPool,tekaRound,tekaHide,paneFish,FISH,fishPick,paneTrad,ckStart,ckSow,ckAI,bsStart,bsBtn,tradClose,get TG(){return TG},paneDuel,duelStart,duelAdult,get DU(){return DU},save,rebuildMe,paneKebun,paneDaily,kbn,kbnSt,drState,KBN,SEED,todayMY,paneMis,paneGift,payCoins,CTG,paneMap,enterMY,abroadEnter,JP,JU,jmAll,geoDec,paneJMMap,JST,JAP,JJT,JFR,JKS,JRAIL,jmRoute,goPlace,mapPlaces,DEST,leaveIsle,flyStart,get JMV(){return JMV},get RM(){return ROOM},rmCmd,paneRoomNew,paneRoomJoin,kidSid,get GF(){return GF},get UID(){return UID},klStart,paneClass,get KL(){return KL},klQs,get IN(){return IN},get RN(){return RN},runMove,paneRunPick,paneGames,runJump,ORDS,PATHS,MYL,MYI,CT,saveKid:()=>save(),enterIn,get cam(){return cam},get me(){return me},get ADV(){return ADV},startAdv,get SV(){return SV},get ST(){return ST},get RD(){return RD},startRound,toLobby,G,mgStart,get MG(){return MG},paneRace,rcAns,rcCfg,shopQ,qNew,panePrep,diagRun,mgFire,paneMgSubj};
+window.__sk={get GL(){return GL},get world(){return world},glOpen,glZoom,glEnter,glHome,glClose,glCard,pkBack,glCountryAt,BORD,JMV,wmMe,setZoom,get ZOOM(){return ZOOM},kpStart,paneBkr,bkrStart,takePhoto,albGet,paneAlbum,paneMuzium,muCols,paneStory,stState,stCur,paneHome,home,wxRain,panePM,pmStalls,fruitNow,paneBudget,paneMail,paneMailNew,mailUnread,paneTeacher,get PETQ(){return PETQ},panePet,petSt,paneBag,paneJob,jobState,dir8,paneCook,paneKopi,RCP,seasonNow,EVS,paneFam,wkOk,wkEnsure,paneHK,hkSpot,hkState,weekMY,paneMys,mysMake,paneSilang,skMake,SKW,paneCert,certState,REG,ctryPass,paneTeka,tekaPool,tekaRound,tekaHide,paneFish,FISH,fishPick,paneTrad,ckStart,ckSow,ckAI,bsStart,bsBtn,tradClose,get TG(){return TG},paneDuel,duelStart,duelAdult,get DU(){return DU},save,rebuildMe,paneKebun,paneDaily,kbn,kbnSt,drState,KBN,SEED,todayMY,paneMis,paneGift,payCoins,CTG,paneMap,enterMY,abroadEnter,JP,JU,jmAll,geoDec,paneJMMap,JST,JAP,JJT,JFR,JKS,JRAIL,jmRoute,goPlace,mapPlaces,DEST,leaveIsle,flyStart,get JMV(){return JMV},get RM(){return ROOM},rmCmd,paneRoomNew,paneRoomJoin,kidSid,get GF(){return GF},get UID(){return UID},klStart,paneClass,get KL(){return KL},klQs,get IN(){return IN},get RN(){return RN},runMove,paneRunPick,paneGames,runJump,ORDS,PATHS,MYL,MYI,CT,saveKid:()=>save(),enterIn,get cam(){return cam},get me(){return me},get ADV(){return ADV},startAdv,get SV(){return SV},get ST(){return ST},get RD(){return RD},startRound,toLobby,G,mgStart,get MG(){return MG},paneRace,rcAns,rcCfg,shopQ,qNew,panePrep,diagRun,mgFire,paneMgSubj};
 })();
 </script>
 </body>
