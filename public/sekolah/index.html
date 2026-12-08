@@ -3772,8 +3772,10 @@ function enterID(d){const GC=idGeo();if(GC)GC.on=1;const A=ADV;A.saved=A.saved&&
     const [tx,tz]=landDoor(A,x,z,4,ok),mk=label('⛴️',{h:1.4,bg:'#16a34a'});mk.position.set(tx,0,tz);IW.add(mk);
     A.pois.push({P:['ferry_'+id,b('Feri','Ferry')+' '+bm,'Ferry '+en,'⛴️',x,z],id:'ferry_'+id,g:null,mk,x,z,h:1.6,r:2.6,tx,tz,rch:2.6,act:()=>true,fn:()=>paneFerry(id),mrt:1})}
   A.pois.push({P:['isle_exit',b('Lapangan Terbang Soekarno-Hatta','Soekarno-Hatta Airport'),'Soekarno-Hatta Airport','✈️',ex0,ez0],id:'isle_exit',g:pl,mk:el,x:ex0,z:ez0,h:1,r:0,tx:ex0,tz:ez0,rch:4,act:()=>true,fn:askLeaveIsle});
+  /* jalan, rel, sungai & bandar sebenar */
+  const RG=GC?segGrid(8):null;if(GC){ctReal(GC,A,IW,ok);GC._realSeg.forEach(RG.add)}
   /* pokok & syiling */
-  const free=(x,z,m)=>ok(x,z)&&!A.cols.some(c=>Math.hypot(x-c.x,z-c.z)<c.r+m)&&!A.pois.some(o=>Math.hypot((o.tx??o.x)-x,(o.tz??o.z)-z)<m+3)&&!(RX?Math.abs(x-RWX)<23&&Math.abs(z-RWZ)<7:Math.abs(z-RWZ)<23&&Math.abs(x-RWX)<7);
+  const free=(x,z,m)=>ok(x,z)&&!A.cols.some(c=>Math.hypot(x-c.x,z-c.z)<c.r+m)&&!A.pois.some(o=>Math.hypot((o.tx??o.x)-x,(o.tz??o.z)-z)<m+3)&&!(RX?Math.abs(x-RWX)<23&&Math.abs(z-RWZ)<7:Math.abs(z-RWZ)<23&&Math.abs(x-RWX)<7)&&!(RG&&RG.near(x,z,Math.min(m,3)+1));
   const WX=GC?GC.R*2:460*ID_K,WZ=GC?GC.R*2:240*ID_K,TP=[];for(let i=0;i<(GC?20000:7000)&&TP.length<(GC?2400:1900);i++){const x=(rr()-.5)*WX,z=(rr()-.5)*WZ;if(!free(x,z,4))continue;TP.push([x,z,.8+rr()*.8])}
   const keep=world;world=IW;instTrees(TP,rr);world=keep;
   {const pts=[],SP=GC?GC.spawn:[RWX+8,RWZ-8];for(let i=0;i<(GC?12000:4000)&&pts.length<(GC?80:60);i++){const x=(rr()-.5)*WX,z=(rr()-.5)*WZ;if(Math.hypot(x-SP[0],z-SP[1])<16)continue;if(!free(x,z,2.5)||pts.some(q=>Math.hypot(q[0]-x,q[1]-z)<10))continue;pts.push([x,z])}A.coinIM=coinField(IW,pts,rr)}
