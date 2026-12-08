@@ -125,6 +125,7 @@ body.race #qcard{top:auto;bottom:calc(10px + env(safe-area-inset-bottom));max-he
 #playTop{position:fixed;left:10px;right:10px;top:calc(var(--top) + env(safe-area-inset-top));display:flex;gap:8px;align-items:center;z-index:8}
 .pill{background:#17213a;color:#fff;border-radius:14px;padding:8px 12px;font-weight:700;font-size:15px;white-space:nowrap}
 .pill.w{background:#fff;color:var(--ink);box-shadow:var(--sh)}
+.opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px;margin:4px 0 2px}.opts.o2{grid-template-columns:repeat(2,minmax(0,1fr))}.opts.o4{grid-template-columns:repeat(4,minmax(0,1fr))}.opts>button{margin:0;background:#f4f7fc;color:#17213a;border:2px solid #e3e9f3;border-radius:14px;padding:9px 8px;font-weight:700;font-size:15px;line-height:1.2;min-height:46px;white-space:normal;text-align:center}.opts>button.on{background:#e9fbef;border-color:#22c55e;color:#166534}.opts.tl>button{text-align:left;font-size:14px}
 .xb{width:42px;height:42px;border-radius:14px;background:#17213a;color:#fff;font-size:18px;font-weight:700}
 #qcard{position:fixed;left:50%;transform:translateX(-50%);top:calc(var(--top) + 54px + env(safe-area-inset-top));width:min(560px,calc(100% - 20px));background:#fff;border-radius:20px;padding:12px 14px;box-shadow:0 8px 0 rgba(0,0,0,.12);z-index:8}
 .qh{display:flex;gap:8px;align-items:center;font-size:12px;color:#5b6b8c;font-weight:700}
@@ -235,7 +236,7 @@ body.trip #joy,body.trip #advVeh{display:none}
 #advPass{flex:none}#advNight.hide{display:none}
 #inBox .ab{font-size:15px;line-height:1.15;word-break:normal;overflow-wrap:normal;hyphens:manual;padding:8px 6px}
 .ordl{display:grid;gap:4px;margin:6px 0}.ordl div{background:#f1f5f9;border-radius:10px;padding:6px 10px;font-weight:700;font-size:14px;color:#94a3b8}.ordl div.on{background:#dcfce7;color:#166534}.ordl b{display:inline-block;width:22px}
-.ordb{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.ordb button{background:#fef3c7;color:#17213a;border-radius:12px;padding:9px 12px;font-weight:700;font-size:14px;box-shadow:0 3px 0 #e5c76b}.ordb button.used{opacity:.25;pointer-events:none}.ordb button.bad{background:#fecaca}
+.ordb{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px;margin:8px 0}.ordb button{background:#fef3c7;color:#17213a;border-radius:12px;padding:9px 12px;font-weight:700;font-size:14px;box-shadow:0 3px 0 #e5c76b}.ordb button.used{opacity:.25;pointer-events:none}.ordb button.bad{background:#fecaca}
 .dest{display:flex;align-items:center;gap:10px;background:#f0f9ff;border-radius:14px;padding:8px 10px;margin:6px 0}.dest .em{font-size:32px}.dest div{flex:1}.dest small{display:block;color:#475569;font-weight:600}.dest.off{opacity:.55}
 #glLb{position:absolute;inset:0;pointer-events:none!important;overflow:hidden}.gll{position:absolute;left:0;top:0;pointer-events:auto;cursor:pointer;white-space:nowrap;color:#fff;font-weight:700;background:rgba(2,6,23,.55);border:1px solid rgba(253,224,71,.55);border-radius:10px;padding:2px 8px;text-shadow:0 1px 2px #000;will-change:transform}#glUI{position:fixed;inset:0;z-index:30;pointer-events:none;font-family:Fredoka,system-ui}#glUI>*{pointer-events:auto}#glUI .glT{position:absolute;top:12px;left:50%;transform:translateX(-50%);background:rgba(15,23,42,.8);color:#fff;border-radius:14px;padding:6px 14px;font-weight:700;text-align:center;max-width:calc(100vw - 32px)}#glUI .glT span{display:block;font-weight:500;font-size:12px;opacity:.85}#glUI .glB{position:absolute;right:12px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:8px}#glUI .glB button{width:48px;height:48px;border-radius:14px;border:0;background:#fff;color:#17213a;font-size:22px;font-weight:800;box-shadow:0 3px 0 rgba(0,0,0,.25)}#glUI #glMe{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);width:auto;min-width:200px}#glCard{position:absolute;left:50%;bottom:84px;transform:translateX(-50%);width:min(440px,calc(100vw - 32px))}#glCard:empty{display:none}#glCard .qp{background:#fff;border-radius:14px;padding:8px 12px;margin-bottom:6px}#advCam{display:none!important}#pkBar{position:fixed;top:64px;left:50%;transform:translateX(-50%);z-index:25;background:rgba(15,23,42,.88);color:#fff;border-radius:14px;padding:6px 8px 6px 12px;display:flex;gap:8px;align-items:center;font:600 13px Fredoka,system-ui;max-width:calc(100vw - 32px)}#pkBar>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}#pkBar>button{flex:none;white-space:nowrap}body.glOn #pkBar{display:none}.gll.t{font-size:11px!important;font-weight:600;border-color:rgba(255,255,255,.35);background:rgba(2,6,23,.6)}#pkBar button{border:0;border-radius:10px;background:#22c55e;color:#fff;font-weight:700;padding:6px 10px;white-space:nowrap}
 .jmZ{position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:6px}.jmZ button{width:40px;height:40px;border-radius:12px;background:#fff;color:#17213a;font-size:20px;font-weight:800;box-shadow:0 2px 6px rgba(0,0,0,.25)}
@@ -248,7 +249,7 @@ body.trip #joy,body.trip #advVeh{display:none}
 .shadow{text-align:center;font-size:96px;line-height:1.15;filter:brightness(0);opacity:.85;transition:filter .4s}.shadow.show{filter:none;opacity:1}
 .bk2{background:#dbeafe!important;color:#1e3a8a!important;font-size:15px!important;padding:8px 14px!important}.bk2:disabled{opacity:.35}
 #gfTo::placeholder{text-transform:none}body:has(#pane:not(.hide)) #sheet{opacity:0;pointer-events:none}.sidBox{background:#fef3c7;border-radius:16px;padding:12px;text-align:center;margin:6px 0 4px}.sidBox b{display:block;font-size:34px;letter-spacing:6px;font-family:monospace;color:#92400e;user-select:all;margin:4px 0}.sidBox small{display:block;color:#92400e;margin-top:6px}.sidBox .sm{border:0;border-radius:12px;padding:6px 14px;background:#f59e0b;color:#fff;font:700 14px Fredoka,system-ui}
-.gfSib,.gfAmt{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px;align-items:center}.gfAmt .chip,.gfSib .chip{border:0;cursor:pointer}.gfAmt .chip.on{background:#f59e0b;color:#fff}
+.gfSib,.gfAmt{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin:0 0 8px;align-items:stretch}.gfAmt .chip,.gfSib .chip{text-align:center;border-radius:14px}.gfAmt .chip,.gfSib .chip{border:0;cursor:pointer}.gfAmt .chip.on{background:#f59e0b;color:#fff}
 .advcard{width:100%;margin-bottom:12px;border-radius:18px;padding:14px;color:#fff;font-weight:700;font-size:19px;text-align:left;background:linear-gradient(120deg,#16a34a,#0ea5e9);box-shadow:inset 0 -5px 0 rgba(0,0,0,.18);display:flex;align-items:center;gap:12px}
 #advZone{min-width:0;flex:none;text-align:center}#advMis,#advCoin,#advHun{flex:none}#advHun.low{background:#ef4444;color:#fff;animation:hb 1s infinite}@keyframes hb{50%{transform:scale(1.08)}}
 .hun{background:#f8fafc;border-radius:14px;padding:10px 12px;margin:4px 0 6px}.hun small{display:block;color:#b91c1c;font-weight:700;margin-top:4px}
@@ -657,8 +658,8 @@ $('pane').addEventListener('click',e=>{if(performance.now()-(window.__paneT||0)<
 function rebuildMe(){const par=me.parent||world,pp0=pet.parent||world,p=me.position.clone(),r=me.rotation.y,bk=ADV&&ADV.bike;par.remove(me);me=makeKid(SV.look,SV.name||b('Saya','Me'));me.position.copy(p);me.rotation.y=r;par.add(me);if(bk)me.add(bk);const pp=pet.position.clone();pp0.remove(pet);pet=makePet(SV.look.pet);pet.position.copy(pp);pp0.add(pet)}
 const TUD=['#ec4899','#0ea5e9','#a855f7','#22c55e','#f8fafc','#111827','#f59e0b'];
 function genderHTML(){const L=SV.look,on=(c)=>c?'background:#22c55e;color:#fff':'background:#eef2f8;color:#17213a';
-  return `<div class="row"><button class="lv" style="${on(L.g!=='p')};font-size:16px;padding:10px 16px" data-gd="l">👦 ${b('Lelaki','Boy')}</button><button class="lv" style="${on(L.g==='p')};font-size:16px;padding:10px 16px" data-gd="p">👧 ${b('Perempuan','Girl')}</button></div>
-  ${L.g==='p'?`<div class="row" style="margin-top:8px"><button class="lv" style="${on(!L.tud)}" data-td="0">${b('Tanpa tudung','No hijab')}</button><button class="lv" style="${on(L.tud)}" data-td="1">🧕 ${b('Bertudung','Hijab')}</button></div>
+  return `<div class="opts o2"><button class="lv" style="${on(L.g!=='p')};font-size:16px;padding:10px 16px" data-gd="l">👦 ${b('Lelaki','Boy')}</button><button class="lv" style="${on(L.g==='p')};font-size:16px;padding:10px 16px" data-gd="p">👧 ${b('Perempuan','Girl')}</button></div>
+  ${L.g==='p'?`<div class="opts o2" style="margin-top:8px"><button class="lv" style="${on(!L.tud)}" data-td="0">${b('Tanpa tudung','No hijab')}</button><button class="lv" style="${on(L.tud)}" data-td="1">🧕 ${b('Bertudung','Hijab')}</button></div>
   ${L.tud?`<div class="row" style="margin-top:8px">${TUD.map(c=>`<button class="sw ${L.tudC===c?'on':''}" style="background:${c}" data-tc="${c}"></button>`).join('')}</div>`:''}`:''}`}
 function bindGender(again){const P=$('pbox'),keep=()=>{const i=$('nmI');if(i)SV.name=i.value.trim().slice(0,14)||SV.name};
   P.querySelectorAll('[data-gd]').forEach(x=>x.onclick=()=>{keep();SV.look.g=x.dataset.gd;if(SV.look.g==='p'&&SV.look.shirt==='#3b82f6')SV.look.shirt='#ec4899';save();rebuildMe();again()});
@@ -668,7 +669,7 @@ function paneName(first,undo){pane(`<h2>${first?'👋 '+b('Selamat datang!','Wel
   <p class="muted">${b('Tulis nama kamu. Nama ini dipaparkan di atas watak kamu.','Type your name. It is shown above your character.')}</p>
   <input class="inp" id="nmI" maxlength="14" placeholder="${b('Nama','Name')}" value="${esc(SV.name)}">
   <div class="lab">${b('Saya','I am')}</div>${genderHTML()}
-  <div class="lab">🎒 ${b('Darjah berapa? (soalan dalam peta ikut tahun ini)','Which school year? (map questions follow this year)')}</div><div class="row" style="flex-wrap:wrap">${D.LEVELS.map((l,i)=>`<button class="lv ${i===SV.lvl?'on':''}" style="background:${i===SV.lvl?'#ffd43b':'#eef2f8'};color:#17213a" data-l="${i}">${l[EN?1:0]}</button>`).join('')}</div>
+  <div class="lab">🎒 ${b('Darjah berapa? (soalan dalam peta ikut tahun ini)','Which school year? (map questions follow this year)')}</div><div class="opts">${D.LEVELS.map((l,i)=>`<button class="lv ${i===SV.lvl?'on':''}" style="background:${i===SV.lvl?'#ffd43b':'#eef2f8'};color:#17213a" data-l="${i}">${l[EN?1:0]}</button>`).join('')}</div>
   <button class="big" id="nmOk">${b('Mula','Start')} ▶</button>`);
   $('pbox').querySelectorAll('[data-l]').forEach(x=>x.onclick=()=>{SV.lvl=+x.dataset.l;$('pbox').querySelectorAll('[data-l]').forEach(y=>{const on=y===x;y.style.background=on?'#ffd43b':'#eef2f8'})});
   bindGender(()=>paneName(first,undo));if(undo&&$('nmX'))$('nmX').onclick=e=>{e.stopPropagation();undo()};
@@ -681,7 +682,7 @@ function paneWho(start){paneWho.st=start;const ids=Object.keys(ST.kids).sort((a,
   <div class="shop" id="whoP" style="grid-template-columns:repeat(auto-fill,minmax(120px,1fr))">${ids.map(id=>{const k=ST.kids[id];return `<button class="it ${id===ST.cur?'on':''}" data-kid="${id}" style="position:relative"><span class="em" style="font-size:44px">${kidIcon(k.look)}</span>${esc(k.name||'?')}<small>${D.LEVELS[k.lvl][EN?1:0]} · 🪙 ${k.coins}</small>${whoEdit?`<span data-ed="${id}" style="position:absolute;top:4px;left:6px;font-size:18px">✏️</span><span data-del="${id}" style="position:absolute;top:4px;right:6px;font-size:18px">🗑️</span>`:''}</button>`}).join('')}
   ${ids.length<MAXK?`<button class="it" data-add="1"><span class="em" style="font-size:44px">➕</span>${b('Tambah anak','Add child')}<small>${ids.length}/${MAXK}</small></button>`:''}</div>
   ${ids.length?`<button class="big g" id="whoEd">${whoEdit?'✅ '+b('Siap','Done'):'⚙️ '+b('Urus profil (edit / padam)','Manage profiles (edit / delete)')}</button>`:''}
-  ${!UID?`<p class="muted">🔐 ${b('Log masuk akaun ProKuiz supaya profil anak disimpan dan boleh dibuka di telefon lain.','Log in to your ProKuiz account so profiles are saved and open on other phones.')}</p>`:''}`);
+  ${!UID?`<p class="muted">🔐 ${b('Log masuk untuk simpan profil anak.','Log in to save the child profile.')}</p>`:''}`);
   const P=$('pbox');
   P.querySelectorAll('[data-kid]').forEach(x=>x.onclick=e=>{if(e.target.dataset.del||e.target.dataset.ed)return;const id=x.dataset.kid;if(id===ST.cur){closePane();paneGo();return}
     const go=()=>{useKid(id);closePane();paneGo()};start?go():pinGate(go)});
@@ -705,7 +706,7 @@ function profilesReady(fromCloud){const n=kidCount();
 /* pop-up: jom jelajah dunia (peta = tempat belajar) */
 function paneGo(){if(mode!=='lobby'||!ST.cur)return;pane(`<div class="res"><div class="stars" style="font-size:64px">🌍</div>
   <h2>${b('Hai','Hi')} ${esc(SV.name||'')}! ${b('Jom jelajah dunia yang seronok?','Ready to explore a fun world?')}</h2>
-  <p class="muted">🎒 ${D.LEVELS[SV.lvl][EN?1:0]}${timeLeft()!==Infinity?' · ⏰ '+Math.max(0,Math.ceil(timeLeft()/60))+' '+b('minit lagi','min left'):''} · ${b('Jawab soalan ❗, masuk kedai, ke Zoo & kumpul syiling. Semua soalan ikut tahun kamu.','Answer ❗ questions, visit shops, the Zoo & collect coins. All questions match your school year.')}</p>
+  <p class="muted">🎒 ${D.LEVELS[SV.lvl][EN?1:0]}${timeLeft()!==Infinity?' · ⏰ '+Math.max(0,Math.ceil(timeLeft()/60))+' '+b('minit lagi','min left'):''} · ${b('Jawab ❗, kumpul syiling & jelajah!','Answer ❗, collect coins & explore!')}</p>
   <button class="big b" id="goCls" style="font-size:20px;padding:15px">🏫 ${b('Bilik Darjah','Classroom')}</button><button class="big y" id="goRun" style="font-size:20px;padding:15px">🎮 ${b('Permainan Terbuka','Open Games')}</button><button class="big" id="goRace" style="font-size:20px;padding:15px;background:linear-gradient(120deg,#22c55e,#14b8a6)">🎲 ${b('Perlumbaan Kelas','Class Race')}</button>
   <button class="big" id="goAdv" style="font-size:22px;padding:18px">🗺️ ${b('Ya, jom jelajah!','Yes, let\'s explore!')}</button>
   <button class="big g" id="goWho">👥 ${b('Tukar / tambah anak','Switch / add child')}</button></div>`);
@@ -758,17 +759,17 @@ function paneReport(){const tot=SUBJ.map(s=>{const st=SV.stat[s.k]||{n:0,ok:0,t:
   <div class="lab">${b('Perlu diulang kaji','Needs revision')}</div>
   ${SV.wrong.length?SV.wrong.slice(-8).reverse().map(w=>`<div class="rep" style="margin-top:6px;padding:9px 12px"><b>${(SUBJ.find(s=>s.k===w.sk)||{e:''}).e}</b> <span class="${/[؀-ۿ]/.test(w.x)?'jw':''}" style="font-size:15px">${esc(w.x)}</span></div>`).join(''):`<p class="muted">${b('Tiada lagi. Hebat! 🎉','Nothing yet. Great! 🎉')}</p>`}`)}
 function paneTeacher(){const TL=[0,15,30,45,60,90,120],tu=timeUse(),lim=SV.tlim||0;pane(`<h2>👨‍👩‍👧 ${b('Ibu bapa & guru','Parents & teachers')}: ${esc(SV.name||'')}<button class="x">✕</button></h2>
-  <div class="lab">⏰ ${b('Had masa main sehari','Daily play-time limit')}</div><div class="row" style="flex-wrap:wrap">${TL.map(m=>`<button class="lv" style="background:${m===lim?'#ffd43b':'#eef2f8'};color:#17213a" data-tl="${m}">${m?m+' '+b('minit','min'):b('Tiada had','No limit')}</button>`).join('')}</div>
+  <div class="lab">⏰ ${b('Had masa main sehari','Daily play-time limit')}</div><div class="opts">${TL.map(m=>`<button class="lv" style="background:${m===lim?'#ffd43b':'#eef2f8'};color:#17213a" data-tl="${m}">${m?m+' '+b('minit','min'):b('Tiada had','No limit')}</button>`).join('')}</div>
   <p class="muted">${b('Hari ini','Today')}: ${Math.floor(tu.s/60)} ${b('minit dimain','min played')}${lim?` · ${b('baki','left')} ${Math.max(0,Math.ceil(timeLeft()/60))} ${b('minit','min')}${tu.extra?` (+${tu.extra} ${b('minit tambahan','extra min')})`:''}`:''}. ${b('Bila masa habis, anak dibawa ke lobi dan tidak boleh main sehingga esok.','When time is up, your child returns to the lobby and cannot play until tomorrow.')}</p>
   ${lim?`<button class="big g" id="tAdd">➕ ${b('Tambah 15 minit untuk hari ini','Add 15 minutes for today')}</button>`:''}
   <button class="big" id="tMail" style="background:linear-gradient(120deg,#ec4899,#f97316)">💌 ${b('Hantar surat semangat','Send an encouragement letter')}</button>
   <div class="row" style="margin-top:10px"><button class="big b" id="tRep" style="margin:0">📊 ${b('Laporan','Report')}</button><button class="big g" id="tWho" style="margin:0">👥 ${b('Tukar anak','Switch child')}</button></div>
   <div class="lab">${b('Tahap murid','Pupil level')}</div><div class="row">${D.LEVELS.map((l,i)=>`<button class="lv" style="background:${i===SV.lvl?'#ffd43b':'#eef2f8'};color:#17213a" data-l="${i}">${l[EN?1:0]}</button>`).join('')}</div>
-  <p class="muted">${b('Soalan menyesuaikan dengan tahap yang dipilih. Bintang disimpan berasingan untuk setiap tahap.','Questions adapt to the chosen level. Stars are kept separately per level.')}</p>
+  <p class="muted">${b('Soalan ikut tahap dipilih.','Questions follow the chosen level.')}</p>
   <div class="lab">${b('Bunyi','Sound')}</div><button class="big g" id="tSnd">${SV.snd?'🔊 '+b('Hidup','On'):'🔇 '+b('Senyap','Off')}</button>
   <div class="lab">🔒 ${b('PIN ibu bapa','Parent PIN')}</div><p class="muted">${b('Perlu PIN untuk tukar profil anak, Laporan dan Guru.','PIN needed to switch child, Report and Teacher.')}</p>
   <div class="row"><input class="inp" id="tPin" type="password" inputmode="numeric" maxlength="4" placeholder="${ST.pin?'••••':b('4 digit','4 digits')}" style="flex:1"><button class="big b" id="tPinS" style="width:auto;margin:0;padding:12px 16px;font-size:16px">💾</button>${ST.pin?`<button class="big g" id="tPinX" style="width:auto;margin:0;padding:12px 16px;font-size:16px">${b('Buang','Remove')}</button>`:''}</div>
-  ${SUPER?`<div class="lab">♾️ ${b('Superadmin (ujian)','Superadmin (testing)')}</div><button class="big ${infOn()?'':'g'}" id="tInf">${infOn()?'♾️ '+b('Syiling tanpa had: HIDUP','Unlimited coins: ON'):'♾️ '+b('Hidupkan syiling tanpa had','Turn on unlimited coins')}</button><p class="muted">${b('Hanya untuk akaun superadmin di peranti ini. Bila dimatikan, syiling kembali seperti asal.','Only for the superadmin account on this device. When turned off, coins go back to what they were.')}</p>`:''}
+  ${SUPER?`<div class="lab">♾️ ${b('Superadmin (ujian)','Superadmin (testing)')}</div><button class="big ${infOn()?'':'g'}" id="tInf">${infOn()?'♾️ '+b('Syiling tanpa had: HIDUP','Unlimited coins: ON'):'♾️ '+b('Hidupkan syiling tanpa had','Turn on unlimited coins')}</button><p class="muted">${b('Superadmin sahaja. Matikan = syiling asal.','Superadmin only. Off = original coins.')}</p>`:''}
   <div class="lab">${b('Kemajuan','Progress')}</div><button class="big g" id="tRst" style="color:#b91c1c">🗑️ ${b('Padam laporan & bintang','Clear report & stars')}</button>`);
   $('tPinS').onclick=()=>{const v=$('tPin').value.trim();if(!/^\d{4}$/.test(v))return toast(b('PIN mesti 4 nombor','PIN must be 4 digits'));ST.pin=v;keepLocal();cloudMeta();toast('🔒 '+b('PIN disimpan','PIN saved'));paneTeacher()};
   if($('tPinX'))$('tPinX').onclick=()=>{ST.pin='';keepLocal();cloudMeta();toast(b('PIN dibuang','PIN removed'));paneTeacher()};
@@ -790,7 +791,7 @@ function startRound(sk,w){
   buildArena();mode='play';showQ();
 }
 function lockPane(){pane(`<div class="res"><div class="stars">🔒</div><h2>${b('Perlukan langganan ProKuiz','ProKuiz subscription needed')}</h2>
-  <p class="muted">${b('Semua dunia Sekolah Pintar dibuka untuk pelanggan ProKuiz. Log masuk dan langgan untuk mula belajar sambil bermain!','All Smart School worlds are for ProKuiz subscribers. Log in and subscribe to start learning through play!')}</p>
+  <p class="muted">${b('Log masuk & langgan untuk mula bermain.','Log in & subscribe to start playing.')}</p>
   <button class="big y" id="subGo">⭐ ${b('Langgan sekarang','Subscribe now')}</button><button class="big g" onclick="document.getElementById('pane').classList.add('hide')">${b('Nanti','Later')}</button></div>`);
   $('subGo').onclick=()=>{if(EMBED){tell({k:'sub'});$('pane').classList.add('hide')}else location.href='/?sub=1'}}
 /* arena */
@@ -1060,7 +1061,7 @@ function paneKebun(view){const inAdv=mode==='adv'&&ADV;if(inAdv){ADV.asking=true
   ${need?`<button class="big b" id="kbW">💧 ${b('Siram '+need+' pokok (jawab 1 soalan)','Water '+need+' plants (answer 1 question)')}</button>`:''}
   ${ready>1?`<button class="big g" id="kbH">🧺 ${b('Tuai semua','Harvest all')} (${ready})</button>`:''}
   ${hv.length?`<h3 style="margin:12px 0 6px">🧺 ${b('Hasil tuaian','Harvest')}</h3><div class="shop">${hv.map(([k,n])=>{const s=kbnSeed(k);return `<div class="it" style="cursor:default"><span class="em">${s[1]}</span>${esc(EN?s[3]:s[2])} × ${n}<small><button class="pill" data-sell="${k}" style="border:0;margin:4px 2px">🪙 ${b('Jual','Sell')}</button><button class="pill" data-eat="${k}" style="border:0;margin:4px 2px">🍽️ ${b('Makan','Eat')}</button></small></div>`}).join('')}</div>`:''}
-  <p class="muted">🌱 ${b('Tanam hari ini, siram dengan menjawab 1 soalan, dan tuai esok. Jual hasil di Pasar Pagi untuk untung, atau makan bila lapar.','Plant today, water by answering 1 question, harvest tomorrow. Sell your crops at the Morning Market for profit, or eat them when hungry.')}${SV.kebunT?' · 🧺 '+b('Jumlah dituai','Total harvested')+': '+SV.kebunT:''}</p>`);
+  <p class="muted">🌱 ${b('Tanam, siram (1 soalan), tuai esok.','Plant, water (1 question), harvest tomorrow.')}${SV.kebunT?' · 🧺 '+b('Jumlah dituai','Total harvested')+': '+SV.kebunT:''}</p>`);
   $('kbX').onclick=e=>{e.stopPropagation();sTap();done()};$('pane').onclick=e=>{if(e.target.id==='pane')done()};
   const harvest=i=>{const p=K.p[i],s=kbnSeed(p.s);K.h[s[0]]=(K.h[s[0]]||0)+1;K.p[i]=null;SV.kebunT=(SV.kebunT||0)+1;return s};
   $('pbox').querySelectorAll('[data-pl]').forEach(x=>x.onclick=()=>{const i=+x.dataset.pl,s2=st[i];sTap();
@@ -1076,7 +1077,7 @@ function drState(){const R=SV.dr||{n:0,last:''},T=todayMY();if(R.last===T)return
 function paneDaily(auto){const inAdv=mode==='adv'&&ADV;if(inAdv){ADV.asking=true;target=null}const S=drState();
   const done=()=>{$('pane').onclick=null;closePane();if(inAdv&&ADV)ADV.asking=false};
   pane(`<h2>🔥 ${b('Ganjaran Harian','Daily Reward')}<button class="x" id="drX">✕</button></h2>
-  <p class="muted" style="margin-top:0">${b('Datang setiap hari! Ganjaran naik sehingga hari ke-7. Kalau terlepas sehari, mula semula dari hari 1.','Come back every day! Rewards grow until day 7. Miss a day and you start again from day 1.')}</p>
+  <p class="muted" style="margin-top:0">${b('Datang setiap hari — ganjaran naik hingga hari ke-7.','Come daily — rewards grow until day 7.')}</p>
   <div class="shop" style="grid-template-columns:repeat(4,1fr)">${DAYR.map((c,i)=>{const d=i+1,past=d<S.n||(d===S.n&&S.got),now=d===S.n&&!S.got;
     return `<div class="it${now?' on':''}" style="cursor:default;${past?'opacity:.55':''}"><span class="em">${past?'✅':d===7?'🎖️':'🪙'}</span>${b('Hari','Day')} ${d}<small>+${c} 🪙${d===7?' + '+b('Tanjak','Tanjak'):''}</small></div>`}).join('')}</div>
   ${S.got?`<p style="text-align:center;font-weight:800">✅ ${b('Sudah dituntut hari ini. Jumpa esok!','Claimed today. See you tomorrow!')}</p>`:`<button class="big g" id="drGo">🎁 ${b('Tuntut hari','Claim day')} ${S.n}</button>`}`);
@@ -1142,16 +1143,16 @@ function paneDuel(){const P=DU&&DU.cfg||{nm2:b('Ibu','Mum'),lv2:'ad',sk:'mix',go
   const nms=[[b('Ibu','Mum'),'👩'],[b('Ayah','Dad'),'👨'],[b('Kakak','Sister'),'👧'],[b('Abang','Brother'),'👦'],[b('Atuk','Grandpa'),'👴'],[b('Nenek','Grandma'),'👵']];
   const LV=[['ad','🧠 '+b('Dewasa','Adult')]].concat(D.LEVELS.map((l,i)=>[i,l[EN?1:0]]));
   const SKS=[['mix','🎲 '+b('Campur','Mixed')],['bm','📚 BM'],['bi','🔤 BI'],['mt','🔢 '+b('Matematik','Maths')],['sn','🔬 '+b('Sains','Science')]];
-  const chip=(k,v,on,t)=>`<button class="pill" data-${k}="${v}" style="border:0;margin:3px;${on?'background:#22c55e;color:#fff':''}">${t}</button>`;
+  const chip=(k,v,on,t)=>`<button class="${on?'on':''}" data-${k}="${v}">${t}</button>`;
   pane(`<h2>${bkBtn('duX')}⚔️ ${b('Duel Keluarga','Family Duel')}</h2>
-  <p class="muted" style="margin-top:0">${b('Dua pemain, satu skrin. Duduk bertentangan. Setiap pemain dapat soalan ikut tahapnya sendiri. Siapa dulu dapat '+P.goal+' markah menang!','Two players, one screen. Sit facing each other. Each player gets questions at their own level. First to '+P.goal+' points wins!')}</p>
+  <p class="muted" style="margin-top:0">${b('2 pemain, 1 skrin. Dulu '+P.goal+' markah menang!','2 players, 1 screen. First to '+P.goal+' wins!')}</p>
   <h3 style="margin:8px 0 4px">🧒 ${esc(SV.name||b('Anak','Child'))} · ${D.LEVELS[SV.lvl][EN?1:0]}</h3>
-  <h3 style="margin:12px 0 4px">${b('Lawan','Opponent')}</h3><div>${nms.map(n=>chip('nm',n[0],P.nm2===n[0],n[1]+' '+n[0])).join('')}</div>
-  <h3 style="margin:12px 0 4px">${b('Tahap soalan lawan','Opponent question level')}</h3><div>${LV.map(l=>chip('lv',l[0],String(P.lv2)===String(l[0]),l[1])).join('')}</div>
-  <h3 style="margin:12px 0 4px">${b('Subjek','Subject')}</h3><div>${SKS.map(s=>chip('sk',s[0],P.sk===s[0],s[1])).join('')}</div>
-  <h3 style="margin:12px 0 4px">${b('Sasaran markah','Target score')}</h3><div>${[5,10,15].map(g=>chip('gl',g,P.goal===g,'🎯 '+g)).join('')}</div>
+  <h3 style="margin:12px 0 4px">${b('Lawan','Opponent')}</h3><div class="opts">${nms.map(n=>chip('nm',n[0],P.nm2===n[0],n[1]+' '+n[0])).join('')}</div>
+  <h3 style="margin:12px 0 4px">${b('Tahap soalan lawan','Opponent question level')}</h3><div class="opts">${LV.map(l=>chip('lv',l[0],String(P.lv2)===String(l[0]),l[1])).join('')}</div>
+  <h3 style="margin:12px 0 4px">${b('Subjek','Subject')}</h3><div class="opts">${SKS.map(s=>chip('sk',s[0],P.sk===s[0],s[1])).join('')}</div>
+  <h3 style="margin:12px 0 4px">${b('Sasaran markah','Target score')}</h3><div class="opts">${[5,10,15].map(g=>chip('gl',g,P.goal===g,'🎯 '+g)).join('')}</div>
   <button class="big" id="duGo" style="background:linear-gradient(120deg,#ef4444,#f59e0b)">⚔️ ${b('Mula duel!','Start duel!')}</button>
-  <p class="muted">🏆 ${b('Anak dapat +5 🪙 setiap duel dan +10 🪙 lagi jika menang (3 duel bersyiling sehari).','The child earns +5 🪙 per duel and +10 🪙 more for a win (3 coin duels a day).')}${SV.duel?' · '+b('Menang','Wins')+' '+(SV.duel.w||0)+' / '+(SV.duel.n||0):''}</p>`);
+  <p class="muted">🏆 ${b('+5 🪙 setiap duel, +10 🪙 jika menang (3 sehari).','+5 🪙 per duel, +10 🪙 for a win (3 a day).')}${SV.duel?' · '+b('Menang','Wins')+' '+(SV.duel.w||0)+' / '+(SV.duel.n||0):''}</p>`);
   DU={cfg:P};const re=()=>{sTap();paneDuel()};
   $('duX').onclick=()=>{sTap();closePane()};
   $('pbox').querySelectorAll('[data-nm]').forEach(x=>x.onclick=()=>{P.nm2=x.dataset.nm;re()});
@@ -1191,7 +1192,7 @@ function paneTrad(){const W=SV.trad||{};
   <button class="advcard" id="tgC2" style="padding:14px 16px;background:linear-gradient(120deg,#92400e,#b45309)"><span class="em" style="font-size:40px">👨‍👧</span><span style="font-size:20px">${b('Congkak 2 pemain','Congkak 2 players')}<small>${b('Main dengan ibu, ayah atau atuk','Play with mum, dad or grandpa')}</small></span></button>
   <button class="advcard" id="tgS" style="padding:14px 16px;background:linear-gradient(120deg,#db2777,#f472b6)"><span class="em" style="font-size:40px">🔺</span><span style="font-size:20px">${b('Batu Seremban','Batu Seremban')}<small>${b('Lambung, kutip, tangkap! Buah 1 hingga 4','Toss, pick up, catch! Rounds 1 to 4')}${W.bs?' · 🏆 '+W.bs:''}</small></span></button>
   <button class="advcard" id="tgK" style="padding:14px 16px;background:linear-gradient(120deg,#991b1b,#dc2626)"><span class="em" style="font-size:40px">🥁</span><span style="font-size:20px">${b('Pukul Kompang','Kompang Beat')}<small>${b('Ikut irama: DUM di tengah, TAK di tepi','Follow the beat: DUM in the middle, TAK on the rim')}${W.kp?' · ⭐ '+W.kp:''}</small></span></button>
-  <h3 style="margin:10px 0 4px">${b('Bilangan biji congkak','Congkak seeds per hole')}</h3><div><button class="pill" data-ck="4" style="border:0;margin:3px;${(SV.ckN||4)===4?'background:#22c55e;color:#fff':''}">⚡ 4 ${b('(cepat)','(quick)')}</button><button class="pill" data-ck="7" style="border:0;margin:3px;${SV.ckN===7?'background:#22c55e;color:#fff':''}">🥥 7 ${b('(tradisional)','(traditional)')}</button></div>
+  <h3 style="margin:10px 0 4px">${b('Bilangan biji congkak','Congkak seeds per hole')}</h3><div class="opts o2"><button class="${(SV.ckN||4)===4?'on':''}" data-ck="4">⚡ 4 ${b('(cepat)','(quick)')}</button><button class="${SV.ckN===7?'on':''}" data-ck="7">🥥 7 ${b('(tradisional)','(traditional)')}</button></div>
   <p class="muted">🪙 ${b('Menang: +8 🪙 (3 kali bersyiling sehari).','Win: +8 🪙 (3 coin wins a day).')}</p>`);
   $('tgX').onclick=()=>{sTap();closePane()};$('tgC1').onclick=()=>{sTap();closePane();ckStart(1)};$('tgC2').onclick=()=>{sTap();closePane();ckStart(0)};$('tgS').onclick=()=>{sTap();closePane();bsStart()};$('tgK').onclick=()=>{sTap();closePane();kpStart()};
   $('pbox').querySelectorAll('[data-ck]').forEach(x=>x.onclick=()=>{SV.ckN=+x.dataset.ck;save();sTap();paneTrad()})}
@@ -1303,7 +1304,7 @@ function paneFish(view){const inAdv=mode==='adv'&&ADV;if(inAdv){ADV.asking=true;
   pane(`<h2>🎣 ${b('Memancing','Fishing')}<button class="x" id="fsX">✕</button></h2>
   <div class="fishW" id="fsW"><span id="fsB">🎣</span></div><div id="fsQ"></div>
   <button class="big b" id="fsGo">🎣 ${b('Lempar joran','Cast your line')}</button><button class="big y" id="fsAl">📒 ${b('Album ikan','Fish album')} (${got}/${tot})</button>
-  <p class="muted">${b('Tunggu umpan dimakan, kemudian jawab soalan dengan cepat untuk tarik ikan! Ikan jarang lebih susah didapati.','Wait for a bite, then answer the question quickly to reel it in! Rare fish are harder to find.')} ${fd.n>=15?'· '+b('Syiling memancing hari ini sudah penuh (album masih dikira).','Fishing coins are full for today (the album still counts).'):''}</p>`);
+  <p class="muted">${b('Umpan dimakan? Jawab cepat untuk tarik ikan!','Bite? Answer fast to reel it in!')} ${fd.n>=15?'· '+b('Syiling memancing hari ini sudah penuh (album masih dikira).','Fishing coins are full for today (the album still counts).'):''}</p>`);
   $('fsX').onclick=e=>{e.stopPropagation();sTap();done()};$('pane').onclick=e=>{if(e.target.id==='pane')done()};$('fsAl').onclick=()=>{sTap();paneFish('album')};
   $('fsGo').onclick=()=>{sTap();$('fsGo').classList.add('hide');$('fsAl').classList.add('hide');$('fsB').textContent='🔴';$('fsW').classList.add('wait');$('fsQ').innerHTML=`<p style="text-align:center;font-weight:700">⏳ ${b('Tunggu…','Wait…')}</p>`;
     ADV.fishT=setTimeout(()=>{if(!$('fsQ'))return;$('fsW').classList.remove('wait');$('fsW').classList.add('bite');tone(880,.08,'square',.06,.1);
@@ -1371,7 +1372,7 @@ function paneCert(show){const inAdv=mode==='adv'&&ADV;if(inAdv){ADV.asking=true;
       <p>${b('telah menjelajah semua negara di','has explored every country in')} <b>${EN?R[3]:R[2]}</b></p><div class="cF">${S.ks.map(k=>DEST.find(y=>y.k===k).e).join(' ')}</div><p class="muted">ProKuiz · ${(SV.certD||{})[show]||todayMY()}</p></div>
       <button class="big" id="ceBk">← ${b('Kembali','Back')}</button>`);$('ceBk').onclick=()=>{sTap();paneCert()};$('pane').onclick=e=>{if(e.target.id==='pane')done()};return}
   pane(`<h2>📜 ${b('Sijil Pasport','Passport Certificates')}<button class="x" id="ceX">✕</button></h2>
-  <p class="muted" style="margin-top:0">${b('Dapatkan cop di setiap negara dalam satu rantau untuk sijil (+40 🪙). Kumpul lencana semua negara di rantau itu untuk sijil emas (+60 🪙).','Get a stamp in every country of a region for a certificate (+40 🪙). Earn every country badge in that region for a gold certificate (+60 🪙).')}</p>
+  <p class="muted" style="margin-top:0">${b('Cop semua negara serantau = sijil (+40 🪙). Semua lencana = emas (+60 🪙).','Stamp every country in a region = certificate (+40 🪙). All badges = gold (+60 🪙).')}</p>
   ${REG.map(R=>{const S=certState(R),c=CE[R[0]]||0,canV=S.v===S.n&&c<1,canG=S.g===S.n&&c<2;
     return `<div class="rep"><b>${R[1]} ${EN?R[3]:R[2]}</b> <span class="muted">· 🛂 ${S.v}/${S.n} · 🏅 ${S.g}/${S.n}</span><div class="bar"><i style="width:${S.v/S.n*100}%;background:${c===2?'#facc15':'#22c55e'}"></i></div>
       <div style="font-size:20px;letter-spacing:2px;margin:4px 0">${S.ks.map((k,i)=>`<span style="${S.st[i].v?'':'opacity:.25;filter:grayscale(1)'}">${DEST.find(y=>y.k===k).e}</span>`).join('')}</div>
@@ -1423,7 +1424,7 @@ function paneSilang(){const d=todayMY(),Z=skMake(d),S0=SV.sk&&SV.sk.d===d?SV.sk:
   <div class="skL"><b>➡️ ${b('Mendatar','Across')}</b>${Z.P.filter(p=>p.dx).map(p=>`<div data-w="${Z.P.indexOf(p)}">${p.n}. ${esc(p.cl)} (${p.w.length})</div>`).join('')}
   <b>⬇️ ${b('Menegak','Down')}</b>${Z.P.filter(p=>p.dy).map(p=>`<div data-w="${Z.P.indexOf(p)}">${p.n}. ${esc(p.cl)} (${p.w.length})</div>`).join('')}</div>
   <div id="skFb"></div>${S0.done?'':`<div class="row"><button class="big y" id="skH" style="flex:1">💡 ${b('Petunjuk','Hint')}</button><button class="big" id="skOk" style="flex:1">✅ ${b('Semak','Check')}</button></div>`}
-  <p class="muted">${b('Soalan dalam Bahasa Melayu. Teka-teki baharu setiap hari, sama untuk semua pemain.','Clues are in Malay. A new puzzle every day, the same for everyone.')} ${S0.st?'🔥 '+S0.st+' '+b('hari berturut','days in a row'):''}${S0.done?' · ✅ '+b('Selesai hari ini!','Solved today!'):''}</p>`);
+  <p class="muted">${b('Teka-teki BM baharu setiap hari.','New Malay puzzle daily.')} ${S0.st?'🔥 '+S0.st+' '+b('hari berturut','days in a row'):''}${S0.done?' · ✅ '+b('Selesai hari ini!','Solved today!'):''}</p>`);
   $('skX').onclick=e=>{e.stopPropagation();sTap();done()};$('pane').onclick=e=>{if(e.target.id==='pane')done()};
   const word=(k,dir)=>{const [x,y]=k.split(',').map(Number);return Z.P.find(p=>(dir?p.dy:p.dx)&&(dir?p.x===x&&y>=p.y&&y<p.y+p.w.length:p.y===y&&x>=p.x&&x<p.x+p.w.length))};
   const hl=()=>{$('pbox').querySelectorAll('.skC').forEach(e=>e.classList.remove('on','sel'));if(!SKS.sel)return;const p=word(SKS.sel,SKS.dir)||word(SKS.sel,1-SKS.dir);if(p){SKS.dir=p.dy?1:0;for(let i=0;i<p.w.length;i++){const e=$('pbox').querySelector(`[data-c="${p.x+p.dx*i},${p.y+p.dy*i}"]`);e&&e.classList.add('on')}}
@@ -1468,7 +1469,7 @@ function paneMys(M){const inAdv=mode==='adv'&&ADV;if(inAdv){ADV.asking=true;targ
   pane(`<h2>🕵️ ${b('Misteri Kampung','Village Mystery')}<button class="x" id="myX">✕</button></h2>
   <div class="qp">${M.sc[1]} ${EN?M.sc[3]:M.sc[2]}</div>
   <div class="rep" style="font-size:15px"><b>🔎 ${b('Petunjuk','Clues')}</b>${M.clues.map((c,i)=>`<div>${i+1}. ${esc(mysClue(c,EN))}</div>`).join('')}</div>
-  <p class="muted" style="margin:4px 0">${b('Pilih suspek, kemudian tekan "Inilah pelakunya!". Guna ✖ untuk pangkah suspek.','Tap a suspect to select, then press "This is the culprit!". Use ✖ to cross out suspects.')}</p>
+  <p class="muted" style="margin:4px 0">${b('Pilih suspek, tekan "Inilah pelakunya!". ✖ = pangkah.','Pick a suspect, tap "That\'s the culprit!". ✖ = cross out.')}</p>
   <div class="shop" style="grid-template-columns:repeat(2,1fr)">${M.S.map(card).join('')}</div><div id="myFb"></div>
   <div class="row"><button class="big y" id="myCr" style="flex:1" disabled>✖ ${b('Pangkah','Cross out')}</button><button class="big" id="myGo" style="flex:1" disabled>🕵️ ${b('Inilah pelakunya!','This is the culprit!')}</button></div>`);
   $('myX').onclick=e=>{e.stopPropagation();sTap();done()};$('pane').onclick=e=>{if(e.target.id==='pane')done()};let sel=null;
@@ -1510,7 +1511,7 @@ function paneHK(){const inAdv=mode==='adv'&&ADV;if(inAdv){ADV.asking=true;target
    <div>2. ${b('Mula di','Start at')} <b>${S.P[3]} ${EN?S.P[2]:S.P[1]}</b>.</div>
    <div>3. ${b('Berjalan ke arah','Walk towards the')} <b>${EN?S.D[3].toUpperCase():S.D[2].toUpperCase()}</b> 🧭 ${b('kira-kira','about')} <b>${S.d}</b> ${b('langkah','steps')}.</div></div>
   ${heat?`<p style="text-align:center;font-size:20px;font-weight:800">${heat}</p>`:`<p class="muted">${b('Masuk ke Kampung Halaman untuk mencari.','Go to your Hometown to search.')}</p>`}
-  <p class="muted">🧭 ${b('Ingat: UTARA di atas peta, SELATAN di bawah, TIMUR di kanan, BARAT di kiri.','Remember: NORTH is up on the map, SOUTH is down, EAST is right, WEST is left.')}</p>`}
+  <p class="muted">🧭 ${b('Atas = UTARA, kanan = TIMUR.','Up = NORTH, right = EAST.')}</p>`}
   <p class="muted">💰 +25 🪙 ${b('dan mungkin hadiah istimewa','and maybe a special gift')}${H.n?' · '+b('Dijumpai','Found')+': '+H.n:''}</p>`);
   $('hkX').onclick=e=>{e.stopPropagation();sTap();done()};$('pane').onclick=e=>{if(e.target.id==='pane')done()}}
 /* ---------- KELUARGA: papan markah adik-beradik + misi keluarga mingguan (akaun sama sahaja, tiada orang luar) ---------- */
@@ -1526,7 +1527,7 @@ function paneFam(){wkEnsure(SV);const ids=Object.keys(ST.kids).filter(id=>!(type
    ${can?`<button class="big g" id="fmGo">🎁 ${b('Tuntut hadiah','Claim reward')}</button>`:F.got?`<div>✅ ${b('Sudah dituntut. Misi baharu setiap Isnin.','Claimed. A new mission every Monday.')}</div>`:''}</div>
   <h3 style="margin:12px 0 4px">🏆 ${b('Papan markah minggu ini','This week\'s leaderboard')}</h3>
   ${K.map((x,i)=>`<div class="rep" style="display:flex;align-items:center;gap:10px;${x.id===ST.cur?'outline:3px solid #22c55e':''}"><span style="font-size:26px">${['🥇','🥈','🥉'][i]||'🎖️'}</span><b style="flex:1">${esc(x.k.name||'?')} <span class="muted">· ${D.LEVELS[x.k.lvl||0][EN?1:0]}</span></b><span style="font-weight:800">✅ ${x.v}</span></div>`).join('')}
-  <p class="muted">${b('Hanya ahli keluarga dalam akaun ini. Markah = jawapan betul sejak Isnin.','Only family members in this account. Score = correct answers since Monday.')}</p>
+  <p class="muted">${b('Markah = jawapan betul sejak Isnin.','Score = correct answers since Monday.')}</p>
   <button class="big" id="fmDu" style="background:linear-gradient(120deg,#ef4444,#f59e0b)">⚔️ ${b('Duel Keluarga','Family Duel')}</button><button class="big" id="fmBg" style="background:linear-gradient(120deg,#16a34a,#0ea5e9)">💰 ${b('Bajet Keluarga','Family Budget')}</button>`);
   $('fmX').onclick=()=>{sTap();closePane()};$('fmDu').onclick=()=>{sTap();paneDuel()};$('fmBg').onclick=()=>{sTap();paneBudget()};
   if($('fmGo'))$('fmGo').onclick=()=>{SV.fam={w,got:1};payCoins(20);save();sOk();if(me)confetti(me.position);toast('🤝 +20 🪙');renderSheet();paneFam()}}
@@ -1651,13 +1652,13 @@ function panePet(msg){const inAdv=mode==='adv'&&ADV;if(inAdv){ADV.asking=true;ta
 /* ---------- SURAT SEMANGAT dari ibu bapa (dalam akaun sendiri sahaja) ---------- */
 const MLS=['⭐','❤️','🏆','🌈','🦄','🚀','🌻','🎉'],MLP=[['Ibu bangga dengan kamu! Teruskan usaha.','I am so proud of you! Keep going.'],['Hebat! Kamu dah belajar banyak hari ini.','Amazing! You learned a lot today.'],['Jangan lupa minum air dan rehat ya.','Remember to drink water and rest.'],['Sayang kamu! Jumpa nanti 🤗','Love you! See you soon 🤗']];
 function paneMailNew(){let st=MLS[0];pane(`<h2>${bkBtn('mlX')}💌 ${b('Surat semangat untuk','Encouragement letter for')} ${esc(SV.name||'')}</h2>
-  <div class="lab">${b('Pelekat','Sticker')}</div><div>${MLS.map(s=>`<button class="pill" data-st="${s}" style="border:0;margin:3px;font-size:26px${s===st?';background:#22c55e':''}">${s}</button>`).join('')}</div>
-  <div class="lab">${b('Mesej','Message')}</div>${MLP.map((m,i)=>`<button class="pill" data-mp="${i}" style="border:0;margin:3px;text-align:left">${esc(m[EN?1:0])}</button>`).join('')}
+  <div class="lab">${b('Pelekat','Sticker')}</div><div class="opts o4">${MLS.map(s=>`<button class="${s===st?'on':''}" data-st="${s}" style="font-size:26px">${s}</button>`).join('')}</div>
+  <div class="lab">${b('Mesej','Message')}</div><div class="opts o2 tl">${MLP.map((m,i)=>`<button data-mp="${i}">${esc(m[EN?1:0])}</button>`).join('')}</div>
   <textarea class="inp" id="mlT" maxlength="120" rows="3" style="width:100%;margin-top:8px" placeholder="${b('Tulis mesej (maks 120 huruf)','Write a message (max 120 characters)')}"></textarea>
   <input class="inp" id="mlF" maxlength="14" style="width:100%;margin-top:6px" placeholder="${b('Daripada (cth. Ibu)','From (e.g. Mum)')}" value="${esc(ST.mailFrom||b('Ibu','Mum'))}">
   <button class="big" id="mlGo">💌 ${b('Hantar ke beg','Send to bag')}</button>`);
   $('mlX').onclick=()=>{sTap();paneTeacher()};
-  $('pbox').querySelectorAll('[data-st]').forEach(x=>x.onclick=()=>{st=x.dataset.st;$('pbox').querySelectorAll('[data-st]').forEach(y=>y.style.background=y===x?'#22c55e':'');sTap()});
+  $('pbox').querySelectorAll('[data-st]').forEach(x=>x.onclick=()=>{st=x.dataset.st;$('pbox').querySelectorAll('[data-st]').forEach(y=>y.classList.toggle('on',y===x));sTap()});
   $('pbox').querySelectorAll('[data-mp]').forEach(x=>x.onclick=()=>{$('mlT').value=MLP[+x.dataset.mp][EN?1:0];sTap()});
   $('mlGo').onclick=()=>{const m=$('mlT').value.trim().slice(0,120),f=$('mlF').value.trim().slice(0,14)||b('Ibu','Mum');if(!m)return toast(b('Tulis mesej dahulu','Write a message first'));
     ST.mailFrom=f;SV.mail=(SV.mail||[]).slice(-19);SV.mail.push({t:Date.now(),m,f,s:st,r:0});save();sOk();toast('💌 '+b('Surat dihantar ke beg','Letter sent to the bag')+' '+(SV.name||''));renderSheet();paneTeacher()}}
@@ -1679,7 +1680,7 @@ function pmStalls(){const wk=weekMY();let h=3;for(const c of wk)h=(h*31+c.charCo
 function panePM(st){const inAdv=mode==='adv'&&ADV;if(inAdv){ADV.asking=true;target=null}const done=()=>{$('pane').onclick=null;closePane();if(inAdv&&ADV){ADV.asking=false;ADV.snooze='pasarmalam'}};
   const S=pmStalls(),F=fruitNow();
   if(!st){pane(`<h2>🏮 ${b('Pasar Malam','Night Market')}<span class="chip" style="font-size:14px">🪙 ${SV.coins}</span><button class="x" id="pmX">✕</button></h2>
-    <p class="muted" style="margin-top:0">${b('Gerai bertukar setiap Isnin! Kira harga dengan betul untuk membeli. 1 🪙 = RM1.','Stalls change every Monday! Work out the price to buy. 1 🪙 = RM1.')}</p>
+    <p class="muted" style="margin-top:0">${b('Kira harga betul untuk beli. 1 🪙 = RM1.','Get the price right to buy. 1 🪙 = RM1.')}</p>
     <div class="shop">${S.map(g=>`<button class="it" data-g="${g[0]}"><span class="em">${g[1]}</span>${esc(EN?g[3]:g[2])}<small>${rm(g[4])} / ${EN?g[6].replace(/s$/,''):g[5]}</small></button>`).join('')}</div>
     <div class="lab">🍉 ${b('Buah musim ini','Fruit in season')}</div><div class="shop">${F.map(f=>`<button class="it" data-f="${f[0]}"><span class="em">${f[1]}</span>${esc(EN?f[3]:f[2])}<small>${rm(200)} / ${b('biji','each')}</small></button>`).join('')}</div>`);
     $('pmX').onclick=e=>{e.stopPropagation();sTap();done()};$('pane').onclick=e=>{if(e.target.id==='pane')done()};
@@ -1716,7 +1717,7 @@ function paneBudget(st){const done=()=>{sTap();paneFam()};
     $('pbox').querySelectorAll('[data-v]').forEach(bt=>bt.onclick=()=>{if(+bt.dataset.v!==q.sv){sNo();bt.disabled=true;bt.classList.add('dim');$('bgFb').innerHTML=`<div class="fb no">${b('Tolak semua perbelanjaan daripada gaji.','Subtract all spending from the income.')}</div>`;return}
       sOk();st.ok++;st.ph=2;paneBudget(st)});return}
   const c=dayCap('budD',st.ok>=8?6:3,2);SV.bud=(SV.bud||0)+1;save();
-  pane(`<h2>${bkBtn('bgX2')}💰 ${b('Tahniah!','Well done!')}</h2><div style="font-size:60px;text-align:center">🐷💰</div><p style="text-align:center">${b('Markah','Score')}: ${st.ok}/9 ${c?'· +'+c+' 🪙':''}</p><p class="muted" style="text-align:center">${b('Tip: utamakan keperluan, simpan sedikit setiap bulan, kemudian baru kehendak.','Tip: needs first, save a little every month, then wants.')}</p><button class="big" id="bgAg">🔁 ${b('Main lagi','Play again')}</button>`);
+  pane(`<h2>${bkBtn('bgX2')}💰 ${b('Tahniah!','Well done!')}</h2><div style="font-size:60px;text-align:center">🐷💰</div><p style="text-align:center">${b('Markah','Score')}: ${st.ok}/9 ${c?'· +'+c+' 🪙':''}</p><p class="muted" style="text-align:center">${b('Tip: keperluan dulu, simpan, baru kehendak.','Tip: needs first, save, then wants.')}</p><button class="big" id="bgAg">🔁 ${b('Main lagi','Play again')}</button>`);
   $('bgX2').onclick=done;$('bgAg').onclick=()=>{sTap();paneBudget()}}
 /* ---------- CUACA: hari hujan di kampung (≈30% hari; kebun disiram sendiri) ---------- */
 function wxRain(d){if(window.__wxF!=null)return window.__wxF;d=d||todayMY();let h=7;for(const c of d)h=(Math.imul(h,31)+c.charCodeAt(0))>>>0;h^=h>>>13;h=Math.imul(h,2654435761)>>>0;return (h%100)<30}
@@ -1764,7 +1765,7 @@ function homeBuild(){const {x,z}=HOME,G=new THREE.Group();G.position.set(x,0,z);
 function paneHome(sel){const inAdv=mode==='adv'&&ADV;if(inAdv){ADV.asking=true;target=null}const done=()=>{$('pane').onclick=null;closePane();if(inAdv&&ADV){ADV.asking=false;ADV.snooze='rumah'}};
   const H=home();sel=sel==null?Math.max(0,H.s.indexOf(null)):sel;const nm=d=>EN?d[3]:d[2];
   pane(`<h2>🏡 ${b('Rumah Saya','My House')}<span class="chip" style="font-size:14px">🪙 ${SV.coins}</span><button class="x" id="hmX">✕</button></h2>
-   <p class="muted" style="margin-top:0">${b('Pilih tempat di laman, kemudian pilih hiasan. Hiasan yang dibeli boleh dialih bila-bila masa.','Pick a spot in the yard, then pick a decoration. Bought items can be moved any time.')}</p>
+   <p class="muted" style="margin-top:0">${b('Pilih tempat, kemudian hiasan.','Pick a spot, then a decoration.')}</p>
    <div class="hmG">${H.s.map((id,i)=>{const d=id&&DECO.find(x=>x[0]===id);return `<button class="hmS${i===sel?' on':''}" data-s="${i}">${d?d[1]:'➕'}<small>${d?esc(nm(d)):b('Kosong','Empty')}</small></button>`}).join('')}</div>
    ${H.s[sel]?`<button class="ghost sm" id="hmClr" style="margin:6px 0">🧹 ${b('Kosongkan tempat ini','Clear this spot')}</button>`:''}<div id="hmFb"></div>
    <div class="shop">${DECO.map(d=>{const own=H.own.includes(d[0]),used=H.s.includes(d[0]);return `<button class="it${used?' dim':''}" data-d="${d[0]}"><span class="em">${d[1]}</span>${esc(nm(d))}<small>${used?'✅ '+b('Diletak','Placed'):own?b('Letak','Place'):d[4]+' 🪙'}</small></button>`}).join('')}</div>
@@ -2319,7 +2320,7 @@ function actBank(msg){const B=SV.bank=SV.bank||{b:0,t:Date.now()},add=msg==null?
   const amt=[5,10,20];
   box3(`${add?`<div class="fb ok">🎉 ${b('Faedah masuk','Interest added')}: +${add} 🪙</div>`:''}${msg||''}
    <div class="bankrow"><div><small>👛 ${b('Dompet','Wallet')}</small><b>${SV.coins} 🪙</b></div><div><small>🏦 ${b('Simpanan','Savings')}</small><b>${B.b} 🪙</b></div></div>
-   <p class="muted">💡 ${b('Simpanan bertambah 2% setiap hari (sekurang-kurangnya 1 🪙 jika ada 10 🪙 atau lebih). Menabung itu bijak!','Savings grow 2% every day (at least 1 🪙 if you have 10 🪙 or more). Saving is smart!')}</p>
+   <p class="muted">💡 ${b('Simpanan +2% sehari. Menabung itu bijak!','Savings +2% a day. Saving is smart!')}</p>
    <div class="lab">⬇️ ${b('Simpan','Deposit')}</div><div class="row">${amt.map(a=>`<button class="lv bk2" data-d="${a}" ${SV.coins<a?'disabled':''}>${a}</button>`).join('')}<button class="lv bk2" data-d="${SV.coins}" ${SV.coins?'':'disabled'}>${b('Semua','All')}</button></div>
    <div class="lab">⬆️ ${b('Keluarkan','Withdraw')}</div><div class="row">${amt.map(a=>`<button class="lv bk2" data-w="${a}" ${B.b<a?'disabled':''}>${a}</button>`).join('')}<button class="lv bk2" data-w="${B.b}" ${B.b?'':'disabled'}>${b('Semua','All')}</button></div>
    <button class="big y" id="cnt">💵 ${b('Bantu juruwang kira duit','Help the teller count money')}</button><button class="big g" id="out">🚪 ${b('Keluar','Leave')}</button>`);
@@ -2414,7 +2415,7 @@ function askZoo(){if(ADV.zoo)return;ADV.asking=true;target=null;sTap();const Z=z
   <p class="muted">🛂 ${b('Pasport','Passport')}: ${Object.keys(Z.st).length}/6 ${Z.badge?'· 🏅':''}</p>
   ${has?`<button class="big" id="zGo">🎟️ ${b('Masuk (tiket hari ini)','Go in (today\'s ticket)')}</button>`:
    `<button class="big" id="zGo" ${SV.coins<ZOO_TICKET?'disabled style="opacity:.5"':''}>🎟️ ${b('Beli tiket','Buy ticket')} · ${ZOO_TICKET} 🪙</button>
-    <p class="muted">${SV.coins<ZOO_TICKET?b('Syiling tidak cukup. Jawab soalan ❗ di kampung halaman untuk kumpul syiling!','Not enough coins. Answer ❗ questions in your hometown to collect coins!'):b('Tiket sah sepanjang hari ini.','The ticket is valid for the whole day.')}</p>`}`);
+    <p class="muted">${SV.coins<ZOO_TICKET?b('Syiling tak cukup. Jawab ❗ untuk kumpul!','Not enough coins. Answer ❗ to earn!'):b('Tiket sah sepanjang hari ini.','The ticket is valid for the whole day.')}</p>`}`);
   const done=()=>{$('pane').onclick=null;closePane();if(ADV)ADV.asking=false};
   $('zX').onclick=e=>{e.stopPropagation();done()};$('pane').onclick=e=>{if(e.target.id==='pane')done()};
   $('zGo').onclick=()=>{if(!zooTicket()){if(SV.coins<ZOO_TICKET)return;SV.coins-=ZOO_TICKET;Z.tk=todayMY();sCoin();save()}done();enterZoo()}}
@@ -2755,11 +2756,11 @@ function paneBag(){const inAdv=mode==='adv'&&ADV;if(inAdv)ADV.asking=true;const 
   <div class="lab">🍱 ${b('Makanan saya','My food')}</div>${fb.length?`<div class="shop">${fb.map(([k,n])=>{const f=FOOD.find(x=>x[0]===k);return f?`<button class="it" data-eat="${k}"><span class="em">${f[1]}</span>${esc(EN?f[3]:f[2])} ×${n}<small>😋 ${b('Makan','Eat')} +${f[5]}%</small></button>`:''}).join('')}</div>`:`<p class="muted">${b('Tiada makanan. Beli di 🛒 Kedai, atau dapatkan hadiah dari penjaga kedai.','No food. Buy some in the 🛒 Shop, or get gifts from shopkeepers.')}</p>`}
   <div class="lab">🎩 ${b('Topi','Hats')}</div><div class="shop"><button class="it ${!L.hat?'on':''}" data-wear="hat:"><span class="em">🚫</span>${b('Tiada','None')}</button>${wear('hat',HATS,L.hat)}</div>
   <div class="lab">✨ ${b('Aksesori','Accessories')}</div><div class="shop"><button class="it ${!L.acc?'on':''}" data-wear="acc:"><span class="em">🚫</span>${b('Tiada','None')}</button>${wear('acc',ACC,L.acc)}</div>
-  <div class="lab">🐾 ${b('Haiwan','Pets')}</div><div class="shop">${wear('pet',PETS,L.pet)}</div><button class="big" id="bgAlb" style="background:linear-gradient(120deg,#0ea5e9,#6366f1)">📷 ${b('Album','Album')} (${albGet().length})</button><button class="big" id="bgMail" style="background:linear-gradient(120deg,#ec4899,#f97316)">💌 ${b('Surat','Letters')} (${(SV.mail||[]).length})${mailUnread()?' 🆕':''}</button><button class="big b" id="bgPet">🐾 ${b('Jaga & latih haiwan','Care for & train your pet')} · ${b('Tahap','Lv')} ${petSt().lvl}</button>
+  <div class="lab">🐾 ${b('Haiwan','Pets')}</div><div class="shop">${wear('pet',PETS,L.pet)}</div><button class="big" id="bgMail" style="background:linear-gradient(120deg,#ec4899,#f97316)">💌 ${b('Surat','Letters')} (${(SV.mail||[]).length})${mailUnread()?' 🆕':''}</button><button class="big b" id="bgPet">🐾 ${b('Jaga & latih haiwan','Care for & train your pet')} · ${b('Tahap','Lv')} ${petSt().lvl}</button>
   ${VEH.some(v=>SV.own[v[0]])?`<div class="lab">🚲 ${b('Kenderaan','Rides')}</div><div class="shop">${wear('veh',VEH,L.veh)}</div>`:''}
   <button class="big y" id="bgShop">🛒 ${b('Ke Kedai','Go to the Shop')}</button>`);
   const done=()=>{$('pane').onclick=null;closePane();if(inAdv&&ADV)ADV.asking=false};
-  $('bgX').onclick=e=>{e.stopPropagation();done()};$('bgPet').onclick=e=>{e.stopPropagation();sTap();panePet()};$('bgAlb').onclick=e=>{e.stopPropagation();sTap();paneAlbum()};$('bgMail').onclick=e=>{e.stopPropagation();sTap();paneMail()};$('pane').onclick=e=>{if(e.target.id==='pane')done()};
+  $('bgX').onclick=e=>{e.stopPropagation();done()};$('bgPet').onclick=e=>{e.stopPropagation();sTap();panePet()};$('bgMail').onclick=e=>{e.stopPropagation();sTap();paneMail()};$('pane').onclick=e=>{if(e.target.id==='pane')done()};
   $('pbox').querySelectorAll('[data-eat]').forEach(x=>x.onclick=()=>{eat(x.dataset.eat);paneBag()});
   $('pbox').querySelectorAll('[data-wear]').forEach(x=>x.onclick=()=>{const [t,k]=x.dataset.wear.split(':');SV.look[t]=k;save();if(t==='veh'&&ADV)advHud();rebuildMe();if(ADV&&ADV.bike&&me)me.add(ADV.bike);sTap();paneBag()});
   $('bgShop').onclick=()=>{done();paneShop()}}
@@ -2959,7 +2960,7 @@ function paneJMPass(){const P=jmPass(),A=ADV;if(A)A.asking=true;const L=jmAll(),
   pane(`<h2>🛂 ${b('Pasport Jelajah Malaysia','Explore Malaysia Passport')}<button class="x" id="jpX">✕</button></h2>
   <div class="pass">${st.map(([s,mine])=>`<div class="stamp ${P.v[s[0]]?'on':''}"><span class="em">${P.v[s[0]]?'📍':'⬜'}</span><b>${esc(EN?s[2]:s[1])}</b><small>${mine.map(m=>P.ok[m[0]]?m[1]:'▫️').join('')}</small></div>`).join('')}</div>
   <p class="qp" style="text-align:center">📍 ${b('Negeri dilawati','States visited')}: ${Object.keys(P.v).length}/${JST.length} · 🏛️ ${b('Mercu tanda','Landmarks')}: ${Object.keys(P.ok).length}/${L.length}</p>
-  <p class="muted" style="text-align:center">${b('Lawat semua negeri (+40 🪙) dan jawab soalan di setiap mercu tanda (+40 🪙) untuk lencana 🏅.','Visit every state (+40 🪙) and answer the question at every landmark (+40 🪙) for 🏅 badges.')}</p>`);
+  <p class="muted" style="text-align:center">${b('Lawat semua negeri & jawab di mercu tanda untuk 🏅.','Visit every state & answer at landmarks for 🏅.')}</p>`);
   const done=()=>{$('pane').onclick=null;closePane();if(ADV)ADV.asking=false};$('jpX').onclick=e=>{e.stopPropagation();done()};$('pane').onclick=e=>{if(e.target.id==='pane')done()}}
 /* --- masuk dunia Malaysia --- */
 function enterMY(d,opt){opt=opt||{};const A=ADV;A.saved=A.saved&&A.isle?A.saved:{pois:A.pois,cols:A.cols,bots:A.bots,gates:A.gates,zone:A.zone,coinIM:A.coinIM};
@@ -3084,7 +3085,7 @@ function paneJMKastam(ks){const A=ADV;A.asking=true;target=null;sTap();const don
   <p class="muted">📘 ${b('Pasport akan dicop: KELUAR Malaysia, MASUK','Your passport will be stamped: EXIT Malaysia, ENTER')} ${esc(d.n[EN?1:0])}. ${b('Untuk pulang, cari pondok 🛃 kastam di sana.','To come back, find the 🛃 customs booth there.')}</p>
   <button class="big g" id="jkGo">📘 ${b('Tunjuk pasport & seberang','Show passport & cross')} ${nb[1]}</button>`);jmBind('jkX',done);$('jkGo').onclick=()=>{done();jmCross(ks[5],ks[0])}}
 function paneJMHome(){const A=ADV;A.asking=true;target=null;sTap();const done=jmDone(null);
-  pane(`<h2>🏡 ${b('Balik Kampung Halaman?','Go back to your Hometown?')}<button class="x" id="jhX">✕</button></h2><p class="muted">🚌 ${b('Bas percuma ke Kampung Halaman. Kamu boleh datang semula dari lapangan terbang kampung.','Free bus to your Hometown. You can come back from the hometown airport.')}</p><button class="big" id="jhGo">🚌 ${b('Balik sekarang','Go now')}</button>`);
+  pane(`<h2>🏡 ${b('Balik Kampung Halaman?','Go back to your Hometown?')}<button class="x" id="jhX">✕</button></h2><p class="muted">🚌 ${b('Bas percuma ke Kampung Halaman.','Free bus to Hometown.')}</p><button class="big" id="jhGo">🚌 ${b('Balik sekarang','Go now')}</button>`);
   jmBind('jhX',()=>{A.snooze=A.pois.find(o=>o.id.startsWith('jhome')&&Math.hypot(o.tx-me.position.x,o.tz-me.position.z)<8)?.id;done()});$('jhGo').onclick=()=>{done();SV.jmAt=null;leaveIsle()}}
 /* menyeberang sempadan ke dunia negara jiran, dan kembali */
 function jmCross(k,via){const d=DEST.find(q=>q.k===k);if(!d)return;SV.jmVia={k,p:via};leaveIsle(true,true);world.visible=false;abroadEnter(k,d);SV.loc=k;save();banner('🛃');toast('📘 '+b('Cop pasport: MASUK','Passport stamp: ENTER')+' '+d.n[EN?1:0])}
@@ -3102,7 +3103,7 @@ function bxAdd(k){const A=ADV,C=A&&(A.ctry||A.sgGeo||A.idGeo);if(!C||!C.P||!A.is
     const G2=new THREE.Group();G2.position.set(x,0,z);root.add(G2);box(4,3,3,'#f8fafc',0,1.5,0,G2);box(4.4,.4,3.4,'#1e3a8a',0,3.2,0,G2);box(.25,3,.25,'#e5e7eb',2.6,1.5,0,G2);box(3.2,.25,.25,'#ef4444',4.2,2.4,0,G2);
     const nm=d.n[EN?1:0],el=label('🛃 '+b('Kastam','Customs')+' → '+d.e+' '+nm,{h:1.1,bg:'#7f1d1d'});el.position.set(0,5.4,0);G2.add(el);A.cols.push({x,z,r:2.6});const [tx,tz]=landDoor(A,x,z,4.2,ok),id='bx_'+o;
     A.pois.push({P:[id,'Kastam ke '+d.n[0],'Customs to '+d.n[1],'🛃',x,z],id,g:G2,mk:el,x,z,h:1,r:2.4,tx,tz,rch:3,act:()=>true,fn:()=>{A.asking=true;target=null;sTap();const done=jmDone(id);
-      pane(`<h2>🛃 ${b('Kastam','Customs')} → ${d.e} ${esc(nm)}<button class="x" id="bxX">✕</button></h2><p class="muted">🚧 ${esc(B[EN?5:4])}</p><p class="muted">📘 ${b('Negara ini bersambung melalui jalan darat. Tunjuk pasport dan seberang sempadan — tiada tiket kapal terbang diperlukan!','These countries are joined by land. Show your passport and cross the border — no plane ticket needed!')}</p><button class="big g" id="bxGo">📘 ${b('Tunjuk pasport & seberang ke','Show passport & cross into')} ${d.e} ${esc(nm)}</button>`);
+      pane(`<h2>🛃 ${b('Kastam','Customs')} → ${d.e} ${esc(nm)}<button class="x" id="bxX">✕</button></h2><p class="muted">🚧 ${esc(B[EN?5:4])}</p><p class="muted">📘 ${b('Jalan darat — tunjuk pasport, tiada tiket.','By road — show passport, no ticket.')}</p><button class="big g" id="bxGo">📘 ${b('Tunjuk pasport & seberang ke','Show passport & cross into')} ${d.e} ${esc(nm)}</button>`);
       jmBind('bxX',done);$('bxGo').onclick=()=>{done();bxCross(o,i)}}});
     if(SV.bxAt&&SV.bxAt.k===k&&SV.bxAt.i===i)arrive=[tx,tz,id]});
   if(arrive){const [x,z,id]=arrive;me.position.set(x,0,z);pet.position.set(x+1.5,0,z+1.5);cam.position.set(x,16,z+22);A.snooze=id}SV.bxAt=null}
@@ -3111,7 +3112,7 @@ function jmAddBack(k){const A=ADV,p=(SV.jmVia&&SV.jmVia.k===k&&SV.jmVia.p)||JBAC
   const [x,z]=landDoor(A,me.position.x,me.position.z,11,ok),G2=new THREE.Group();G2.position.set(x,0,z);root.add(G2);box(4,3,3,'#f8fafc',0,1.5,0,G2);box(4.4,.4,3.4,'#1e3a8a',0,3.2,0,G2);
   const el=label('🛃 '+b('Kastam → Malaysia','Customs → Malaysia'),{h:1.1,bg:'#7f1d1d'});el.position.set(0,5.4,0);G2.add(el);A.cols.push({x,z,r:2.6});
   const [tx,tz]=landDoor(A,x,z,4.2,ok);A.pois.push({P:['jm_back','Kastam ke Malaysia','Customs to Malaysia','🛃',x,z],id:'jm_back',g:G2,mk:el,x,z,h:1,r:2.4,tx,tz,rch:3,act:()=>true,fn:()=>{A.asking=true;target=null;sTap();const done=jmDone('jm_back');
-    pane(`<h2>🛃 ${b('Kastam','Customs')} → 🇲🇾 Malaysia<button class="x" id="jbX">✕</button></h2><p class="muted">📘 ${b('Pulang ke Malaysia melalui jalan darat/laut. Pasport akan dicop MASUK Malaysia.','Return to Malaysia by land/sea. Your passport will be stamped ENTER Malaysia.')}</p><button class="big g" id="jbGo">🇲🇾 ${b('Seberang ke Malaysia','Cross into Malaysia')}</button>`);
+    pane(`<h2>🛃 ${b('Kastam','Customs')} → 🇲🇾 Malaysia<button class="x" id="jbX">✕</button></h2><p class="muted">📘 ${b('Pulang ke Malaysia — pasport dicop MASUK.','Back to Malaysia — passport stamped ENTER.')}</p><button class="big g" id="jbGo">🇲🇾 ${b('Seberang ke Malaysia','Cross into Malaysia')}</button>`);
     jmBind('jbX',done);$('jbGo').onclick=()=>{done();jmReturn(p)}}})}
 function jmReturn(p){const d=DEST.find(q=>q.k==='malaysia');SV.jmVia=null;leaveIsle(true,true);world.visible=false;enterMY(d,{at:p});SV.loc='malaysia';save();banner('🛃');toast('📘 '+b('Cop pasport: MASUK Malaysia','Passport stamp: ENTER Malaysia'))}
 /* --- peta mini (rata, ikut pemain) --- */
@@ -3274,7 +3275,7 @@ function paneJMMap(){const A=ADV;if(!window.GEO){A.asking=true;target=null;toast
   pane(`<h2>🌏 ${A.jm?b('Peta Malaysia & Dunia','Malaysia & World Map'):b('Peta Dunia','World Map')}<button class="x" id="mpX">✕</button></h2>
   <div style="position:relative"><canvas id="fullMap" width="${W}" height="${H}" style="width:100%;border-radius:16px;touch-action:none;cursor:grab"></canvas>
   <div class="jmZ"><button id="jmIn" aria-label="Zum masuk">＋</button><button id="jmOut" aria-label="Zum keluar">－</button><button id="jmMe" aria-label="${b('Ke lokasi saya','To my location')}" title="${b('Ke saya','To me')}">📍</button><button id="jmEarth" aria-label="${b('Lihat dunia','See the world')}">🌏</button></div></div>
-  <p class="muted">👆 ${b('Seret untuk gerak, cubit/roda untuk zum ke mana-mana negara. 📍 = kembali ke kamu.','Drag to move, pinch/wheel to zoom into any country. 📍 = back to you.')}</p><button class="big" id="jmBack" style="margin:4px 0">📍 ${b('Ke saya','Go to me')}</button><div id="mpSel"></div>
+  <p class="muted">👆 ${b('Seret & zum ke mana-mana. 📍 = kamu.','Drag & zoom anywhere. 📍 = you.')}</p><button class="big" id="jmBack" style="margin:4px 0">📍 ${b('Ke saya','Go to me')}</button><div id="mpSel"></div>
   ${grp.map(([s,ps])=>`<p class="muted" style="margin:8px 0 2px"><b>📍 ${esc(EN?s[2]:s[1])}</b></p><div class="mpl">${ps.map(p=>`<button data-pl="${PL.indexOf(p)}">${p.e} ${esc(p.n)}</button>`).join('')}</div>`).join('')}`);
   const cv=$('fullMap');let sel=null,pl=[];const draw=()=>{pl=drawJMMap(cv,sel)};cv.addEventListener('redraw',()=>draw());const me0=()=>{const [lo,la]=wmMe();JMV.lon=lo;JMV.lat=la},fit=wmFit(W),wk=A.jm?'my':(wmGeo()||{}).k||'home';
   if(JMV.wk!==wk||A.wmFresh){JMV.wk=wk;A.wmFresh=0;me0();JMV.s=fit}draw();
@@ -3631,7 +3632,7 @@ function sgHop(id,e,nm,to){const A=ADV;A.asking=true;target=null;sTap();pane(`<h
   $('hpGo').onclick=()=>{done();const o=A.pois.find(q=>q.id===to[2]),fr=A.pois.find(q=>q.id===id),cab=e==='🚡',pts=cab?[[fr.x,fr.z],[o.x,o.z]]:(routeGrid([fr.tx,fr.tz],[o.tx,o.tz],(x,z)=>!sgLandOK(x,z),A.isle.R)||[[fr.tx,fr.tz],[o.tx,o.tz]]);
     const dn=({sg_cable2:b('Pulau Sentosa','Sentosa Island'),sg_cable1:'HarbourFront',sg_boat2:'Pulau Ubin',sg_boat1:'Changi Point'})[to[2]];startTrip(cab?'cable':'boat',pts,o,tripHTML(e,dn,cab?b('Kereta kabel ke Sentosa tergantung tinggi di atas laut — lihat kapal-kapal di bawah!','The Sentosa cable car hangs high above the sea — look at the ships below!'):b('Pulau Ubin ialah antara tempat terakhir di Singapura yang masih ada kampung.','Pulau Ubin is one of the last places in Singapore with kampung villages.')),dn)}}
 function paneMRT(from){const A=ADV;A.asking=true;target=null;sTap();const S0=SGM.find(s=>s[0]===from),chip=l=>`<span style="display:inline-block;background:${MRTL[l][0]};color:#fff;border-radius:6px;padding:1px 6px;font-size:11px;margin-right:3px">${l}</span>`;
-  pane(`<h2>🚇 MRT ${esc(S0[1])}<button class="x" id="mrX">✕</button></h2><p class="muted">${b('Ketik kad, pilih stesen dan naik kereta api! Setiap laluan MRT ada warna sendiri.','Tap your card, pick a station and ride the train! Every MRT line has its own colour.')}</p>
+  pane(`<h2>🚇 MRT ${esc(S0[1])}<button class="x" id="mrX">✕</button></h2><p class="muted">${b('Ketik kad, pilih stesen, naik!','Tap card, pick station, ride!')}</p>
   <div style="margin:6px 0">${Object.keys(MRTL).map(l=>`<div style="font-size:13px;margin:2px 0">${chip(l)} ${esc(MRTL[l][EN?2:1])}</div>`).join('')}</div>
   <div class="mpl">${SGM.filter(s=>s[0]!==from).map(s=>`<button data-st="${s[0]}">${s[4].map(chip).join('')} ${esc(s[1])}</button>`).join('')}</div>`);
   const done=()=>{$('pane').onclick=null;closePane();if(ADV)ADV.asking=false};$('mrX').onclick=ev=>{ev.stopPropagation();A.snooze='mrt_'+from;done()};$('pane').onclick=ev=>{if(ev.target.id==='pane'){A.snooze='mrt_'+from;done()}};
@@ -3640,13 +3641,13 @@ function paneMRT(from){const A=ADV;A.asking=true;target=null;sTap();const S0=SGM
 /* Ikrar Singapura: lengkapkan tempat kosong */
 function paneIkrar(){const A=ADV;A.asking=true;target=null;const Q=[['one ___ people','united',['united','happy','tall'],'bersatu padu'],['regardless of race, language or ___','religion',['religion','food','colour'],'agama'],['happiness, prosperity and ___ for our nation','progress',['progress','holidays','money'],'kemajuan']];let qi=0,sc=0;
   const done=()=>{$('pane').onclick=null;closePane();if(ADV){ADV.asking=false;ADV.snooze='sg_ikrar'}};const head=`<h2>📜 ${b('Ikrar Singapura','Singapore Pledge')}<button class="x" id="ikX">✕</button></h2>`;
-  const draw=()=>{const q=Q[qi],o=shufA(q[2]);pane(`${head}<p class="muted">${b('Ikrar Singapura biasanya dibaca dalam Bahasa Inggeris. Maksudnya: rakyat bersatu padu tanpa mengira bangsa, bahasa atau agama, untuk mencapai kebahagiaan, kemakmuran dan kemajuan negara.','The Singapore Pledge says citizens stand united regardless of race, language or religion, to achieve happiness, prosperity and progress for the nation.')}</p>
+  const draw=()=>{const q=Q[qi],o=shufA(q[2]);pane(`${head}<p class="muted">${b('Maksud ikrar: rakyat bersatu tanpa mengira bangsa, bahasa atau agama.','Meaning: people united regardless of race, language or religion.')}</p>
     <div class="qp">“…${esc(q[0])}…”<br><small>(${qi+1}/3) ${b('Pilih perkataan yang betul','Pick the right word')}</small></div><div class="ordb" style="flex-direction:column">${o.map(w=>`<button data-w="${w}">${w}</button>`).join('')}</div><div id="ikFb"></div>`);
     $('ikX').onclick=e=>{e.stopPropagation();done()};
     $('pbox').querySelectorAll('[data-w]').forEach(x=>x.onclick=()=>{const ok=x.dataset.w===q[1];$('pbox').querySelectorAll('[data-w]').forEach(y=>{y.disabled=true;if(y.dataset.w===q[1])y.style.background='#bbf7d0'});if(ok){sc++;sOk()}else{sNo();x.style.background='#fecaca'}
       $('ikFb').innerHTML=`<div class="fb ${ok?'ok':'no'}">${ok?b('Betul!','Correct!'):b('Jawapan','Answer')+': '+q[1]} <small>(${q[1]} = ${q[3]})</small></div><button class="big" id="ikN">${qi<2?b('Seterusnya','Next')+' ▶':b('Selesai','Finish')}</button>`;
       $('ikN').onclick=()=>{if(qi<2){qi++;return draw()}const st=SV.stat.sv=SV.stat.sv||{n:0,ok:0,t:0};st.n+=3;st.ok+=sc;if(sc>=2){SV.coins+=5;sCoin();sgStamp('ikrar')}save();advHud();
-        pane(`${head}<div class="fb ${sc>=2?'ok':'no'}">📜 ${b('Markah','Score')}: ${sc}/3 ${sc>=2?'+5 🪙':'— '+b('dapat 2 untuk cop pasport!','get 2 for a passport stamp!')}</div><p class="muted">🇸🇬🇲🇾 ${b('Seperti Rukun Negara di Malaysia, ikrar ini mengingatkan rakyat supaya hidup bersatu padu.','Like the Rukun Negara in Malaysia, this pledge reminds citizens to live in unity.')}</p><button class="big g" id="ikD">${b('Tutup','Close')}</button>`);$('ikD').onclick=done;$('ikX').onclick=e=>{e.stopPropagation();done()}}})};
+        pane(`${head}<div class="fb ${sc>=2?'ok':'no'}">📜 ${b('Markah','Score')}: ${sc}/3 ${sc>=2?'+5 🪙':'— '+b('dapat 2 untuk cop pasport!','get 2 for a passport stamp!')}</div><p class="muted">🇸🇬🇲🇾 ${b('Macam Rukun Negara — ingatkan rakyat bersatu.','Like Rukun Negara — a reminder to unite.')}</p><button class="big g" id="ikD">${b('Tutup','Close')}</button>`);$('ikD').onclick=done;$('ikX').onclick=e=>{e.stopPropagation();done()}}})};
   draw()}
 /* Pusat penjaja: pesan makanan, kira jumlah & baki dalam dolar Singapura, tukar ke ringgit */
 const HAWK=[['🍗','Nasi ayam','Chicken rice',450],['🍜','Laksa','Laksa',500],['🫓','Roti prata','Roti prata',150],['🍛','Nasi lemak','Nasi lemak',350],['🍢','Sate (10 cucuk)','Satay (10 sticks)',800],['🧋','Teh tarik','Teh tarik',150],['🥥','Air kelapa','Coconut water',250],['🍧','Ais kacang','Ice kachang',300]];
@@ -3668,7 +3669,7 @@ function paneSgPass(){const P=sgPass(),inAdv=mode==='adv'&&ADV;if(inAdv)ADV.aski
   pane(`<h2>🇸🇬 ${b('Pasport Singapura','Singapore Passport')}<button class="x" id="mpX2">✕</button></h2>
   <div class="pass">${all.map(([k,e,n])=>`<div class="stamp ${P.ok[k]?'on':''}"><span class="em">${P.ok[k]?e:'⬜'}</span><b>${esc(n)}</b></div>`).join('')}</div>
   <p class="qp" style="text-align:center">${P.badge?'🏅 '+b('Lencana Pengembara Singapura!','Singapore Explorer badge!'):b('Kumpul semua cop untuk lencana 🏅 (+30 🪙)','Collect every stamp for the 🏅 badge (+30 🪙)')} · ${Object.keys(P.ok).length}/${all.length}</p>
-  <p class="muted">${b('Jawab soalan di setiap mercu tanda, pesan makanan di pusat penjaja dan lengkapkan Ikrar Singapura.','Answer the question at each landmark, order food at the hawker centre and complete the Singapore Pledge.')}</p>`);
+  <p class="muted">${b('Jawab di mercu tanda, pesan makanan & lengkapkan ikrar.','Answer at landmarks, order food & finish the pledge.')}</p>`);
   const done=()=>{$('pane').onclick=null;closePane();if(inAdv&&ADV)ADV.asking=false};$('mpX2').onclick=e=>{e.stopPropagation();done()};$('pane').onclick=e=>{if(e.target.id==='pane')done()}}
 /* siang / malam */
 /* siang / malam ikut jam telefon (malam 7 ptg – 7 pg); butang 🌙/☀️ boleh tukar sendiri sehingga waktu bertukar */
@@ -3811,19 +3812,19 @@ function enterID(d){const GC=idGeo();if(GC)GC.on=1;const A=ADV;A.saved=A.saved&&
   $('advPass').textContent='🇮🇩';$('advPass').classList.remove('hide');$('advNight').classList.remove('hide');ADV.nightApplied=null;
   toast('🇮🇩 '+b('Selamat datang ke Indonesia!','Welcome to Indonesia!'));sOk()}
 function paneFerry(from){const A=ADV;A.asking=true;target=null;sTap();const F0=IDF.find(f=>f[0]===from);
-  pane(`<h2>⛴️ ${b('Pelabuhan','Port')} ${esc(EN?F0[2]:F0[1])}<button class="x" id="frX">✕</button></h2><p class="muted">${b('Indonesia ada lebih 17,000 pulau — feri menghubungkan pulau-pulau besar. Pilih pulau:','Indonesia has over 17,000 islands — ferries link the big islands. Pick an island:')}</p>
+  pane(`<h2>⛴️ ${b('Pelabuhan','Port')} ${esc(EN?F0[2]:F0[1])}<button class="x" id="frX">✕</button></h2><p class="muted">${b('17,000+ pulau. Pilih pulau:','17,000+ islands. Pick one:')}</p>
   <div class="mpl">${IDF.filter(f=>f[0]!==from).map(f=>`<button data-fr="${f[0]}">🏝️ ${esc(EN?f[2]:f[1])}</button>`).join('')}</div>`);
   const done=()=>{$('pane').onclick=null;closePane();if(ADV)ADV.asking=false};$('frX').onclick=e=>{e.stopPropagation();A.snooze='ferry_'+from;done()};$('pane').onclick=e=>{if(e.target.id==='pane'){A.snooze='ferry_'+from;done()}};
   $('pbox').querySelectorAll('[data-fr]').forEach(x=>x.onclick=()=>{const f=IDF.find(q=>q[0]===x.dataset.fr),o=A.pois.find(q=>q.id==='ferry_'+f[0]);done();
     const fr=A.pois.find(q=>q.id==='ferry_'+from),pts=routeGrid([fr.tx,fr.tz],[o.tx,o.tz],(x,z)=>!idLandOK(x,z),A.isle.R)||[[fr.tx,fr.tz],[o.tx,o.tz]];startTrip('ferry',pts,o,tripHTML('⛴️',EN?f[2]:f[1],(IDFF[f[0]]||[])[EN?1:0]))})}
 function panePanca(){const A=ADV;A.asking=true;target=null;const sh=shufA(PANCA.map((r,i)=>({t:r[EN?1:0],i})));let pos=0;
   const done=()=>{$('pane').onclick=null;closePane();if(ADV){ADV.asking=false;ADV.snooze='id_panca'}};const head=`<h2>📜 Pancasila<button class="x" id="pcX">✕</button></h2>`;
-  const draw=()=>{pane(`${head}<p class="muted">${b('Pancasila ialah lima dasar negara Indonesia — seperti Rukun Negara di Malaysia.','Pancasila is the five-principle foundation of Indonesia — like the Rukun Negara in Malaysia.')}</p>
+  const draw=()=>{pane(`${head}<p class="muted">${b('Pancasila = 5 dasar negara Indonesia.','Pancasila = Indonesia\'s 5 principles.')}</p>
     <div class="qp">${b('Susun 5 sila Pancasila ikut urutan','Put the 5 principles of Pancasila in order')}</div><div class="ordl">${PANCA.map((r,i)=>`<div class="${i<pos?'on':''}"><b>${i+1}</b> ${i<pos?esc(r[EN?1:0]):'…'}</div>`).join('')}</div>
     <div class="ordb">${sh.map((x,k)=>`<button data-k="${k}" class="${x.i<pos?'used':''}">${esc(x.t)}</button>`).join('')}</div>`);
     $('pcX').onclick=e=>{e.stopPropagation();done()};$('pane').onclick=e=>{if(e.target.id==='pane')done()};
     $('pbox').querySelectorAll('[data-k]').forEach(x=>x.onclick=()=>{const it=sh[+x.dataset.k];if(it.i<pos)return;if(it.i===pos){pos++;sTap();if(pos>=5){sOk();SV.coins+=5;sCoin();idStamp('panca');save();advHud();
-      pane(`${head}<div class="fb ok">📜 ${b('Hebat! Kamu menyusun kelima-lima sila.','Great! You ordered all five principles.')} +5 🪙</div><p class="muted">🇮🇩🇲🇾 ${b('Pancasila dan Rukun Negara sama-sama bermula dengan kepercayaan kepada Tuhan.','Pancasila and the Rukun Negara both begin with belief in God.')}</p><button class="big g" id="pcD">${b('Tutup','Close')}</button>`);$('pcD').onclick=done;$('pcX').onclick=e=>{e.stopPropagation();done()};return}draw()}else{sNo();x.classList.add('bad');setTimeout(()=>x.classList.remove('bad'),350)}})};
+      pane(`${head}<div class="fb ok">📜 ${b('Hebat! Kamu menyusun kelima-lima sila.','Great! You ordered all five principles.')} +5 🪙</div><p class="muted">🇮🇩🇲🇾 ${b('Kedua-duanya bermula dengan kepercayaan kepada Tuhan.','Both begin with belief in God.')}</p><button class="big g" id="pcD">${b('Tutup','Close')}</button>`);$('pcD').onclick=done;$('pcX').onclick=e=>{e.stopPropagation();done()};return}draw()}else{sNo();x.classList.add('bad');setTimeout(()=>x.classList.remove('bad'),350)}})};
   draw()}
 const WARUNG=[['🍳','Nasi goreng','Fried rice',15000],['🍜','Bakso','Meatball soup',15000],['🍢','Sate ayam','Chicken satay',20000],['🥗','Gado-gado','Gado-gado',12000],['🍛','Rendang','Rendang',25000],['🧊','Es teh','Iced tea',5000],['🥞','Martabak manis','Sweet martabak',18000]];
 const RP=v=>'Rp'+v.toLocaleString('id-ID');
@@ -3843,7 +3844,7 @@ function paneIdPass(){const P=idPass(),inAdv=mode==='adv'&&ADV;if(inAdv)ADV.aski
   pane(`<h2>🇮🇩 ${b('Pasport Indonesia','Indonesia Passport')}<button class="x" id="mpX2">✕</button></h2>
   <div class="pass">${all.map(([k,e,n])=>`<div class="stamp ${P.ok[k]?'on':''}"><span class="em">${P.ok[k]?e:'⬜'}</span><b>${esc(n)}</b></div>`).join('')}</div>
   <p class="qp" style="text-align:center">${P.badge?'🏅 '+b('Lencana Pengembara Nusantara!','Nusantara Explorer badge!'):b('Kumpul semua cop untuk lencana 🏅 (+30 🪙)','Collect every stamp for the 🏅 badge (+30 🪙)')} · ${Object.keys(P.ok).length}/${all.length}</p>
-  <p class="muted">${b('Naik feri ⛴️ ke setiap pulau, jawab soalan di mercu tanda dan susun Pancasila di Jakarta.','Take the ferry ⛴️ to every island, answer the landmark questions and order the Pancasila in Jakarta.')}</p>`);
+  <p class="muted">${b('Naik feri ⛴️, jawab di mercu tanda, susun Pancasila.','Ride ferries ⛴️, answer at landmarks, arrange Pancasila.')}</p>`);
   const done=()=>{$('pane').onclick=null;closePane();if(inAdv&&ADV)ADV.asking=false};$('mpX2').onclick=e=>{e.stopPropagation();done()};$('pane').onclick=e=>{if(e.target.id==='pane')done()}}
 function drawIdMap(cv2,full){const W=cv2.width,x=cv2.getContext('2d'),R=ADV.isle.R,s=W/(2*R),X=v=>(v+R)*s;x.fillStyle='#0ea5e9';x.fillRect(0,0,W,cv2.height);
   const GC=ADV.idGeo;if(GC){const pth=rs=>{x.beginPath();for(const r of rs){r.forEach(([a,c],i)=>i?x.lineTo(X(a),X(c)):x.moveTo(X(a),X(c)));x.closePath()}};x.fillStyle='#e7dfb0';pth(GC.nbpoly);x.fill('evenodd');x.fillStyle='#86c35a';pth(GC.poly);x.fill();
@@ -4909,7 +4910,7 @@ const tripHTML=(e,name,fact)=>`<b>${e} ${b('Menuju','Heading to')} ${esc(name)}<
 function paneRukun(){const A=ADV;A.asking=true;target=null;const sh=shufA(RUKUN.map((r,i)=>({t:r[EN?1:0],i})));let pos=0,miss=0;
   const done=()=>{$('pane').onclick=null;closePane();if(ADV){ADV.asking=false;ADV.snooze='rukun'}};
   const head=`<h2>📜 Rukun Negara<button class="x" id="rkX">✕</button></h2>`;
-  const draw=()=>{pane(`${head}<p class="muted">${b('Rukun Negara diisytiharkan pada 31 Ogos 1970 untuk menyatupadukan rakyat Malaysia.','The Rukun Negara was proclaimed on 31 August 1970 to unite all Malaysians.')}</p>
+  const draw=()=>{pane(`${head}<p class="muted">${b('Diisytiharkan 31 Ogos 1970 untuk satukan rakyat.','Declared 31 Aug 1970 to unite Malaysians.')}</p>
     <div class="qp">${b('Susun 5 prinsip Rukun Negara ikut urutan','Put the 5 principles of the Rukun Negara in order')}</div>
     <div class="ordl">${RUKUN.map((r,i)=>`<div class="${i<pos?'on':''}"><b>${i+1}</b> ${i<pos?esc(r[EN?1:0]):'…'}</div>`).join('')}</div>
     <div class="ordb">${sh.map((x,k)=>`<button data-k="${k}" class="${x.i<pos?'used':''}">${esc(x.t)}</button>`).join('')}</div>`);
@@ -4928,7 +4929,7 @@ function paneMyPass(){const P=myPass(),inAdv=mode==='adv'&&ADV;if(inAdv)ADV.aski
   pane(`<h2>🇲🇾 ${b('Pasport Malaysia','Malaysia Passport')}<button class="x" id="mpX2">✕</button></h2>
   <div class="pass">${all.map(([k,e,n])=>`<div class="stamp ${P.ok[k]?'on':''}"><span class="em">${P.ok[k]?e:'⬜'}</span><b>${esc(n)}</b></div>`).join('')}</div>
   <p class="qp" style="text-align:center">${P.badge?'🏅 '+b('Lencana Anak Malaysia!','Young Malaysian badge!'):b('Kumpul semua cop untuk lencana 🏅 (+30 🪙)','Collect every stamp for the 🏅 badge (+30 🪙)')} · ${Object.keys(P.ok).length}/${all.length}</p>
-  <p class="muted">${b('Jawab soalan di setiap mercu tanda dan selesaikan Rukun Negara di Dataran Merdeka.','Answer the question at each landmark and complete the Rukun Negara at Dataran Merdeka.')}</p>`);
+  <p class="muted">${b('Jawab di mercu tanda & lengkapkan Rukun Negara.','Answer at landmarks & finish Rukun Negara.')}</p>`);
   const done=()=>{$('pane').onclick=null;closePane();if(inAdv&&ADV)ADV.asking=false};$('mpX2').onclick=e=>{e.stopPropagation();done()};$('pane').onclick=e=>{if(e.target.id==='pane')done()}}
 /* kayu bedik (joystick) */
 const JOY={x:0,y:0};
@@ -5294,7 +5295,7 @@ function rcResult(){const M=MG;if(!M||!M.C)return;if(M.room)return rmResult();co
   $('mAgain').onclick=()=>{sTap();mgStart('race',sk,f)};$('mBack').onclick=()=>{sTap();mgEndClean();toLobby(null);paneRace()};if(nxt)$('rcNext').onclick=()=>{sTap();mgStart('race',sk,{lv:C.L+1})}}
 /* skrin pilih level: 6 dunia x 5 level */
 function paneRace(){if(!ST.cur)return paneName(true);const R=rcSave(),sk=SUBJ.some(s=>s.k===R.sk)?R.sk:SUBJ[0].k;
-  pane(`<h2>${bkBtn('rcX')}🎲 ${b('Perlumbaan Kelas','Class Race')}</h2><p class="muted">${b('Jawab betul → baling dadu → maju! Naik 🪜 tangga, elak 🛝 gelongsor. Siapa sampai 🏁 dahulu menang.','Answer right → roll the dice → move! Climb 🪜 ladders, dodge 🛝 slides. First to 🏁 wins.')}</p>
+  pane(`<h2>${bkBtn('rcX')}🎲 ${b('Perlumbaan Kelas','Class Race')}</h2><p class="muted">${b('Betul → baling dadu. Naik 🪜, elak 🛝. Sampai 🏁 menang!','Correct → roll. Climb 🪜, dodge 🛝. Reach 🏁 to win!')}</p>
   <div class="rmBtns"><button class="big" id="rcHost" style="background:#7c3aed">🏫 ${b('Buat Bilik','Create Room')}</button><button class="big" id="rcJoin" style="background:#0284c7">🙋 ${b('Sertai','Join')}</button></div>
   <div class="lab">🤖 ${b('Solo lawan robot','Solo vs robots')}</div>
   <div class="lab">📚 ${b('Subjek','Subject')}</div><div class="rcSub">${SUBJ.map(s=>`<button data-rk="${s.k}" class="${s.k===sk?'on':''}" style="--c:${s.c}">${s.e} ${esc(s.n[EN?1:0])}</button>`).join('')}</div>
@@ -5483,7 +5484,7 @@ function shopDone(){MG.done=true;const T=SHOP_T[MG.type],first=!SV.shops[MG.type
   setTimeout(()=>{if(RD&&RD.m==='mg')mgResult({st,coins:RD.coins+bonus,bonus,title:`${T.e} ${b('Kedai siap!','Shop complete!')}`,line:`${T.n[EN?1:0]} · ✅ ${ok}/${n} ${b('betul','correct')}`,
     extra:first?`<div class="fb ok">🏪 ${b('Kedai kamu kini ada di lobi! (+15 🪙)','Your shop now stands in the lobby! (+15 🪙)')}</div>`:''})},1600)}
 function paneShopTy(){SV.shopB=SV.shopB||{};SV.shops=SV.shops||{};
-  pane(`<h2>${bkBtn('stX')}🏪 ${b('Kedai Tycoon','Shop Tycoon')}</h2><p class="muted">${b('Jawab soalan cerita matematik. Setiap jawapan betul membina satu bahagian kedai!','Answer maths story questions. Every right answer builds one part of your shop!')}</p>
+  pane(`<h2>${bkBtn('stX')}🏪 ${b('Kedai Tycoon','Shop Tycoon')}</h2><p class="muted">${b('Setiap jawapan betul bina sebahagian kedai!','Each correct answer builds part of the shop!')}</p>
   <div class="gcards">${Object.keys(SHOP_T).map(k=>{const T=SHOP_T[k],n=SV.shopB[k]||0;return `<button class="gcard w" data-st="${k}" style="--c:${T.roof}"><span class="ge">${T.e}</span><b>${T.n[EN?1:0]}</b><small>${SV.shops[k]?'✅ '+b('Siap','Done'):'🔨 '+n+'/8'}</small></button>`}).join('')}</div>`);
   $('stX').onclick=backTo(paneGames);$('pane').onclick=e=>{if(e.target.id==='pane')closePane()};
   $('pbox').querySelectorAll('[data-st]').forEach(x=>x.onclick=()=>{sTap();mgStart('shop','mt',{shop:x.dataset.st})})}
@@ -5578,7 +5579,7 @@ function klCards(){const L=klList(),card=s=>`<button class="gcard" data-kl="${s.
   <div class="lab">🕌 ${b('Subjek Agama','Religious Subjects')}</div><div class="gcards">${L.filter(s=>s.grp==='a').map(card).join('')}</div>`}
 function klBindCards(){$('pbox').querySelectorAll('[data-kl]').forEach(x=>x.onclick=e=>{e.stopPropagation();sTap();klStart(x.dataset.kl)})}
 function paneClass(){if(!ST.cur)return paneName(true);if(!canPlay())return lockPane();
-  pane(`<h2>${bkBtn('klX')}🏫 ${b('Bilik Darjah','Classroom')}</h2><p class="muted">${b('Pilih subjek, kemudian masuk kelas bersama 20 rakan. Setiap rakan angkat tangan & bertanya — bantu cikgu jawab!','Pick a subject and join a class of 20 friends. Each friend raises a hand to ask — help the teacher answer!')}</p>${klCards()}`);
+  pane(`<h2>${bkBtn('klX')}🏫 ${b('Bilik Darjah','Classroom')}</h2><p class="muted">${b('Pilih subjek, bantu cikgu jawab soalan rakan!','Pick a subject, help the teacher answer!')}</p>${klCards()}`);
   $('klX').onclick=backTo(()=>{closePane();openSheet({k:'home'})});$('pane').onclick=e=>{if(e.target.id==='pane')closePane()};klBindCards()}
 function klStart(sk){if(!ST.cur)return paneName(true);if(!canPlay())return lockPane();if(timeLeft()<=0)return paneTimeUp();
   const S=klS(sk);if(MG)mgEndClean();if(KL)klClean();
@@ -5830,7 +5831,7 @@ async function kidSid(id){const k=ST.kids[id];if(!k||!UID||!DB)return '';const n
   return ''}
 let GF={to:null,n:10,msg:'',busy:false};
 async function paneGift(){if(!ST.cur)return paneName(true);
-  if(!UID||!DB){pane(`<h2>${bkBtn('gfX')}🎁 ${b('Kongsi syiling','Share coins')}</h2><p class="muted">${b('Untuk kongsi syiling, ibu bapa perlu log masuk akaun ProKuiz di portal dahulu.','To share coins, a parent needs to log in to a ProKuiz account on the portal first.')}</p>`);$('gfX').onclick=backTo(paneShop);return}
+  if(!UID||!DB){pane(`<h2>${bkBtn('gfX')}🎁 ${b('Kongsi syiling','Share coins')}</h2><p class="muted">${b('Ibu bapa perlu log masuk di portal dahulu.','Parents must log in at the portal first.')}</p>`);$('gfX').onclick=backTo(paneShop);return}
   pane(`<h2>${bkBtn('gfX')}🎁 ${b('Kongsi syiling','Share coins')}</h2><p class="muted">⏳ ${b('Sedang memuat…','Loading…')}</p>`);$('gfX').onclick=backTo(paneShop);
   const sid=await kidSid(ST.cur);for(const id in ST.kids)if(id!==ST.cur)kidSid(id);
   if(!$('gfX'))return;giftRender(sid)}
