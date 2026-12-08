@@ -3158,23 +3158,23 @@ const glZfromH=(k,h)=>{const kk=glKK(k);return kk?Math.max(ZW*1.02,Math.min(2.4,
 function glTex(){const W=(R3.capabilities.maxTextureSize||4096)>=4096&&Math.min(innerWidth,innerHeight)>600?4096:2048,H=W/2,GD=geoDec(),X=lon=>(lon+180)/360*W,Y=lat=>(90-lat)/180*H,u=W/4096;
   const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.lineJoin='round';
   const poly=(rings,fill,stroke,lw)=>{for(const off of [-W,0,W]){x.beginPath();for(const r0 of rings){let pl=null,sh=0;r0.forEach(([lo,la],i)=>{if(pl!=null&&lo-pl>180)sh-=360;else if(pl!=null&&pl-lo>180)sh+=360;pl=lo;const px=X(lo+sh)+off,py=Y(la);i?x.lineTo(px,py):x.moveTo(px,py)});x.closePath()}if(fill){x.fillStyle=fill;x.fill('evenodd')}if(stroke){x.lineWidth=lw;x.strokeStyle=stroke;x.stroke()}}};
-  for(const [n,rs] of GD.w){if(n==='Malaysia'||n==='Antarctica')continue;const d=jmDestOf(n);if(d)poly(rs,'rgba(253,224,71,.10)',null)}
-  if(window.GEOC)for(const k in GEOC)poly(wmLL(k),'rgba(253,224,71,.10)',null);
-  JST.forEach(st=>poly(GD.myLL[st[0]]||[],'rgba(248,113,113,.16)',null));
+  x.fillStyle='#0ea5e9';x.fillRect(0,0,W,H);const gx=x.createLinearGradient(0,0,0,H);gx.addColorStop(0,'rgba(255,255,255,.18)');gx.addColorStop(.12,'rgba(255,255,255,0)');gx.addColorStop(.88,'rgba(255,255,255,0)');gx.addColorStop(1,'rgba(255,255,255,.18)');x.fillStyle=gx;x.fillRect(0,0,W,H);
+  const lw=Math.max(1,1.6*u),inG=n=>{if(n==='Malaysia')return 1;const d=jmDestOf(n);return d&&d.ready};
+  for(const [n,rs] of GD.w){if(n==='Antarctica'){poly(rs,'#f1f5f9','#cbd5e1',lw);continue}poly(rs,inG(n)?'#86c35a':'#e7dfb0','#b8ab7a',lw)}
+  if(window.GEOC)for(const k in GEOC){const d=DEST.find(q=>q.k===k);poly(wmLL(k),d&&d.ready?'#86c35a':'#e7dfb0','#b8ab7a',lw)}
+  JST.forEach(st=>poly(GD.myLL[st[0]]||[],'#86c35a','rgba(22,101,52,.55)',lw*.8));
   const t=new THREE.CanvasTexture(c);t.anisotropy=Math.min(8,R3.capabilities.getMaxAnisotropy?R3.capabilities.getMaxAnisotropy():4);return t}
 function glBuild(){if(GL)return GL;const S=new THREE.Scene(),C=new THREE.PerspectiveCamera(50,1,.0005,60);S.background=new THREE.Color('#00030a');S.add(C);
   const big=(R3.capabilities.maxTextureSize||4096)>=8192||(R3.capabilities.maxTextureSize||4096)>=4096&&Math.min(innerWidth,innerHeight)>600,an=Math.min(8,R3.capabilities.getMaxAnisotropy?R3.capabilities.getMaxAnisotropy():4),TL=new THREE.TextureLoader();
-  const em=new THREE.MeshPhongMaterial({color:'#1d4e89',specular:new THREE.Color('#1c2733'),shininess:30,bumpScale:.006});
-  TL.load(big?'earth4k.jpg':'earth2k.jpg',t=>{t.anisotropy=an;em.map=t;em.color.set('#ffffff');em.needsUpdate=true;if(GL)GL.tex=1});TL.load('earthw.jpg',t=>{em.specularMap=t;em.needsUpdate=true});TL.load('earthb.jpg',t=>{em.bumpMap=t;em.needsUpdate=true});
+  const em=new THREE.MeshBasicMaterial({map:glTex()});
   const E=new THREE.Mesh(new THREE.SphereGeometry(1,128,96),em);S.add(E);
-  const ov=new THREE.Mesh(new THREE.SphereGeometry(1.0006,128,96),new THREE.MeshBasicMaterial({map:glTex(),transparent:true,depthWrite:false}));S.add(ov);
   {const GD=geoDec(),LS=(segs,col,op,r)=>{const a=new Float32Array(segs.length*6);segs.forEach(([l1,a1,l2,a2],i)=>{const p=glV(l1,a1,r),q=glV(l2,a2,r);a.set([p.x,p.y,p.z,q.x,q.y,q.z],i*6)});const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(a,3));const m=new THREE.LineSegments(g,new THREE.LineBasicMaterial({color:col,transparent:true,opacity:op,depthWrite:false}));S.add(m);return m};
     const RS=rings=>{const o=[];for(const r of rings)for(let i=0;i<r.length;i++){const a=r[i],c=r[(i+1)%r.length];if(Math.abs(a[0]-c[0])<180)o.push([a[0],a[1],c[0],c[1]])}return o};
     const wB=[],gB=[];for(const [n,rs] of GD.w){if(n==='Antarctica'||n==='Malaysia')continue;const dd=jmDestOf(n);if(dd&&window.GEOC&&GEOC[dd.k])continue;(dd?gB:wB).push(...RS(rs))}if(window.GEOC)for(const k in GEOC)gB.push(...RS(wmLL(k)));const mB=[];JST.forEach(st=>mB.push(...RS(GD.myLL[st[0]]||[])));
-    LS(wB,'#ffffff',.45,1.0003);LS(gB,'#fde047',.9,1.00035);LS(mB,'#ffffff',.85,1.00035);
+    LS(wB,'#8a7d4f',.35,1.0003);LS(gB,'#3f6b22',.55,1.00035);LS(mB,'#166534',.5,1.00035);
     var DET=new THREE.Group();S.add(DET);const addDet=()=>{if(!window.GEOR||DET.children.length)return;const rd=[],rl=[],rv=[];for(const k in GEOR){const R=GEOR[k];for(const [arr,out] of [[R.rd,rd],[R.rl,rl],[R.rv,rv]])for(const a of arr){let x=0,y=0,pv=null;for(let i=1;i<a.length;i+=2){x+=a[i];y+=a[i+1];const p=[x/R.q,y/R.q];if(pv)out.push([pv[0],pv[1],p[0],p[1]]);pv=p}}}
       const g=(segs,col,op)=>{const m=LS(segs,col,op,1.0004);S.remove(m);DET.add(m)};g(rv,'#7dd3fc',.85);g(rd,'#fef3c7',.8);g(rl,'#d6d3d1',.7)};addDet();if(!window.GEOR)georLoad(()=>{addDet();if(GL&&GL.on&&$('glLb'))glLabels()})}
-  S.add(new THREE.AmbientLight('#ffffff',.5));const sun=new THREE.DirectionalLight('#fffaf0',1.1);sun.position.set(-2.2,1.6,.4);C.add(sun);
+  S.add(new THREE.AmbientLight('#ffffff',.85));const sun=new THREE.DirectionalLight('#fffaf0',.55);sun.position.set(-2.2,1.6,.4);C.add(sun);
   const uC={value:new THREE.Vector3()},atm=new THREE.Mesh(new THREE.SphereGeometry(1.1,96,64),new THREE.ShaderMaterial({uniforms:{uC},side:THREE.BackSide,blending:THREE.AdditiveBlending,transparent:true,depthWrite:false,
     vertexShader:'varying vec3 vP;void main(){vec4 m=modelViewMatrix*vec4(position,1.);vP=m.xyz;gl_Position=projectionMatrix*m;}',
     fragmentShader:'uniform vec3 uC;varying vec3 vP;void main(){vec3 r=normalize(vP);float d=length(uC-r*dot(uC,r));float t=clamp((d-1.)/.1,0.,1.);float i=pow(1.-t,3.)*.85;gl_FragColor=vec4(vec3(.35,.62,1.)*i,1.);}'}));S.add(atm);
@@ -3212,7 +3212,7 @@ function glEnter(lon,lat){const G=GL;lon=lon??G.lon;lat=lat??G.lat;const tk=glCo
 function glHome(){const G=GL;if(!G||!G.on)return;const [lo,la]=glUser(),A=ADV,home=A&&A.peek?A.peek.wk:wkCur(),he=home==='home'?.03:glHE(home)||.03;G.fly={t:0,d:1.4,l0:G.lon,a0:G.lat,l1:lo,a1:Math.max(-80,Math.min(80,la)),h0:G.h,h1:Math.min(G.h,he*.95),end:()=>glClose()}}
 function glTick(dt){const G=GL,c=G.C;const w=innerWidth,h=innerHeight;if(c.aspect!==w/h){c.aspect=w/h;c.fov=h>w?62:50;c.updateProjectionMatrix()}
   if(G.fly){const F=G.fly;F.t+=dt;const u=Math.min(1,F.t/F.d),e=u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2;let dl=F.l1-F.l0;if(dl>180)dl-=360;if(dl<-180)dl+=360;G.lon=F.l0+dl*e;G.lat=F.a0+(F.a1-F.a0)*e;const far=Math.hypot(dl,F.a1-F.a0)/90;G.h=Math.exp(Math.log(F.h0)+(Math.log(F.h1)-Math.log(F.h0))*e)+Math.sin(u*Math.PI)*far*.8;if(u>=1){const f=F.end;G.fly=null;if(f)f()}}
-  G.lon=((G.lon+540)%360)-180;G.lat=Math.max(-80,Math.min(80,G.lat));c.position.copy(glV(G.lon,G.lat,1+G.h));c.up.set(0,1,0);c.lookAt(0,0,0);c.updateMatrixWorld();G.uC.value.set(0,0,0).applyMatrix4(c.matrixWorldInverse);
+  G.lon=((G.lon+540)%360)-180;G.lat=Math.max(-80,Math.min(80,G.lat));c.position.copy(glV(G.lon,G.lat,1+G.h));c.up.set(0,1,0);c.lookAt(0,0,0);c.updateMatrixWorld();G.uC.value.set(0,0,0).applyMatrix4(c.matrixWorldInverse);G.atm.visible=G.h>.35;
   const [ul,ua]=glUser(),p=glV(ul,ua,1);G.pin.position.copy(p);G.pin.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),p.clone().normalize());const sc=Math.max(.00025,G.h*.016);G.pin.scale.setScalar(sc);G.rg.scale.setScalar(1+.4*Math.sin(performance.now()/250));
   const nr=Math.max(.00015,G.h*.05);if(Math.abs(c.near-nr)>nr*.2){c.near=nr;c.updateProjectionMatrix()}
   if(G.lb){const cp=c.position.clone().normalize(),hz=1/(1+G.h)+.03,v=new THREE.Vector3(),sz=G.h>1.2?11:G.h>.4?12.5:14;const used=[];for(const q of [$('glCard'),$('glMe'),document.querySelector('#glUI .glT'),document.querySelector('#glUI .glB')]){if(q&&q.offsetHeight){const r=q.getBoundingClientRect();used.push([(r.left+r.right)/2,(r.top+r.bottom)/2,r.width+8,r.height+8])}}
