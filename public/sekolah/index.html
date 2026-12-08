@@ -237,7 +237,7 @@ body.trip #joy,body.trip #advVeh{display:none}
 .ordl{display:grid;gap:4px;margin:6px 0}.ordl div{background:#f1f5f9;border-radius:10px;padding:6px 10px;font-weight:700;font-size:14px;color:#94a3b8}.ordl div.on{background:#dcfce7;color:#166534}.ordl b{display:inline-block;width:22px}
 .ordb{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.ordb button{background:#fef3c7;color:#17213a;border-radius:12px;padding:9px 12px;font-weight:700;font-size:14px;box-shadow:0 3px 0 #e5c76b}.ordb button.used{opacity:.25;pointer-events:none}.ordb button.bad{background:#fecaca}
 .dest{display:flex;align-items:center;gap:10px;background:#f0f9ff;border-radius:14px;padding:8px 10px;margin:6px 0}.dest .em{font-size:32px}.dest div{flex:1}.dest small{display:block;color:#475569;font-weight:600}.dest.off{opacity:.55}
-#glUI{position:fixed;inset:0;z-index:30;pointer-events:none;font-family:Fredoka,system-ui}#glUI>*{pointer-events:auto}#glUI .glT{position:absolute;top:12px;left:50%;transform:translateX(-50%);background:rgba(15,23,42,.8);color:#fff;border-radius:14px;padding:6px 14px;font-weight:700;text-align:center;max-width:calc(100vw - 32px)}#glUI .glT span{display:block;font-weight:500;font-size:12px;opacity:.85}#glUI .glB{position:absolute;right:12px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:8px}#glUI .glB button{width:48px;height:48px;border-radius:14px;border:0;background:#fff;color:#17213a;font-size:22px;font-weight:800;box-shadow:0 3px 0 rgba(0,0,0,.25)}#glUI #glMe{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);width:auto;min-width:200px}#glCard{position:absolute;left:50%;bottom:84px;transform:translateX(-50%);width:min(440px,calc(100vw - 32px))}#glCard:empty{display:none}#glCard .qp{background:#fff;border-radius:14px;padding:8px 12px;margin-bottom:6px}#pkBar{position:fixed;top:64px;left:50%;transform:translateX(-50%);z-index:25;background:rgba(15,23,42,.88);color:#fff;border-radius:14px;padding:6px 8px 6px 12px;display:flex;gap:8px;align-items:center;font:600 13px Fredoka,system-ui;max-width:calc(100vw - 32px)}#pkBar button{border:0;border-radius:10px;background:#22c55e;color:#fff;font-weight:700;padding:6px 10px;white-space:nowrap}
+#glLb{position:absolute;inset:0;pointer-events:none!important;overflow:hidden}.gll{position:absolute;left:0;top:0;pointer-events:auto;cursor:pointer;white-space:nowrap;color:#fff;font-weight:700;background:rgba(2,6,23,.55);border:1px solid rgba(253,224,71,.55);border-radius:10px;padding:2px 8px;text-shadow:0 1px 2px #000;will-change:transform}#glUI{position:fixed;inset:0;z-index:30;pointer-events:none;font-family:Fredoka,system-ui}#glUI>*{pointer-events:auto}#glUI .glT{position:absolute;top:12px;left:50%;transform:translateX(-50%);background:rgba(15,23,42,.8);color:#fff;border-radius:14px;padding:6px 14px;font-weight:700;text-align:center;max-width:calc(100vw - 32px)}#glUI .glT span{display:block;font-weight:500;font-size:12px;opacity:.85}#glUI .glB{position:absolute;right:12px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:8px}#glUI .glB button{width:48px;height:48px;border-radius:14px;border:0;background:#fff;color:#17213a;font-size:22px;font-weight:800;box-shadow:0 3px 0 rgba(0,0,0,.25)}#glUI #glMe{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);width:auto;min-width:200px}#glCard{position:absolute;left:50%;bottom:84px;transform:translateX(-50%);width:min(440px,calc(100vw - 32px))}#glCard:empty{display:none}#glCard .qp{background:#fff;border-radius:14px;padding:8px 12px;margin-bottom:6px}#pkBar{position:fixed;top:64px;left:50%;transform:translateX(-50%);z-index:25;background:rgba(15,23,42,.88);color:#fff;border-radius:14px;padding:6px 8px 6px 12px;display:flex;gap:8px;align-items:center;font:600 13px Fredoka,system-ui;max-width:calc(100vw - 32px)}#pkBar button{border:0;border-radius:10px;background:#22c55e;color:#fff;font-weight:700;padding:6px 10px;white-space:nowrap}
 .jmZ{position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:6px}.jmZ button{width:40px;height:40px;border-radius:12px;background:#fff;color:#17213a;font-size:20px;font-weight:800;box-shadow:0 2px 6px rgba(0,0,0,.25)}
 .mpl{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0;max-height:150px;overflow:auto}.mpl button{background:#eef2f8;color:#17213a;border-radius:99px;padding:6px 10px;font-weight:700;font-size:13px}
 .chip2{display:inline-block;background:#eef2f8;border-radius:99px;padding:4px 10px;margin:3px 4px 3px 0;font-size:13px;font-weight:600}
@@ -555,8 +555,8 @@ cv.addEventListener('pointerup',e=>{if(!downAt)return;const [x,y,t]=downAt;downA
 /* kamera Adventure: zoom (butang ＋/－, cubit, roda; 0.06x–2.4x, disimpan) + pusing 360° (seret ke tepi / pusing dua jari / Q-E) + condong atas-bawah (seret ke atas-bawah / R-F) */
 let CAMYAW=0,CAMPITCH=null,yaw0=0,ang0=0,drag=null;
 let ZOOM=1;try{ZOOM=+localStorage.getItem('pk_advzoom')||1}catch(e){}
-const ZMIN=.15;let wmT=0;
-function setZoom(z){if(z<ZMIN&&ZOOM<=ZMIN+.001&&mode==='adv'&&ADV&&!ADV.asking&&!ADV.fly&&!ADV.trip&&!ADV.deck&&typeof IN!=='undefined'&&!IN&&Date.now()>wmT){wmT=Date.now()+1500;pinch0=0;setTimeout(()=>{if(ADV&&!ADV.asking)glOpen()},0)}ZOOM=Math.max(ZMIN,Math.min(2.4,z));try{localStorage.setItem('pk_advzoom',ZOOM.toFixed(2))}catch(e){}}
+const ZMIN=.15,ZW=.035;let wmT=0;function zMinNow(){try{return ADV&&(ADV.isle||ADV.jm)?ZW:ZMIN}catch(e){return ZMIN}}
+function setZoom(z){const ZM=zMinNow();if(z<ZM&&ZOOM<=ZM+.001&&mode==='adv'&&ADV&&!ADV.asking&&!ADV.fly&&!ADV.trip&&!ADV.deck&&typeof IN!=='undefined'&&!IN&&Date.now()>wmT){wmT=Date.now()+1500;pinch0=0;setTimeout(()=>{if(ADV&&!ADV.asking)glOpen()},0)}ZOOM=Math.max(ZM,Math.min(2.4,z));try{localStorage.setItem('pk_advzoom',ZOOM.toFixed(2))}catch(e){}}
 setZoom(ZOOM);
 const PTS=new Map();let pinch0=0,zoom0=1;
 const pDist=()=>{const [a,c]=[...PTS.values()];return Math.hypot(a[0]-c[0],a[1]-c[1])},pAng=()=>{const [a,c]=[...PTS.values()];return Math.atan2(c[1]-a[1],c[0]-a[0])};
@@ -2026,14 +2026,16 @@ function ribbon(par,paths,w,m,y){const P=[],U=[],I=[];let v=0;for(const pts of p
   m=m.clone();m.depthWrite=false;const r=new THREE.Mesh(g,m);r.position.y=y;r.renderOrder=Math.round(-2000+y*1000);r.matrixAutoUpdate=false;r.updateMatrix();par.add(r);return r}
 function natTrail(paths,pts,segs){paths.push(pts);for(let i=0;i<pts.length-1;i++)segs.push([pts[i][0],pts[i][1],pts[i+1][0],pts[i+1][1]])}
 const segDist=(x,z,[x1,z1,x2,z2])=>{const dx=x2-x1,dz=z2-z1,l=dx*dx+dz*dz||1,t=Math.max(0,Math.min(1,((x-x1)*dx+(z-z1)*dz)/l));return Math.hypot(x-x1-t*dx,z-z1-t*dz)};
-const trailNear=(A,x,z,m)=>(A.trails||[]).some(s=>segDist(x,z,s)<m);
+function segGrid(cs){const G=new Map(),add=s=>{const x0=Math.floor(Math.min(s[0],s[2])/cs),x1=Math.floor(Math.max(s[0],s[2])/cs),z0=Math.floor(Math.min(s[1],s[3])/cs),z1=Math.floor(Math.max(s[1],s[3])/cs);for(let i=x0;i<=x1;i++)for(let j=z0;j<=z1;j++){const k=i*65536+j;let a=G.get(k);if(!a)G.set(k,a=[]);a.push(s)}};
+  return {n:0,add,near:(x,z,m)=>{const r=Math.ceil(m/cs),ci=Math.floor(x/cs),cj=Math.floor(z/cs);for(let i=ci-r;i<=ci+r;i++)for(let j=cj-r;j<=cj+r;j++){const a=G.get(i*65536+j);if(a)for(const s of a)if(segDist(x,z,s)<m)return true}return false}}}
+const trailNear=(A,x,z,m)=>{const T=A.trails||[];if(T.length<80)return T.some(s=>segDist(x,z,s)<m);let g=A._tg;if(!g||g.T!==T){g=A._tg=segGrid(8);g.T=T}while(g.n<T.length)g.add(T[g.n++]);return g.near(x,z,m)};
 /* skala negara: lebih luas, tidak sesak (saiz bangunan kekal) */
 function cScale(C){if(C._sc)return ctGeo(C);C._sc=1;const f=1.6,S=v=>Math.round(v*f*10)/10;C.R=Math.round(C.R*f);C.land=C.land.map(l=>[S(l[0]),S(l[1]),S(l[2]),S(l[3])].concat(l.slice(4)));
   C.L.forEach(L=>{L[11]=S(L[11]);L[12]=S(L[12])});C.I.forEach(I=>{I[10]=S(I[10]);I[11]=S(I[11])});for(const k of ['sort','stall'])if(C[k]){C[k].x=S(C[k].x);C[k].z=S(C[k].z)}
   if(C.hub)C.hub.stops.forEach(s=>{s[3]=S(s[3]);s[4]=S(s[4])});C.water=(C.water||[]).map(w=>[S(w[0]),S(w[1]),S(w[2]),S(w[3]),w[4]*1.3]);C.deco=(C.deco||[]).map(d=>[S(d[0]),S(d[1]),S(d[2]),S(d[3])]);
   C.runway=[S(C.runway[0]),S(C.runway[1]),C.runway[2]];C.flags=(C.flags||[]).map(p=>[S(p[0]),S(p[1])]);C.spawn=[S(C.spawn[0]),S(C.spawn[1])];C.coins=Math.round((C.coins||40)*1.4);C.palms=Math.round((C.palms||0)*1.6);ctGeo(C)}
 /* hiasan alam negara: pantai cetek, denai antara mercu tanda, bukit & batu */
-function natCountry(C,A,IW,ok,free,rr){A.trails=(C._railSeg||[]).slice();const desert=!!C.sand;
+function natCountry(C,A,IW,ok,free,rr){A.trails=(C._railSeg||[]).concat(C._realSeg||[]);const desert=!!C.sand;
   if(!C.poly)for(const [cx,cz,rx,rz] of C.land){for(const [d,c,y] of [[16,'#5fd4e6',.012],[6.5,'#e0f7fa',.02]]){const s=new THREE.Mesh(new THREE.CircleGeometry(1,64),mat(c));s.scale.set(rx+d,rz+d,1);s.rotation.x=-Math.PI/2;s.position.set(cx,y,cz);IW.add(s)}}
   /* denai: rantai jiran terdekat dari lapangan terbang */
   const TPS=[],nodes=A.pois.filter(o=>!o.coin&&o.tx!=null&&!o.lift).map(o=>[o.tx,o.tz]);let cur=[C.spawn[0],C.spawn[1]];const left=nodes.slice();let k=0;
@@ -2080,7 +2082,7 @@ function updAdv(dt){
   if(ADV.fly){updFly(dt);return}
   ADV.nT=(ADV.nT||0)-dt;if(ADV.nT<=0){ADV.nT=1;nightTick()}
   const ox0=me.position.x,oz0=me.position.z;
-  ADV.t+=dt;hungerTick(dt);let moving=false;const spd=(ADV.ride?(VSPD[SV.look.veh]||10):6)*(hunger()<=0?.55:1);
+  ADV.t+=dt;hungerTick(dt);let moving=false;const spd=ADV.peek?Math.min(700,10+glD(ZOOM)*.7):(ADV.ride?(VSPD[SV.look.veh]||10):6)*(hunger()<=0?.55:1);
   let mx=(keys.arrowright||keys.d?1:0)-(keys.arrowleft||keys.a?1:0)+JOY.x,mz=(keys.arrowdown||keys.s?1:0)-(keys.arrowup||keys.w?1:0)+JOY.y;
   if(ADV.asking){mx=mz=0;target=null}
   if(keys.q)CAMYAW+=dt*1.6;if(keys.e)CAMYAW-=dt*1.6;if(keys.r||keys.f){if(CAMPITCH==null)CAMPITCH=ADV.autoPitch||45;CAMPITCH=Math.max(4,Math.min(88,CAMPITCH+(keys.f?50:-50)*dt))}
@@ -2090,8 +2092,8 @@ function updAdv(dt){
   else if(target){const dx=target.x-me.position.x,dz=target.z-me.position.z,d=Math.hypot(dx,dz);if(d<.3)target=null;else{const s=Math.min(d,dt*spd);me.position.x+=dx/d*s;me.position.z+=dz/d*s;me.rotation.y=Math.atan2(dx,dz);moving=true}}
   const DK=ADV.deck;if(DK){const m=DK.H-.9;me.position.x=Math.max(DK.x-m,Math.min(DK.x+m,me.position.x));me.position.z=Math.max(DK.z-m,Math.min(DK.z+m,me.position.z));me.position.y=DK.y;for(const c of DK.cols){const dx=me.position.x-c.x,dz=me.position.z-c.z,d=Math.hypot(dx,dz);if(d<c.r+.45&&d>0){me.position.x=c.x+dx/d*(c.r+.45);me.position.z=c.z+dz/d*(c.r+.45)}}}
   else{const LM=ADV.lim||LIM,XM=ADV.lim?LM:(Math.abs(me.position.z)<120||me.position.x>270?XMAX:LIM);me.position.x=Math.max(-LM,Math.min(XM,me.position.x));me.position.z=Math.max(-LM,Math.min(LM,me.position.z));
-  for(const c of ADV.cols){const dx=me.position.x-c.x,dz=me.position.z-c.z,d=Math.hypot(dx,dz);if(d<c.r&&d>0){me.position.x=c.x+dx/d*c.r;me.position.z=c.z+dz/d*c.r}}}
-  if(!DK&&!ADV.trip&&ADV.landOK&&!ADV.landOK(me.position.x,me.position.z)){if(ADV.landOK(ox0,oz0)){me.position.x=ox0;me.position.z=oz0}}
+  if(!ADV.peek)for(const c of ADV.cols){const dx=me.position.x-c.x,dz=me.position.z-c.z,d=Math.hypot(dx,dz);if(d<c.r&&d>0){me.position.x=c.x+dx/d*c.r;me.position.z=c.z+dz/d*c.r}}}
+  if(!DK&&!ADV.trip&&!ADV.peek&&ADV.landOK&&!ADV.landOK(me.position.x,me.position.z)){if(ADV.landOK(ox0,oz0)){me.position.x=ox0;me.position.z=oz0}}
   if(ADV.trip)tripTick(dt);
   const BY=DK?DK.y:ADV.trip?me.position.y:0;
   if(ADV.bike.userData.kind!==SV.look.veh){me.remove(ADV.bike);ADV.bike=mkRide(SV.look.veh);me.add(ADV.bike)}ADV.bike.visible=ADV.ride;animKid(me,dt,moving&&!ADV.ride,1);
@@ -2124,7 +2126,7 @@ function updAdv(dt){
   ADV.autoPitch=apd;const low=Math.max(0,Math.min(1,(35-pd)/30));/* 0 = pandangan atas biasa, 1 = paras mata */
   if(DK&&DK.scope){const ep=Math.max(2,Math.min(70,CAMPITCH))*Math.PI/180,ox=DK.x-sy*(DK.H+.6),oz=DK.z-cy*(DK.H+.6);cam.position.set(ox,BY+2.2,oz);cam.lookAt(ox-sy*Math.cos(ep)*30,BY+2.2-Math.sin(ep)*30,oz-cy*Math.cos(ep)*30)}
   else{const want=new THREE.Vector3(me.position.x+sy*hd,BY+Math.max(1.3,Math.sin(pr)*dist+low*2),me.position.z+cy*hd);cam.position.lerp(want,Math.min(1,dt*6));const lk=DK?0:Math.min(12,(port?7:5)/zm)*(1-fr)*(1-low);cam.lookAt(me.position.x-sy*lk,BY+(DK?1.6:Math.max(-2,1.4-1.4/zm)*(1-low)+2.2*low),me.position.z-cy*lk)}
-  ADV.viewR=Math.max(120,dist*2.2);if(scene.fog){scene.fog.near=140+dist*.8;scene.fog.far=620+dist*1.8}const cf=Math.max(760,dist*2.5+650),cn=Math.max(.1,Math.min(6,dist*.02));if(Math.abs(cam.far-cf)>40||Math.abs(cam.near-cn)>.05){cam.far=cf;cam.near=cn;cam.updateProjectionMatrix()}
+  ADV.viewR=Math.max(120,dist*2.2);if(ADV.bigLbl){const f=Math.max(1,dist/60);if(ADV.bigF!==f){ADV.bigF=f;for(const s of ADV.bigLbl){const u=s.userData;if(!u.s0)u.s0=[s.scale.x,s.scale.y,s.position.y];s.scale.set(u.s0[0]*f,u.s0[1]*f,1);s.position.y=u.s0[2]*Math.sqrt(f)}}}if(ADV.bigLbl&&(ADV.lbT=(ADV.lbT||0)-dt)<=0){ADV.lbT=.25;const used=[],v=new THREE.Vector3(),fp=innerHeight/(2*Math.tan(cam.fov*Math.PI/360));for(const sp of ADV.bigLbl){sp.getWorldPosition(v);const dd=v.distanceTo(cam.position);v.project(cam);let on=v.z<1&&Math.abs(v.x)<1.2&&Math.abs(v.y)<1.2;if(on){const X=(v.x+1)/2*innerWidth,Y=(1-v.y)/2*innerHeight,bw=sp.scale.x*fp/dd,bh=sp.scale.y*fp/dd;on=!used.some(q=>Math.abs(q[0]-X)<(q[2]+bw)/2&&Math.abs(q[1]-Y)<(q[3]+bh)/2);if(on)used.push([X,Y,bw,bh])}sp.visible=on}}if(ADV.peekRet){const R=ADV.peekRet;R.position.set(me.position.x,.3,me.position.z);R.scale.setScalar(Math.max(1,dist/30))}if(scene.fog){scene.fog.near=140+dist*.8;scene.fog.far=620+dist*1.8}const cf=Math.max(760,dist*2.5+650),cn=Math.max(.1,Math.min(6,dist*.02));if(Math.abs(cam.far-cf)>40||Math.abs(cam.near-cn)>.05){cam.far=cf;cam.near=cn;cam.updateProjectionMatrix()}
   {const cb=$('zCmp');if(cb)cb.style.transform=`rotate(${CAMYAW}rad)`}
   if(!ADV.zoo&&!ADV.isle&&ADV.veh)updTown(dt);
   if(ADV.jm)jmTick(dt);
@@ -2947,7 +2949,7 @@ function enterMY(d,opt){opt=opt||{};const A=ADV;A.saved=A.saved&&A.isle?A.saved:
   const sea=new THREE.Mesh(new THREE.PlaneGeometry(9000,6000),mat('#1aa3e0'));sea.rotation.x=-Math.PI/2;sea.position.y=-.02;IW.add(sea);
   $('advPass').textContent='🛂';$('advPass').classList.remove('hide');$('advNight').classList.remove('hide');A.nightApplied=null;
   if(!window.GEO){A.asking=true;target=null;toast('🗺️ '+b('Memuatkan peta Malaysia…','Loading the Malaysia map…'))}
-  geoLoad(()=>{if(ADV!==A||A.IW!==IW)return;jmBuild(A,IW,opt);A.asking=false},()=>{if(ADV===A&&A.IW===IW){A.asking=false;leaveIsle()}})}
+  geoLoad(()=>georLoad(()=>{if(ADV!==A||A.IW!==IW)return;jmBuild(A,IW,opt);A.asking=false}),()=>{if(ADV===A&&A.IW===IW){A.asking=false;leaveIsle()}})}
 function jmBuild(A,IW,opt){const GD=geoDec(),M=jmMask(GD),J=A.jm;J.M=M;const rr=(s=>()=>(s=(s*16807)%2147483647)/2147483647)(4242);
   const ok=(x,z)=>jmOK(M.at(x,z));A.landOK=ok;A.zoneAt=(x,z)=>{const v=M.at(x,z);return jmOK(v)?J.Z[v-1]:null};
   J.Z=JST.map(s=>({k:'jm_'+s[0],n:[s[1],s[2]],e:'📍',x:0,z:0,r:0}));
@@ -2975,6 +2977,9 @@ function jmBuild(A,IW,opt){const GD=geoDec(),M=jmMask(GD),J=A.jm;J.M=M;const rr=
   /* landasan kereta api */
   J.rail=JRAIL.map(R=>{const pts=R.p.map(p=>{const q=JP(p[0],p[1]);return jmSnap(M,q[0],q[1],0,30)||q});const segs=[];for(let i=1;i<pts.length;i++)segs.push([pts[i-1][0],pts[i-1][1],pts[i][0],pts[i][1]]);
     jmStrip(IW,segs,2.8,'#a8a29e',.1);jmStrip(IW,segs,.9,R.c,.11);segs.forEach(s=>A.trails.push(s));return {R,pts}});
+  /* lebuh raya & sungai sebenar (Natural Earth) */
+  {const R=window.GEOR&&GEOR.malaysia;if(R){const sg=(arr,cls)=>{const o=[];for(const a of arr||[]){if(cls&&a[0]!==cls)continue;let x=0,y=0,pv=null;for(let i=1;i<a.length;i+=2){x+=a[i];y+=a[i+1];const p=JP(x/R.q,y/R.q);if(pv)o.push([pv[0],pv[1],p[0],p[1]]);pv=p}}return o};
+    jmStrip(IW,sg(R.rv,1),4,'#38bdf8',.075);jmStrip(IW,sg(R.rv,2),2.4,'#38bdf8',.074);const r1=sg(R.rd,1),r2=sg(R.rd,2);jmStrip(IW,r2,2.2,'#78716c',.08);jmStrip(IW,r1,3,'#57534e',.082);jmStrip(IW,r1,.25,'#fde047',.084);r1.concat(r2).forEach(s=>A.trails.push(s));J.roads=r1.length+r2.length}}
   /* lapangan terbang */
   const apPOI=[];for(const ap of JAP){let [x,z]=JP(ap[3],ap[4]);[x,z]=jmSnap(M,x,z,0,30)||[x,z];const G2=new THREE.Group();G2.position.set(x,0,z);IW.add(G2);box(36,.12,7,'#475569',0,.13,0,G2);for(let i=0;i<5;i++)box(3,.14,.5,'#f8fafc',-14+i*7,.15,0,G2);
     const pl=mkPlane();pl.position.set(-8,2.2,0);pl.rotation.y=Math.PI/2;G2.add(pl);box(8,4,5,'#e2e8f0',6,2,7,G2);const el=label('✈️ '+(EN?ap[2]:ap[1]),{h:1.4,bg:'#2563eb'});el.position.set(0,8,0);G2.add(el);A.cols.push({x,z,r:6});
@@ -3125,67 +3130,89 @@ const glV=(lon,lat,r)=>{const ph=(lon+180)/360*Math.PI*2,th=(90-lat)/180*Math.PI
 const glLL=v=>{const r=v.length(),lat=Math.asin(v.y/r)*180/Math.PI;let lon=Math.atan2(v.z,-v.x)*180/Math.PI-180;lon=((lon+540)%360)-180;return [lon,lat]};
 const wkCur=()=>{const A=ADV;return !A?'home':A.jm?'malaysia':A.isle?A.isle.k:'home'};
 function glUser(){const A=ADV;return A&&A.peek?A.peek.ll:wmMe()}
-function glTex(){const W=(R3.capabilities.maxTextureSize||4096)>=4096?4096:2048,H=W/2,GD=geoDec(),X=lon=>(lon+180)/360*W,Y=lat=>(90-lat)/180*H;
-  return canvasTex(W,H,(x)=>{const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#1e6fb8');g.addColorStop(.5,'#2b9be0');g.addColorStop(1,'#1e6fb8');x.fillStyle=g;x.fillRect(0,0,W,H);
-    const poly=(rings,fill,stroke,lw)=>{for(const off of [-W,0,W]){x.beginPath();for(const r0 of rings){let pl=null,sh=0;r0.forEach(([lo,la],i)=>{if(pl!=null&&lo-pl>180)sh-=360;else if(pl!=null&&pl-lo>180)sh+=360;pl=lo;const px=X(lo+sh)+off,py=Y(la);i?x.lineTo(px,py):x.moveTo(px,py)});x.closePath()}x.fillStyle=fill;x.fill('evenodd');if(stroke){x.lineWidth=lw||1;x.strokeStyle=stroke;x.stroke()}}};
-    for(const [n,rs] of GD.w){const d=jmDestOf(n);poly(rs,n==='Malaysia'?'#fca5a5':d?'#fde68a':n==='Antarctica'?'#f1f5f9':'#a3d977','rgba(255,255,255,.55)',1)}
-    if(window.GEOC)for(const k in GEOC)poly(wmLL(k),'#fde68a','rgba(120,90,20,.5)',1);
-    JST.forEach(st=>poly(GD.myLL[st[0]]||[],st[8],'#ffffff',1));
-    x.textAlign='center';x.textBaseline='middle';const lab=(t,lo,la,f)=>{x.font=f;x.lineWidth=4;x.strokeStyle='rgba(15,23,42,.85)';x.strokeText(t,X(lo),Y(la));x.fillStyle='#fff';x.fillText(t,X(lo),Y(la))};
-    for(const d of DEST){if(!d.abroad||d.k==='malaysia')continue;const D=window.GEOC&&GEOC[d.k];if(!D)continue;lab(d.e+' '+d.n[EN?1:0],D.c[0],D.c[1],'700 '+(W/280|0)+'px Fredoka,system-ui')}
-    lab('🇲🇾 Malaysia',102.2,5.2,'700 '+(W/240|0)+'px Fredoka,system-ui')})}
-function glBuild(){if(GL)return GL;const S=new THREE.Scene(),C=new THREE.PerspectiveCamera(50,1,.0005,60);S.background=new THREE.Color('#020617');
-  const tex=glTex();tex.anisotropy=Math.min(8,R3.capabilities.getMaxAnisotropy?R3.capabilities.getMaxAnisotropy():4);const E=new THREE.Mesh(new THREE.SphereGeometry(1,96,64),new THREE.MeshBasicMaterial({map:tex}));S.add(E);
-  const at=new THREE.Mesh(new THREE.SphereGeometry(1.035,64,32),new THREE.MeshBasicMaterial({color:'#7dd3fc',transparent:true,opacity:.18,side:THREE.BackSide,depthWrite:false}));S.add(at);
-  {const n=1500,pp=new Float32Array(n*3);for(let i=0;i<n;i++){const v=new THREE.Vector3(Math.random()-.5,Math.random()-.5,Math.random()-.5).normalize().multiplyScalar(30+Math.random()*20);pp.set([v.x,v.y,v.z],i*3)}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pp,3));S.add(new THREE.Points(g,new THREE.PointsMaterial({color:'#e2e8f0',size:.08})))}
+const glD=z=>(innerHeight>innerWidth?29.7:24.8)/z;
+function glKK(k){if(k==='malaysia')return JK;const C=CT[k],D=window.GEOC&&GEOC[k];if(!D)return 0;const R=C?(C._sc?C.R:C.R*1.6):k==='singapura'?700:k==='indonesia'?640:0;return R?R*2*.86/D.c[2]:0}
+function glHE(tk){const d=tk&&typeof tk==='string'&&DEST.find(q=>q.k===tk);if(!d||!d.ready)return 0;const kk=glKK(tk);return kk?Math.max(.004,Math.min(1.6,glD(ZW)/(57.3*kk))):.03}
+const glZfromH=(k,h)=>{const kk=glKK(k);return kk?Math.max(ZW*1.02,Math.min(2.4,glD(1)/(57.3*h*kk))):ZMIN*1.6};
+/* Imej Bumi: NASA Blue Marble (domain awam); sempadan, jalan, rel, sungai & bandar: Natural Earth (domain awam) */
+/* lapisan sempadan nipis (tanpa tulisan — nama negara dilukis sebagai label) */
+function glTex(){const W=(R3.capabilities.maxTextureSize||4096)>=4096&&Math.min(innerWidth,innerHeight)>600?4096:2048,H=W/2,GD=geoDec(),X=lon=>(lon+180)/360*W,Y=lat=>(90-lat)/180*H,u=W/4096;
+  const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.lineJoin='round';
+  const poly=(rings,fill,stroke,lw)=>{for(const off of [-W,0,W]){x.beginPath();for(const r0 of rings){let pl=null,sh=0;r0.forEach(([lo,la],i)=>{if(pl!=null&&lo-pl>180)sh-=360;else if(pl!=null&&pl-lo>180)sh+=360;pl=lo;const px=X(lo+sh)+off,py=Y(la);i?x.lineTo(px,py):x.moveTo(px,py)});x.closePath()}if(fill){x.fillStyle=fill;x.fill('evenodd')}if(stroke){x.lineWidth=lw;x.strokeStyle=stroke;x.stroke()}}};
+  for(const [n,rs] of GD.w){if(n==='Malaysia'||n==='Antarctica')continue;const d=jmDestOf(n);poly(rs,d?'rgba(253,224,71,.10)':null,d?'rgba(253,224,71,.75)':'rgba(255,255,255,.38)',(d?1.6:1)*u)}
+  if(window.GEOC)for(const k in GEOC)poly(wmLL(k),'rgba(253,224,71,.10)','rgba(253,224,71,.8)',1.4*u);
+  JST.forEach(st=>poly(GD.myLL[st[0]]||[],'rgba(248,113,113,.16)','rgba(255,255,255,.85)',1.2*u));
+  const t=new THREE.CanvasTexture(c);t.anisotropy=Math.min(8,R3.capabilities.getMaxAnisotropy?R3.capabilities.getMaxAnisotropy():4);return t}
+function glBuild(){if(GL)return GL;const S=new THREE.Scene(),C=new THREE.PerspectiveCamera(50,1,.0005,60);S.background=new THREE.Color('#00030a');S.add(C);
+  const big=(R3.capabilities.maxTextureSize||4096)>=4096&&Math.min(innerWidth,innerHeight)>600,an=Math.min(8,R3.capabilities.getMaxAnisotropy?R3.capabilities.getMaxAnisotropy():4),TL=new THREE.TextureLoader();
+  const em=new THREE.MeshPhongMaterial({color:'#1d4e89',specular:new THREE.Color('#1c2733'),shininess:30,bumpScale:.006});
+  TL.load(big?'earth4k.jpg':'earth2k.jpg',t=>{t.anisotropy=an;em.map=t;em.color.set('#ffffff');em.needsUpdate=true;if(GL)GL.tex=1});TL.load('earthw.jpg',t=>{em.specularMap=t;em.needsUpdate=true});TL.load('earthb.jpg',t=>{em.bumpMap=t;em.needsUpdate=true});
+  const E=new THREE.Mesh(new THREE.SphereGeometry(1,128,96),em);S.add(E);
+  const ov=new THREE.Mesh(new THREE.SphereGeometry(1.0006,128,96),new THREE.MeshBasicMaterial({map:glTex(),transparent:true,depthWrite:false}));S.add(ov);
+  S.add(new THREE.AmbientLight('#ffffff',.5));const sun=new THREE.DirectionalLight('#fffaf0',1.1);sun.position.set(-2.2,1.6,.4);C.add(sun);
+  const uC={value:new THREE.Vector3()},atm=new THREE.Mesh(new THREE.SphereGeometry(1.1,96,64),new THREE.ShaderMaterial({uniforms:{uC},side:THREE.BackSide,blending:THREE.AdditiveBlending,transparent:true,depthWrite:false,
+    vertexShader:'varying vec3 vP;void main(){vec4 m=modelViewMatrix*vec4(position,1.);vP=m.xyz;gl_Position=projectionMatrix*m;}',
+    fragmentShader:'uniform vec3 uC;varying vec3 vP;void main(){vec3 r=normalize(vP);float d=length(uC-r*dot(uC,r));float t=clamp((d-1.)/.1,0.,1.);float i=pow(1.-t,3.)*.85;gl_FragColor=vec4(vec3(.35,.62,1.)*i,1.);}'}));S.add(atm);
+  {const n=2500,pp=new Float32Array(n*3);for(let i=0;i<n;i++){const v=new THREE.Vector3(Math.random()-.5,Math.random()-.5,Math.random()-.5).normalize().multiplyScalar(30+Math.random()*20);pp.set([v.x,v.y,v.z],i*3)}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pp,3));S.add(new THREE.Points(g,new THREE.PointsMaterial({color:'#cbd5e1',size:.06})))}
   const pin=new THREE.Group(),cone=new THREE.Mesh(new THREE.ConeGeometry(.35,1,12),new THREE.MeshBasicMaterial({color:'#ef4444'}));cone.rotation.x=Math.PI;cone.position.y=.5;pin.add(cone);const hd=new THREE.Mesh(new THREE.SphereGeometry(.38,12,8),new THREE.MeshBasicMaterial({color:'#ef4444'}));hd.position.y=1.1;pin.add(hd);
   const rg=new THREE.Mesh(new THREE.RingGeometry(.5,.75,32),new THREE.MeshBasicMaterial({color:'#ef4444',transparent:true,opacity:.6,side:THREE.DoubleSide}));rg.rotation.x=-Math.PI/2;pin.add(rg);S.add(pin);
-  GL={S,C,E,pin,rg,on:false,lon:101.7,lat:3.1,h:.3,fly:null,PT:new Map(),ray:new THREE.Raycaster()};return GL}
+  GL={S,C,E,pin,rg,atm,uC,on:false,lon:101.7,lat:3.1,h:.3,fly:null,PT:new Map(),ray:new THREE.Raycaster()};return GL}
+function glLabels(){const el=$('glLb');if(!el)return;const L=[['malaysia','🇲🇾',['Malaysia','Malaysia'],109.5,4.2]];for(const d of DEST){if(!d.abroad||d.k==='malaysia'||!window.GEOC||!GEOC[d.k])continue;L.push([d.k,d.e,d.n,GEOC[d.k].c[0],GEOC[d.k].c[1],GEOC[d.k].c[2]])}L[0][5]=99;
+  L.sort((a,c)=>c[5]-a[5]);el.innerHTML=L.map(([k,e,n,lo,la])=>`<div class="gll" data-lk="${k}" data-lo="${lo}" data-la="${la}">${e} ${esc(n[EN?1:0])}</div>`).join('');GL.lb=[...el.children].map(d=>({d,lo:+d.dataset.lo,la:+d.dataset.la,n:d.textContent.length}));
+  GL.lb.forEach(o=>o.d.onclick=e=>{e.stopPropagation();sTap();glCard(o.lo,o.la)})}
 function glUI(on){let u=$('glUI');if(!on){if(u)u.remove();return}if(u)return;u=document.createElement('div');u.id='glUI';
-  u.innerHTML=`<div class="glT">🌏 ${b('Bumi','Earth')} <span>${b('Seret untuk pusing · zum masuk ke negara untuk tinjau 3D','Drag to spin · zoom into a country to explore in 3D')}</span></div>
+  u.innerHTML=`<div id="glLb"></div><div class="glT">🌏 ${b('Bumi','Earth')} <span>${b('Seret untuk pusing · zum masuk ke negara untuk tinjau 3D','Drag to spin · zoom into a country to explore in 3D')}</span></div>
   <div class="glB"><button id="glIn" aria-label="${b('Zum masuk','Zoom in')}">＋</button><button id="glOut" aria-label="${b('Zum keluar','Zoom out')}">－</button><button id="glX" aria-label="${b('Tutup','Close')}">✕</button></div>
-  <div id="glCard"></div><button class="big" id="glMe">📍 ${b('Ke saya','Go to me')}</button>`;document.body.appendChild(u);
+  <div id="glCard"></div><button class="big" id="glMe">📍 ${b('Ke saya','Go to me')}</button>`;document.body.appendChild(u);glLabels();
   $('glIn').onclick=()=>{sTap();glZoom(1/1.6)};$('glOut').onclick=()=>{sTap();glZoom(1.6)};$('glMe').onclick=()=>{sTap();glHome()};$('glX').onclick=()=>{sTap();glClose()}}
-function glFade(f){const d=document.createElement('div');d.style.cssText='position:fixed;inset:0;background:#e0f2fe;z-index:55;pointer-events:none;opacity:0;transition:opacity .22s';document.body.appendChild(d);requestAnimationFrame(()=>{d.style.opacity='1';setTimeout(()=>{f();d.style.opacity='0';setTimeout(()=>d.remove(),260)},230)})}
-function glOpen(){const A=ADV;if(!A||GL&&GL.on)return;if(!window.GEO||!window.GEOC){A.asking=true;target=null;toast('🌏 '+b('Memuatkan bumi…','Loading the Earth…'));let n=0;const go=()=>{if(++n<2)return;if(ADV!==A)return;A.asking=false;if(window.GEO)glOpen()};geoLoad(go,()=>{A.asking=false});geocLoad(go);return}
-  glFade(()=>{const G=glBuild(),[lo,la]=wmMe();G.on=true;G.lon=lo;G.lat=Math.max(-80,Math.min(80,la));G.h=.04;G.fly={t:0,d:.9,l0:lo,a0:G.lat,l1:lo,a1:G.lat,h0:.04,h1:.45};$('advUI').classList.add('hide');glUI(true);target=null;keys&&Object.keys(keys).forEach(k=>keys[k]=false)})}
-function glClose(back){if(!GL||!GL.on)return;glFade(()=>{GL.on=false;GL.fly=null;GL.PT.clear();glUI(false);$('advUI').classList.remove('hide');setZoom(ZMIN*1.6);const A=ADV;if(A){A.asking=false;cam.position.set(me.position.x,me.position.y+30,me.position.z+40)}})}
-function glZoom(k){const G=GL;if(!G||!G.on||G.fly)return;const h=G.h*k;if(h<.03&&k<1)return glEnter();G.h=Math.max(.03,Math.min(4,h))}
+/* peralihan lancar: rakam bingkai semasa, tukar paparan, pudarkan rakaman (zum masuk = besar, zum keluar = kecil) */
+function glSnap(){try{if(GL&&GL.on&&mode==='adv')R3.render(GL.S,GL.C);else R3.render(scene,cam);const c=document.createElement('canvas');c.width=cv.width;c.height=cv.height;c.getContext('2d').drawImage(cv,0,0);return c}catch(e){return null}}
+function glFade(f,out){const c=glSnap();f();if(!c)return;c.className='glSnap';c.style.cssText='position:fixed;left:0;top:0;width:100vw;height:100vh;z-index:55;pointer-events:none;opacity:1;transition:opacity .55s ease,transform .55s ease';document.body.appendChild(c);
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{c.style.opacity='0';c.style.transform='scale('+(out?.8:1.3)+')'}));setTimeout(()=>c.remove(),700)}
+function glOpen(){const A=ADV;if(!A||GL&&GL.on)return;if(!window.GEO||!window.GEOC){A.asking=true;target=null;toast('🌏 '+b('Memuatkan bumi…','Loading the Earth…'));let n=0;const go=()=>{if(++n<2)return;if(ADV!==A)return;A.asking=false;if(window.GEO)glOpen()};geoLoad(go,()=>{A.asking=false});geocLoad(go);return}georLoad(()=>{});
+  glFade(()=>{const G=glBuild(),[lo,la]=wmMe(),kk=glKK(wkCur());G.on=true;G.lon=lo;G.lat=Math.max(-80,Math.min(80,la));if(kk){G.h=Math.max(.004,Math.min(3,glD(ZOOM)/(57.3*kk)));G.fly=G.h<.3?{t:0,d:1.1,l0:lo,a0:G.lat,l1:lo,a1:G.lat,h0:G.h,h1:Math.max(G.h*1.8,.35)}:null}else{G.h=.05;G.fly={t:0,d:1,l0:lo,a0:G.lat,l1:lo,a1:G.lat,h0:.05,h1:.45}}
+    $('advUI').classList.add('hide');glUI(true);target=null;keys&&Object.keys(keys).forEach(k=>keys[k]=false)},true)}
+function glOff(z){const G=GL;G.on=false;G.fly=null;G.PT.clear();glUI(false);$('advUI').classList.remove('hide');wmT=Date.now()+1500;ZOOM=Math.max(zMinNow()*1.02,Math.min(2.4,z))}
+function glClose(){if(!GL||!GL.on)return;const G=GL,home=ADV&&ADV.peek?ADV.peek.wk:wkCur(),z=glZfromH(home==='home'?'':home,G.h);glFade(()=>{const A=ADV;if(A&&A.peek)pkBack();glOff(z);if(A){A.asking=false;cam.position.set(me.position.x,me.position.y+30,me.position.z+40)}})}
+function glZoom(k){const G=GL;if(!G||!G.on||G.fly)return;const h=G.h*k;if(k<1){const he=glHE(glCountryAt(G.lon,G.lat));if(h<(he||.03))return glEnter()}G.h=Math.max(.004,Math.min(4,h))}
 function glCountryAt(lon,lat){const GD=geoDec();for(const st of JST)if((GD.myLL[st[0]]||[]).some(r=>ptIn([lon,lat],r)))return 'malaysia';if(window.GEOC)for(const k in GEOC){const D=GEOC[k];if(Math.abs(lon-D.c[0])>D.c[2]*.8+1||Math.abs(lat-D.c[1])>D.c[2]*.8+1)continue;if(wmLL(k).some(r=>ptIn([lon,lat],r)))return k}
   for(const [n,rs] of GD.w)if(rs.some(r=>ptIn([lon,lat],r)))return n==='Malaysia'?'malaysia':{name:n};return null}
 function glEnter(lon,lat){const G=GL;lon=lon??G.lon;lat=lat??G.lat;const tk=glCountryAt(lon,lat),d=tk&&typeof tk==='string'&&DEST.find(q=>q.k===tk);
-  if(!d||!d.ready){G.h=.03;toast(tk&&tk.name?'🚧 '+tk.name+': '+b('belum ada dalam permainan','not in the game yet'):'🌊 '+b('Ini laut — pilih negara untuk ditinjau.','This is sea — pick a country to explore.'));return}
+  if(!d||!d.ready){G.h=Math.max(G.h,.03);toast(tk&&tk.name?'🚧 '+tk.name+': '+b('belum ada dalam permainan','not in the game yet'):'🌊 '+b('Ini laut — pilih negara untuk ditinjau.','This is sea — pick a country to explore.'));return}
   const A=ADV,home=A.peek?A.peek.wk:wkCur(),[ul,ua]=glUser(),near=Math.hypot((lon-ul)*Math.cos(lat*Math.PI/180),lat-ua)<(tk==='malaysia'?1.2:Math.max(1.2,(window.GEOC&&GEOC[tk]?GEOC[tk].c[2]*.2:2)));
-  const homeK=home==='home'?'malaysia':home;
-  if(tk===homeK&&near&&!(home==='home'&&!A.peek&&false)){if(A.peek)return glFade(()=>{pkBack();GL.on=false;glUI(false);$('advUI').classList.remove('hide');setZoom(ZMIN*1.6)});return glClose()}
-  glFade(()=>{GL.on=false;GL.fly=null;GL.PT.clear();glUI(false);$('advUI').classList.remove('hide');setZoom(ZMIN*2.5);pkStart(tk,lon,lat)})}
-function glHome(){const G=GL;if(!G||!G.on)return;const [lo,la]=glUser();G.fly={t:0,d:1.4,l0:G.lon,a0:G.lat,l1:lo,a1:Math.max(-80,Math.min(80,la)),h0:G.h,h1:.03,end:()=>{const A=ADV;if(A&&A.peek)glFade(()=>{pkBack();G.on=false;glUI(false);$('advUI').classList.remove('hide');setZoom(ZMIN*1.6)});else glClose()}}}
+  const homeK=home==='home'?'malaysia':home,z=glZfromH(tk,G.h);
+  if(tk===homeK&&near)return glClose();
+  glFade(()=>{glOff(z);pkStart(tk,lon,lat);ZOOM=Math.max(zMinNow()*1.02,Math.min(2.4,z))})}
+function glHome(){const G=GL;if(!G||!G.on)return;const [lo,la]=glUser(),A=ADV,home=A&&A.peek?A.peek.wk:wkCur(),he=home==='home'?.03:glHE(home)||.03;G.fly={t:0,d:1.4,l0:G.lon,a0:G.lat,l1:lo,a1:Math.max(-80,Math.min(80,la)),h0:G.h,h1:Math.min(G.h,he*.95),end:()=>glClose()}}
 function glTick(dt){const G=GL,c=G.C;const w=innerWidth,h=innerHeight;if(c.aspect!==w/h){c.aspect=w/h;c.fov=h>w?62:50;c.updateProjectionMatrix()}
-  if(G.fly){const F=G.fly;F.t+=dt;const u=Math.min(1,F.t/F.d),e=u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2;let dl=F.l1-F.l0;if(dl>180)dl-=360;if(dl<-180)dl+=360;G.lon=F.l0+dl*e;G.lat=F.a0+(F.a1-F.a0)*e;const far=Math.hypot(dl,F.a1-F.a0)/90;G.h=F.h0+(F.h1-F.h0)*e+Math.sin(u*Math.PI)*far*.8;if(u>=1){const f=F.end;G.fly=null;if(f)f()}}
-  G.lon=((G.lon+540)%360)-180;G.lat=Math.max(-80,Math.min(80,G.lat));c.position.copy(glV(G.lon,G.lat,1+G.h));c.up.set(0,1,0);c.lookAt(0,0,0);
-  const [ul,ua]=glUser(),p=glV(ul,ua,1);G.pin.position.copy(p);G.pin.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),p.clone().normalize());const sc=Math.max(.0004,G.h*.016);G.pin.scale.setScalar(sc);G.rg.scale.setScalar(1+.4*Math.sin(performance.now()/250));
-  const nr=Math.max(.0003,G.h*.05);if(Math.abs(c.near-nr)>nr*.2){c.near=nr;c.updateProjectionMatrix()}}
+  if(G.fly){const F=G.fly;F.t+=dt;const u=Math.min(1,F.t/F.d),e=u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2;let dl=F.l1-F.l0;if(dl>180)dl-=360;if(dl<-180)dl+=360;G.lon=F.l0+dl*e;G.lat=F.a0+(F.a1-F.a0)*e;const far=Math.hypot(dl,F.a1-F.a0)/90;G.h=Math.exp(Math.log(F.h0)+(Math.log(F.h1)-Math.log(F.h0))*e)+Math.sin(u*Math.PI)*far*.8;if(u>=1){const f=F.end;G.fly=null;if(f)f()}}
+  G.lon=((G.lon+540)%360)-180;G.lat=Math.max(-80,Math.min(80,G.lat));c.position.copy(glV(G.lon,G.lat,1+G.h));c.up.set(0,1,0);c.lookAt(0,0,0);c.updateMatrixWorld();G.uC.value.set(0,0,0).applyMatrix4(c.matrixWorldInverse);
+  const [ul,ua]=glUser(),p=glV(ul,ua,1);G.pin.position.copy(p);G.pin.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),p.clone().normalize());const sc=Math.max(.00025,G.h*.016);G.pin.scale.setScalar(sc);G.rg.scale.setScalar(1+.4*Math.sin(performance.now()/250));
+  const nr=Math.max(.00015,G.h*.05);if(Math.abs(c.near-nr)>nr*.2){c.near=nr;c.updateProjectionMatrix()}
+  if(G.lb){const cp=c.position.clone().normalize(),hz=1/(1+G.h)+.03,v=new THREE.Vector3(),sz=G.h>1.2?11:G.h>.4?12.5:14;const used=[];for(const o of G.lb){v.copy(glV(o.lo,o.la,1));let on=v.dot(cp)>hz;if(on){v.project(c);const X=(v.x+1)/2*w,Y=(1-v.y)/2*h,bw=o.n*sz*.55+18,bh=sz+8;on=Math.abs(v.x)<1.1&&Math.abs(v.y)<1.1&&!used.some(q=>Math.abs(q[0]-X)<(q[2]+bw)/2&&Math.abs(q[1]-Y)<(q[3]+bh)/2);if(on){used.push([X,Y,bw,bh]);o.d.style.transform=`translate(${X}px,${Y}px) translate(-50%,-50%)`}}if(o.on!==on){o.on=on;o.d.style.display=on?'':'none'}if(o.sz!==sz){o.sz=sz;o.d.style.fontSize=sz+'px'}}}}
 function glCard(lon,lat){const tk=glCountryAt(lon,lat),el=$('glCard');if(!el)return;if(!tk){el.innerHTML='';return}if(tk.name){el.innerHTML=`<div class="qp">🚧 ${esc(tk.name)} — ${b('belum ada dalam permainan','not in the game yet')}</div>`;return}
   const d=DEST.find(q=>q.k===tk);if(!d)return;const cur=wkCur()==='home'?'malaysia':wkCur(),bi=bxLink(cur,tk),how=tk===cur?'📍 '+b('kamu di sini','you are here'):bi>=0||(cur==='malaysia'&&JBACK[tk])||(tk==='malaysia'&&JBACK[cur])?'🛃 '+b('bersambung — lalu kastam','joined — cross at customs'):'✈️ '+b('tidak bersambung — naik kapal terbang','not joined — take a plane');
-  el.innerHTML=`<div class="qp">${d.e} <b>${esc(d.n[EN?1:0])}</b> · ${how}</div><button class="big g" id="glGo">🔍 ${b('Zum masuk & tinjau 3D','Zoom in & explore in 3D')}</button>`;$('glGo').onclick=()=>{sTap();const G=GL;G.fly={t:0,d:1.2,l0:G.lon,a0:G.lat,l1:lon,a1:lat,h0:G.h,h1:.03,end:()=>glEnter(lon,lat)}}}
+  el.innerHTML=`<div class="qp">${d.e} <b>${esc(d.n[EN?1:0])}</b> · ${how}</div><button class="big g" id="glGo">🔍 ${b('Zum masuk & tinjau 3D','Zoom in & explore in 3D')}</button>`;$('glGo').onclick=()=>{sTap();const G=GL,he=glHE(tk)||.03;G.fly={t:0,d:1.3,l0:G.lon,a0:G.lat,l1:lon,a1:lat,h0:G.h,h1:he*.95,end:()=>glEnter(lon,lat)}}}
 function glPtr(e,ty){const G=GL,P=G.PT;if(ty==='down'){cv.setPointerCapture&&cv.setPointerCapture(e.pointerId);P.set(e.pointerId,[e.clientX,e.clientY]);G.mv=0;if(P.size===2){const [a,c]=[...P.values()];G.d0=Math.hypot(a[0]-c[0],a[1]-c[1]);G.h0=G.h}return}
   if(ty==='move'){if(!P.has(e.pointerId)||G.fly)return;const pr=P.get(e.pointerId);P.set(e.pointerId,[e.clientX,e.clientY]);
-    if(P.size===2){const [a,c]=[...P.values()],d=Math.hypot(a[0]-c[0],a[1]-c[1]),nh=G.h0*(G.d0||1)/(d||1);G.mv=99;if(nh<.03&&G.h<=.0301){P.clear();return glEnter()}G.h=Math.max(.03,Math.min(4,nh));return}
-    const dx=e.clientX-pr[0],dy=e.clientY-pr[1];G.mv+=Math.abs(dx)+Math.abs(dy);const dpp=Math.min(2.4,(1+G.h)*Math.tan(.45))*G.h/(1+G.h)*2/innerHeight*57.3*1.6+.002;G.lon-=dx*dpp/Math.max(.25,Math.cos(G.lat*Math.PI/180));G.lat+=dy*dpp;return}
+    if(P.size===2){const [a,c]=[...P.values()],d=Math.hypot(a[0]-c[0],a[1]-c[1]),nh=G.h0*(G.d0||1)/(d||1);G.mv=99;const lim=glHE(glCountryAt(G.lon,G.lat))||.03;if(nh<lim){P.clear();return glEnter()}G.h=Math.max(.004,Math.min(4,nh));return}
+    const dx=e.clientX-pr[0],dy=e.clientY-pr[1];G.mv+=Math.abs(dx)+Math.abs(dy);const dpp=Math.min(2.4,(1+G.h)*Math.tan(.45))*G.h/(1+G.h)*2/innerHeight*57.3*1.6+.0002;G.lon-=dx*dpp/Math.max(.25,Math.cos(G.lat*Math.PI/180));G.lat+=dy*dpp;return}
   if(ty==='up'){P.delete(e.pointerId);if(G.mv>6||P.size)return;const r=cv.getBoundingClientRect(),m=new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);G.ray.setFromCamera(m,G.C);const hit=G.ray.intersectObject(G.E)[0];if(hit){const [lo,la]=glLL(hit.point);sTap();glCard(lo,la)}}}
-/* mod tinjau: lihat dunia 3D negara lain tanpa soalan/syiling; 📍 kembali ke tempat asal */
+/* mod tinjau (dron): avatar KEKAL di negara sendiri; hanya kamera terbang melihat negara lain — tiada soalan/syiling */
 function pkStart(tk,lon,lat){const A=ADV;if(!A.peek)A.peek={wk:wkCur(),x:me.position.x,z:me.position.z,ry:me.rotation.y,ll:wmMe()};const cur=wkCur(),d=DEST.find(q=>q.k===tk);
   if(tk!==cur){if(A.isle)leaveIsle(true,true);world.visible=false;if(tk==='malaysia'){const [x,z]=JP(lon,lat);enterMY(d,{xz:[x,z]})}else abroadEnter(tk,d)}
-  A.peek.k=tk;pkPlace(lon,lat);pkHud();A.asking=false;banner('👀');toast('👀 '+b('Mod tinjau','Explore mode')+': '+d.e+' '+d.n[EN?1:0])}
+  A.peek.k=tk;const go=()=>{if(ADV!==A||!A.peek)return;pkPlace(lon,lat);pkDrone(true);pkHud()};if(A.isle&&A.isle.k===tk||tk==='malaysia'&&A.jm)go();else{const t0=Date.now(),w=()=>{if(A.isle&&A.isle.k===tk||Date.now()-t0>20000)return go();setTimeout(w,100)};w()}
+  A.asking=false;banner('👀');toast('🚁 '+b('Dron tinjau','Explore drone')+': '+d.e+' '+d.n[EN?1:0])}
+function pkDrone(on){const A=ADV;me.visible=pet.visible=!on;if(A.bike)A.bike.visible=false;if(on){if(!A.peekRet){const g=new THREE.Group(),r=new THREE.Mesh(new THREE.RingGeometry(.9,1.25,36),new THREE.MeshBasicMaterial({color:'#ef4444',transparent:true,opacity:.85,depthTest:false,side:THREE.DoubleSide}));r.rotation.x=-Math.PI/2;g.add(r);
+    const dt=new THREE.Mesh(new THREE.CircleGeometry(.28,16),r.material);dt.rotation.x=-Math.PI/2;g.add(dt);g.renderOrder=999;r.renderOrder=dt.renderOrder=999;A.peekRet=g}scene.add(A.peekRet)}else if(A.peekRet)scene.remove(A.peekRet)}
 function pkPlace(lon,lat){const A=ADV,C=wmGeo();let p=null;
-  if(A.jm){const [x0,z0]=JP(lon,lat),ok=(x,z)=>A.jm.M&&A.jm.M.at(x,z)>0&&A.jm.M.at(x,z)<30;for(let r=0;r<200&&!p;r+=3)for(let t=0;t<Math.max(1,r*2)&&!p;t++){const a=t/Math.max(1,r*2)*6.283,x=x0+Math.cos(a)*r,z=z0+Math.sin(a)*r;if(ok(x,z))p=[x,z]}}
-  else if(C&&C.P)p=C.snap(...C.P(lon,lat),160);
-  if(!p)return;me.position.set(p[0],0,p[1]);pet.position.set(p[0]+1.5,0,p[1]+1.5);cam.position.set(p[0],30,p[1]+40);target=null;let bn=null,bd=8;for(const o of A.pois){const d2=Math.hypot((o.tx??o.x)-p[0],(o.tz??o.z)-p[1]);if(d2<bd){bd=d2;bn=o.id}}A.snooze=bn}
-function pkHud(){let u=$('pkBar');const A=ADV;if(!A||!A.peek){if(u)u.remove();return}const d=DEST.find(q=>q.k===A.peek.k)||{e:'',n:['','']};if(!u){u=document.createElement('div');u.id='pkBar';document.body.appendChild(u)}
-  u.innerHTML=`<span>👀 ${b('Tinjau','Exploring')} ${d.e} ${esc(d.n[EN?1:0])} · ${b('tiada soalan/syiling','no questions/coins')}</span><button id="pkBack">📍 ${b('Balik ke saya','Back to me')}</button>`;$('pkBack').onclick=()=>{sTap();glFade(()=>pkBack())}}
-function pkBack(){const A=ADV,P=A&&A.peek;if(!P)return;A.peek=null;pkHud();const cur=wkCur();
+  if(A.jm){p=JP(lon,lat)}else if(C&&C.P){p=C.P(lon,lat);const q=C.snap&&C.snap(p[0],p[1],160);if(q&&Math.hypot(q[0]-p[0],q[1]-p[1])>3)p=q}
+  if(!p)return;me.position.set(p[0],0,p[1]);pet.position.set(p[0]+1.5,0,p[1]+1.5);target=null;A.snooze=null}
+function pkHud(){let u=$('pkBar');const A=ADV;if(!A||!A.peek){if(u)u.remove();return}const d=DEST.find(q=>q.k===A.peek.k)||{e:'',n:['','']},hw=A.peek.wk,hd=hw==='home'?{e:'🏡',n:['Kampung','Hometown']}:DEST.find(q=>q.k===hw)||{e:'',n:['','']};if(!u){u=document.createElement('div');u.id='pkBar';document.body.appendChild(u)}
+  u.innerHTML=`<span>🚁 ${b('Dron tinjau','Drone view')} ${d.e} ${esc(d.n[EN?1:0])} · ${b('kamu masih di','you are still in')} ${hd.e} ${esc(hd.n[EN?1:0])}</span><button id="pkBack">📍 ${b('Balik ke saya','Back to me')}</button>`;$('pkBack').onclick=()=>{sTap();glFade(()=>pkBack(),true)}}
+function pkBack(){const A=ADV,P=A&&A.peek;if(!P)return;A.peek=null;pkHud();pkDrone(false);const cur=wkCur();
   if(P.wk!==cur){if(A.isle)leaveIsle(true,true);if(P.wk==='malaysia'){world.visible=false;enterMY(DEST.find(q=>q.k==='malaysia'),{xz:[P.x,P.z]})}else if(P.wk!=='home'){world.visible=false;abroadEnter(P.wk,DEST.find(q=>q.k===P.wk))}}
-  me.position.set(P.x,0,P.z);me.rotation.y=P.ry;pet.position.set(P.x+1.5,0,P.z+1.5);cam.position.set(P.x,30,P.z+40);target=null;let bn=null,bd=8;for(const o of A.pois){const d2=Math.hypot((o.tx??o.x)-P.x,(o.tz??o.z)-P.z);if(d2<bd){bd=d2;bn=o.id}}A.snooze=bn;A.asking=false;toast('📍 '+b('Kembali ke tempat kamu','Back where you were'))}
+  me.position.set(P.x,0,P.z);me.rotation.y=P.ry;pet.position.set(P.x+1.5,0,P.z+1.5);cam.position.set(P.x,30,P.z+40);target=null;let bn=null,bd=8;for(const o of A.pois){const d2=Math.hypot((o.tx??o.x)-P.x,(o.tz??o.z)-P.z);if(d2<bd){bd=d2;bn=o.id}}A.snooze=bn;A.asking=false;if(ZOOM<zMinNow())ZOOM=zMinNow();toast('📍 '+b('Kembali ke tempat kamu','Back where you were'))}
 function drawJMMap(cv2,sel){const A=ADV,W=cv2.width,H=cv2.height,x=cv2.getContext('2d'),V=JMV,f=jmProj(V,W,H),GD=geoDec(),det=V.s>22;
   x.fillStyle='#0b1e3f';x.fillRect(0,0,W,H);x.fillStyle='#38bdf8';x.beginPath();x.arc(W/2,H/2,f.R,0,7);x.fill();
   const ring=(r,ll)=>{let vis=false;r.forEach((p,i)=>{const [a,c,v]=ll?f(p[0],p[1]):f(...JU(p[0],p[1]));if(v)vis=true;i?x.lineTo(a,c):x.moveTo(a,c)});x.closePath();return vis};
@@ -3240,7 +3267,7 @@ function paneJMMap(){const A=ADV;if(!window.GEO){A.asking=true;target=null;toast
   cv.onwheel=e=>{e.preventDefault();const r=cv.getBoundingClientRect();zoom(Math.exp(-e.deltaY*.0018),(e.clientX-r.left)*sc(),(e.clientY-r.top)*sc())}}
 function ptIn(p,r){let c=false;for(let i=0,j=r.length-1;i<r.length;j=i++){const a=r[i],q=r[j];if((a[1]>p[1])!==(q[1]>p[1])&&p[0]<(q[0]-a[0])*(p[1]-a[1])/(q[1]-a[1])+a[0])c=!c}return c}
 /* negara data-sahaja: masuk melalui enjin generik */
-function abroadEnter(k,d){const go=()=>{const r=ABROAD[k]?ABROAD[k](d):enterCountry(CT[k],d);if(JBACK[k])jmAddBack(k);bxAdd(k);return r};if(CTG[k]&&!window.GEOC){const A=ADV;if(A){A.asking=true;target=null}toast('🗺️ '+b('Memuatkan peta…','Loading the map…'));geocLoad(()=>{if(ADV!==A)return;if(A)A.asking=false;go()});return}return go()}
+function abroadEnter(k,d){const go=()=>{const r=ABROAD[k]?ABROAD[k](d):enterCountry(CT[k],d);if(JBACK[k])jmAddBack(k);bxAdd(k);return r};if(CTG[k]&&(!window.GEOC||!window.GEOR)){const A=ADV;if(A){A.asking=true;target=null}toast('🗺️ '+b('Memuatkan peta…','Loading the map…'));let n=0;const fin=()=>{if(++n<2)return;if(ADV!==A)return;if(A)A.asking=false;go()};geocLoad(fin);georLoad(fin);return}return go()}
 function askLeaveIsle(){const A=ADV;A.asking=true;target=null;const cur=DEST.find(x=>x.k===A.isle.k)||DEST[0];
   const done=()=>{$('pane').onclick=null;closePane();if(ADV)ADV.asking=false};const bind=()=>{$('liX').onclick=e=>{e.stopPropagation();A.snooze='isle_exit';done()};$('pane').onclick=e=>{if(e.target.id==='pane'){A.snooze='isle_exit';done()}}};
   if(!cur.abroad){pane(`<h2>✈️ ${b('Pulang ke Kampung Halaman?','Fly back to your Hometown?')}<button class="x" id="liX">✕</button></h2><p class="muted">${b('Tiket pergi & balik sudah dibayar.','Your return ticket is already paid.')}</p><button class="big" id="liGo">✈️ ${b('Terbang pulang','Fly home')}</button>`);bind();
@@ -3251,7 +3278,7 @@ function askLeaveIsle(){const A=ADV;A.asking=true;target=null;const cur=DEST.fin
     <p class="muted">🪙 ${b('Syiling kamu','Your coins')}: ${coinTxt()}</p><div id="liFb"></div>`);bind();
   $('pbox').querySelectorAll('[data-go]').forEach(x=>x.onclick=()=>{const d=opts[+x.dataset.go];if(SV.coins<d.price){sNo();$('liFb').innerHTML=`<div class="fb no">${b('Syiling tidak cukup! Kurang','Not enough coins! You need')} ${d.price-SV.coins} 🪙<small>${b('Teruskan meneroka di sini dan kumpul syiling: jawab soalan ❗ di mercu tanda, papan info & syiling terapung 🪙.','Keep exploring here to collect coins: answer ❗ questions at landmarks, info boards & floating coins 🪙.')}</small></div>`;return}
     SV.coins-=d.price;sCoin();save();advHud();toast('🎟️ '+b('Tiket dibeli!','Ticket bought!'));done();if(d.home)flyStart(cur,true);else flyStart(d,false)})}
-function leaveIsle(silent,keepLoc){const A=ADV;if(!A||!A.isle)return;A.sgGeo=A.idGeo=null;if(SGC)SGC.on=0;if(IDC)IDC.on=0;const S=A.saved;if(SV.loc&&!keepLoc){SV.loc='';save()}if(A.deck)deckClear();A.jm=null;A.zoneAt=null;A.landOK=null;A.sgLights=null;A.nightApplied=null;A.ctry=null;$('advPass').textContent='🇲🇾';world.add(me);world.add(pet);if(A.IW){scene.remove(A.IW);A.IW.traverse(x=>{if(x.geometry&&x.geometry!==BOX)x.geometry.dispose()});A.IW=null}
+function leaveIsle(silent,keepLoc){const A=ADV;if(!A||!A.isle)return;A.sgGeo=A.idGeo=null;A.bigLbl=null;if(!A.peek&&ZOOM<ZMIN)ZOOM=ZMIN;if(SGC)SGC.on=0;if(IDC)IDC.on=0;const S=A.saved;if(SV.loc&&!keepLoc){SV.loc='';save()}if(A.deck)deckClear();A.jm=null;A.zoneAt=null;A.landOK=null;A.sgLights=null;A.nightApplied=null;A.ctry=null;$('advPass').textContent='🇲🇾';world.add(me);world.add(pet);if(A.IW){scene.remove(A.IW);A.IW.traverse(x=>{if(x.geometry&&x.geometry!==BOX)x.geometry.dispose()});A.IW=null}
   A.pois=S.pois;A.cols=S.cols;A.bots=S.bots;A.gates=S.gates;A.coinIM=S.coinIM;A.isle=null;A.Z=null;A.lim=0;A.zone='';A.saved=null;world.visible=true;
   const ap=A.pois.find(o=>o.id==='lapangan');if(ap){const dx=ap.tx-ap.x,dz=ap.tz-ap.z,dd=Math.hypot(dx,dz)||1;me.position.set(ap.tx+dx/dd*7,0,ap.tz+dz/dd*7);A.snooze='lapangan'}pet.position.copy(me.position).add(new THREE.Vector3(1.4,0,1.4));advHud();if(!silent)toast('🏙️ '+b('Kembali ke kampung halaman','Back in your hometown'))}
 function drawIsleMap(cv2,full){const W=cv2.width,x=cv2.getContext('2d'),R=ADV.isle.R,s=W/(2*R),X=v=>(v+R)*s;x.fillStyle='#0ea5e9';x.fillRect(0,0,W,W);
@@ -3900,6 +3927,35 @@ const CTG={
   fl:[[106.82,-6.18],[106.84,-6.165],[115.17,-8.65],[114.6,-3.3]]}
 };
 let GEOCQ=null;
+let GEORQ=null;function georLoad(cb){if(window.GEOR)return cb();if(GEORQ)return GEORQ.push(cb);GEORQ=[cb];const s=document.createElement('script');s.src='geor.js?v=1';const fin=()=>{const L=GEORQ;GEORQ=null;L.forEach(f=>f())};s.onload=fin;s.onerror=()=>{s.remove();fin()};document.head.appendChild(s)}
+/* ===== CIRI SEBENAR: jalan raya, rel, sungai & bandar (Natural Earth) + Tembok Besar China ikut laluan sebenar ===== */
+const GWALL={china:[[119.8,40],[119.57,40.14],[118.9,40.35],[118.2,40.45],[117.24,40.68],[116.57,40.43],[116.02,40.36],[115.5,40.55],[114.9,40.85],[114.3,40.75],[113.3,40.35],[112.4,39.95],[111.5,39.45],[110.6,38.95],[109.7,38.3],[108.6,37.9],[107.6,37.6],[106.6,38],[106,38.4],[105.2,37.5],[104,37.4],[102.6,37.9],[101.5,38.4],[100.4,39],[99.3,39.4],[98.22,39.8]]};
+function ctReal(C,A,IW,ok){C._realSeg=[];A.bigLbl=[];A.bigF=0;if(!C.P)return;const R=window.GEOR&&GEOR[C.k],P=C.P,RS=C._realSeg;
+  const dec=a=>{const o=[];let x=0,y=0;for(let i=1;i<a.length;i+=2){x+=a[i];y+=a[i+1];o.push(P(x/R.q,y/R.q))}return o};
+  const segs=(arr,cls)=>{const out=[];for(const a of arr||[]){if(cls&&a[0]!==cls)continue;const p=dec(a);for(let i=1;i<p.length;i++)out.push([p[i-1][0],p[i-1][1],p[i][0],p[i][1]])}return out};
+  if(R){jmStrip(IW,segs(R.rv,1),3.2,'#38bdf8',.075);jmStrip(IW,segs(R.rv,2),1.8,'#38bdf8',.074);
+    const r1=segs(R.rd,1),r2=segs(R.rd,2),rl=segs(R.rl);jmStrip(IW,r2,1.8,'#78716c',.08);jmStrip(IW,r1,2.6,'#57534e',.082);jmStrip(IW,r1,.22,'#fde047',.084);jmStrip(IW,rl,1.6,'#a8a29e',.086);jmStrip(IW,rl,.5,'#44403c',.088);
+    RS.push(...r1,...r2,...rl)}
+  const RW=C.runway,inRW=(x,z)=>RW[2]==='x'?Math.abs(x-RW[0])<26&&Math.abs(z-RW[1])<10:Math.abs(z-RW[1])<26&&Math.abs(x-RW[0])<10;
+  const busy=(x,z,m)=>A.cols.some(c=>Math.hypot(x-c.x,z-c.z)<c.r+m)||A.pois.some(o=>Math.hypot((o.tx??o.x)-x,(o.tz??o.z)-z)<m+3);
+  /* Tembok Besar: dinding & menara sepanjang laluan sebenar */
+  const W=GWALL[C.k];if(W){const pts=W.map(p=>P(...p)),wl=[],tw=[];let acc=0;
+    for(let i=1;i<pts.length;i++){const [x1,z1]=pts[i-1],[x2,z2]=pts[i],L=Math.hypot(x2-x1,z2-z1),a=Math.atan2(z2-z1,x2-x1);for(let t=0;t<L;t+=1.4){const x=x1+(x2-x1)*t/L,z=z1+(z2-z1)*t/L;acc+=1.4;if(!ok(x,z)||inRW(x,z)||busy(x,z,1))continue;if(acc%14<1.4)tw.push([x,z,a]);else wl.push([x,z,a])}RS.push([x1,z1,x2,z2])}
+    const D=new THREE.Object3D(),im=(arr,sx,sy,sz,col)=>{const m=new THREE.InstancedMesh(BOX,new THREE.MeshLambertMaterial({color:col}),arr.length);arr.forEach(([x,z,a],i)=>{D.position.set(x,sy/2,z);D.rotation.set(0,-a,0);D.scale.set(sx,sy,sz);D.updateMatrix();m.setMatrixAt(i,D.matrix)});IW.add(m)};
+    if(wl.length)im(wl,1.6,2.2,1.2,'#a8a29e');if(tw.length)im(tw,2.6,4,2.6,'#78716c');
+    [0,Math.floor(pts.length/2),pts.length-1].forEach(i=>{const [x,z]=pts[i];const l=label('🧱 '+b('Tembok Besar China','Great Wall of China'),{h:1.3,bg:'#78350f'});l.position.set(x,9,z);l.userData.pr=5e6;IW.add(l);A.bigLbl.push(l)})}
+  if(!R)return;
+  /* bandar: kelompok bangunan di kedudukan sebenar + nama */
+  const rr=(s=>()=>(s=(s*16807)%2147483647)/2147483647)((C.seed||91)+7),SG=segGrid(8);RS.forEach(SG.add);const BX=[],sand=!!C.sand;
+  for(const [n,lo,la,pop,cap] of R.t){const [x0,z0]=P(lo/R.q,la/R.q);if(!ok(x0,z0))continue;const nb=Math.min(26,Math.round(5+Math.sqrt(pop)/6+(cap===2?8:cap?3:0))),sp=cap===2?11:8;let placed=0;
+    for(let t=0;t<nb*8&&placed<nb;t++){const a=rr()*6.283,d=2+Math.sqrt(rr())*sp*(1+nb/20),x=x0+Math.cos(a)*d,z=z0+Math.sin(a)*d,w=1.6+rr()*1.6,dd=1.6+rr()*1.6,h=cap===2&&d<sp*.6?6+rr()*10:1.8+rr()*(pop>1000?5:2.4);
+      if(!ok(x,z)||inRW(x,z)||busy(x,z,Math.max(w,dd)*.6)||SG.near(x,z,Math.max(w,dd)*.6+1)||BX.some(q=>Math.abs(q[0]-x)<(q[2]+w)/2+.7&&Math.abs(q[1]-z)<(q[3]+dd)/2+.7))continue;BX.push([x,z,w,dd,h]);placed++}
+    if(placed){const l=label((cap===2?'⭐ ':'🏙️ ')+n,{h:cap===2?1.5:1.1,bg:cap===2?'#b91c1c':'#0f172a'});l.position.set(x0,cap===2?20:12,z0);l.userData.pr=cap*1e6+pop;IW.add(l);A.bigLbl.push(l)}}
+  if(BX.length){const D=new THREE.Object3D(),wall=new THREE.InstancedMesh(BOX,new THREE.MeshLambertMaterial({color:'#ffffff'}),BX.length),roof=new THREE.InstancedMesh(BOX,new THREE.MeshLambertMaterial({color:'#ffffff'}),BX.length),c=new THREE.Color();
+    const WC=sand?['#f5e6c8','#ead7b0','#fef3c7','#e7d3a8']:['#f8fafc','#fde68a','#fecaca','#bfdbfe','#e2e8f0','#fed7aa'],RC=sand?['#d6b98c','#c9a46a']:['#b91c1c','#9a3412','#475569','#0f766e'];
+    BX.forEach(([x,z,w,dd,h],i)=>{D.position.set(x,h/2,z);D.rotation.set(0,0,0);D.scale.set(w,h,dd);D.updateMatrix();wall.setMatrixAt(i,D.matrix);wall.setColorAt(i,c.set(WC[i%WC.length]));D.position.set(x,h+.15,z);D.scale.set(w+.3,.3,dd+.3);D.updateMatrix();roof.setMatrixAt(i,D.matrix);roof.setColorAt(i,c.set(RC[(i*7)%RC.length]));A.cols.push({x,z,r:Math.max(w,dd)*.62})});
+    IW.add(wall);IW.add(roof)}
+  A.bigLbl.sort((a,c)=>(c.userData.pr||0)-(a.userData.pr||0));C._towns=BX.length}
 function geocLoad(cb){if(window.GEOC)return cb();if(GEOCQ)return GEOCQ.push(cb);GEOCQ=[cb];const s=document.createElement('script');s.src='geoc.js?v=2';const fin=()=>{const L=GEOCQ;GEOCQ=null;L.forEach(f=>f())};s.onload=fin;s.onerror=()=>{s.remove();fin()};document.head.appendChild(s)}
 /* tukar dunia negara kepada bentuk sebenar: tanah poligon, topeng darat, tempat dipindah ke koordinat sebenar */
 function ctGeo(C){if(C._geo||!window.GEOC||!GEOC[C.k]||!CTG[C.k])return;C._geo=1;const D=GEOC[C.k],T=CTG[C.k],R=C.R,[lon0,lat0,span]=D.c,cs=Math.cos(lat0*Math.PI/180),k=R*2*.86/span;
@@ -3981,7 +4037,7 @@ function enterCountry(C,d){cScale(C);const A=ADV;A.saved=A.saved&&A.isle?A.saved
   {const ex=RW[0]+(RW[2]==='x'?2:0),ez=RW[1]+(RW[2]==='x'?0:2);A.pois.push({P:['isle_exit',C.airport[0],C.airport[1],'✈️',ex,ez],id:'isle_exit',g:pl,mk:el,x:ex,z:ez,h:1,r:0,tx:ex,tz:ez,rch:4,act:()=>true,fn:askLeaveIsle})}
   const inRW=(x,z)=>RW[2]==='x'?Math.abs(x-RW[0])<23&&Math.abs(z-RW[1])<7:Math.abs(z-RW[1])<23&&Math.abs(x-RW[0])<7;
   const free=(x,z,m)=>ok(x,z)&&!A.cols.some(c=>Math.hypot(x-c.x,z-c.z)<c.r+m)&&!A.pois.some(o=>Math.hypot((o.tx??o.x)-x,(o.tz??o.z)-z)<m+3)&&!inRW(x,z)&&!trailNear(A,x,z,Math.min(m,3)+1);
-  natCountry(C,A,IW,ok,free,rr);
+  ctReal(C,A,IW,ok);natCountry(C,A,IW,ok,free,rr);
   const TP=[];for(let i=0;i<6000&&TP.length<Math.round((C.trees||700)*.8);i++){const x=(rr()-.5)*2*C.R,z=(rr()-.5)*2*C.R;if(!free(x,z,4))continue;TP.push([x,z,.8+rr()*.8])}
   const keep=world;world=IW;instTrees(TP,rr);world=keep;
   for(let i=0,n=0;i<1500&&n<(C.palms||0);i++){const x=(rr()-.5)*2*C.R,z=(rr()-.5)*2*C.R;if(!free(x,z,4))continue;prop('palm',x,z,IW,rr);A.cols.push({x,z,r:.6});n++}
