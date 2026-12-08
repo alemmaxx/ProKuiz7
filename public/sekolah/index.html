@@ -3947,12 +3947,6 @@ let GEOCQ=null;
 let GEORQ=null;function georLoad(cb){if(window.GEOR)return cb();if(GEORQ)return GEORQ.push(cb);GEORQ=[cb];const s=document.createElement('script');s.src='geor.js?v=1';const fin=()=>{const L=GEORQ;GEORQ=null;L.forEach(f=>f())};s.onload=fin;s.onerror=()=>{s.remove();fin()};document.head.appendChild(s)}
 /* ===== CIRI SEBENAR: jalan raya, rel, sungai & bandar (Natural Earth) + Tembok Besar China ikut laluan sebenar ===== */
 const GWALL={china:[[119.8,40],[119.57,40.14],[118.9,40.35],[118.2,40.45],[117.24,40.68],[116.57,40.43],[116.02,40.36],[115.5,40.55],[114.9,40.85],[114.3,40.75],[113.3,40.35],[112.4,39.95],[111.5,39.45],[110.6,38.95],[109.7,38.3],[108.6,37.9],[107.6,37.6],[106.6,38],[106,38.4],[105.2,37.5],[104,37.4],[102.6,37.9],[101.5,38.4],[100.4,39],[99.3,39.4],[98.22,39.8]]};
-const ROOF_G=(()=>{const g=new THREE.ConeGeometry(Math.SQRT1_2,1,4);g.rotateY(Math.PI/4);g.translate(0,.5,0);return g})();
-function houses(IW,BX,sand,seed){if(!BX.length)return;const D=new THREE.Object3D(),c=new THREE.Color(),rr=(s=>()=>(s=(s*16807)%2147483647)/2147483647)(seed||77),pit=BX.filter(q=>!sand&&!q[5]),flat=BX.filter(q=>sand||q[5]);
-  const WC=sand?['#f5e6c8','#ead7b0','#fef3c7','#e7d3a8','#f1e4cb']:['#fef3c7','#fde68a','#fecaca','#e0f2fe','#f8fafc','#fed7aa','#dcfce7'],RC=['#b91c1c','#9a3412','#7c2d12','#475569','#0f766e','#92400e'];
-  const body=new THREE.InstancedMesh(BOX,new THREE.MeshLambertMaterial({color:'#ffffff'}),BX.length);BX.forEach(([x,z,w,dd,h],i)=>{D.position.set(x,h/2,z);D.rotation.set(0,0,0);D.scale.set(w,h,dd);D.updateMatrix();body.setMatrixAt(i,D.matrix);body.setColorAt(i,c.set(WC[Math.floor(rr()*WC.length)]))});IW.add(body);
-  if(pit.length){const rf=new THREE.InstancedMesh(ROOF_G,new THREE.MeshLambertMaterial({color:'#ffffff'}),pit.length);pit.forEach(([x,z,w,dd,h],i)=>{D.position.set(x,h,z);D.scale.set(w*1.15,Math.min(w,dd)*.55,dd*1.15);D.updateMatrix();rf.setMatrixAt(i,D.matrix);rf.setColorAt(i,c.set(RC[Math.floor(rr()*RC.length)]))});IW.add(rf)}
-  if(flat.length){const rf=new THREE.InstancedMesh(BOX,new THREE.MeshLambertMaterial({color:'#ffffff'}),flat.length);flat.forEach(([x,z,w,dd,h],i)=>{D.position.set(x,h+.12,z);D.scale.set(w+.25,.25,dd+.25);D.updateMatrix();rf.setMatrixAt(i,D.matrix);rf.setColorAt(i,c.set(sand?'#d6b98c':'#64748b'))});IW.add(rf)}}
 function ctReal(C,A,IW,ok){C._realSeg=[];A.bigLbl=[];A.bigF=0;if(!C.P)return;const R=window.GEOR&&GEOR[C.k],P=C.P,RS=C._realSeg;
   const dec=a=>{const o=[];let x=0,y=0;for(let i=1;i<a.length;i+=2){x+=a[i];y+=a[i+1];o.push(P(x/R.q,y/R.q))}return o};
   const segs=(arr,cls)=>{const out=[];for(const a of arr||[]){if(cls&&a[0]!==cls)continue;const p=dec(a);for(let i=1;i<p.length;i++)out.push([p[i-1][0],p[i-1][1],p[i][0],p[i][1]])}return out};
@@ -3974,7 +3968,7 @@ function ctReal(C,A,IW,ok){C._realSeg=[];A.bigLbl=[];A.bigF=0;if(!C.P)return;con
     for(let t=0;t<nb*8&&placed<nb;t++){const a=rr()*6.283,d=2+Math.sqrt(rr())*sp*(1+nb/20),x=x0+Math.cos(a)*d,z=z0+Math.sin(a)*d,fl=(cap===2||pop>3000)&&d<sp*.5&&rr()<.5,w=fl?3+rr()*2:1.8+rr()*1.4,dd=fl?3+rr()*2:1.8+rr()*1.4,h=fl?Math.min(w,dd)*(1+rr()*.8):1.4+rr()*.8;
       if(!ok(x,z)||inRW(x,z)||busy(x,z,Math.max(w,dd)*.6)||SG.near(x,z,Math.max(w,dd)*.6+1)||BX.some(q=>Math.abs(q[0]-x)<(q[2]+w)/2+.7&&Math.abs(q[1]-z)<(q[3]+dd)/2+.7))continue;BX.push([x,z,w,dd,h,fl]);placed++}
     if(placed){const l=label((cap===2?'⭐ ':'🏙️ ')+n,{h:cap===2?1.5:1.1,bg:cap===2?'#b91c1c':'#0f172a'});l.position.set(x0,cap===2?20:12,z0);l.userData.pr=cap*1e6+pop;IW.add(l);A.bigLbl.push(l)}}
-  houses(IW,BX,sand,(C.seed||91)+3);BX.forEach(([x,z,w,dd])=>A.cols.push({x,z,r:Math.max(w,dd)*.62}));
+  /* rumah bandar dibuang atas permintaan — dataran luas */
   A.bigLbl.sort((a,c)=>(c.userData.pr||0)-(a.userData.pr||0));C._towns=BX.length}
 /* negara jiran: tanah, jalan, rel, sungai, bandar & nama — untuk dilihat bila zum keluar (tidak boleh dijelajah) */
 function rectClip(r,L){const E=[[p=>p[0]>=-L,(a,b)=>{const t=(-L-a[0])/(b[0]-a[0]);return [-L,a[1]+t*(b[1]-a[1])]}],[p=>p[0]<=L,(a,b)=>{const t=(L-a[0])/(b[0]-a[0]);return [L,a[1]+t*(b[1]-a[1])]}],
@@ -3995,9 +3989,8 @@ function ctNearFill(IW,A,NB,lim,own,sand){if(!NB.rings.length)return;const cs=3,
     for(let j=Math.max(0,Math.floor((zA+lim)/cs));j<=Math.min(N-1,Math.ceil((zB+lim)/cs));j++){const zc=-lim+(j+.5)*cs,xs=[];for(let e=0;e<E.length;e+=4){const z1=E[e+1],z2=E[e+3];if((z1<=zc)!==(z2<=zc))xs.push(E[e]+(zc-z1)/(z2-z1)*(E[e+2]-E[e]))}xs.sort((a,c)=>a-c);
       for(let q=0;q+1<xs.length;q+=2){for(let i=Math.max(0,Math.ceil((xs[q]+lim)/cs-.5));i<=Math.min(N-1,Math.floor((xs[q+1]+lim)/cs-.5));i++)g[j*N+i]=1}}}
   const land=(x,z)=>{const i=Math.floor((x+lim)/cs),j=Math.floor((z+lim)/cs);return i>=0&&j>=0&&i<N&&j<N&&g[j*N+i]===1&&g[Math.min(N-1,j+1)*N+i]&&g[j*N+Math.min(N-1,i+1)]&&!own(x,z)&&!own(x+4,z)&&!own(x-4,z)&&!own(x,z+4)&&!own(x,z-4)};
-  const rr=(s=>()=>(s=(s*16807)%2147483647)/2147483647)(4711),BX=[];
-  for(const [x0,z0,pop,cap] of NB.towns){const nb=Math.min(18,Math.round(4+Math.sqrt(pop)/7+(cap===2?6:0)));let n=0;for(let t=0;t<nb*6&&n<nb;t++){const a=rr()*6.283,d=2+Math.sqrt(rr())*9*(1+nb/18),x=x0+Math.cos(a)*d,z=z0+Math.sin(a)*d,w=1.8+rr()*1.4,dd=1.8+rr()*1.4;if(!land(x,z)||BX.some(q=>Math.abs(q[0]-x)<(q[2]+w)/2+.6&&Math.abs(q[1]-z)<(q[3]+dd)/2+.6))continue;BX.push([x,z,w,dd,1.4+rr()*.8,0]);n++}}
-  houses(IW,BX,sand,99);const TP=[],nT=sand?500:1600;for(let i=0;i<nT*6&&TP.length<nT;i++){const x=(rr()-.5)*2*lim,z=(rr()-.5)*2*lim;if(!land(x,z))continue;const k=rr()<.6?6:1;for(let j=0;j<k&&TP.length<nT;j++){const px=x+(rr()-.5)*14,pz=z+(rr()-.5)*14;if(land(px,pz))TP.push([px,pz,.9+rr()*.9])}}
+  const rr=(s=>()=>(s=(s*16807)%2147483647)/2147483647)(4711);
+  const TP=[],nT=sand?500:1600;for(let i=0;i<nT*6&&TP.length<nT;i++){const x=(rr()-.5)*2*lim,z=(rr()-.5)*2*lim;if(!land(x,z))continue;const k=rr()<.6?6:1;for(let j=0;j<k&&TP.length<nT;j++){const px=x+(rr()-.5)*14,pz=z+(rr()-.5)*14;if(land(px,pz))TP.push([px,pz,.9+rr()*.9])}}
   if(TP.length){const keep=world;world=IW;instTrees(TP,rr);world=keep}}
 function geocLoad(cb){if(window.GEOC)return cb();if(GEOCQ)return GEOCQ.push(cb);GEOCQ=[cb];const s=document.createElement('script');s.src='geoc.js?v=2';const fin=()=>{const L=GEOCQ;GEOCQ=null;L.forEach(f=>f())};s.onload=fin;s.onerror=()=>{s.remove();fin()};document.head.appendChild(s)}
 /* tukar dunia negara kepada bentuk sebenar: tanah poligon, topeng darat, tempat dipindah ke koordinat sebenar */
