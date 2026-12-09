@@ -59,7 +59,7 @@ const uniq=(g,n)=>{const out=[],seen=new Set();for(let t=0;out.length<n&&t<n*25;
 
 /* ---------- Kosa kata bergambar (emoji bm|en) ---------- */
 const V={
-k01:`🐶 anjing|dog,🐱 kucing|cat,🐰 arnab|rabbit,🐘 gajah|elephant,🦁 singa|lion,🐯 harimau|tiger,🐵 monyet|monkey,🐻 beruang|bear,🐼 panda|panda,🦒 zirafah|giraffe,🐸 katak|frog,🐴 kuda|horse`,
+k01:`🐱 kucing|cat,🐰 arnab|rabbit,🐘 gajah|elephant,🦁 singa|lion,🐯 harimau|tiger,🐵 monyet|monkey,🐻 beruang|bear,🐼 panda|panda,🦒 zirafah|giraffe,🐸 katak|frog,🐴 kuda|horse`,
 k02:`🐄 lembu|cow,🐑 biri-biri|sheep,🐐 kambing|goat,🐔 ayam|chicken,🦆 itik|duck,🐴 kuda|horse,🐇 arnab|rabbit,🦃 ayam belanda|turkey,🐓 ayam jantan|rooster`,
 k03:`🍎 epal|apple,🍌 pisang|banana,🍇 anggur|grapes,🍊 oren|orange,🍉 tembikai|watermelon,🍓 strawberi|strawberry,🍍 nanas|pineapple,🥭 mangga|mango,🍐 pear|pear,🍒 ceri|cherry,🥥 kelapa|coconut,🍋 lemon|lemon`,
 k04:`🥕 lobak merah|carrot,🌽 jagung|corn,🥦 brokoli|broccoli,🍅 tomato|tomato,🥔 kentang|potato,🍆 terung|eggplant,🌶️ cili|chili,🧅 bawang besar|onion,🥒 timun|cucumber,🧄 bawang putih|garlic,🍄 cendawan|mushroom`,
@@ -91,7 +91,7 @@ function genV(set){
 /* ---------- Pasangan (kunci=nilai; ';' pemisah; 'bm|en' dwibahasa) ---------- */
 const PR={
 k39:{t:`Lawan bagi “%”?|Opposite of “%”?`,p:`besar|big=kecil|small;panas|hot=sejuk|cold;tinggi|tall=rendah|short;cepat|fast=lambat|slow;siang|day=malam|night;atas|up=bawah|down;kuat|strong=lemah|weak;baru|new=lama|old;gemuk|fat=kurus|thin;basah|wet=kering|dry;jauh|far=dekat|near;penuh|full=kosong|empty`},
-k40:{t:`Apakah bunyi %?|What sound does % make?`,p:`🐶=Guk guk|Woof;🐱=Meow;🐄=Moo;🐑=Mbek|Baa;🐔=Kukuruyuk|Cock-a-doodle-doo;🦆=Kuak kuak|Quack;🐸=Kuak|Ribbit;🦁=Raungan|Roar;🐴=Ringkikan|Neigh;🐝=Dengung|Buzz`},
+k40:{t:`Apakah bunyi %?|What sound does % make?`,p:`🐱=Meow;🐄=Moo;🐑=Mbek|Baa;🐔=Kukuruyuk|Cock-a-doodle-doo;🦆=Kuak kuak|Quack;🐸=Kuak|Ribbit;🦁=Raungan|Roar;🐴=Ringkikan|Neigh;🐝=Dengung|Buzz`},
 k49:{t:`Pukul berapakah %?|What time is %?`,p:`🕐=Pukul 1|1 o'clock;🕑=Pukul 2|2 o'clock;🕒=Pukul 3|3 o'clock;🕓=Pukul 4|4 o'clock;🕔=Pukul 5|5 o'clock;🕕=Pukul 6|6 o'clock;🕖=Pukul 7|7 o'clock;🕗=Pukul 8|8 o'clock;🕘=Pukul 9|9 o'clock;🕙=Pukul 10|10 o'clock;🕚=Pukul 11|11 o'clock;🕛=Pukul 12|12 o'clock`},
 k50:{t:`Apa terhasil jika % dicampur?|What do you get by mixing %?`,p:`Merah + Kuning|Red + Yellow=Oren|Orange;Biru + Kuning|Blue + Yellow=Hijau|Green;Merah + Biru|Red + Blue=Ungu|Purple;Merah + Putih|Red + White=Merah jambu|Pink;Biru + Putih|Blue + White=Biru muda|Light blue;Hitam + Putih|Black + White=Kelabu|Gray;Kuning + Putih|Yellow + White=Krim|Cream`},
 a01:{t:`Apakah ibu negeri bagi %?|What is the state capital of %?`,r:`% ialah ibu negeri bagi?|% is the state capital of?`,p:`Johor=Johor Bahru;Kedah=Alor Setar;Kelantan=Kota Bharu;Melaka=Bandaraya Melaka|Melaka City;Negeri Sembilan=Seremban;Pahang=Kuantan;Perak=Ipoh;Perlis=Kangar;Pulau Pinang|Penang=George Town;Sabah=Kota Kinabalu;Sarawak=Kuching;Selangor=Shah Alam;Terengganu=Kuala Terengganu`},
@@ -195,7 +195,7 @@ const NW=`satu|one,dua|two,tiga|three,empat|four,lima|five,enam|six,tujuh|seven,
 const LET=`A=🐔 Ayam|🍎 Apple
 B=⚽ Bola|⚽ Ball
 C=☕ Cawan|🐱 Cat
-D=🍃 Daun|🐶 Dog
+D=🍃 Daun|🦆 Duck
 E=🍎 Epal|🐘 Elephant
 F=📷 Foto|🐟 Fish
 G=🐘 Gajah|🍇 Grapes
@@ -219,7 +219,7 @@ X=🎶 Xilofon|🎶 Xylophone
 Y=🪀 Yoyo|🟡 Yellow
 Z=🦒 Zirafah|🦓 Zebra`.split('\n').map(x=>{const i=x.indexOf('=');return[x.slice(0,i),x.slice(i+1)]});
 const SPELL_MS=`🐔 AYAM,⚽ BOLA,🐱 KUCING,🌸 BUNGA,🍌 PISANG,📖 BUKU,🐟 IKAN,🐘 GAJAH,🌙 BULAN,☀️ MATAHARI,🚗 KERETA,🏠 RUMAH`.split(',');
-const SPELL_EN=`🐱 CAT,🐶 DOG,☀️ SUN,⚽ BALL,🐟 FISH,📖 BOOK,🌳 TREE,🍰 CAKE,🚗 CAR,🌙 MOON,🏠 HOUSE,🍎 APPLE`.split(',');
+const SPELL_EN=`🐱 CAT,🦆 DUCK,☀️ SUN,⚽ BALL,🐟 FISH,📖 BOOK,🌳 TREE,🍰 CAKE,🚗 CAR,🌙 MOON,🏠 HOUSE,🍎 APPLE`.split(',');
 const ROM=n=>{let r='';[[10,'X'],[9,'IX'],[5,'V'],[4,'IV'],[1,'I']].forEach(([v,s])=>{while(n>=v){r+=s;n-=v}});return r};
 const ROMAN=n=>{let r='';[[100,'C'],[90,'XC'],[50,'L'],[40,'XL'],[10,'X'],[9,'IX'],[5,'V'],[4,'IV'],[1,'I']].forEach(([v,s])=>{while(n>=v){r+=s;n-=v}});return r};
 const PRIMES=[11,13,17,19,23,29,31,37,41,43,47,53,59,61,67,71,73,79,83,89,97];
@@ -278,7 +278,7 @@ k35:()=>LET.map(l=>[l[0],tx(l[1])]),
 k36:()=>`ا=Alif;ب=Ba;ت=Ta;ث=Tha;ج=Jim;ح=Ha (ح);خ=Kho;د=Dal;ذ=Dzal;ر=Ra;ز=Zai;س=Sin;ش=Syin;ص=Sod;ض=Dhod;ط=Tho;ظ=Zho;ع='Ain;غ=Ghain;ف=Fa;ق=Qof;ك=Kaf;ل=Lam;م=Mim;ن=Nun;و=Wau;ه=Ha (ه);ي=Ya`.split(';').map(x=>x.split('=')),
 a45:()=>[['How much is this?','Berapa harganya?'],['Where is the toilet?','Di mana tandas?'],['Could you help me, please?','Boleh tolong saya?'],['I would like a coffee.','Saya mahu kopi.'],['Nice to meet you.','Gembira berjumpa anda.'],['What time is it?','Pukul berapa sekarang?'],['I do not understand.','Saya tidak faham.'],['Please speak slowly.','Sila cakap perlahan-lahan.'],['See you tomorrow.','Jumpa esok.'],['Thank you very much.','Terima kasih banyak.'],['Excuse me.','Maafkan saya / Tumpang tanya.'],['How are you?','Apa khabar?']]
 };
-const MEMS={k43:['🐶','🐱','🐰','🐘','🦁','🐯','🐵','🐸'],k44:['🍎','🍌','🍇','🍊','🍉','🍓','🍍','🥭']};
+const MEMS={k43:['🐧','🐱','🐰','🐘','🦁','🐯','🐵','🐸'],k44:['🍎','🍌','🍇','🍊','🍉','🍓','🍍','🥭']};
 const SCR_EN='planet,garden,window,school,market,family,doctor,pencil,bridge,river,butter,orange,silver,castle,jungle,rocket,mirror,pillow,basket,ticket'.split(',');
 const SCR_MS='sekolah,keluarga,pasar,jambatan,sungai,kampung,rumah,bunga,pelajar,kereta,basikal,makanan,gembira,belajar,sahabat,gunung'.split(',');
 const HANG_EN='computer,mountain,library,elephant,umbrella,festival,notebook,sunshine,teacher,garden'.split(',');

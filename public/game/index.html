@@ -347,7 +347,7 @@ function whack(s){
 
 /* Padan Kad */
 function memory(s){
-  const e=shuffle(['🐱','🐶','🐸','🦁','🐼','🐵','🐰','🦊','🐯','🐨','🐷','🐮']).slice(0,8);let o=[],lock=0,mv=0,ok=0;
+  const e=shuffle(['🐱','🐧','🐸','🦁','🐼','🐵','🐰','🦊','🐯','🐨','🐢','🐮']).slice(0,8);let o=[],lock=0,mv=0,ok=0;
   s.innerHTML='<div class="grid4"></div>';
   shuffle([...e,...e]).forEach(v=>{
     const b=document.createElement('button');b.className='mc';b.textContent='❓';
@@ -766,7 +766,7 @@ function capitals(s){
 
 /* Teka Haiwan */
 function animals(s){
-  const A='🐘|Gajah|Elephant,🐅|Harimau|Tiger,🐒|Monyet|Monkey,🐊|Buaya|Crocodile,🦒|Zirafah|Giraffe,🐄|Lembu|Cow,🐐|Kambing|Goat,🐓|Ayam|Chicken,🦆|Itik|Duck,🐇|Arnab|Rabbit,🐢|Kura-kura|Turtle,🐍|Ular|Snake,🦁|Singa|Lion,🐻|Beruang|Bear,🐼|Panda|Panda,🦓|Kuda belang|Zebra,🐎|Kuda|Horse,🐑|Biri-biri|Sheep,🐈|Kucing|Cat,🐕|Anjing|Dog,🦋|Rama-rama|Butterfly,🐝|Lebah|Bee,🐜|Semut|Ant,🦉|Burung hantu|Owl,🐧|Penguin|Penguin,🐬|Ikan lumba-lumba|Dolphin,🦈|Jerung|Shark,🐙|Sotong kurita|Octopus,🦀|Ketam|Crab,🐸|Katak|Frog'.split(',').map(p=>p.split('|'));
+  const A='🐘|Gajah|Elephant,🐅|Harimau|Tiger,🐒|Monyet|Monkey,🐊|Buaya|Crocodile,🦒|Zirafah|Giraffe,🐄|Lembu|Cow,🐐|Kambing|Goat,🐓|Ayam|Chicken,🦆|Itik|Duck,🐇|Arnab|Rabbit,🐢|Kura-kura|Turtle,🐍|Ular|Snake,🦁|Singa|Lion,🐻|Beruang|Bear,🐼|Panda|Panda,🦓|Kuda belang|Zebra,🐎|Kuda|Horse,🐑|Biri-biri|Sheep,🐈|Kucing|Cat,🦋|Rama-rama|Butterfly,🐝|Lebah|Bee,🐜|Semut|Ant,🦉|Burung hantu|Owl,🐧|Penguin|Penguin,🐬|Ikan lumba-lumba|Dolphin,🦈|Jerung|Shark,🐙|Sotong kurita|Octopus,🦀|Ketam|Crab,🐸|Katak|Frog'.split(',').map(p=>p.split('|'));
   quiz(s,()=>{const i=R(A.length),S=new Set([i]);while(S.size<4)S.add(R(A.length));const k=en?2:1;
     return{q:'<div style="font-size:16px;font-weight:600">'+T('Apakah haiwan ini?','What animal is this?')+'</div><div style="font-size:84px;line-height:1.1">'+A[i][0]+'</div>',o:[...S].map(j=>A[j][k]),a:A[i][k],fs:'20px'}})}
 
@@ -880,7 +880,7 @@ function stroop(s){
 
 /* Cari Emoji Beza */
 function oddemoji(s){
-  const PR=[['😀','😃'],['🐶','🐱'],['🍎','🍅'],['⭐','🌟'],['🚗','🚙'],['🐟','🐠'],['🍊','🍑'],['❤️','🧡'],['🔵','🟣'],['🐻','🐨'],['☀️','🌞'],['🍪','🍩']];let lv=0,sc=0,tm=45;
+  const PR=[['😀','😃'],['🐯','🦁'],['🍎','🍅'],['⭐','🌟'],['🚗','🚙'],['🐟','🐠'],['🍊','🍑'],['❤️','🧡'],['🔵','🟣'],['🐻','🐨'],['☀️','🌞'],['🍪','🍩']];let lv=0,sc=0,tm=45;
   s.innerHTML='<div class="msg">'+T('Cari emoji yang berbeza!','Find the different emoji!')+'</div>';const d=grid(s,3);
   const round=()=>{const n=Math.min(8,3+(lv/2|0)),pr=PR[R(PR.length)],sw=R(2),a=pr[sw],b=pr[1-sw],k=R(n*n);d.style.gridTemplateColumns='repeat('+n+',1fr)';d.innerHTML='';
     for(let i=0;i<n*n;i++){const e=cellB(i===k?b:a,'#1a2a44',Math.max(16,40-n*3)+'px');e.onclick=()=>{if(i===k){sc++;lv++;tone(700,.08);round()}else{tone(180,.1);tm=Math.max(0,tm-2)}};d.append(e)}};

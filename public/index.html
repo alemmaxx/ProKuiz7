@@ -284,7 +284,10 @@ body{background:radial-gradient(1100px 600px at 15% -10%,rgba(34,229,208,.20),tr
 :root[data-theme=light] body{background:radial-gradient(1100px 600px at 15% -10%,rgba(34,229,208,.30),transparent 60%),radial-gradient(900px 700px at 105% 105%,rgba(124,77,255,.28),transparent 60%),linear-gradient(180deg,#0a2f35,#0f4047 50%,#163a55 85%,#22285a);background-attachment:fixed}
 header,:root[data-theme=light] header{background:rgba(3,19,23,.72);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
 .logo{letter-spacing:.14em;text-transform:uppercase;font-size:22px}.logo b{background:var(--mint);-webkit-background-clip:text;background-clip:text;color:transparent}
-.logo::after{content:"+";color:var(--ac);margin-left:2px}
+.logo .lgP{display:inline-block;width:2.2em;height:2em;vertical-align:-.55em;margin:-.3em 0 -.3em 4px;letter-spacing:0}
+.lgP svg{width:100%;height:100%;overflow:visible}.lgP .pl{transform-origin:31px 22px;animation:lgWob 2.6s ease-in-out infinite}.lgP .bd{transform-origin:14px 38px;animation:lgBob 2.6s ease-in-out infinite}
+.logo:hover .lgP .pl,.logo:active .lgP .pl{animation-duration:.7s}
+@keyframes lgWob{0%,100%{transform:rotate(-10deg)}50%{transform:rotate(8deg) translateY(-1px)}}@keyframes lgBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.2px)}}
 button{background:var(--mint);color:#02201b;letter-spacing:.04em}
 button.ghost{background:var(--glass);border:1px solid var(--line);color:var(--tx)}button.ghost.on{border-color:var(--ac);color:var(--ac)}
 .lang button.on{background:var(--mint);color:#02201b;border-color:transparent}
@@ -643,7 +646,7 @@ function applyColors(){
   [['--ct','title'],['--cd','desc'],['--cc','cat']].forEach(([v,k])=>c[k]?r.setProperty(v,c[k]):r.removeProperty(v));
 }
 function renderHead(){
-  $('hdr').innerHTML=`<div class="logo" data-v="portal" style="cursor:pointer">${SET.logo?`<img src="${esc(SET.logo)}" alt="">`:''}Pro<b>Kuiz</b></div><button class="menuBtn" data-menu="1" aria-label="Menu" title="Menu">☰</button><div class="acct" id="acctMenu">
+  $('hdr').innerHTML=`<div class="logo" data-v="portal" style="cursor:pointer">${SET.logo?`<img src="${esc(SET.logo)}" alt="">`:''}Pro<b>Kuiz</b><span class="lgP" aria-hidden="true"><svg viewBox="0 0 44 40"><g class="bd"><rect x="9" y="32" width="4" height="7" rx="1" fill="#1e293b"/><rect x="15" y="32" width="4" height="7" rx="1" fill="#1e293b"/><rect x="8" y="22" width="12" height="11" rx="2" fill="#3b82f6"/><rect x="7" y="8" width="14" height="14" rx="2.5" fill="#fcd9a8"/><rect x="6.5" y="6.5" width="15" height="4.5" rx="2" fill="#4a2e1a"/><circle cx="11.3" cy="15.4" r="1.4" fill="#17213a"/><path d="M15.4 15.8q1.6-1.8 3.2 0" stroke="#17213a" stroke-width="1.3" fill="none" stroke-linecap="round"/><circle cx="9.6" cy="18.6" r="1.1" fill="#fb7185" opacity=".55"/><circle cx="18.6" cy="18.6" r="1.1" fill="#fb7185" opacity=".55"/><path d="M11.8 18.8q2.4 2.4 4.8 0" stroke="#17213a" stroke-width="1.2" fill="none" stroke-linecap="round"/></g><g class="pl"><rect x="27.5" y="11.5" width="7" height="21" rx="2.2" fill="#22c55e" stroke="#14532d" stroke-width="1.4"/><rect x="20.5" y="18.5" width="21" height="7" rx="2.2" fill="#22c55e" stroke="#14532d" stroke-width="1.4"/><rect x="28.2" y="12.2" width="5.6" height="19.6" rx="1.8" fill="#22c55e"/><rect x="29" y="13" width="1.6" height="5" rx=".8" fill="#bbf7d0"/></g><g class="bd"><rect x="17" y="24" width="8" height="3.6" rx="1.6" fill="#3b82f6"/><rect x="23.5" y="23" width="4" height="4.6" rx="1.4" fill="#fcd9a8"/></g></svg></span></div><button class="menuBtn" data-menu="1" aria-label="Menu" title="Menu">☰</button><div class="acct" id="acctMenu">
     <button class="ghost sm ${view==='portal'?'on':''}" data-v="portal">Portal</button>
     ${isAdmin?`<button class="ghost sm ${view==='settings'?'on':''}" data-v="settings">⚙️ ${b('Tetapan superadmin','Superadmin settings')}</button>`:''}
     ${isAdmin?`<button class="ghost sm ${view==='sales'?'on':''}" data-v="sales">📊 ${b('Jualan','Sales')}</button>`:''}

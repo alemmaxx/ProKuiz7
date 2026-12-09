@@ -11,7 +11,7 @@ window.PK_EDU_DATA = (function () {
     ['ambulans','🚑',3],['kamus','📕',3],['teleskop','🔭',3],['magnet','🧲',3],['gerhana','🌘',3],['mikroskop','🔬',3],['dinosaur','🦕',3],['beruang','🐻',3],['arnab','🐰',3],['ketam','🦀',3]
   ];
   const EN = [
-    ['cat','🐱',1],['dog','🐶',1],['sun','☀️',1],['egg','🥚',1],['hat','🎩',1],['pen','🖊️',1],['bus','🚌',1],['cow','🐄',1],['fish','🐟',1],['book','📖',1],
+    ['cat','🐱',1],['ant','🐜',1],['sun','☀️',1],['egg','🥚',1],['hat','🎩',1],['pen','🖊️',1],['bus','🚌',1],['cow','🐄',1],['fish','🐟',1],['book','📖',1],
     ['cake','🎂',1],['duck','🦆',1],['frog','🐸',1],['milk','🥛',1],['moon','🌙',1],['star','⭐',1],['ship','🚢',1],['tree','🌳',1],['bird','🐦',1],['ball','⚽',1],
     ['apple','🍎',2],['house','🏠',2],['water','💧',2],['chair','🪑',2],['train','🚆',2],['tiger','🐯',2],['zebra','🦓',2],['grape','🍇',2],['bread','🍞',2],['clock','⏰',2],
     ['rabbit','🐰',2],['monkey','🐒',2],['flower','🌸',2],['rocket','🚀',2],['pencil','✏️',2],['turtle','🐢',2],['guitar','🎸',2],['banana','🍌',2],['rainbow','🌈',2],['bicycle','🚲',2],

@@ -37,8 +37,6 @@ window.PK_NES=[ /* NES */
  /* ---- Game Boy / Game Boy Color homebrew (sumber: Homebrew Hub, github.com/gbdev/database) ---- */
  {k:"tobutobugirl",sys:'gb',f:"tobutobugirl.gb",t:["Tobu Tobu Girl","Tobu Tobu Girl"],g:["Aksi lompat","Jumping action"],e:"🐱",by:"Tangram Games",lic:"MIT",src:"https://github.com/SimonLarsen/tobutobugirl",
   d:["Lompat makin tinggi untuk selamatkan kucing kesayangan!","Bounce higher and higher to rescue a lost cat!"]},
- {k:"porklike-gb",sys:'gb',f:"porklike-gb.gb",t:["Porklike GB","Porklike GB"],g:["Roguelike","Roguelike"],e:"🐷",by:"binji",lic:"MIT",src:"https://github.com/binji/porklike.gb",
-  d:["Teroka penjara bawah tanah, kalahkan raksasa babi. Setiap main berbeza!","Explore a dungeon full of pig monsters. Every run is different!"]},
  {k:"rebound",sys:'gb',f:"rebound.gbc",t:["Rebound","Rebound"],g:["Platform","Platformer"],e:"🔵",by:"DevEd",lic:"MIT",src:"https://github.com/DevEd2/ReboundGB/",
   d:["Bola melantun meneroka dunia berwarna dan kumpul syiling.","A bouncing ball explores colourful worlds collecting coins."]},
  {k:"tuff",sys:'gb',f:"tuff.gb",t:["Tuff","Tuff"],g:["Platform","Platformer"],e:"🏔️",by:"BonsaiDen",lic:"MIT",src:"https://github.com/BonsaiDen/Tuff.gb",

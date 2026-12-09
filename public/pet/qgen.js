@@ -12,7 +12,7 @@ const near=(v,sp)=>[v+1,v-1,v+2,v-2,v+10,v-10,v+sp,v-sp].filter(x=>x>=0);
 const mk=(q,ans,wr,x,n)=>({q,c:opts(ans,wr,n),a:0,x:x||''});
 const EMO=['🍎','⭐','🐟','🍌','🌸','🎈','🍓','🐥','🍪','⚽'];
 const BMW=[['ayam','🐔'],['bola','⚽'],['buku','📖'],['cawan','☕'],['epal','🍎'],['gajah','🐘'],['ikan','🐟'],['kucing','🐱'],['lampu','💡'],['nanas','🍍'],['pintu','🚪'],['rumah','🏠'],['tikus','🐭'],['ular','🐍'],['bunga','🌸'],['pokok','🌳'],['kereta','🚗'],['basikal','🚲'],['sekolah','🏫'],['kerusi','🪑'],['pensel','✏️'],['kasut','👟'],['jam','⏰'],['topi','🧢'],['payung','☂️'],['katak','🐸'],['burung','🐦'],['lembu','🐄'],['bulan','🌙'],['pisang','🍌']];
-const ENW=[['apple','🍎'],['ball','⚽'],['cat','🐱'],['dog','🐶'],['egg','🥚'],['fish','🐟'],['goat','🐐'],['hat','🎩'],['kite','🪁'],['lion','🦁'],['moon','🌙'],['pen','🖊️'],['sun','☀️'],['tree','🌳'],['bird','🐦'],['book','📖'],['cake','🎂'],['duck','🦆'],['frog','🐸'],['milk','🥛'],['rain','🌧️'],['star','⭐'],['ship','🚢'],['house','🏠'],['water','💧'],['chair','🪑'],['train','🚆'],['tiger','🐯'],['bus','🚌'],['cow','🐄']];
+const ENW=[['apple','🍎'],['ball','⚽'],['cat','🐱'],['door','🚪'],['egg','🥚'],['fish','🐟'],['goat','🐐'],['hat','🎩'],['kite','🪁'],['lion','🦁'],['moon','🌙'],['pen','🖊️'],['sun','☀️'],['tree','🌳'],['bird','🐦'],['book','📖'],['cake','🎂'],['duck','🦆'],['frog','🐸'],['milk','🥛'],['rain','🌧️'],['star','⭐'],['ship','🚢'],['house','🏠'],['water','💧'],['chair','🪑'],['train','🚆'],['tiger','🐯'],['bus','🚌'],['cow','🐄']];
 function missing(W){const w=W[0];const i=R(0,w.length-1),ch=w[i],abc='abcdefghijklmnoprstuwy'.split('').filter(c=>c!==ch);const shown=w.slice(0,i)+'_'+w.slice(i+1);
   return {shown:W[1]+'  '+shown,ch,wr:[pick(abc),pick(abc),pick(abc)],w}}
 const G={

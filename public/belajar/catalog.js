@@ -1,6 +1,6 @@
 /* Katalog 100 aplikasi pembelajaran (50 Kanak-Kanak + 50 Dewasa). Format: id|ikon|Tajuk BM|Title EN */
 window.PK_CATALOG=(s=>s.trim().split('\n').map(l=>{const[x,i,m,e]=l.split('|');return{id:x,a:x[0]==='k'?'kids':'adult',i:i,t:[m,e]}}))(`
-k01|🐶|Haiwan|Animals
+k01|🐘|Haiwan|Animals
 k02|🐄|Haiwan Ladang|Farm Animals
 k03|🍎|Buah-buahan|Fruits
 k04|🥕|Sayur-sayuran|Vegetables
