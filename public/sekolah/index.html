@@ -5305,7 +5305,7 @@ function rcHud(force){const M=MG,u=$('rcSide');if(!u||!M||!M.C)return;if(M.room&
 function rcCam(dt){const M=MG,C=M.C,port=innerHeight>innerWidth;let T,o;
   if(M.pod){T=M.pod;o=new THREE.Vector3(0,port?5.5:3.6,port?12:8.5)}
   else if(M.view){const hv=M.room&&ROOM&&ROOM.host&&!port;T=new THREE.Vector3(hv?C.cols*RC_S*.08:0,hv?1:0,port?2:hv?-C.rows*RC_S*.14:0);const s=Math.max(C.cols,C.rows)*RC_S*(port?1.35:hv?1.15:1);o=hv?new THREE.Vector3(0,s*.74,s*.98):new THREE.Vector3(0,s*.95,s*.72)}
-  else{const qv=!$('qcard').classList.contains('hide');T=M.P[0].obj.position.clone();T.y=RC_H;if(port)T.x*=.55;T.z+=qv?(port?-.8:2.2):.6;o=port?new THREE.Vector3(0,12,15):new THREE.Vector3(0,7.5,11)}
+  else{const qv=!$('qcard').classList.contains('hide');T=M.P[0].obj.position.clone();T.y=RC_H;if(port)T.x*=.55;T.z+=qv?(port?.6:2.4):.6;o=port?new THREE.Vector3(0,14,13.5):new THREE.Vector3(0,8.5,10.5)}
   M.ct.lerp(T,Math.min(1,dt*3));cam.position.lerp(M.ct.clone().add(o),Math.min(1,dt*2.5));cam.lookAt(M.ct)}
 function rcTick(dt){const M=MG;M.t+=dt;for(const P of M.P){const mv=rcAnim(P,dt);if(P.obj.userData.hip)animKid(P.obj,dt,mv&&!M.pod,1.4);if(P.bot&&!M.done)rcBotTick(P,dt)}
   if(M.die)rcDieTick(dt);if(M.boss)M.boss.position.y=RC_H+1.6+Math.sin(M.t*3)*.15;rcCam(dt);
