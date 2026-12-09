@@ -5040,13 +5040,13 @@ function parkSpots(A){const S={train:[],ferry:[],boat:[]},dir=(a,c)=>Math.atan2(
 function declutter(A,root){const W=root.userData.ways;if(!W||!W.length||root.userData.dcl)return;root.userData.dcl=1;const cs=16,G=new Map();
   for(const s of W){for(let i=Math.floor(Math.min(s[0],s[2])/cs);i<=Math.floor(Math.max(s[0],s[2])/cs);i++)for(let j=Math.floor(Math.min(s[1],s[3])/cs);j<=Math.floor(Math.max(s[1],s[3])/cs);j++){const k=i*65536+j;(G.get(k)||G.set(k,[]).get(k)).push(s)}}
   const near=(x,z,m)=>{const out=[],seen=new Set(),r=Math.ceil(m/cs),ci=Math.floor(x/cs),cj=Math.floor(z/cs);for(let i=ci-r;i<=ci+r;i++)for(let j=cj-r;j<=cj+r;j++)for(const s of G.get(i*65536+j)||[])if(!seen.has(s)){seen.add(s);out.push(s)}return out};
-  const ok=A.landOK||(()=>true),KEEP=/^(jst_|jjt_|hub_|ferry_|isle_exit|jm_back|bx_|jhome|jks_|c_air|air)/;let moved=0;
+  const C0=A.ctry||A.sgGeo||A.idGeo,o0=A.landOK||(()=>true),ok=(x,z)=>o0(x,z)&&(!C0||!C0._ok||C0._ok(x,z)),KEEP=/^(jst_|jjt_|hub_|ferry_|isle_exit|jm_back|bx_|jhome|jks_|c_air|air)/;let moved=0;
   for(const o of A.pois||[]){if(!o.g||o.g.parent!==root||KEEP.test(o.id))continue;const x0=o.g.position.x,z0=o.g.position.z;let fr=0;o.g.updateMatrixWorld(true);o.g.traverse(m=>{if(!m.isMesh||m.isSprite||!m.geometry)return;if(!m.geometry.boundingBox)m.geometry.computeBoundingBox();const bb=m.geometry.boundingBox.clone().applyMatrix4(m.matrixWorld);fr=Math.max(fr,Math.abs(bb.min.x-x0),Math.abs(bb.max.x-x0),Math.abs(bb.min.z-z0),Math.abs(bb.max.z-z0))});
     const r=Math.min(14,Math.max(2,o.r||2,fr*.85));let x=x0,z=z0;
     for(let it=0;it<8;it++){let px=0,pz=0,hit=0;for(const s of near(x,z,r+4)){const need=r+s[4]+.8,dx=s[2]-s[0],dz=s[3]-s[1],l=dx*dx+dz*dz||1,t=Math.max(0,Math.min(1,((x-s[0])*dx+(z-s[1])*dz)/l)),cx=s[0]+t*dx,cz=s[1]+t*dz,d=Math.hypot(x-cx,z-cz);
         if(d<need){hit=1;let nx=d>.01?(x-cx)/d:-dz/Math.sqrt(l),nz=d>.01?(z-cz)/d:dx/Math.sqrt(l);px+=nx*(need-d);pz+=nz*(need-d)}}
       if(!hit)break;const m=Math.hypot(px,pz);if(m<.01)break;const k=Math.min(1,4/m);x+=px*k;z+=pz*k}
-    const dx=x-x0,dz=z-z0;if(Math.hypot(dx,dz)<.2||Math.hypot(dx,dz)>r*3+10||!ok(x,z))continue;
+    const dx=x-x0,dz=z-z0,sx=o.tx??o.x,sz=o.tz??o.z;if(Math.hypot(dx,dz)<.2||Math.hypot(dx,dz)>r*3+10||!ok(x,z)||!ok(sx+dx,sz+dz)||(A.jm&&A.jm.M&&A.isle&&A.isle.k==='malaysia'&&(A.jm.M.at(x,z)!==A.jm.M.at(x0,z0)||A.jm.M.at(sx+dx,sz+dz)!==A.jm.M.at(sx,sz))))continue;
     o.g.position.x=x;o.g.position.z=z;for(const c of A.cols)if(Math.hypot(c.x-x0,c.z-z0)<.6){c.x+=dx;c.z+=dz}
     if(o.mk&&o.mk.parent!==o.g){o.mk.position.x+=dx;o.mk.position.z+=dz}o.x+=dx;o.z+=dz;if(o.tx!=null){o.tx+=dx;o.tz+=dz}moved++}
   return moved}
