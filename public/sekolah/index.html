@@ -125,6 +125,7 @@ body.race #qcard{top:auto;bottom:calc(10px + env(safe-area-inset-bottom));max-he
 #playTop{position:fixed;left:10px;right:10px;top:calc(var(--top) + env(safe-area-inset-top));display:flex;gap:8px;align-items:center;z-index:8}
 .pill{background:#17213a;color:#fff;border-radius:14px;padding:8px 12px;font-weight:700;font-size:15px;white-space:nowrap}
 .pill.w{background:#fff;color:var(--ink);box-shadow:var(--sh)}
+.hg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}.hgc{border:0;border-radius:16px;color:#fff;font:inherit;font-weight:800;font-size:15px;padding:12px 8px;display:flex;flex-direction:column;align-items:center;gap:4px;box-shadow:0 4px 0 rgba(0,0,0,.18);text-shadow:0 1px 2px rgba(0,0,0,.35);cursor:pointer;min-height:84px;justify-content:center}.hgc span{font-size:30px}.hgc:active{transform:translateY(2px)}
 .opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px;margin:4px 0 2px}.opts.o2{grid-template-columns:repeat(2,minmax(0,1fr))}.opts.o4{grid-template-columns:repeat(4,minmax(0,1fr))}.opts>button{margin:0;background:#f4f7fc;color:#17213a;border:2px solid #e3e9f3;border-radius:14px;padding:9px 8px;font-weight:700;font-size:15px;line-height:1.2;min-height:46px;white-space:normal;text-align:center}.opts>button.on{background:#e9fbef;border-color:#22c55e;color:#166534}.opts.tl>button{text-align:left;font-size:14px}
 .xb{width:42px;height:42px;border-radius:14px;background:#17213a;color:#fff;font-size:18px;font-weight:700}
 #qcard{position:fixed;left:50%;transform:translateX(-50%);top:calc(var(--top) + 54px + env(safe-area-inset-top));width:min(560px,calc(100% - 20px));background:#fff;border-radius:20px;padding:12px 14px;box-shadow:0 8px 0 rgba(0,0,0,.12);z-index:8}
@@ -617,7 +618,7 @@ function renderSheet(){
     <button class="advcard" data-a="trad" style="padding:14px 16px;background:linear-gradient(120deg,#a16207,#db2777)"><span class="em" style="font-size:40px">🪀</span><span style="font-size:20px">${b('Permainan Tradisional','Traditional Games')}<small>${b('Congkak & batu seremban','Congkak & batu seremban')}</small></span></button>
     <button class="advcard" data-a="silang" style="padding:14px 16px;background:linear-gradient(120deg,#0891b2,#4f46e5)"><span class="em" style="font-size:40px">🔤</span><span style="font-size:20px">${b('Silang Kata Harian','Daily Crossword')}<small>${b('Teka-teki BM baharu setiap hari','A new Malay puzzle every day')}${SV.sk&&SV.sk.d===todayMY()&&SV.sk.done?' · ✅':''}</small></span></button>
     <button class="advcard" data-a="class" style="padding:14px 16px;background:linear-gradient(120deg,#0ea5e9,#6366f1)"><span class="em" style="font-size:40px">🏫</span><span style="font-size:20px">${b('Bilik Darjah','Classroom')}<small>${b('Belajar bersama cikgu & 20 rakan sekelas','Learn with the teacher & 20 classmates')}</small></span></button>
-    <button class="advcard" data-a="adv" style="padding:20px 16px"><span class="em" style="font-size:48px">🗺️</span><span style="font-size:22px">${b('Jom jelajah!','Let\'s explore!')}<small>${b('Kampung Halaman · soalan ikut','Hometown · questions for')} ${D.LEVELS[SV.lvl][EN?1:0]}</small></span></button>`;
+    <button class="advcard" data-a="adv" style="padding:20px 16px"><span class="em" style="font-size:48px">🗺️</span><span style="font-size:22px">${b('Jom jelajah!','Let\'s explore!')}<small>${b('Malaysia · soalan ikut','Malaysia · questions for')} ${D.LEVELS[SV.lvl][EN?1:0]}</small></span></button>`;
   }else if(v.k==='subj'){
     const S=SUBJ.find(x=>x.k===v.sk);
     s.innerHTML=`<div class="grab" data-a="tog"></div><div class="sh-h"><button class="ib" data-a="back">←</button><h2>${S.e} ${S.n[EN?1:0]}</h2><span class="tag" style="background:${S.c}">${lvN}</span></div>
@@ -705,13 +706,14 @@ function profilesReady(fromCloud){const n=kidCount();
   if(n>1&&(!paneOpen||$('nmI')))paneWho(true);else if(paneOpen&&$('nmI')&&!SV.name)paneWho(true);else if(paneOpen&&$('nmI')&&fromCloud)closePane();
   else if(n===1&&!paneOpen&&mode==='lobby'&&!profilesReady.went){profilesReady.went=1;paneGo()}}
 /* pop-up: jom jelajah dunia (peta = tempat belajar) */
-function paneGo(){if(mode!=='lobby'||!ST.cur)return;pane(`<div class="res"><div class="stars" style="font-size:64px">🌍</div>
+function paneGo(){if(mode!=='lobby'||!ST.cur)return;const it=(id,e,t,c)=>`<button class="hgc" id="${id}" style="background:${c}"><span>${e}</span>${t}</button>`;pane(`<div class="res"><div class="stars" style="font-size:52px">🌍</div>
   <h2>${b('Hai','Hi')} ${esc(SV.name||'')}! ${b('Jom jelajah dunia yang seronok?','Ready to explore a fun world?')}</h2>
-  <p class="muted">🎒 ${D.LEVELS[SV.lvl][EN?1:0]}${timeLeft()!==Infinity?' · ⏰ '+Math.max(0,Math.ceil(timeLeft()/60))+' '+b('minit lagi','min left'):''} · ${b('Jawab ❗, kumpul syiling & jelajah!','Answer ❗, collect coins & explore!')}</p>
-  <button class="big b" id="goCls" style="font-size:20px;padding:15px">🏫 ${b('Bilik Darjah','Classroom')}</button><button class="big y" id="goRun" style="font-size:20px;padding:15px">🎮 ${b('Permainan Terbuka','Open Games')}</button><button class="big" id="goRace" style="font-size:20px;padding:15px;background:linear-gradient(120deg,#22c55e,#14b8a6)">🎲 ${b('Perlumbaan Kelas','Class Race')}</button>
-  <button class="big" id="goAdv" style="font-size:22px;padding:18px">🗺️ ${b('Ya, jom jelajah!','Yes, let\'s explore!')}</button>
+  <p class="muted">🎒 ${D.LEVELS[SV.lvl][EN?1:0]}${timeLeft()!==Infinity?' · ⏰ '+Math.max(0,Math.ceil(timeLeft()/60))+' '+b('minit lagi','min left'):''}</p>
+  <button class="big" id="goAdv" style="font-size:22px;padding:16px">🗺️ ${b('Ya, jom jelajah!','Yes, let\'s explore!')}</button>
+  <div class="hg">${it('goRun','🎮',b('Permainan Terbuka','Open Games'),'linear-gradient(120deg,#f59e0b,#ec4899)')}${it('goRace','🎲',b('Perlumbaan Kelas','Class Race'),'linear-gradient(120deg,#22c55e,#14b8a6)')}${it('goFam','👨‍👩‍👧',b('Keluarga','Family'),'linear-gradient(120deg,#16a34a,#0d9488)')}${it('goDuel','⚔️',b('Duel Keluarga','Family Duel'),'linear-gradient(120deg,#ef4444,#f59e0b)')}${it('goTrad','🪀',b('Tradisional','Traditional'),'linear-gradient(120deg,#a16207,#db2777)')}${it('goSil','🔤',b('Silang Kata','Crossword'),'linear-gradient(120deg,#0891b2,#4f46e5)')}${it('goCls','🏫',b('Bilik Darjah','Classroom'),'linear-gradient(120deg,#0ea5e9,#6366f1)')}${mailUnread()?it('goMail','💌',b('Surat','Letters')+' 🆕','linear-gradient(120deg,#ec4899,#f97316)'):''}</div>
   <button class="big g" id="goWho">👥 ${b('Tukar / tambah anak','Switch / add child')}</button></div>`);
-  $('goAdv').onclick=()=>{closePane();startAdv()};$('goRun').onclick=()=>{sTap();paneGames()};$('goCls').onclick=()=>{sTap();paneClass()};$('goRace').onclick=()=>{sTap();paneRace()};const w=$('goWho');if(w)w.onclick=()=>paneWho(false)}
+  const on=(id,f)=>{const e=$(id);if(e)e.onclick=()=>{sTap();f()}};
+  $('goAdv').onclick=()=>{closePane();startAdv()};on('goRun',paneGames);on('goCls',paneClass);on('goRace',paneRace);on('goFam',paneFam);on('goDuel',paneDuel);on('goTrad',paneTrad);on('goSil',paneSilang);on('goMail',paneMail);const w=$('goWho');if(w)w.onclick=()=>paneWho(false)}
 const SKIN=['#f7d7b5','#f2c79b','#e0ac69','#c68642','#8d5524'],SHIRT=['#3b82f6','#ef4444','#22c55e','#f59e0b','#a855f7','#ec4899','#14b8a6','#f8fafc'],PANTS=['#1e3a8a','#334155','#7c2d12','#065f46','#111827'],HAIR=['#3b2416','#111827','#6b3f1d','#d4a017','#9ca3af'];
 function panePlayer(){const L=SV.look,sw=(k,arr)=>`<div class="row">${arr.map(c=>`<button class="sw ${L[k]===c?'on':''}" style="background:${c}" data-k="${k}" data-c="${c}"></button>`).join('')}</div>`;
   const ownH=HATS.filter(h=>SV.own[h[0]]),ownP=PETS.filter(p=>SV.own[p[0]]);
@@ -2101,9 +2103,9 @@ function updAdv(dt){
   ADV.nT=(ADV.nT||0)-dt;if(ADV.nT<=0){ADV.nT=1;nightTick()}
   ADV.ocT=(ADV.ocT||0)-dt;if(ADV.ocT<=0){ADV.ocT=.15;occFade(ADV);if((ADV.isle||ADV.jm)&&!IN&&world.visible)world.visible=false}
   const ox0=me.position.x,oz0=me.position.z;
-  ADV.t+=dt;hungerTick(dt);let moving=false;const spd=ADV.peek?Math.min(700,10+glD(ZOOM)*.7):(ADV.ride?(VSPD[SV.look.veh]||10):6)*(hunger()<=0?.55:1);
+  ADV.t+=dt;hungerTick(dt);restTick(dt);if(ADV.ride&&hunger()<=0&&!ADV.peek){ADV.ride=false;advHud()}let moving=false;const spd=ADV.peek?Math.min(700,10+glD(ZOOM)*.7):(ADV.ride?(VSPD[SV.look.veh]||10):6)*(hunger()<=0?.4:1);
   let mx=(keys.arrowright||keys.d?1:0)-(keys.arrowleft||keys.a?1:0)+JOY.x,mz=(keys.arrowdown||keys.s?1:0)-(keys.arrowup||keys.w?1:0)+JOY.y;
-  if(ADV.asking){mx=mz=0;target=null}
+  if(ADV.asking||ADV.rest){mx=mz=0;target=null}
   if(keys.q)CAMYAW+=dt*1.6;if(keys.e)CAMYAW-=dt*1.6;if(keys.r||keys.f){if(CAMPITCH==null)CAMPITCH=ADV.autoPitch||45;CAMPITCH=Math.max(4,Math.min(88,CAMPITCH+(keys.f?50:-50)*dt))}
   {const c=Math.cos(CAMYAW),sn=Math.sin(CAMYAW),wx=mx*c+mz*sn,wz=-mx*sn+mz*c;mx=wx;mz=wz}
   const ml=Math.hypot(mx,mz);
@@ -2740,11 +2742,19 @@ function addAcc(k,hip,head){
   else if(k==='sayap'){for(const s of [-1,1]){const w=box(.75,.95,.05,'#f472b6',s*.5,.8,-.32,hip);w.rotation.y=s*.5;w.rotation.z=s*-.25;box(.4,.5,.06,'#c084fc',s*.48,.45,-.31,hip).rotation.y=s*.5}}}
 /* tahap lapar: 100 → 0 dalam ~30 minit main Adventure; tidak berkurang bila tidak bermain */
 const hunger=()=>SV.hun==null?100:SV.hun;
-function hungerTick(dt){if(!ST.cur)return;SV.hun=Math.max(0,hunger()-dt/18);ADV.hunSave=(ADV.hunSave||0)+dt;if(ADV.hunSave>15){ADV.hunSave=0;save()}
-  ADV.hunT=(ADV.hunT||0)-dt;if(SV.hun<25&&ADV.hunT<=0&&!ADV.asking){ADV.hunT=60;toast('😋 '+(SV.hun<=0?b('Terlalu lapar! Jalan jadi perlahan. Makan dulu 🎒','Too hungry! You walk slowly. Eat something 🎒'):b('Lapar! Makan dari beg 🎒 atau beli makanan','Hungry! Eat from your bag 🎒 or buy food')))}
-  const e=$('advHun');if(e){const h=Math.round(SV.hun);e.textContent=(h<25?'😋 ':'🍗 ')+h+'%';e.classList.toggle('low',h<25)}}
-function eat(k){const f=FOOD.find(x=>x[0]===k);if(!f||!(SV.food||{})[k])return;SV.food[k]--;if(!SV.food[k])delete SV.food[k];SV.hun=Math.min(100,hunger()+f[5]);sOk();tone(520,.08,'triangle',.08,.15);
+function hungerTick(dt){if(!ST.cur)return;if(!ADV.rest)SV.hun=Math.max(0,hunger()-dt/18);ADV.hunSave=(ADV.hunSave||0)+dt;if(ADV.hunSave>15){ADV.hunSave=0;save()}
+  ADV.hunT=(ADV.hunT||0)-dt;if(SV.hun<25&&ADV.hunT<=0&&!ADV.asking){ADV.hunT=60;toast('😋 '+(SV.hun<=0?b('Terlalu lapar! Jalan perlahan. Makan atau 😴 rehat (tekan 😋)','Too hungry! You walk slowly. Eat or 😴 rest (tap 😋)'):b('Lapar! Makan dari beg 🎒 atau beli makanan','Hungry! Eat from your bag 🎒 or buy food')))}
+  const e=$('advHun');if(e){const h=Math.round(SV.hun);e.textContent=(ADV.rest?'😴 ':h<25?'😋 ':'🍗 ')+h+'%';e.classList.toggle('low',h<25)}}
+function eat(k){const f=FOOD.find(x=>x[0]===k);if(!f||!(SV.food||{})[k])return;SV.food[k]--;if(!SV.food[k])delete SV.food[k];SV.hun=Math.min(100,hunger()+f[5]);if(ADV&&ADV.rest)ADV.rest=0;sOk();tone(520,.08,'triangle',.08,.15);
   if(me&&me.userData)me.userData.cheer=1;toast(f[1]+' '+b('Sedap!','Yummy!')+' +'+f[5]+'%');save();if(ADV)hungerTick(0)}
+/* rehat bila lapar: duduk, tidak boleh jalan, tenaga naik ke 30% (~20 saat); lebih dari itu kena makan */
+const REST_TO=30;
+function restStart(){if(!ADV||ADV.rest||hunger()>=REST_TO)return;ADV.rest=1;ADV.rest0=hunger();ADV.restT=performance.now();ADV.ride=false;advHud();toast('😴 '+b('Berehat… tunggu sekejap','Resting… wait a moment'));hungerTick(0)}
+function restTick(dt){if(!ADV||!ADV.rest)return;SV.hun=Math.min(REST_TO,Math.max(hunger(),ADV.rest0+(performance.now()-ADV.restT)/1000*REST_TO/20));
+  if(SV.hun>=REST_TO){ADV.rest=0;save();toast('💪 '+b('Dah segar! Tenaga '+REST_TO+'%. Makan untuk lebih tenaga.','Refreshed! Energy '+REST_TO+'%. Eat for more energy.'));hungerTick(0)}}
+/* roti kecemasan: percuma sekali sehari bila lapar 0%, tiada makanan & syiling tidak cukup */
+const freeFoodOK=()=>hunger()<=0&&!Object.values(SV.food||{}).some(n=>n>0)&&SV.coins<FOOD[0][4]&&SV.freeD!==todayMY();
+function freeFood(){if(!freeFoodOK())return;SV.food=SV.food||{};SV.food.roti=(SV.food.roti||0)+1;SV.freeD=todayMY();save();sOk();toast('🍞 '+b('Roti percuma untuk kamu! Makan dari beg 🎒','Free bread for you! Eat it from your bag 🎒'))}
 /* hadiah barang (selain syiling) dari penjaga kedai / soalan */
 function giveGift(chance,from){if(Math.random()>chance)return '';const accLeft=ACC.filter(a=>!SV.own[a[0]]&&a[4]<=150);let g;
   if(accLeft.length&&Math.random()<.12){g=pick(accLeft);SV.own[g[0]]=1;save();setTimeout(()=>toast('🎁 '+b('Hadiah','Gift')+(from?' '+from:'')+': '+g[1]+' '+(EN?g[3]:g[2])),900);return ` 🎁 ${g[1]}`}
@@ -2753,7 +2763,7 @@ function giveGift(chance,from){if(Math.random()>chance)return '';const accLeft=A
 function paneBag(){const inAdv=mode==='adv'&&ADV;if(inAdv)ADV.asking=true;const L=SV.look,h=Math.round(hunger()),fb=Object.entries(SV.food||{}).filter(([k,n])=>n>0);
   const wear=(t,arr,cur)=>arr.filter(x=>SV.own[x[0]]).map(x=>`<button class="it ${cur===x[0]?'on':''}" data-wear="${t}:${x[0]}"><span class="em">${x[1]}</span>${esc(nmOf(t,x[0]))}<small>${cur===x[0]?'✅ '+b('Dipakai','On'):b('Pakai','Use')}</small></button>`).join('');
   pane(`<h2>🎒 ${b('Beg','Bag')} ${esc(SV.name||'')}<button class="x" id="bgX">✕</button></h2>
-  <div class="hun"><b>${h<25?'😋':'🍗'} ${b('Tenaga','Energy')}: ${h}%</b><div class="bar"><i style="width:${h}%;background:${h<25?'#ef4444':h<60?'#f59e0b':'#22c55e'}"></i></div>${h<25?`<small>${b('Kamu lapar! Makan sesuatu.','You are hungry! Eat something.')}</small>`:''}</div>
+  <div class="hun"><b>${h<25?'😋':'🍗'} ${b('Tenaga','Energy')}: ${h}%</b><div class="bar"><i style="width:${h}%;background:${h<25?'#ef4444':h<60?'#f59e0b':'#22c55e'}"></i></div>${h<25?`<small>${b('Kamu lapar! Makan sesuatu.','You are hungry! Eat something.')}</small>`:''}</div>${inAdv&&h<REST_TO&&!ADV.rest?`<button class="big g" id="bgRest">😴 ${b('Rehat','Rest')} <small style="opacity:.85">→ ${REST_TO}% · ${b('tidak boleh jalan','cannot walk')}</small></button>`:''}${freeFoodOK()?`<button class="big y" id="bgFree">🍞 ${b('Roti percuma (kecemasan)','Free bread (emergency)')}</button>`:''}
   <div class="lab">🍱 ${b('Makanan saya','My food')}</div>${fb.length?`<div class="shop">${fb.map(([k,n])=>{const f=FOOD.find(x=>x[0]===k);return f?`<button class="it" data-eat="${k}"><span class="em">${f[1]}</span>${esc(EN?f[3]:f[2])} ×${n}<small>😋 ${b('Makan','Eat')} +${f[5]}%</small></button>`:''}).join('')}</div>`:`<p class="muted">${b('Tiada makanan. Beli di 🛒 Kedai, atau dapatkan hadiah dari penjaga kedai.','No food. Buy some in the 🛒 Shop, or get gifts from shopkeepers.')}</p>`}
   <div class="lab">🎩 ${b('Topi','Hats')}</div><div class="shop"><button class="it ${!L.hat?'on':''}" data-wear="hat:"><span class="em">🚫</span>${b('Tiada','None')}</button>${wear('hat',HATS,L.hat)}</div>
   <div class="lab">✨ ${b('Aksesori','Accessories')}</div><div class="shop"><button class="it ${!L.acc?'on':''}" data-wear="acc:"><span class="em">🚫</span>${b('Tiada','None')}</button>${wear('acc',ACC,L.acc)}</div>
@@ -2761,7 +2771,7 @@ function paneBag(){const inAdv=mode==='adv'&&ADV;if(inAdv)ADV.asking=true;const 
   ${VEH.some(v=>SV.own[v[0]])?`<div class="lab">🚲 ${b('Kenderaan','Rides')}</div><div class="shop">${wear('veh',VEH,L.veh)}</div>`:''}
   <button class="big y" id="bgShop">🛒 ${b('Ke Kedai','Go to the Shop')}</button>`);
   const done=()=>{$('pane').onclick=null;closePane();if(inAdv&&ADV)ADV.asking=false};
-  $('bgX').onclick=e=>{e.stopPropagation();done()};$('bgPet').onclick=e=>{e.stopPropagation();sTap();panePet()};$('bgMail').onclick=e=>{e.stopPropagation();sTap();paneMail()};$('pane').onclick=e=>{if(e.target.id==='pane')done()};
+  $('bgX').onclick=e=>{e.stopPropagation();done()};{const r=$('bgRest');if(r)r.onclick=e=>{e.stopPropagation();done();restStart()};const f=$('bgFree');if(f)f.onclick=e=>{e.stopPropagation();freeFood();paneBag()}}$('bgPet').onclick=e=>{e.stopPropagation();sTap();panePet()};$('bgMail').onclick=e=>{e.stopPropagation();sTap();paneMail()};$('pane').onclick=e=>{if(e.target.id==='pane')done()};
   $('pbox').querySelectorAll('[data-eat]').forEach(x=>x.onclick=()=>{eat(x.dataset.eat);paneBag()});
   $('pbox').querySelectorAll('[data-wear]').forEach(x=>x.onclick=()=>{const [t,k]=x.dataset.wear.split(':');SV.look[t]=k;save();if(t==='veh'&&ADV)advHud();rebuildMe();if(ADV&&ADV.bike&&me)me.add(ADV.bike);sTap();paneBag()});
   $('bgShop').onclick=()=>{done();paneShop()}}
@@ -4975,7 +4985,7 @@ $('advPass').onclick=()=>{sTap();ADV&&ADV.jm?paneJMPass():ADV&&ADV.ctry?paneCPas
 $('advCam').onclick=e=>{e.stopPropagation();if(ADV&&!ADV.asking)takePhoto()};$('advNight').onclick=()=>{sTap();if(ADV){ADV.nightMan=!ADV.night;sgNight(ADV.nightMan);toast(ADV.night?'🌙 '+b('Malam','Night'):'☀️ '+b('Siang','Day'))}};
 $('inX').onclick=()=>{sTap();exitIn()};
 $('zIn').onclick=()=>{sTap();setZoom(ZOOM*1.25)};$('zMe').onclick=()=>{sTap();if(ADV)ADV.fo=null};$('zN').onclick=()=>{sTap();CAMYAW=0;CAMPITCH=null};$('zOut').onclick=()=>{sTap();setZoom(ZOOM/1.25)};
-$('advVeh').onclick=()=>{sTap();ADV.ride=!ADV.ride;advHud();toast(ADV.ride?VEH.find(v=>v[0]===SV.look.veh)[1]+' '+b('Laju!','Fast!'):'🚶')};
+$('advVeh').onclick=()=>{sTap();if(!ADV.ride&&(hunger()<=0||ADV.rest))return toast('😋 '+b('Terlalu lapar untuk naik kenderaan. Makan dulu!','Too hungry to ride. Eat first!'));ADV.ride=!ADV.ride;advHud();toast(ADV.ride?VEH.find(v=>v[0]===SV.look.veh)[1]+' '+b('Laju!','Fast!'):'🚶')};
 /* ---------- gelung ---------- */
 /* ---------- 🎮 PERMAINAN REHAT: Tangkap Buah & Tembak Raksasa (asli ProKuiz) ---------- */
 let MG=null;
@@ -5184,15 +5194,17 @@ function rcDeco(C,W){const R=C.rows*RC_S/2,X=C.cols*RC_S/2,rr=(s=>()=>(s=(s*1680
 function rcBuild(){const C=rcCfg(RD.from.lv),W=RC_W[C.w];Object.assign(C,rcGen(C));MG.C=C;MG.t=0;MG.P=[];MG.pool=[];MG.view=0;MG.die=null;MG.pod=null;MG.hudT=0;
   RD.wd=[W.e,W.n[1],W.e];scene.background=new THREE.Color(W.sky);scene.fog=new THREE.Fog(W.sky,70,170);world.add(ground(W.gr,220,220,90,0));
   const B=new THREE.Group();world.add(B);
-  box(C.cols*RC_S+1.4,.36,C.rows*RC_S+1.4,'#f8fafc',0,.18,0,B);
-  for(let i=1;i<=C.N;i++){const p=rcPos(C,i);box(RC_S*.95,RC_H,RC_S*.95,W.pal[(i+Math.floor((i-1)/C.cols))%W.pal.length],p.x,RC_H/2,p.z,B)}
+  /* petak 3D: sisi lebih gelap dari atas supaya nampak timbul & tajam */
+  const TM={},tmat=c=>TM[c]||(TM[c]=(()=>{const k=new THREE.Color(c),sd=new THREE.MeshLambertMaterial({color:k.clone().multiplyScalar(.68)}),fr=new THREE.MeshLambertMaterial({color:k.clone().multiplyScalar(.82)}),tp=new THREE.MeshLambertMaterial({color:k});return [sd,sd,tp,sd,fr,fr]})());
+  box(C.cols*RC_S+1.4,.36,C.rows*RC_S+1.4,tmat('#f8fafc'),0,.18,0,B);box(C.cols*RC_S+1.9,.18,C.rows*RC_S+1.9,tmat('#94a3b8'),0,.09,0,B);
+  for(let i=1;i<=C.N;i++){const p=rcPos(C,i),c=W.pal[(i+Math.floor((i-1)/C.cols))%W.pal.length];box(RC_S*.9,RC_H,RC_S*.9,tmat(c),p.x,RC_H/2,p.z,B)}
   /* nombor & ikon petak: satu kanvas untuk seluruh papan */
-  const cw=C.cols*96,ch=C.rows*96,cn=document.createElement('canvas');cn.width=cw;cn.height=ch;const x=cn.getContext('2d');x.textAlign='center';x.textBaseline='middle';x.lineJoin='round';
+  const cw=C.cols*96,ch=C.rows*96,cn=document.createElement('canvas'),SC=2;cn.width=cw*SC;cn.height=ch*SC;const x=cn.getContext('2d');x.scale(SC,SC);x.textAlign='center';x.textBaseline='middle';x.lineJoin='round';
   for(let i=1;i<=C.N;i++){const r=Math.floor((i-1)/C.cols);let c=(i-1)%C.cols;if(r%2)c=C.cols-1-c;const cx=c*96+48,cy=(C.rows-1-r)*96+48,f=C.F[i],ic=f&&RC_IC[f.t];
-    x.fillStyle='rgba(255,255,255,.22)';x.fillRect(c*96+8,(C.rows-1-r)*96+8,80,80);
+    x.fillStyle='rgba(255,255,255,.2)';x.beginPath();x.roundRect?x.roundRect(c*96+12,(C.rows-1-r)*96+12,72,72,12):x.rect(c*96+12,(C.rows-1-r)*96+12,72,72);x.fill();
     const t=i===1?b('MULA','START'):i===C.N?'🏁':String(i);x.font=(i===1?'800 24px':'800 36px')+' Fredoka,system-ui';x.strokeStyle='rgba(15,23,42,.45)';x.lineWidth=7;x.fillStyle='#fff';
     x.strokeText(t,cx,cy-(ic?15:0));x.fillText(t,cx,cy-(ic?15:0));if(ic){x.font='30px system-ui';x.fillText(ic,cx,cy+24)}}
-  const tx=new THREE.CanvasTexture(cn);tx.anisotropy=4;const pl=new THREE.Mesh(new THREE.PlaneGeometry(C.cols*RC_S,C.rows*RC_S),new THREE.MeshBasicMaterial({map:tx,transparent:true}));pl.rotation.x=-Math.PI/2;pl.position.y=RC_H+.012;B.add(pl);
+  const tx=new THREE.CanvasTexture(cn);tx.anisotropy=R3.capabilities.getMaxAnisotropy();const pl=new THREE.Mesh(new THREE.PlaneGeometry(C.cols*RC_S,C.rows*RC_S),new THREE.MeshBasicMaterial({map:tx,transparent:true,depthWrite:false}));pl.rotation.x=-Math.PI/2;pl.position.y=RC_H+.012;B.add(pl);
   /* tangga */
   for(const [a,c] of C.ladL){const p=rcPos(C,a),q=rcPos(C,c),g=new THREE.Group(),L=p.distanceTo(q);g.position.set((p.x+q.x)/2,RC_H+.42,(p.z+q.z)/2);g.rotation.y=Math.atan2(q.x-p.x,q.z-p.z);
     box(.13,.13,L,'#0284c7',-.4,0,0,g);box(.13,.13,L,'#0284c7',.4,0,0,g);for(let z=-L/2+.35;z<L/2-.1;z+=.55)box(.8,.08,.14,'#fde047',0,0,z,g);
@@ -5293,7 +5305,7 @@ function rcHud(force){const M=MG,u=$('rcSide');if(!u||!M||!M.C)return;if(M.room&
 function rcCam(dt){const M=MG,C=M.C,port=innerHeight>innerWidth;let T,o;
   if(M.pod){T=M.pod;o=new THREE.Vector3(0,port?5.5:3.6,port?12:8.5)}
   else if(M.view){const hv=M.room&&ROOM&&ROOM.host&&!port;T=new THREE.Vector3(hv?C.cols*RC_S*.08:0,hv?1:0,port?2:hv?-C.rows*RC_S*.14:0);const s=Math.max(C.cols,C.rows)*RC_S*(port?1.35:hv?1.15:1);o=hv?new THREE.Vector3(0,s*.74,s*.98):new THREE.Vector3(0,s*.95,s*.72)}
-  else{const qv=!$('qcard').classList.contains('hide');T=M.P[0].obj.position.clone();T.y=RC_H;T.z+=qv?(port?3.6:2.6):.6;o=port?new THREE.Vector3(0,16,11.5):new THREE.Vector3(0,9.5,10)}
+  else{const qv=!$('qcard').classList.contains('hide');T=M.P[0].obj.position.clone();T.y=RC_H;if(port)T.x*=.55;T.z+=qv?(port?-.8:2.2):.6;o=port?new THREE.Vector3(0,12,15):new THREE.Vector3(0,7.5,11)}
   M.ct.lerp(T,Math.min(1,dt*3));cam.position.lerp(M.ct.clone().add(o),Math.min(1,dt*2.5));cam.lookAt(M.ct)}
 function rcTick(dt){const M=MG;M.t+=dt;for(const P of M.P){const mv=rcAnim(P,dt);if(P.obj.userData.hip)animKid(P.obj,dt,mv&&!M.pod,1.4);if(P.bot&&!M.done)rcBotTick(P,dt)}
   if(M.die)rcDieTick(dt);if(M.boss)M.boss.position.y=RC_H+1.6+Math.sin(M.t*3)*.15;rcCam(dt);
@@ -5916,7 +5928,7 @@ buildLobby();cam.position.set(0,12,20);
 $('load').remove();$('lobbyTop').classList.remove('hide');openSheet({k:'home'});
 setTimeout(()=>profilesReady(false),300);fbStart();
 loop();tell({k:'ready'});
-window.__sk={roadLines,roadFix,get GL(){return GL},get world(){return world},scrGround,zoomAt,glOpen,glZoom,glEnter,glHome,glClose,glCard,pkBack,glCountryAt,BORD,JMV,wmMe,setZoom,get ZOOM(){return ZOOM},kpStart,paneBkr,bkrStart,takePhoto,albGet,paneAlbum,paneMuzium,muCols,paneStory,stState,stCur,paneHome,home,wxRain,panePM,pmStalls,fruitNow,paneBudget,paneMail,paneMailNew,mailUnread,paneTeacher,get PETQ(){return PETQ},panePet,petSt,paneBag,paneJob,jobState,dir8,paneCook,paneKopi,RCP,seasonNow,EVS,paneFam,wkOk,wkEnsure,paneHK,hkSpot,hkState,weekMY,paneMys,mysMake,paneSilang,skMake,SKW,paneCert,certState,REG,ctryPass,paneTeka,tekaPool,tekaRound,tekaHide,paneFish,FISH,fishPick,paneTrad,ckStart,ckSow,ckAI,bsStart,bsBtn,tradClose,get TG(){return TG},paneDuel,duelStart,duelAdult,get DU(){return DU},save,rebuildMe,paneKebun,paneDaily,kbn,kbnSt,drState,KBN,SEED,todayMY,paneMis,paneGift,payCoins,CTG,paneMap,enterMY,abroadEnter,JP,JU,jmAll,geoDec,paneJMMap,JST,JAP,JJT,JFR,JKS,JRAIL,jmRoute,goPlace,mapPlaces,DEST,leaveIsle,flyStart,get JMV(){return JMV},get RM(){return ROOM},rmCmd,paneRoomNew,paneRoomJoin,kidSid,get GF(){return GF},get UID(){return UID},klStart,paneClass,get KL(){return KL},klQs,get IN(){return IN},get RN(){return RN},runMove,paneRunPick,paneGames,runJump,ORDS,PATHS,MYL,MYI,CT,saveKid:()=>save(),enterIn,get cam(){return cam},get me(){return me},get ADV(){return ADV},startAdv,get SV(){return SV},get ST(){return ST},get RD(){return RD},startRound,toLobby,G,mgStart,get MG(){return MG},paneRace,rcAns,rcCfg,shopQ,qNew,panePrep,diagRun,mgFire,paneMgSubj};
+window.__sk={restStart,freeFood,freeFoodOK,paneGo,roadLines,roadFix,get GL(){return GL},get world(){return world},scrGround,zoomAt,glOpen,glZoom,glEnter,glHome,glClose,glCard,pkBack,glCountryAt,BORD,JMV,wmMe,setZoom,get ZOOM(){return ZOOM},kpStart,paneBkr,bkrStart,takePhoto,albGet,paneAlbum,paneMuzium,muCols,paneStory,stState,stCur,paneHome,home,wxRain,panePM,pmStalls,fruitNow,paneBudget,paneMail,paneMailNew,mailUnread,paneTeacher,get PETQ(){return PETQ},panePet,petSt,paneBag,paneJob,jobState,dir8,paneCook,paneKopi,RCP,seasonNow,EVS,paneFam,wkOk,wkEnsure,paneHK,hkSpot,hkState,weekMY,paneMys,mysMake,paneSilang,skMake,SKW,paneCert,certState,REG,ctryPass,paneTeka,tekaPool,tekaRound,tekaHide,paneFish,FISH,fishPick,paneTrad,ckStart,ckSow,ckAI,bsStart,bsBtn,tradClose,get TG(){return TG},paneDuel,duelStart,duelAdult,get DU(){return DU},save,rebuildMe,paneKebun,paneDaily,kbn,kbnSt,drState,KBN,SEED,todayMY,paneMis,paneGift,payCoins,CTG,paneMap,enterMY,abroadEnter,JP,JU,jmAll,geoDec,paneJMMap,JST,JAP,JJT,JFR,JKS,JRAIL,jmRoute,goPlace,mapPlaces,DEST,leaveIsle,flyStart,get JMV(){return JMV},get RM(){return ROOM},rmCmd,paneRoomNew,paneRoomJoin,kidSid,get GF(){return GF},get UID(){return UID},klStart,paneClass,get KL(){return KL},klQs,get IN(){return IN},get RN(){return RN},runMove,paneRunPick,paneGames,runJump,ORDS,PATHS,MYL,MYI,CT,saveKid:()=>save(),enterIn,get cam(){return cam},get me(){return me},get ADV(){return ADV},startAdv,get SV(){return SV},get ST(){return ST},get RD(){return RD},startRound,toLobby,G,mgStart,get MG(){return MG},paneRace,rcAns,rcCfg,shopQ,qNew,panePrep,diagRun,mgFire,paneMgSubj};
 })();
 </script>
 </body>
