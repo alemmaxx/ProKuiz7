@@ -2157,12 +2157,20 @@ function solBox(S,m,mw,g,r){const b=g.boundingBox,el=mw.elements;let y0=1e9,y1=-
   const H=[[el[0]*(b.max.x-b.min.x)/2,el[2]*(b.max.x-b.min.x)/2],[el[4]*(b.max.y-b.min.y)/2,el[6]*(b.max.y-b.min.y)/2],[el[8]*(b.max.z-b.min.z)/2,el[10]*(b.max.z-b.min.z)/2]];
   let a=H[0];for(const h of H)if(Math.hypot(h[0],h[1])>Math.hypot(a[0],a[1]))a=h;const al=Math.hypot(a[0],a[1]);if(al<1e-3)return;const ax=a[0]/al,az=a[1]/al,bx=-az,bz=ax;
   let hx=0,hz=0;for(const h of H){hx+=Math.abs(h[0]*ax+h[1]*az);hz+=Math.abs(h[0]*bx+h[1]*bz)}
-  if(Math.max(hx,hz)<.15||Math.max(hx,hz)>20)return;
+  if(Math.max(hx,hz)<.15)return;if(!g._inst&&Math.max(hx,hz)>3&&g.attributes.position&&g.attributes.position.count>36){solTri(S,m,r);return}if(Math.max(hx,hz)>20)return;
   const e={x:X,z:Z,ax,az,bx,bz,hx,hz,m,r,wx:el[12],wz:el[14]};solAdd(S,e);return e}
 function solScan(S,root,top){top.userData._sol=1;if(solSkip(top,root))return;top.updateMatrixWorld(true);const m4=new THREE.Matrix4(),mw=new THREE.Matrix4();
   top.traverse(o=>{if(!o.isMesh||!o.geometry||solSkip(o,root))return;const g=o.geometry;if(!g.boundingBox)g.computeBoundingBox();if(!g.boundingBox||!isFinite(g.boundingBox.min.x))return;
-    if(o.isInstancedMesh){for(let i=0;i<o.count;i++){o.getMatrixAt(i,m4);mw.multiplyMatrices(o.matrixWorld,m4);solBox(S,o,mw,g,top)}}else{const e=solBox(S,o,o.matrixWorld,g,top);if(e)S.chk.push(e)}});
+    if(o.isInstancedMesh){g._inst=1;for(let i=0;i<o.count;i++){o.getMatrixAt(i,m4);mw.multiplyMatrices(o.matrixWorld,m4);solBox(S,o,mw,g,top)}g._inst=0}else{const e=solBox(S,o,o.matrixWorld,g,top);if(e)S.chk.push(e)}});
   S.t2=2}
+/* jejaring gabungan (cth. rumah kampung digabung): surih dinding tegak dari segi tiga, grid 0.5 */
+function solTri(S,o,top){const g=o.geometry,P=g.attributes.position;if(!P)return;const ix=g.index,n=ix?ix.count:P.count;if(n>90000)return;const el=o.matrixWorld.elements,W=[];
+  const w=i=>{const x=P.getX(i),y=P.getY(i),z=P.getZ(i);return [el[0]*x+el[4]*y+el[8]*z+el[12],el[1]*x+el[5]*y+el[9]*z+el[13],el[2]*x+el[6]*y+el[10]*z+el[14]]};const C=new Set(),Q=.5;
+  for(let t=0;t+2<n;t+=3){const a=w(ix?ix.getX(t):t),b=w(ix?ix.getX(t+1):t+1),c=w(ix?ix.getX(t+2):t+2);const y0=Math.min(a[1],b[1],c[1]),y1=Math.max(a[1],b[1],c[1]);if(y0>.9||y1<1)continue;
+    const ux=b[0]-a[0],uy=b[1]-a[1],uz=b[2]-a[2],vx=c[0]-a[0],vy=c[1]-a[1],vz=c[2]-a[2],nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx,nl=Math.hypot(nx,ny,nz)||1;if(Math.abs(ny)/nl>.6)continue;
+    for(const [p,q] of [[a,b],[b,c],[c,a]]){const L=Math.hypot(q[0]-p[0],q[2]-p[2]),k=Math.max(1,Math.ceil(L/.3));for(let i=0;i<=k;i++){const x=p[0]+(q[0]-p[0])*i/k,z=p[2]+(q[2]-p[2])*i/k;C.add(Math.floor(x/Q)+','+Math.floor(z/Q))}}}
+  const rows={};for(const key of C){const [i,j]=key.split(',').map(Number);(rows[j]||(rows[j]=[])).push(i)}
+  for(const j in rows){const R=rows[j].sort((a,b)=>a-b);let s0=R[0],pv=R[0];for(let k=1;k<=R.length;k++){if(k<R.length&&R[k]===pv+1){pv=R[k];continue}const hx=(pv-s0+1)*Q/2;solAdd(S,{x:s0*Q+hx,z:(+j+.5)*Q,ax:1,az:0,bx:0,bz:1,hx,hz:Q/2,m:o,r:top,wx:el[12],wz:el[14]});if(k<R.length){s0=pv=R[k]}}}}
 function solIn(e,x,z,pad){const dx=x-e.x,dz=z-e.z,lx=dx*e.ax+dz*e.az,lz=dx*e.bx+dz*e.bz;return Math.abs(lx)<e.hx+pad&&Math.abs(lz)<e.hz+pad}
 /* pastikan setiap pintu/tempat aktiviti masih boleh dicapai */
 function solPoi(S,A){for(const o of A.pois||[]){if(o._solOK===S)continue;o._solOK=S;const tx=o.tx!=null?o.tx:o.x,tz=o.tz!=null?o.tz:o.z,R=Math.max(1,(o.rch||8.5)-1.2);
@@ -2173,6 +2181,7 @@ function solTick(A,dt){const root=A.IW;if(!root)return;let S=A.sol;if(!S||S.root
   S.t-=dt;if(S.t>0)return;S.t=.5;let nw=0;for(const c of root.children)if(!c.userData._sol){solScan(S,root,c);nw=1}
   if(nw)solPoi(S,A);else if(S.n&&(A.pois||[]).some(o=>o._solOK!==S))solPoi(S,A);
   if(S.t2>0&&(S.t2-=.5)<=0){/* buang objek yang rupanya bergerak */const v=new THREE.Vector3();for(const e of S.chk){if(e.dead||!e.m.parent)continue;e.m.updateWorldMatrix(true,false);const el=e.m.matrixWorld.elements;if(Math.hypot(el[12]-e.wx,el[14]-e.wz)>.2)e.dead=1}S.chk=[]}}
+function solHit(A,x,z,pad){const S=A&&A.sol;if(!S||S.root!==A.IW)return 0;for(let i=Math.floor((x-pad)/SOLC);i<=Math.floor((x+pad)/SOLC);i++)for(let j=Math.floor((z-pad)/SOLC);j<=Math.floor((z+pad)/SOLC);j++)for(const e of S.g[i+','+j]||[])if(!e.dead&&e.r.parent&&e.r.visible&&e.m.visible&&solIn(e,x,z,pad))return 1;return 0}
 function solPush(A){const S=A.sol;if(!S||S.root!==A.IW)return;const p=me.position;for(let it=0;it<2;it++){const L=S.g[Math.floor(p.x/SOLC)+','+Math.floor(p.z/SOLC)];if(!L)return;let hit=0;
   for(const e of L){if(e.dead)continue;if(!e.r.parent||!e.r.visible||!e.m.visible){if(!e.r.parent)e.dead=1;continue}const dx=p.x-e.x,dz=p.z-e.z,lx=dx*e.ax+dz*e.az,lz=dx*e.bx+dz*e.bz;
     if(Math.abs(lx)>=e.hx+SOLPR||Math.abs(lz)>=e.hz+SOLPR)continue;const qx=Math.max(-e.hx,Math.min(e.hx,lx)),qz=Math.max(-e.hz,Math.min(e.hz,lz));let ux=lx-qx,uz=lz-qz,d=Math.hypot(ux,uz),nx=lx,nz=lz;
@@ -5590,7 +5599,7 @@ function lifeOpen(s,sp){const A=ADV;if(sp.kind==='gerai')return lifeGerai(s,sp);
 function lifeActTick(A,L,dt){const T=L.act;if(!T)return;T.t-=dt;const px=me.position.x,pz=me.position.z,s=T.s;
   if(T.kind==='buah'){for(let i=T.it.length-1;i>=0;i--){const m=T.it[i];m.rotation.y+=dt*2;if(Math.hypot(m.position.x-px,m.position.z-pz)<1.7){L.root.remove(m);T.it.splice(i,1);T.got++;sCoin();toast('🧺 '+T.got+'/'+T.need)}}}
   else for(const m of T.it){if(m.caught)continue;const wx=s.x+m.k.position.x,wz=s.z+m.k.position.z,d=Math.hypot(wx-px,wz-pz);if(d<1.6){m.caught=1;m.run=0;T.got++;sCoin();toast('🐔 '+T.got+'/'+T.need);m.tx=m.k.position.x;m.tz=m.k.position.z;continue}
-    if(d<7){const ax=(wx-px)/(d||1),az=(wz-pz)/(d||1);let nx=m.k.position.x+ax*dt*4.2,nz=m.k.position.z+az*dt*4.2;const ok=A.landOK||(()=>true);if(Math.hypot(nx,nz)>s.RS-2||!ok(s.x+nx,s.z+nz)){nx=m.k.position.x+az*dt*4.2;nz=m.k.position.z-ax*dt*4.2}
+    if(d<7){const ax=(wx-px)/(d||1),az=(wz-pz)/(d||1);let nx=m.k.position.x+ax*dt*4.2,nz=m.k.position.z+az*dt*4.2;const ok=A.landOK||(()=>true);const stuck=solHit(A,s.x+m.k.position.x,s.z+m.k.position.z,.8),bad=(x,z)=>Math.hypot(x,z)>s.RS-2||!ok(s.x+x,s.z+z)||!stuck&&solHit(A,s.x+x,s.z+z,.8);if(bad(nx,nz)){const sx=m.k.position.x+az*dt*4.2,sz=m.k.position.z-ax*dt*4.2,tx=m.k.position.x-az*dt*4.2,tz=m.k.position.z+ax*dt*4.2;if(!bad(sx,sz)){nx=sx;nz=sz}else if(!bad(tx,tz)){nx=tx;nz=tz}else{nx=m.k.position.x;nz=m.k.position.z}}
       if(Math.hypot(nx,nz)<s.RS-1){m.k.position.x=nx;m.k.position.z=nz;m.k.rotation.y=Math.atan2(ax,az);m.k.position.y=Math.abs(Math.sin(A.t*16))*.12}m.tx=nx;m.tz=nz}}
   if(T.got>=T.need){payCoins(T.rw);sOk();me.userData.cheer=1;toast('🎉 '+b('Terima kasih! +'+T.rw+' 🪙','Thank you! +'+T.rw+' 🪙'));L.cd[s.id+(T.kind==='buah'?'_b':'_a')]=Date.now()+8*60000;L.act=null;advHud();save();return}
   if(T.t<=0||Math.hypot(s.x-px,s.z-pz)>s.RS+40){if(T.kind==='buah')T.it.forEach(m=>L.root.remove(m));else T.it.forEach(m=>m.run=0);toast('⌛ '+b('Masa tamat — cuba lagi nanti!','Time\'s up — try again later!'));L.cd[s.id+(T.kind==='buah'?'_b':'_a')]=Date.now()+60000;L.act=null}}
@@ -5608,7 +5617,7 @@ function lifeTick(dt){const A=ADV;if(!A||!me)return;tlightTick(A.IW);const root=
     if(s.d<s.RS+3&&L.in!==s.id){L.in=s.id;toast('🏡 '+b('Selamat datang ke '+lifeNm(s)+'! Ada gerai, penduduk & aktiviti.','Welcome to '+lifeNm(s)+'! Stalls, villagers & activities here.'))}else if(L.in===s.id&&s.d>s.RS+14)L.in=null;
     for(const m of s.mob){const k=m.k;if(m.still){if(k.userData.hip)animKid(k,dt,false);continue}
       const dx=m.tx-k.position.x,dz=m.tz-k.position.z,dd=Math.hypot(dx,dz);if(m.caught){if(k.userData.head)k.userData.head.rotation.x=Math.sin(A.t*8)*.4;continue}
-      if(m.run)continue;if(dd<.3){m.w-=dt;if(m.w<=0){const a=Math.random()*6.283,rr=m.far?s.RS*(.55+Math.random()*.35):m.walk?3+Math.random()*7:2+Math.random()*7,nx=Math.sin(a)*rr,nz=Math.cos(a)*rr;if((A.landOK||(()=>true))(s.x+nx,s.z+nz)&&!s.cols.some(c=>Math.hypot(c.x-s.x-nx,c.z-s.z-nz)<c.r+.6)){m.tx=nx;m.tz=nz}m.w=1+Math.random()*(m.walk?3:4)}
+      if(m.run)continue;if(dd<.3){m.w-=dt;if(m.w<=0){const a=Math.random()*6.283,rr=m.far?s.RS*(.55+Math.random()*.35):m.walk?3+Math.random()*7:2+Math.random()*7,nx=Math.sin(a)*rr,nz=Math.cos(a)*rr;if((A.landOK||(()=>true))(s.x+nx,s.z+nz)&&!s.cols.some(c=>Math.hypot(c.x-s.x-nx,c.z-s.z-nz)<c.r+.6)&&!solHit(A,s.x+nx,s.z+nz,.8)){m.tx=nx;m.tz=nz}m.w=1+Math.random()*(m.walk?3:4)}
         if(k.userData.hip)animKid(k,dt,false);else if(k.userData.head&&m.ayam)k.userData.head.rotation.x=Math.max(0,Math.sin(A.t*6+m.sp))*.9;continue}
       const st2=Math.min(dd,m.sp*dt);k.position.x+=dx/dd*st2;k.position.z+=dz/dd*st2;k.rotation.y=Math.atan2(dx,dz);if(k.userData.hip)animKid(k,dt,true,.7);else k.position.y=m.ayam?Math.abs(Math.sin(A.t*14))*.08:0}
     for(const sp of s.spots){if(sp.mk)sp.mk.visible=(A.cool[sp.P[0]]||0)<Date.now();const d=Math.hypot(s.x+sp.x-px,s.z+sp.z-pz)-sp.rch;if(d<0&&(!near||d<near[2]))near=[s,sp,d]}}
