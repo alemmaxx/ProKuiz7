@@ -2144,6 +2144,43 @@ function occFade(A){const cx=cam.position.x,cz=cam.position.z,px=me.position.x,p
   for(const o of A.pois||[]){if(!o.g||!(o.h>6)||!o.g.isGroup||o.g.children.length>200)continue;const t=((o.x-cx)*dx+(o.z-cz)*dz)/L2,ex=cx+dx*t-o.x,ez=cz+dz*t-o.z,hy=cam.position.y+(me.position.y-cam.position.y)*t;
     const f=t>0&&t<1.05&&Math.hypot(ex,ez)<(o.r||2)+2.5&&hy<o.h+1;if(!!o._fd===f)continue;o._fd=f;
     o.g.traverse(m=>{if(!m.isMesh||m.isSprite||m.userData.lbl)return;if(!m.userData.om){m.userData.om=m.material;m.userData.fm=Array.isArray(m.material)?m.material.map(q=>{q=q.clone();q.transparent=true;q.opacity=.28;q.depthWrite=false;return q}):Object.assign(m.material.clone(),{transparent:true,opacity:.28,depthWrite:false})}m.material=f?m.userData.fm:m.userData.om})}}
+/* halangan pejal: semua objek statik yang berdiri atas tanah (rumah, bangunan, pokok, gerai, tiang…) jadi kotak pelanggaran.
+   Imbas sekali bagi setiap kumpulan baru dalam dunia (negara, cebisan Malaysia, kampung); objek bergerak dikecualikan. */
+const SOLC=16,SOLPR=.45;
+function solSkip(o,root){for(let q=o;q&&q!==root;q=q.parent){const u=q.userData;if(q===me||q===pet||q.isSprite||u.mov||u.wheels||u.rail||u.railBr||u.lbl||u.tag||u.hip)return 1}return 0}
+function solAdd(S,e){e.cells=[];const R=Math.abs(e.ax*e.hx)+Math.abs(e.bx*e.hz),Q=Math.abs(e.az*e.hx)+Math.abs(e.bz*e.hz);
+  for(let i=Math.floor((e.x-R)/SOLC);i<=Math.floor((e.x+R)/SOLC);i++)for(let j=Math.floor((e.z-Q)/SOLC);j<=Math.floor((e.z+Q)/SOLC);j++){const k=i+','+j;(S.g[k]||(S.g[k]=[])).push(e);e.cells.push(k)}S.n++}
+function solBox(S,m,mw,g,r){const b=g.boundingBox,el=mw.elements;let y0=1e9,y1=-1e9;
+  for(let c=0;c<8;c++){const x=c&1?b.max.x:b.min.x,y=c&2?b.max.y:b.min.y,z=c&4?b.max.z:b.min.z,wy=el[1]*x+el[5]*y+el[9]*z+el[13];if(wy<y0)y0=wy;if(wy>y1)y1=wy}
+  if(y1<1||y0>.9)return;
+  const cx=(b.min.x+b.max.x)/2,cy=(b.min.y+b.max.y)/2,cz=(b.min.z+b.max.z)/2,X=el[0]*cx+el[4]*cy+el[8]*cz+el[12],Z=el[2]*cx+el[6]*cy+el[10]*cz+el[14];
+  const H=[[el[0]*(b.max.x-b.min.x)/2,el[2]*(b.max.x-b.min.x)/2],[el[4]*(b.max.y-b.min.y)/2,el[6]*(b.max.y-b.min.y)/2],[el[8]*(b.max.z-b.min.z)/2,el[10]*(b.max.z-b.min.z)/2]];
+  let a=H[0];for(const h of H)if(Math.hypot(h[0],h[1])>Math.hypot(a[0],a[1]))a=h;const al=Math.hypot(a[0],a[1]);if(al<1e-3)return;const ax=a[0]/al,az=a[1]/al,bx=-az,bz=ax;
+  let hx=0,hz=0;for(const h of H){hx+=Math.abs(h[0]*ax+h[1]*az);hz+=Math.abs(h[0]*bx+h[1]*bz)}
+  if(Math.max(hx,hz)<.15||Math.max(hx,hz)>20)return;
+  const e={x:X,z:Z,ax,az,bx,bz,hx,hz,m,r,wx:el[12],wz:el[14]};solAdd(S,e);return e}
+function solScan(S,root,top){top.userData._sol=1;if(solSkip(top,root))return;top.updateMatrixWorld(true);const m4=new THREE.Matrix4(),mw=new THREE.Matrix4();
+  top.traverse(o=>{if(!o.isMesh||!o.geometry||solSkip(o,root))return;const g=o.geometry;if(!g.boundingBox)g.computeBoundingBox();if(!g.boundingBox||!isFinite(g.boundingBox.min.x))return;
+    if(o.isInstancedMesh){for(let i=0;i<o.count;i++){o.getMatrixAt(i,m4);mw.multiplyMatrices(o.matrixWorld,m4);solBox(S,o,mw,g,top)}}else{const e=solBox(S,o,o.matrixWorld,g,top);if(e)S.chk.push(e)}});
+  S.t2=2}
+function solIn(e,x,z,pad){const dx=x-e.x,dz=z-e.z,lx=dx*e.ax+dz*e.az,lz=dx*e.bx+dz*e.bz;return Math.abs(lx)<e.hx+pad&&Math.abs(lz)<e.hz+pad}
+/* pastikan setiap pintu/tempat aktiviti masih boleh dicapai */
+function solPoi(S,A){for(const o of A.pois||[]){if(o._solOK===S)continue;o._solOK=S;const tx=o.tx!=null?o.tx:o.x,tz=o.tz!=null?o.tz:o.z,R=Math.max(1,(o.rch||8.5)-1.2);
+  const near=[];for(let i=Math.floor((tx-R-2)/SOLC);i<=Math.floor((tx+R+2)/SOLC);i++)for(let j=Math.floor((tz-R-2)/SOLC);j<=Math.floor((tz+R+2)/SOLC);j++)for(const e of S.g[i+','+j]||[])if(!e.dead&&!near.includes(e))near.push(e);if(!near.length)continue;
+  let free=0;for(let rr=R;rr>.5&&!free;rr-=1.5)for(let k=0;k<24&&!free;k++){const x=tx+Math.cos(k*.2618)*rr,z=tz+Math.sin(k*.2618)*rr;if(!near.some(e=>solIn(e,x,z,SOLPR)))free=1}
+  if(!free)for(const e of near)if(Math.hypot(e.x-tx,e.z-tz)<R+Math.max(e.hx,e.hz))e.dead=1}}
+function solTick(A,dt){const root=A.IW;if(!root)return;let S=A.sol;if(!S||S.root!==root)S=A.sol={root,g:{},n:0,chk:[],t:0,t2:0};
+  S.t-=dt;if(S.t>0)return;S.t=.5;let nw=0;for(const c of root.children)if(!c.userData._sol){solScan(S,root,c);nw=1}
+  if(nw)solPoi(S,A);else if(S.n&&(A.pois||[]).some(o=>o._solOK!==S))solPoi(S,A);
+  if(S.t2>0&&(S.t2-=.5)<=0){/* buang objek yang rupanya bergerak */const v=new THREE.Vector3();for(const e of S.chk){if(e.dead||!e.m.parent)continue;e.m.updateWorldMatrix(true,false);const el=e.m.matrixWorld.elements;if(Math.hypot(el[12]-e.wx,el[14]-e.wz)>.2)e.dead=1}S.chk=[]}}
+function solPush(A){const S=A.sol;if(!S||S.root!==A.IW)return;const p=me.position;for(let it=0;it<2;it++){const L=S.g[Math.floor(p.x/SOLC)+','+Math.floor(p.z/SOLC)];if(!L)return;let hit=0;
+  for(const e of L){if(e.dead)continue;if(!e.r.parent||!e.r.visible||!e.m.visible){if(!e.r.parent)e.dead=1;continue}const dx=p.x-e.x,dz=p.z-e.z,lx=dx*e.ax+dz*e.az,lz=dx*e.bx+dz*e.bz;
+    if(Math.abs(lx)>=e.hx+SOLPR||Math.abs(lz)>=e.hz+SOLPR)continue;const qx=Math.max(-e.hx,Math.min(e.hx,lx)),qz=Math.max(-e.hz,Math.min(e.hz,lz));let ux=lx-qx,uz=lz-qz,d=Math.hypot(ux,uz),nx=lx,nz=lz;
+    if(d>1e-4){if(d>=SOLPR)continue;nx=qx+ux/d*SOLPR;nz=qz+uz/d*SOLPR}else{const px=e.hx-Math.abs(lx),pz=e.hz-Math.abs(lz);if(px<pz)nx=(lx<0?-1:1)*(e.hx+SOLPR);else nz=(lz<0?-1:1)*(e.hz+SOLPR)}
+    p.x=e.x+nx*e.ax+nz*e.bx;p.z=e.z+nx*e.az+nz*e.bz;hit=1}if(!hit)return}}
+/* tanda model bergerak (kenderaan, keretapi, orang, haiwan, syiling) supaya tidak dijadikan halangan */
+const solMov=f=>function(){const g=f.apply(this,arguments);if(g&&g.userData)g.userData.mov=1;return g};
+makeKid=solMov(makeKid);makePet=solMov(makePet);mkRide=solMov(mkRide);mkPlane=solMov(mkPlane);mkRealTrain=solMov(mkRealTrain);mkAyam=solMov(mkAyam);mkBomba=solMov(mkBomba);mkBus=solMov(mkBus);mkCar=solMov(mkCar);mkCarLite=solMov(mkCarLite);mkLembu=solMov(mkLembu);mkMoto=solMov(mkMoto);mkPolice=solMov(mkPolice);coinField=solMov(coinField);
 function updAdv(dt){
   if(ADV.fly){updFly(dt);return}
   ADV.nT=(ADV.nT||0)-dt;if(ADV.nT<=0){ADV.nT=1;nightTick()}
@@ -2159,7 +2196,7 @@ function updAdv(dt){
   else if(target){const dx=target.x-me.position.x,dz=target.z-me.position.z,d=Math.hypot(dx,dz);if(d<.3)target=null;else{const s=Math.min(d,dt*spd);me.position.x+=dx/d*s;me.position.z+=dz/d*s;me.rotation.y=Math.atan2(dx,dz);moving=true}}
   const DK=ADV.deck;if(DK){const m=DK.H-.9;me.position.x=Math.max(DK.x-m,Math.min(DK.x+m,me.position.x));me.position.z=Math.max(DK.z-m,Math.min(DK.z+m,me.position.z));me.position.y=DK.y;for(const c of DK.cols){const dx=me.position.x-c.x,dz=me.position.z-c.z,d=Math.hypot(dx,dz);if(d<c.r+.45&&d>0){me.position.x=c.x+dx/d*(c.r+.45);me.position.z=c.z+dz/d*(c.r+.45)}}}
   else{const LM=ADV.lim||LIM,XM=ADV.lim?LM:(Math.abs(me.position.z)<120||me.position.x>270?XMAX:LIM);me.position.x=Math.max(-LM,Math.min(XM,me.position.x));me.position.z=Math.max(-LM,Math.min(LM,me.position.z));
-  if(!ADV.peek)for(const c of ADV.cols){const dx=me.position.x-c.x,dz=me.position.z-c.z,d=Math.hypot(dx,dz);if(d<c.r&&d>0){me.position.x=c.x+dx/d*c.r;me.position.z=c.z+dz/d*c.r}}}
+  if(!ADV.peek){solTick(ADV,dt);if(!ADV.trip)solPush(ADV)}if(!ADV.peek)for(const c of ADV.cols){const dx=me.position.x-c.x,dz=me.position.z-c.z,d=Math.hypot(dx,dz);if(d<c.r&&d>0){me.position.x=c.x+dx/d*c.r;me.position.z=c.z+dz/d*c.r}}}
   if(!DK&&!ADV.trip&&!ADV.peek&&ADV.landOK&&!ADV.landOK(me.position.x,me.position.z)){if(ADV.landOK(ox0,oz0)){me.position.x=ox0;me.position.z=oz0}}
   if(!DK&&!ADV.trip&&!ADV.peek&&ADV.IW&&ADV.IW.userData.railBr){/* jambatan keretapi: naik ikut landasan, tak boleh tembus dari tepi; boleh lalu di bawah */const bh=ADV._bh||0,h=railH(ADV.IW,me.position.x,me.position.z);
     if(bh<.45&&h>=3.2)ADV._bh=0;else if(Math.abs(h-bh)>.45&&Math.abs(railH(ADV.IW,ox0,oz0)-bh)<=.45){me.position.x=ox0;me.position.z=oz0}else ADV._bh=h>=3.2&&bh<.45?0:h}else if(!ADV.trip)ADV._bh=0;
@@ -6597,7 +6634,7 @@ buildLobby();cam.position.set(0,12,20);
 $('load').remove();$('lobbyTop').classList.remove('hide');openSheet({k:'home'});
 setTimeout(()=>profilesReady(false),300);fbStart();
 loop();tell({k:'ready'});
-window.__sk={routeGrid,paneBag:()=>paneBag(),get SV(){return SV},setTgt:(x,z)=>{target={x,z}},railH,stnFit,sgModel,tradClose,klQs,get R3(){return R3},get LIFE(){return ADV&&ADV.life},get LIFES(){return ADV&&ADV.lifeS},lifeBuild,lifeOpen,hsMelayu,hsTeres,hsTiang,hsTimur,hsBata,hsPasir,hsModen,restStart,declutter,parkSpots,get PARK(){return ADV&&ADV.park},freeFood,freeFoodOK,paneGo,roadLines,roadFix,get GL(){return GL},get world(){return world},scrGround,zoomAt,glOpen,glZoom,glEnter,glHome,glClose,glCard,pkBack,glCountryAt,BORD,JMV,wmMe,setZoom,get ZOOM(){return ZOOM},kpStart,paneBkr,bkrStart,takePhoto,albGet,paneAlbum,paneMuzium,muCols,paneStory,stState,stCur,paneHome,home,wxRain,panePM,pmStalls,fruitNow,paneBudget,paneMail,paneMailNew,mailUnread,paneTeacher,get PETQ(){return PETQ},panePet,petSt,paneBag,paneJob,jobState,dir8,paneCook,paneKopi,RCP,seasonNow,EVS,paneFam,wkOk,wkEnsure,paneHK,hkSpot,hkState,weekMY,paneMys,mysMake,paneSilang,skMake,SKW,paneCert,certState,REG,ctryPass,paneTeka,tekaPool,tekaRound,tekaHide,paneFish,FISH,fishPick,paneTrad,ckStart,ckSow,ckAI,bsStart,bsBtn,tradClose,get TG(){return TG},paneDuel,duelStart,duelAdult,get DU(){return DU},save,rebuildMe,paneKebun,paneDaily,kbn,kbnSt,drState,KBN,SEED,todayMY,paneMis,paneGift,payCoins,CTG,paneMap,enterMY,abroadEnter,JP,JU,jmAll,geoDec,paneJMMap,JST,JAP,JJT,JFR,JKS,JRAIL,jmRoute,goPlace,mapPlaces,DEST,leaveIsle,flyStart,get JMV(){return JMV},get RM(){return ROOM},rmCmd,paneRoomNew,paneRoomJoin,kidSid,get GF(){return GF},get UID(){return UID},klStart,paneClass,get KL(){return KL},klQs,get IN(){return IN},get RN(){return RN},runMove,paneRunPick,paneGames,runJump,ORDS,PATHS,MYL,MYI,CT,saveKid:()=>save(),enterIn,get cam(){return cam},get me(){return me},get ADV(){return ADV},startAdv,get SV(){return SV},get ST(){return ST},get RD(){return RD},startRound,toLobby,G,mgStart,get MG(){return MG},paneRace,rcAns,rcCfg,shopQ,qNew,panePrep,diagRun,mgFire,paneMgSubj};
+window.__sk={solScan,solPush,routeGrid,paneBag:()=>paneBag(),get SV(){return SV},setTgt:(x,z)=>{target={x,z}},railH,stnFit,sgModel,tradClose,klQs,get R3(){return R3},get LIFE(){return ADV&&ADV.life},get LIFES(){return ADV&&ADV.lifeS},lifeBuild,lifeOpen,hsMelayu,hsTeres,hsTiang,hsTimur,hsBata,hsPasir,hsModen,restStart,declutter,parkSpots,get PARK(){return ADV&&ADV.park},freeFood,freeFoodOK,paneGo,roadLines,roadFix,get GL(){return GL},get world(){return world},scrGround,zoomAt,glOpen,glZoom,glEnter,glHome,glClose,glCard,pkBack,glCountryAt,BORD,JMV,wmMe,setZoom,get ZOOM(){return ZOOM},kpStart,paneBkr,bkrStart,takePhoto,albGet,paneAlbum,paneMuzium,muCols,paneStory,stState,stCur,paneHome,home,wxRain,panePM,pmStalls,fruitNow,paneBudget,paneMail,paneMailNew,mailUnread,paneTeacher,get PETQ(){return PETQ},panePet,petSt,paneBag,paneJob,jobState,dir8,paneCook,paneKopi,RCP,seasonNow,EVS,paneFam,wkOk,wkEnsure,paneHK,hkSpot,hkState,weekMY,paneMys,mysMake,paneSilang,skMake,SKW,paneCert,certState,REG,ctryPass,paneTeka,tekaPool,tekaRound,tekaHide,paneFish,FISH,fishPick,paneTrad,ckStart,ckSow,ckAI,bsStart,bsBtn,tradClose,get TG(){return TG},paneDuel,duelStart,duelAdult,get DU(){return DU},save,rebuildMe,paneKebun,paneDaily,kbn,kbnSt,drState,KBN,SEED,todayMY,paneMis,paneGift,payCoins,CTG,paneMap,enterMY,abroadEnter,JP,JU,jmAll,geoDec,paneJMMap,JST,JAP,JJT,JFR,JKS,JRAIL,jmRoute,goPlace,mapPlaces,DEST,leaveIsle,flyStart,get JMV(){return JMV},get RM(){return ROOM},rmCmd,paneRoomNew,paneRoomJoin,kidSid,get GF(){return GF},get UID(){return UID},klStart,paneClass,get KL(){return KL},klQs,get IN(){return IN},get RN(){return RN},runMove,paneRunPick,paneGames,runJump,ORDS,PATHS,MYL,MYI,CT,saveKid:()=>save(),enterIn,get cam(){return cam},get me(){return me},get ADV(){return ADV},startAdv,get SV(){return SV},get ST(){return ST},get RD(){return RD},startRound,toLobby,G,mgStart,get MG(){return MG},paneRace,rcAns,rcCfg,shopQ,qNew,panePrep,diagRun,mgFire,paneMgSubj};
 })();
 </script>
 </body>
