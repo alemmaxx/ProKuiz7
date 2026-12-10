@@ -3190,7 +3190,7 @@ function jmBuild(A,IW,opt){const GD=geoDec(),M=jmMask(GD),J=A.jm;J.M=M;const rr=
     box(4.6,.3,L,'#9ca3af',0,.18,0,G2);box(.15,.6,L,'#f8fafc',2.2,.6,0,G2);box(.15,.6,L,'#f8fafc',-2.2,.6,0,G2);for(let t=-L/2+3;t<L/2;t+=5)box(.8,.2,.8,'#64748b',0,.05,t,G2);
     for(const s2 of [-1,1]){box(.7,9,.7,'#e5e7eb',2.6,4.5,s2*3,G2);box(.7,9,.7,'#e5e7eb',-2.6,4.5,s2*3,G2);box(6,.6,.6,'#e5e7eb',0,8.7,s2*3,G2)}A.trails.push([a[0],a[1],c[0],c[1]])}
   /* landasan kereta api */
-  J.rail=JRAIL.map(R=>{const pts=R.p.map(p=>{const q=JP(p[0],p[1]);return jmSnap(M,q[0],q[1],0,30)||q});const stK=new Set(pts.filter((q,i)=>R.p[i][2]||i===0||i===pts.length-1)),sp=roundPoly(simpPoly(pts,12,v=>stK.has(v)),12,v=>stK.has(v)),segs=[];for(let i=1;i<sp.length;i++)segs.push([sp[i-1][0],sp[i-1][1],sp[i][0],sp[i][1]]);
+  J.rail=JRAIL.map(R=>{const pts=R.p.map(p=>{const q=JP(p[0],p[1]);return jmSnap(M,q[0],q[1],0,30)||q});const stK=new Set(pts.filter((q,i)=>R.p[i][2]||i===0||i===pts.length-1)),sp=roundPoly(pts,9,v=>stK.has(v)),segs=[];for(let i=1;i<sp.length;i++)segs.push([sp[i-1][0],sp[i-1][1],sp[i][0],sp[i][1]]);
     railTrack(IW,segs,.1,2.8);segs.forEach(s=>A.trails.push(s));return {R,pts,sp}});
   /* lebuh raya & sungai sebenar (Natural Earth) */
   {const R=window.GEOR&&GEOR.malaysia;if(R){const sg=(arr,cls)=>{const o=[];for(const a of arr||[]){if(cls&&a[0]!==cls)continue;let x=0,y=0,pv=null;for(let i=1;i<a.length;i+=2){x+=a[i];y+=a[i+1];const p=JP(x/R.q,y/R.q);if(pv)o.push([pv[0],pv[1],p[0],p[1]]);pv=p}}return o};
