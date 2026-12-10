@@ -4438,11 +4438,12 @@ function enterCountry(C,d){cScale(C);const A=ADV;A.saved=A.saved&&A.isle?A.saved
   if(C._railSeg&&C.mask){const OBJ=C.L.map(L=>[L[11],L[12],(C.Lr?C.Lr[L[0]]:4)+3]).concat(C.I.map(I=>[I[10],I[11],3]),((C.hub&&C.hub.stops)||[]).map(q=>[q[3],q[4],6]),['stall','sort'].filter(k=>C[k]).map(k=>[C[k].x,C[k].z,k==='stall'?7:3]));const hitAt=(x,z,o)=>{for(const [ox,oz,orr] of OBJ){const lx=Math.abs(o==='x'?ox-x:oz-z),lz=Math.abs(o==='x'?oz-z:ox-x);if(lx<22+orr&&lz<6+orr)return 1}for(let u=-25;u<=25;u+=2.5)for(let v=-8;v<=8;v+=2){const px=x+(o==='x'?u:v),pz=z+(o==='x'?v:u);if(C.mask.at(px,pz)!==1&&Math.abs(v)<=6&&Math.abs(u)<=22)return 1;if(C._railSeg.some(q=>segDist(px,pz,q)<2.6))return 1}return 0};const R0=C.runway;
     if(hitAt(R0[0],R0[1],R0[2])){let nb=null;for(let d=3;d<=60&&!nb;d+=3)for(let i=0;i<16&&!nb;i++){const a=i/16*6.283,x=R0[0]+Math.cos(a)*d,z=R0[1]+Math.sin(a)*d;for(const o of [R0[2],R0[2]==='x'?'z':'x'])if(!hitAt(x,z,o)){nb=[x,z,o];break}}
       if(nb){C.spawn=[C.spawn[0]+nb[0]-R0[0],C.spawn[1]+nb[1]-R0[1]];if(C.mask.at(C.spawn[0],C.spawn[1])!==1&&C.snap)C.spawn=C.snap(C.spawn[0],C.spawn[1],30)||[nb[0],nb[1]];C.runway=nb}}}
-  /* landasan */
-  const RW=C.runway;box(RW[2]==='x'?40:9,.12,RW[2]==='x'?9:40,'#475569',RW[0],.1,RW[1],IW);for(let i=0;i<6;i++)box(RW[2]==='x'?3:.6,.14,RW[2]==='x'?.6:3,'#f8fafc',RW[0]+(RW[2]==='x'?-17+i*7:0),.12,RW[1]+(RW[2]==='x'?0:-17+i*7),IW);
-  const plx=RW[0]+(RW[2]==='x'?-14:0),plz=RW[1]+(RW[2]==='x'?0:-14),pl=mkPlane();pl.position.set(plx,2.2,plz);pl.rotation.y=RW[2]==='x'?-Math.PI/2:0;IW.add(pl);A.cols.push({x:plx,z:plz,r:6});
-  const el=label('✈️ '+b('Lapangan Terbang','Airport'),{h:1.1,bg:'#2563eb'});el.position.set(plx,6,plz);IW.add(el);
-  A.rwRects=[{x:RW[0],z:RW[1],ry:RW[2]==='x'?0:Math.PI/2,hx:20.5,hz:5}];/* simpan kawasan landasan kapal terbang: rumah, kampung, pokok & gerai tidak dibina di atasnya */for(let u=-21;u<=21;u+=6)A.cols.push({x:RW[0]+(RW[2]==='x'?u:0),z:RW[1]+(RW[2]==='x'?0:u),r:8,rw:1});
+  /* landasan (kumpulan boleh dialih jika bertindih mercu tanda) */
+  const RW=C.runway,RG=new THREE.Group();IW.add(RG);box(40,.12,9,'#475569',0,.1,0,RG);for(let i=0;i<6;i++)box(3,.14,.6,'#f8fafc',-17+i*7,.12,0,RG);
+  const pl=mkPlane();pl.position.set(-14,2.2,0);pl.rotation.y=-Math.PI/2;RG.add(pl);
+  const el=label('✈️ '+b('Lapangan Terbang','Airport'),{h:1.1,bg:'#2563eb'});el.position.set(-14,6,0);RG.add(el);
+  /* simpan kawasan landasan kapal terbang: rumah, kampung, pokok & gerai tidak dibina di atasnya */const rwC=[{x:0,z:0,r:6,u:-14}];for(let u=-21;u<=21;u+=6)rwC.push({x:0,z:0,r:10,rw:1,u});A.cols.push(...rwC);
+  const rwPlace=()=>{RG.position.set(RW[0],0,RW[1]);RG.rotation.y=RW[2]==='x'?0:-Math.PI/2;for(const c of rwC){c.x=RW[0]+(RW[2]==='x'?c.u:0);c.z=RW[1]+(RW[2]==='x'?0:c.u)}A.rwRects=[{x:RW[0],z:RW[1],ry:RW[2]==='x'?0:Math.PI/2,hx:20.5,hz:5}]};rwPlace();
   for(const [x,z] of C.flags||[]){box(.25,8,.25,'#e5e7eb',x,4,z,IW);const f=new THREE.Mesh(new THREE.PlaneGeometry(2.7,1.8),fm);f.position.set(x+1.35,7,z);IW.add(f);A.cols.push({x,z,r:.5})}
   /* gerai, papan susun & papan info: alih dari landasan keretapi (tidak bertindih jambatan/rel) */
   {const RSg=C._railSeg||[],clr=(x,z,r)=>ok(x,z)&&RSg.every(q=>segDist(x,z,q)>r+3);const mv=(x,z,r)=>{if(clr(x,z,r))return null;for(let d=2;d<=40;d+=2)for(let a=0;a<6.283;a+=.4){const u=x+Math.cos(a)*d,v=z+Math.sin(a)*d;if(clr(u,v,r)&&clr(u+r,v,0)&&clr(u-r,v,0)&&clr(u,v+r,0)&&clr(u,v-r,0))return [u,v]}return null};
@@ -4450,6 +4451,10 @@ function enterCountry(C,d){cScale(C);const A=ADV;A.saved=A.saved&&A.isle?A.saved
   /* mercu tanda (halangan dahulu, kemudian pintu) */
   const BL=C.L.map(L=>{const G2=new THREE.Group();G2.position.set(L[11],0,L[12]);IW.add(G2);let [h,rc]=(C.model||cModel)(L[10],G2,A);if(h>22){const k=22/h;G2.scale.setScalar(k);h=22;rc=Math.max(3,rc*k)}A.cols.push({x:L[11],z:L[12],r:rc});return [G2,h,rc]});
   C.I.forEach(I=>A.cols.push({x:I[10],z:I[11],r:1.6}));if(C.sort)A.cols.push({x:C.sort.x,z:C.sort.z,r:2.2});if(C.stall)A.cols.push({x:C.stall.x,z:C.stall.z,r:5});for(const s of (C.hub&&C.hub.stops)||[])A.cols.push({x:s[3],z:s[4],r:2.8});
+  /* landasan kapal terbang tidak boleh kena mercu tanda/papan/gerai/stesen sebenar — alih ke tempat kosong */
+  {const hitL=(x,z,o)=>{for(let u=-24;u<=24;u+=3)for(let v=-7;v<=7;v+=3.5){const px=x+(o==='x'?u:v),pz=z+(o==='x'?v:u);if(!ok(px,pz))return 1;if((C._railSeg||[]).some(q=>segDist(px,pz,q)<2.6))return 1;for(const c of A.cols)if(!rwC.includes(c)&&Math.hypot(c.x-px,c.z-pz)<c.r*1.25+2)return 1}return 0};
+    if(hitL(RW[0],RW[1],RW[2])){let nb=null;for(let d=4;d<=110&&!nb;d+=4)for(let i=0;i<24&&!nb;i++){const a=i/24*6.283,x=RW[0]+Math.cos(a)*d,z=RW[1]+Math.sin(a)*d;for(const o of [RW[2],RW[2]==='x'?'z':'x'])if(!hitL(x,z,o)){nb=[x,z,o];break}}
+      if(nb){C.spawn=[C.spawn[0]+nb[0]-RW[0],C.spawn[1]+nb[1]-RW[1]];if(!ok(C.spawn[0],C.spawn[1]))C.spawn=(C.snap&&C.snap(C.spawn[0],C.spawn[1],30))||[nb[0]+(nb[2]==='x'?0:12),nb[1]+(nb[2]==='x'?12:0)];RW[0]=nb[0];RW[1]=nb[1];RW[2]=nb[2];rwPlace()}}}
   C.L.forEach((L,i)=>{const x=L[11],z=L[12],[G2,h,rc]=BL[i],ik=1/G2.scale.y;const sg=label(L[1]+' '+(EN?L[3]:L[2]),{h:1.2});sg.position.set(0,(h+2.6)*ik,0);sg.scale.multiplyScalar(ik);G2.add(sg);const mk=label('❗',{h:2.1,bg:'#facc15',fg:'#17213a'});mk.position.set(0,(h+5.5)*ik,0);mk.scale.multiplyScalar(ik);G2.add(mk);
     const [tx,tz,ddx,ddz]=landDoor(A,x,z,rc+2.4,ok);box(Math.abs(ddx)>.5?2.6:3.6,.1,Math.abs(ddx)>.5?3.6:2.6,'#facc15',tx-ddx*.4,.14,tz-ddz*.4,IW);
     A.pois.push({P:['c_'+L[0],L[2],L[3],L[1],x,z,'c','#fff',['cq:'+C.k+':l'+i]],id:'c_'+L[0],g:G2,mk,x,z,h,r:rc,tx,tz,rch:4.5,onAns:okk=>{if(okk)cStamp(C,L[0])}});
@@ -5317,7 +5322,7 @@ function parkSpots(A){const S={train:[],ferry:[],boat:[]},dir=(a,c)=>Math.atan2(
   for(const o of A.pois||[]){if(!/^ferry_/.test(o.id))continue;let best=null;for(let r=4;r<26&&!best;r+=2)for(let t=0;t<16;t++){const an=t/16*6.283,px=o.x+Math.cos(an)*r,pz=o.z+Math.sin(an)*r;if(!ok(px,pz)&&!ok(px+Math.cos(an)*4,pz+Math.sin(an)*4)){best={x:px+Math.cos(an)*3,z:pz+Math.sin(an)*3,ry:Math.atan2(o.x-px,o.z-pz)};break}}if(best)S.ferry.push(best)}
   return S}
 /* kemas: tolak bangunan/tempat menarik keluar dari jalan raya & landasan (stesen, jeti, hentian kekal) */
-function declutter(A,root){const W=root.userData.ways;if(!W||!W.length||root.userData.dcl)return;root.userData.dcl=1;const cs=16,G=new Map();
+function declutter(A,root){const W=root.userData.ways||[];if(!W.length&&!(A.rwRects&&A.rwRects.length)||root.userData.dcl)return;root.userData.dcl=1;const cs=16,G=new Map();
   for(const s of W){for(let i=Math.floor(Math.min(s[0],s[2])/cs);i<=Math.floor(Math.max(s[0],s[2])/cs);i++)for(let j=Math.floor(Math.min(s[1],s[3])/cs);j<=Math.floor(Math.max(s[1],s[3])/cs);j++){const k=i*65536+j;(G.get(k)||G.set(k,[]).get(k)).push(s)}}
   const near=(x,z,m)=>{const out=[],seen=new Set(),r=Math.ceil(m/cs),ci=Math.floor(x/cs),cj=Math.floor(z/cs);for(let i=ci-r;i<=ci+r;i++)for(let j=cj-r;j<=cj+r;j++)for(const s of G.get(i*65536+j)||[])if(!seen.has(s)){seen.add(s);out.push(s)}return out};
   const dseg=(px,pz,q)=>{const dx=q[2]-q[0],dz=q[3]-q[1],L=dx*dx+dz*dz||1;let t=((px-q[0])*dx+(pz-q[1])*dz)/L;t=t<0?0:t>1?1:t;return Math.hypot(px-q[0]-dx*t,pz-q[1]-dz*t)};
@@ -5337,10 +5342,11 @@ function declutter(A,root){const W=root.userData.ways;if(!W||!W.length||root.use
   /* yang besar dahulu supaya yang kecil beralih mengelilinginya */
   const ord=list.filter(o=>!KEEP.test(o.id)).sort((a,c)=>FP.get(c).length-FP.get(a).length);
   for(const o of ord){const x0=o.g.position.x,z0=o.g.position.z,sx=o.tx??o.x,sz=o.tz??o.z,P=FP.get(o);if(!P.length)continue;let R=0;for(const [a,c] of P)R=Math.max(R,Math.hypot(a,c));
-    let best=[cost(o,x0,z0),x0,z0];if(!best[0])continue;const lim=Math.min(60,R*2.2+14),stOK=(x,z)=>!(A.jm&&A.jm.M&&A.isle&&A.isle.k==='malaysia'&&(A.jm.M.at(x,z)!==A.jm.M.at(x0,z0)));
-    for(let r=2;r<=lim&&best[0];r+=2){const n=Math.max(8,Math.round(r*1.6));for(let t=0;t<n;t++){const an=t/n*6.2832,x=x0+Math.cos(an)*r,z=z0+Math.sin(an)*r,dx=x-x0,dz=z-z0;
-        if(!ok(x,z)||!ok(sx+dx,sz+dz)||!stOK(x,z)||!stOK(sx+dx,sz+dz))continue;let lw=0;for(let k=0;k<P.length;k+=3)if(!ok(x+P[k][0],z+P[k][1]))lw++;if(lw>P.length/9)continue;
-        const c=cost(o,x,z)+r*.02;if(c<best[0]-.5)best=[c,x,z];if(best[0]<1)break}}
+    const rwP=(x,z)=>(A.rwRects||[]).some(R=>{for(let k=0;k<P.length;k+=2)if(rwIn(R,x+P[k][0],z+P[k][1],1.5))return 1;return 0})?60:0;let best=[cost(o,x0,z0)+rwP(x0,z0),x0,z0];if(!best[0])continue;const lim=Math.min(60,R*2.2+14),stOK=(x,z)=>!(A.jm&&A.jm.M&&A.isle&&A.isle.k==='malaysia'&&(A.jm.M.at(x,z)!==A.jm.M.at(x0,z0)));
+    for(let pass=0;pass<2;pass++){if(pass&&best[0]<60)break;const LIM=pass?140:lim,LW=pass?P.length/4:P.length/9;
+    for(let r=2;r<=LIM&&best[0];r+=2){const n=Math.max(8,Math.round(r*1.6));for(let t=0;t<n;t++){const an=t/n*6.2832,x=x0+Math.cos(an)*r,z=z0+Math.sin(an)*r,dx=x-x0,dz=z-z0;
+        if(!ok(x,z)||!ok(sx+dx,sz+dz)||!stOK(x,z)||!stOK(sx+dx,sz+dz))continue;let lw=0;for(let k=0;k<P.length;k+=3)if(!ok(x+P[k][0],z+P[k][1]))lw++;if(lw>LW)continue;if((A.rwRects||[]).some(R=>{for(let k=0;k<P.length;k+=2)if(rwIn(R,x+P[k][0],z+P[k][1],1.5))return 1;return 0}))continue;
+        const c=cost(o,x,z)+r*.02;if(c<best[0]-.5)best=[c,x,z];if(best[0]<1)break}}}
     const [,x,z]=best,dx=x-x0,dz=z-z0;if(Math.hypot(dx,dz)<.2)continue;delOcc(o);addOcc(o,x,z);
     o.g.position.x=x;o.g.position.z=z;for(const c of A.cols)if(Math.hypot(c.x-x0,c.z-z0)<.6){c.x+=dx;c.z+=dz}
     if(o.mk&&o.mk.parent!==o.g){o.mk.position.x+=dx;o.mk.position.z+=dz}o.x+=dx;o.z+=dz;if(o.tx!=null){o.tx+=dx;o.tz+=dz}moved++}
