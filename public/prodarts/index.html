@@ -211,7 +211,7 @@ function frame(t){
   if(humanTurn()&&!busy&&!over){const A=aiming?.012+.05*Math.min(1,hold/3.2):.012,s=sway(A),v=new T.Vector3(aim.x+s.x,aim.y+s.y,.05).project(cam);rt.hidden=false;rt.style.left=(v.x*.5+.5)*innerWidth+'px';rt.style.top=(-v.y*.5+.5)*innerHeight+'px'}else rt.hidden=true;
   R.render(S,cam);
 }
-function home(){try{sessionStorage.setItem('pk_cat','special')}catch(e){}try{var r=document.referrer?new URL(document.referrer):null;if(r&&r.origin===location.origin&&(r.pathname==='/'||r.pathname==='/index.html')&&history.length>1){history.back();return}}catch(e){}location.replace('/')}
+function home(){try{sessionStorage.setItem('pk_cat','special')}catch(e){}try{var rm=sessionStorage.getItem('pk_rm');if(rm&&rm.charAt(0)==='/'){sessionStorage.removeItem('pk_rm');sessionStorage.setItem('pk_rm_open','1');location.replace(rm);return}}catch(e){}try{var r=document.referrer?new URL(document.referrer):null;if(r&&r.origin===location.origin&&(r.pathname==='/'||r.pathname==='/index.html')&&history.length>1){history.back();return}}catch(e){}location.replace('/')}
 function menu(){
   cfg=null;$('#game').hidden=true;$('#menu').hidden=false;const o=$('#opt');o.innerHTML='';
   const grp=(lab,items,key,cls)=>{const g=document.createElement('div');g.className='gp';const l=document.createElement('div');l.className='lb';l.textContent=lab;const d=document.createElement('div');d.className='tg '+cls;

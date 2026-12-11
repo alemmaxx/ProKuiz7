@@ -205,7 +205,7 @@ function win(){
   $('#ovT').textContent='Tahap selesai';$('#ovS').textContent='★'.repeat(st)+'☆'.repeat(3-st);
   $('#ovM').textContent=gt.toFixed(1)+' saat · jatuh '+falls+'x'+(bt&&gt<bt?' · Masa terbaik baharu':bt?' · Terbaik '+bt+'s':'');$('#nx').hidden=cur>=WORLDS.length*10-1;$('#ov').hidden=false;
 }
-function home(){try{sessionStorage.setItem('pk_cat','special')}catch(e){}try{var r=document.referrer?new URL(document.referrer):null;if(r&&r.origin===location.origin&&(r.pathname==='/'||r.pathname==='/index.html')&&history.length>1){history.back();return}}catch(e){}location.replace('/')}
+function home(){try{sessionStorage.setItem('pk_cat','special')}catch(e){}try{var rm=sessionStorage.getItem('pk_rm');if(rm&&rm.charAt(0)==='/'){sessionStorage.removeItem('pk_rm');sessionStorage.setItem('pk_rm_open','1');location.replace(rm);return}}catch(e){}try{var r=document.referrer?new URL(document.referrer):null;if(r&&r.origin===location.origin&&(r.pathname==='/'||r.pathname==='/index.html')&&history.length>1){history.back();return}}catch(e){}location.replace('/')}
 let sw=0;try{sw=+sessionStorage.getItem('pr_w')||0}catch(e){}
 function menu(){
   run=0;L=null;$('#game').hidden=true;$('#menu').hidden=false;const l=$('#list');l.innerHTML='';

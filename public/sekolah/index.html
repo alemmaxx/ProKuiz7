@@ -757,7 +757,7 @@ function profilesReady(fromCloud){const n=kidCount();
 /* senarai permainan halaman utama: satu sumber untuk pop-up & lembaran */
 const HOMEI=()=>[['games','goRun','🎮',b('Permainan Terbuka','Open Games'),'#f59e0b,#ec4899'],['race','goRace','🎲',b('Perlumbaan Kelas','Class Race'),'#22c55e,#14b8a6'],['fam','goFam','👨‍👩‍👧',b('Keluarga','Family'),'#16a34a,#0d9488'],['duel','goDuel','⚔️',b('Duel Keluarga','Family Duel'),'#ef4444,#f59e0b'],['trad','goTrad','🪀',b('Tradisional','Traditional'),'#a16207,#db2777'],['silang','goSil','🔤',b('Silang Kata','Crossword')+(SV.sk&&SV.sk.d===todayMY()&&(SV.sk.G?SV.sk.G.filter(q=>q.done).length>=3:SV.sk.done)?' ✅':''),'#0891b2,#4f46e5'],['class','goCls','🏫',b('Bilik Darjah','Classroom'),'#0ea5e9,#6366f1'],['rehat','goRehat','🧠',b('Rehat Minda','Mind Break'),'#8b5cf6,#06b6d4']].concat(mailUnread()?[['mail','goMail','💌',b('Surat','Letters')+' 🆕','#ec4899,#f97316']]:[]);
 const homeGrid=pop=>`<div class="hg">${HOMEI().map(([a,id,e,t,g])=>`<button class="hgc" ${pop?`id="${id}"`:`data-a="${a}"`} style="background:linear-gradient(120deg,${g})"><span>${e}</span>${t}</button>`).join('')}</div>`;
-function paneGo(){if(mode!=='lobby'||!ST.cur)return;pane(`<div class="res"><div class="stars" style="font-size:52px">🌍</div>
+function paneGo(){if(mode!=='lobby'||!ST.cur)return;if(rmBack()){paneRehat();return}pane(`<div class="res"><div class="stars" style="font-size:52px">🌍</div>
   <h2>${b('Hai','Hi')} ${esc(SV.name||'')}! ${b('Jom jelajah dunia yang seronok?','Ready to explore a fun world?')}</h2>
   <p class="muted">🎒 ${D.LEVELS[SV.lvl][EN?1:0]}${timeLeft()!==Infinity?' · ⏰ '+Math.max(0,Math.ceil(timeLeft()/60))+' '+b('minit lagi','min left'):''}</p>
   <button class="big" id="goAdv" style="font-size:22px;padding:16px">🗺️ ${b('Ya, jom jelajah!','Yes, let\'s explore!')}</button>
@@ -5292,6 +5292,9 @@ function paneGames(){if(!ST.cur)return paneName(true);const G2=[['run','🏃',b(
   pane(`<h2>${bkBtn('pgX')}🎮 ${b('Permainan Terbuka','Open Games')}</h2><p class="muted">${b('Pilih permainan. Semua soalan ikut tahun kamu.','Pick a game. All questions match your school year.')}</p>
   ${G2.map(g=>`<div class="dest ${g[4]?'':'off'}"><span class="em">${g[1]}</span><div><b>${g[2]}</b><small>${g[3]}</small></div>${g[4]?`<button class="lv" data-gm="${g[0]}" style="background:#16a34a;color:#fff">${b('Main','Play')}</button>`:''}</div>`).join('')}`);
   $('pgX').onclick=backTo(()=>{closePane();if(mode==='lobby')openSheet({k:'home'})});$('pbox').querySelectorAll('[data-gm]').forEach(x=>x.onclick=()=>{sTap();const g=x.dataset.gm;if(g==='run')paneRunPick();else if(g==='fruit')mgStart('fruit');else if(g==='monster')paneMgSubj('monster');else if(g==='shop')paneShopTy()})}
+/* kembali dari game Pro (butang menu dalam game) → terus ke senarai Rehat Minda */
+try{sessionStorage.removeItem('pk_rm')}catch(e){}
+function rmBack(){try{if(sessionStorage.getItem('pk_rm_open')){sessionStorage.removeItem('pk_rm_open');return true}}catch(e){}return false}
 /* 🧠 Rehat Minda: semua game Pro (halaman sendiri, perlu langganan seperti biasa) */
 const GPRO3=[['ProChess','♟️','Catur online & bot 3 tahap','Online chess & 3 bot levels','/prochess/','','#c9a227','#3a2f12','Online'],
   ['ProSudoku','🔢','Sudoku 1 lawan 1 & ranking','1v1 Sudoku & ranking','/prosudoku/','','#3aa0ff','#173a52','Online'],
@@ -5310,7 +5313,7 @@ const GPRO3=[['ProChess','♟️','Catur online & bot 3 tahap','Online chess & 3
   ['ProMath Sprint','🧮','Kira pantas 30 saat','Quick maths in 30s','math','math','#3aa0ff','#1e4c76'],['ProRunner 3D','🏃','Lompat halangan','Jump the obstacles','runner','','#ff7a45','#713c28'],
   ['ProShooter 3D','🚀','Tembak di angkasa','Space shooter','shoot','shoot','#3aa0ff','#1e4c76'],['ProPenalty 3D','⚽','5 sepakan penalti','5 penalty kicks','pen','pen','#22b573','#14553b'],
   ['ProFlag','🚩','Teka negara dari bendera','Guess the flag','flag','flag','#e5322d','#661e1e'],['ProPit Stop 3D','🛞','Ketuk bila lampu padam','Tap when lights go out','pit','pit','#ffb81c','#715617']];
-function gproGo(u){sTap();try{(EMBED&&window.top!==window?window.top:window).location.href=u}catch(e){location.href=u}}
+function gproGo(u){sTap();try{const w=EMBED&&window.top!==window?window.top:window;sessionStorage.setItem('pk_rm',w.location.pathname+w.location.search)}catch(e){}try{(EMBED&&window.top!==window?window.top:window).location.href=u}catch(e){location.href=u}}
 function paneRehat(){const cd=(x,u,tg)=>`<button class="gpc" data-gp="${esc(u)}" style="--c:${x[6]};--c2:${x[7]}"><span class="th">${x[1]}${x[5]?`<img src="/img/sp/${x[5]}.jpg" alt="" loading="lazy" onerror="this.remove()">`:''}${tg?`<i>${esc(Array.isArray(tg)?tg[EN?1:0]:tg)}</i>`:''}</span><b>${esc(x[0])}</b><small>${esc(EN?x[3]:x[2])}</small></button>`;
   pane(`<h2>${bkBtn('rmX')}🧠 ${b('Rehat Minda','Mind Break')}</h2><p class="muted">${b('Semua game Pro. Pilih satu untuk berehat sekejap.','All Pro games. Pick one for a short break.')}</p>
   <div class="gph">🎮 ${b('GAME 3D','3D GAMES')}</div><div class="gpg">${GPRO3.map(x=>cd(x,x[4],x[8])).join('')}</div>

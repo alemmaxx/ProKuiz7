@@ -1270,7 +1270,7 @@ applyLang();kbRefresh();showName();updateRec();LB.init();
 try{screen.orientation&&screen.orientation.unlock&&screen.orientation.unlock()}catch(e){}
 /* Butang kembali ke portal: tekan sekali = buka label, tekan kali kedua = keluar.
    Boleh diseret ke tempat lain; kedudukan diingat. */
-function pkGoHome(c){try{if(c)sessionStorage.setItem('pk_cat',c)}catch(e){}try{var r=document.referrer?new URL(document.referrer):null;if(r&&r.origin===location.origin&&(r.pathname==='/'||r.pathname==='/index.html')&&history.length>1){history.back();return}}catch(e){}location.replace('/')}
+function pkGoHome(c){try{if(c)sessionStorage.setItem('pk_cat',c)}catch(e){}try{var rm=sessionStorage.getItem('pk_rm');if(rm&&rm.charAt(0)==='/'){sessionStorage.removeItem('pk_rm');sessionStorage.setItem('pk_rm_open','1');location.replace(rm);return}}catch(e){}try{var r=document.referrer?new URL(document.referrer):null;if(r&&r.origin===location.origin&&(r.pathname==='/'||r.pathname==='/index.html')&&history.length>1){history.back();return}}catch(e){}location.replace('/')}
 (function(){
   var el=document.getElementById('pkBack'),en=false,drag=false,hold=0,sx,sy,ox,oy;
   try{en=localStorage.getItem('pk_lang')==='en'}catch(e){}

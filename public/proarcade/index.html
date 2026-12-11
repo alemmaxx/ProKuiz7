@@ -396,7 +396,7 @@ function over(n){
 $('#again').onclick=begin;$('#kb').onclick=()=>$('#back').click();
 $('#back').onclick=()=>{if(DIRECT){stop&&stop();stop=null;return home()}stop&&stop();stop=null;stage.innerHTML='';scr.hidden=true;menu.hidden=false;render()};
 /* Setiap game dibuka terus daripada portal (tab Special): /proarcade/?g=kunci. Tiada menu berasingan. */
-function home(){try{sessionStorage.setItem('pk_cat','special')}catch(e){}try{var r=document.referrer?new URL(document.referrer):null;if(r&&r.origin===location.origin&&(r.pathname==='/'||r.pathname==='/index.html')&&history.length>1){history.back();return}}catch(e){}location.replace('/')}
+function home(){try{sessionStorage.setItem('pk_cat','special')}catch(e){}try{var rm=sessionStorage.getItem('pk_rm');if(rm&&rm.charAt(0)==='/'){sessionStorage.removeItem('pk_rm');sessionStorage.setItem('pk_rm_open','1');location.replace(rm);return}}catch(e){}try{var r=document.referrer?new URL(document.referrer):null;if(r&&r.origin===location.origin&&(r.pathname==='/'||r.pathname==='/index.html')&&history.length>1){history.back();return}}catch(e){}location.replace('/')}
 const DIRECT=(function(){const g=new URLSearchParams(location.search).get('g');return g&&G[g]?g:''})();
 if(DIRECT)open(DIRECT);else home();
 spin();

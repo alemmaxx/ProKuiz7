@@ -296,7 +296,7 @@ function menu(){
   if(tab=='col'){LOC.forEach((o,i)=>{const h=document.createElement('div');h.style.cssText='font:800 20px "Saira Condensed";margin:12px 0 6px';h.textContent=o.e+' '+o.n;l.appendChild(h);const g=document.createElement('div');g.className='col';
     FISH[i].forEach((f,k)=>{const w=store.get('f'+i+'_'+k),d=document.createElement('div');d.className=w?'':'no';d.innerHTML=svgF(w?f.c:'#3a4854')+'<br>'+(w?f.n+'<br><span style="color:'+RC[f.r]+'">'+(w/10)+' kg</span>':'???');g.appendChild(d)});l.appendChild(g)})}
 }
-function home(){try{sessionStorage.setItem('pk_cat','special')}catch(e){}try{var r=document.referrer?new URL(document.referrer):null;if(r&&r.origin===location.origin&&(r.pathname==='/'||r.pathname==='/index.html')&&history.length>1){history.back();return}}catch(e){}location.replace('/')}
+function home(){try{sessionStorage.setItem('pk_cat','special')}catch(e){}try{var rm=sessionStorage.getItem('pk_rm');if(rm&&rm.charAt(0)==='/'){sessionStorage.removeItem('pk_rm');sessionStorage.setItem('pk_rm_open','1');location.replace(rm);return}}catch(e){}try{var r=document.referrer?new URL(document.referrer):null;if(r&&r.origin===location.origin&&(r.pathname==='/'||r.pathname==='/index.html')&&history.length>1){history.back();return}}catch(e){}location.replace('/')}
 $('#pt9').onclick=home;$('#bk').onclick=menu;$('#ok').onclick=()=>{$('#ov').hidden=true;st='idle';bob.visible=false;say('Seret ke bawah dan lepas untuk melempar')};
 menu();
 </script>

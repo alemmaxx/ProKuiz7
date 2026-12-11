@@ -328,7 +328,7 @@ function mini(wv){
     if(AP.hit){x.strokeStyle='#ff4a3a';x.lineWidth=3;x.beginPath();x.arc(AP.hit[0]*sx,h-AP.hit[1]*sy,9,0,7);x.stroke()}}
   sh.forEach(s=>{x.fillStyle='#fff';x.fillRect(s.x*sx-2.5,h-s.y*sy-2.5,5,5)});
 }
-function home(){try{sessionStorage.setItem('pk_cat','special')}catch(e){}try{var r=document.referrer?new URL(document.referrer):null;if(r&&r.origin===location.origin&&(r.pathname==='/'||r.pathname==='/index.html')&&history.length>1){history.back();return}}catch(e){}location.replace('/')}
+function home(){try{sessionStorage.setItem('pk_cat','special')}catch(e){}try{var rm=sessionStorage.getItem('pk_rm');if(rm&&rm.charAt(0)==='/'){sessionStorage.removeItem('pk_rm');sessionStorage.setItem('pk_rm_open','1');location.replace(rm);return}}catch(e){}try{var r=document.referrer?new URL(document.referrer):null;if(r&&r.origin===location.origin&&(r.pathname==='/'||r.pathname==='/index.html')&&history.length>1){history.back();return}}catch(e){}location.replace('/')}
 let sw=0;try{sw=+sessionStorage.getItem('pt_w')||0}catch(e){}
 function menu(){
   run=0;LV=null;$('#game').hidden=true;$('#menu').hidden=false;const l=$('#list');l.innerHTML='';

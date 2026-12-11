@@ -75,7 +75,7 @@ h2{margin:0 0 10px;font-size:24px}
 (function(){
 'use strict';
 const LANG=(()=>{try{return localStorage.getItem('pk_lang')||'ms'}catch(e){return'ms'}})(),T=(m,e)=>LANG==='en'?e:m,$=id=>document.getElementById(id);
-window.pkGoHome=function(c){try{if(c)sessionStorage.setItem('pk_cat',c)}catch(e){}try{var r=document.referrer?new URL(document.referrer):null;if(r&&r.origin===location.origin&&(r.pathname==='/'||r.pathname==='/index.html')&&history.length>1){history.back();return}}catch(e){}location.replace('/')};
+window.pkGoHome=function(c){try{if(c)sessionStorage.setItem('pk_cat',c)}catch(e){}try{var rm=sessionStorage.getItem('pk_rm');if(rm&&rm.charAt(0)==='/'){sessionStorage.removeItem('pk_rm');sessionStorage.setItem('pk_rm_open','1');location.replace(rm);return}}catch(e){}try{var r=document.referrer?new URL(document.referrer):null;if(r&&r.origin===location.origin&&(r.pathname==='/'||r.pathname==='/index.html')&&history.length>1){history.back();return}}catch(e){}location.replace('/')};
 $('lB').textContent=T('BREK','BRAKE');$('lG').textContent=T('MINYAK','GAS');
 /* ---------- data ---------- */
 const MAPS=[
