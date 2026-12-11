@@ -2204,6 +2204,10 @@ function solPush(A){const S=A.sol;if(!S||S.root!==A.IW)return;const p=me.positio
 /* tanda model bergerak (kenderaan, keretapi, orang, haiwan, syiling) supaya tidak dijadikan halangan */
 const solMov=f=>function(){const g=f.apply(this,arguments);if(g&&g.userData)g.userData.mov=1;return g};
 makeKid=solMov(makeKid);makePet=solMov(makePet);mkRide=solMov(mkRide);mkPlane=solMov(mkPlane);mkRealTrain=solMov(mkRealTrain);mkAyam=solMov(mkAyam);mkBomba=solMov(mkBomba);mkBus=solMov(mkBus);mkCar=solMov(mkCar);mkCarLite=solMov(mkCarLite);mkLembu=solMov(mkLembu);mkMoto=solMov(mkMoto);mkPolice=solMov(mkPolice);coinField=solMov(coinField);
+/* kereta api di stesen: tidak boleh ditembusi (kotak ikut arah gerabak) */
+function trainBlock(A){const L=(A.park&&A.park.pool&&A.park.pool.train)||[];for(const v of L){if(!v.visible||!v.parent||Math.abs(v.position.y-me.position.y)>2.5)continue;const dx=me.position.x-v.position.x,dz=me.position.z-v.position.z;if(dx*dx+dz*dz>81)continue;
+  const c=Math.cos(v.rotation.y),sn=Math.sin(v.rotation.y);let lx=dx*c-dz*sn,lz=dx*sn+dz*c;const HX=1.3+SOLPR,HZ=6.4+SOLPR;if(Math.abs(lx)>=HX||Math.abs(lz)>=HZ)continue;
+  if(HX-Math.abs(lx)<HZ-Math.abs(lz))lx=Math.sign(lx||1)*HX;else lz=Math.sign(lz||1)*HZ;me.position.x=v.position.x+lx*c+lz*sn;me.position.z=v.position.z-lx*sn+lz*c}}
 function updAdv(dt){
   if(ADV.fly){updFly(dt);return}
   ADV.nT=(ADV.nT||0)-dt;if(ADV.nT<=0){ADV.nT=1;nightTick()}
@@ -2219,7 +2223,7 @@ function updAdv(dt){
   else if(target){const dx=target.x-me.position.x,dz=target.z-me.position.z,d=Math.hypot(dx,dz);if(d<.3)target=null;else{const s=Math.min(d,dt*spd);me.position.x+=dx/d*s;me.position.z+=dz/d*s;me.rotation.y=Math.atan2(dx,dz);moving=true}}
   const DK=ADV.deck;if(DK){const m=DK.H-.9;me.position.x=Math.max(DK.x-m,Math.min(DK.x+m,me.position.x));me.position.z=Math.max(DK.z-m,Math.min(DK.z+m,me.position.z));me.position.y=DK.y;for(const c of DK.cols){const dx=me.position.x-c.x,dz=me.position.z-c.z,d=Math.hypot(dx,dz);if(d<c.r+.45&&d>0){me.position.x=c.x+dx/d*(c.r+.45);me.position.z=c.z+dz/d*(c.r+.45)}}}
   else{const LM=ADV.lim||LIM,XM=ADV.lim?LM:(Math.abs(me.position.z)<120||me.position.x>270?XMAX:LIM);me.position.x=Math.max(-LM,Math.min(XM,me.position.x));me.position.z=Math.max(-LM,Math.min(LM,me.position.z));
-  if(!ADV.peek){solTick(ADV,dt);if(!ADV.trip)solPush(ADV)}if(!ADV.peek)for(const c of ADV.cols){if(c.rw)continue;const dx=me.position.x-c.x,dz=me.position.z-c.z,d=Math.hypot(dx,dz);if(d<c.r&&d>0){me.position.x=c.x+dx/d*c.r;me.position.z=c.z+dz/d*c.r}}}
+  if(!ADV.peek){solTick(ADV,dt);if(!ADV.trip)solPush(ADV)}if(!ADV.peek&&!ADV.trip)trainBlock(ADV);if(!ADV.peek)for(const c of ADV.cols){if(c.rw)continue;const dx=me.position.x-c.x,dz=me.position.z-c.z,d=Math.hypot(dx,dz);if(d<c.r&&d>0){me.position.x=c.x+dx/d*c.r;me.position.z=c.z+dz/d*c.r}}}
   if(!DK&&!ADV.trip&&!ADV.peek&&ADV.landOK&&!ADV.landOK(me.position.x,me.position.z)){if(ADV.landOK(ox0,oz0)){me.position.x=ox0;me.position.z=oz0}}
   if(!DK&&!ADV.trip&&!ADV.peek&&ADV.IW&&ADV.IW.userData.railBr){/* jambatan keretapi: naik ikut landasan, tak boleh tembus dari tepi; boleh lalu di bawah */const bh=ADV._bh||0,h=railH(ADV.IW,me.position.x,me.position.z);
     if(bh<.45&&h>=3.2)ADV._bh=0;else if(Math.abs(h-bh)>.45&&Math.abs(railH(ADV.IW,ox0,oz0)-bh)<=.45){me.position.x=ox0;me.position.z=oz0}else ADV._bh=h>=3.2&&bh<.45?0:h}else if(!ADV.trip)ADV._bh=0;
@@ -3211,7 +3215,8 @@ function octOpts(a,c){const dx=c[0]-a[0],dz=c[1]-a[1],ax=Math.abs(dx),az=Math.ab
     return O.map(p=>p.filter((q,i)=>!i||Math.hypot(q[0]-p[i-1][0],q[1]-p[i-1][1])>.5))};
 /* rangkaian jalan skema: bandar disambung jalan lurus bersudut 0/45/90 darjah (selekoh bulat), tidak bertindih, elak air/landasan/lapangan terbang */
 function schemRoads(R,P,ok,RS,cut,o){o=o||{};const OB=o.obs||[],landM=(x,z,m)=>ok(x,z)&&!(cut&&cut(x,z))&&!OB.some(c=>Math.abs(c.x-x)<c.r+m&&Math.abs(c.z-z)<c.r+m&&Math.hypot(c.x-x,c.z-z)<c.r+m);let OBM=2.4;const land=(x,z)=>landM(x,z,OBM),N=[],gap=o.gap||80,lim=o.lim||110;
-  const snap=(x,z)=>{if(land(x,z))return [x,z];for(let r=2;r<=14;r+=2)for(let a=0;a<6.28;a+=.5){const u=x+Math.cos(a)*r,v=z+Math.sin(a)*r;if(land(u,v))return [u,v]}return null};
+  /* simpang tidak di atas/rapat landasan keretapi */const RL0=RS||[],nearRail=(x,z,m)=>RL0.some(q=>segDist(x,z,q)<m),landN=(x,z)=>land(x,z)&&!nearRail(x,z,9);
+  const snap=(x,z)=>{if(landN(x,z))return [x,z];for(let r=2;r<=14;r+=2)for(let a=0;a<6.28;a+=.5){const u=x+Math.cos(a)*r,v=z+Math.sin(a)*r;if(landN(u,v))return [u,v]}return null};
   const addN=(x,z,w,sep)=>{const q=snap(x,z);if(!q||N.length>=lim||N.some(n=>Math.hypot(n[0]-q[0],n[1]-q[1])<sep))return;N.push([q[0],q[1],w])};
   for(const t of (R.t||[]).slice().sort((a,c)=>(c[4]-a[4])||(c[3]-a[3]))){const [x,z]=P(t[1]/R.q,t[2]/R.q);addN(x,z,t[3]+(t[4]?1e6:0),22)}
   for(const e of o.ex||[])addN(e[0],e[1],e[2]||1,26);
@@ -3251,7 +3256,7 @@ function schemRoads(R,P,ok,RS,cut,o){o=o||{};const OB=o.obs||[],landM=(x,z,m)=>o
   for(let i=0;i<N.length;i++){if(deg[i]!==1)continue;const a=N[i];let bq=null,bd=30;for(const l of out){const p=l.p;if(Math.hypot(p[0][0]-a[0],p[0][1]-a[1])<1||Math.hypot(p[p.length-1][0]-a[0],p[p.length-1][1]-a[1])<1)continue;for(let k=1;k<p.length;k++){const A=p[k-1],B=p[k],dx=B[0]-A[0],dz=B[1]-A[1],L2=dx*dx+dz*dz||1;let t=((a[0]-A[0])*dx+(a[1]-A[1])*dz)/L2;t=Math.max(.15,Math.min(.85,t));const q=[A[0]+dx*t,A[1]+dz*t],d=Math.hypot(q[0]-a[0],q[1]-a[1]);if(d<bd&&d>2){bd=d;bq=q}}}
     if(!bq)continue;let good=1;const n=Math.ceil(bd/2);for(let t=1;t<n&&good;t++){const x=a[0]+(bq[0]-a[0])*t/n,z=a[1]+(bq[1]-a[1])*t/n;if(!land(x,z))good=0}
     if(good)for(const s of rdNear((a[0]+bq[0])/2,(a[1]+bq[1])/2,3)){const sh=w=>Math.hypot(w[0]-a[0],w[1]-a[1])<1||Math.hypot(w[0]-bq[0],w[1]-bq[1])<1;if(sh([s[0],s[1]])||sh([s[2],s[3]]))continue;if(xing(a,bq,[s[0],s[1]],[s[2],s[3]])){good=0;break}}
-    if(good&&angOK(i,[[a[0],a[1]],bq])&&!rdNear(bq[0],bq[1],1).some(s2=>Math.hypot(s2[0]-bq[0],s2[1]-bq[1])<6||Math.hypot(s2[2]-bq[0],s2[3]-bq[1])<6)){deg[i]++;out.push({c:2,p:[[a[0],a[1]],bq]})}}
+    if(good&&!nearRail(bq[0],bq[1],9)&&angOK(i,[[a[0],a[1]],bq])&&!rdNear(bq[0],bq[1],1).some(s2=>Math.hypot(s2[0]-bq[0],s2[1]-bq[1])<6||Math.hypot(s2[2]-bq[0],s2[3]-bq[1])<6)){deg[i]++;out.push({c:2,p:[[a[0],a[1]],bq]})}}
   return out}
 function roadNet(par,R,P,ok,y0,cut,RS,o){const L=schemRoads(R,P,ok,RS,cut,o);for(const l of L)l.p=roundPoly(l.p,10);const mn=[],mj=L.map(l=>l.p);
   const r2=roadDraw(par,mn,1.9,'#6b7280','#d6d3d1',y0),r1=roadDraw(par,mj,2.7,'#4b5563','#e7e5e4',y0+.003,'#facc15');const U=par.userData.ways=par.userData.ways||[];r1.forEach(q=>U.push([...q,1.35]));r2.forEach(q=>U.push([...q,.95]));const RD=par.userData.roads=par.userData.roads||[];r1.forEach(q=>RD.push([...q,1.35]));r2.forEach(q=>RD.push([...q,.95]));roadJunc(par,mj,y0);return {r1,r2,n:L.length}}
@@ -5277,7 +5282,7 @@ function paneRunWorlds(sk){const S=SUBJ.find(x=>x.k===sk);
   $('pbox').querySelectorAll('[data-rw]').forEach(x=>x.onclick=()=>{sTap();x.classList.add('go');runSafe(sk,+x.dataset.rw)})}
 /* ---------- PERJALANAN SEBENAR: feri / bot / tuk-tuk / kereta / kereta kabel bergerak ikut laluan ke destinasi ---------- */
 /* laluan feri/bot: cuba beberapa titik air sekeliling setiap jeti (elak tasik tertutup), ikut laut sebenar */
-function seaRoute(a,b,water,R){const cands=p=>{const o=[];for(let t=0;t<24;t++){const an=t/24*6.2832;for(let r=1.5;r<=45;r+=1.5){const x=p[0]+Math.cos(an)*r,z=p[1]+Math.sin(an)*r;if(water(x,z)){const x2=x+Math.cos(an)*1.5,z2=z+Math.sin(an)*1.5;o.push([water(x2,z2)?x2:x,water(x2,z2)?z2:z,r]);break}}}o.sort((u,v)=>u[2]-v[2]);const U=[];for(const c of o)if(!U.some(q=>Math.hypot(q[0]-c[0],q[1]-c[1])<6))U.push(c);return U.slice(0,6)};
+function seaRoute(a,b,water,R){const cands=p=>{const o=[];for(let t=0;t<24;t++){const an=t/24*6.2832;for(let r=1.5;r<=45;r+=1.5){const x=p[0]+Math.cos(an)*r,z=p[1]+Math.sin(an)*r;if(water(x,z)){let x2=x,z2=z;for(let e=1.5;e<=6;e+=1.5){const u=x+Math.cos(an)*e,v=z+Math.sin(an)*e;if(!water(u,v))break;x2=u;z2=v}o.push([x2,z2,r]);break}}}o.sort((u,v)=>u[2]-v[2]);const U=[];for(const c of o)if(!U.some(q=>Math.hypot(q[0]-c[0],q[1]-c[1])<6))U.push(c);return U.slice(0,6)};
   const A=cands(a),B=cands(b),pr=[];for(const p of A)for(const q of B)pr.push([p[2]+q[2],p,q]);pr.sort((u,v)=>u[0]-v[0]);
   for(const [,p,q] of pr.slice(0,14)){const P=routeGrid([p[0],p[1]],[q[0],q[1]],water,R,2);if(P)return [a].concat(P,[b])}return routeGrid(a,b,water,R)}
 function routeGrid(a,b2,pass,R,cs0){const cs=cs0||Math.max(3,R/50),N=Math.ceil(2*R/cs),ix=v=>Math.max(0,Math.min(N-1,Math.floor((v+R)/cs))),cx=i=>-R+(i+.5)*cs,PM=new Uint8Array(N*N),P=(i,j)=>{const q=i*N+j,v=PM[q];if(v)return v===1;const r=pass(cx(i),cx(j));PM[q]=r?1:2;return r};
