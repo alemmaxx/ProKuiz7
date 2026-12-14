@@ -476,7 +476,7 @@ function ksBuild(par,A,x,z,ok,o){const s=o.s||.75,lanes=o.lanes||3,G2=new THREE.
   const bx=rd.x+nx*sd*gap,bz=rd.z+nz*sd*gap;A.cols.push({x:bx,z:bz,r:BW+.4});
   /* pintu = di tengah plaza, di atas jalan: pemain/kenderaan lalu lorong tol */
   let dr=[rd.x,rd.z];for(const m of [1,-1,.6,-.6]){const px=rd.x+rd.ux*m*(4.5*s+1.5),pz=rd.z+rd.uz*m*(4.5*s+1.5);if(ok(px,pz)&&ok(px+1,pz)&&ok(px-1,pz)&&ok(px,pz+1)&&ok(px,pz-1)){dr=[px,pz];break}}
-  return {G2,x:rd.x,z:rd.z,tx:dr[0],tz:dr[1],road:1,bx,bz}}
+  return {G2,x:rd.x,z:rd.z,tx:dr[0],tz:dr[1],road:1,bx,bz,rd}}
 const MYFLAG=()=>new THREE.MeshLambertMaterial({map:canvasTex(90,60,(x2,w,h)=>{for(let i=0;i<14;i++){x2.fillStyle=i%2?'#ffffff':'#dc2626';x2.fillRect(0,i*h/14,w,h/14+1)}x2.fillStyle='#1e3a8a';x2.fillRect(0,0,w*.5,h*.57);x2.fillStyle='#facc15';x2.beginPath();x2.arc(w*.2,h*.28,h*.18,0,7);x2.fill()}),side:THREE.DoubleSide});
 /* lantai bertatah (gaya blok binaan) */
 const studCache={};
@@ -2982,7 +2982,9 @@ function enterIsle(d){const A=ADV;A.saved=A.saved&&A.isle?A.saved:{pois:A.pois,c
   toast(d.e+' '+b('Selamat datang ke','Welcome to')+' '+d.n[EN?1:0]+'!');sOk()}
 /* ===================== 🇲🇾 JELAJAH MALAYSIA: peta bentuk sebenar (Natural Earth), 13 negeri + 3 Wilayah Persekutuan ===================== */
 /* unjuran: 1 darjah = JK unit (≈0.7 km/unit) */
-const JK=160,JLON=109.4,JLAT=4.1,JP=(lon,lat)=>[(lon-JLON)*JK,-(lat-JLAT)*JK],JU=(x,z)=>[x/JK+JLON,-z/JK+JLAT];
+/* Pulau Pinang dianjak ke barat (PN_SHIFT): selat lebih lebar, jambatan nampak jelas */const PN_SHIFT=.17,pnIs=(lon,lat)=>lon>100.1&&lon<100.352&&lat>5.18&&lat<5.52;
+const pnBox=(x,z)=>x<-1455&&x>-1530&&z>-235&&z<-160;
+const JK=160,JLON=109.4,JLAT=4.1,JP=(lon,lat)=>[(lon-(pnIs(lon,lat)?PN_SHIFT:0)-JLON)*JK,-(lat-JLAT)*JK],JU=(x,z)=>[x/JK+JLON,-z/JK+JLAT];
 /* [kod, BM, EN, ibu negeri, gelaran BM, gelaran EN, label lon, lat, warna peta] — urutan = indeks topeng (1..16) */
 const JST=[
   ['perlis','Perlis','Perlis','Kangar','Indera Kayangan','Indera Kayangan',100.24,6.53,'#fca5a5',100.199,6.441],
@@ -3041,12 +3043,12 @@ const JRAIL=[{k:'ets',e:'🚄',n:['ETS Pantai Barat','West Coast ETS'],c:'#1d4ed
   {k:'ecl',e:'🚂',n:['Laluan Pantai Timur','East Coast Line'],c:'#b45309',p:[[102.61,2.58,'Gemas'],[102.4,2.82,0],[102.35,3.48,'Mentakab'],[102.36,3.94,'Jerantut'],[102.05,4.18,'Kuala Lipis'],[101.97,4.88,'Gua Musang'],[102.02,5.38,0],[102.2,5.53,'Kuala Krai'],[102.15,5.8,0],[102.14,6.05,0],[102.18,6.12,'Wakaf Bharu']]},
   {k:'sbh',e:'🚃',n:['Kereta Api Sabah','Sabah Railway'],c:'#15803d',p:[[116.05,5.945,'Tanjung Aru'],[116.07,5.85,0],[116.03,5.73,0],[115.75,5.35,'Beaufort'],[115.85,5.2,0],[115.95,5.12,'Tenom']]}];
 /* jeti & feri: [id, BM, EN, lon, lat] ; laluan [dari, ke, jenis, negara?] */
-const JJT=[['kperlis','Jeti Kuala Perlis','Kuala Perlis Jetty',100.13,6.4],['kuah','Jeti Kuah, Langkawi','Kuah Jetty, Langkawi',99.85,6.31],['bworth','Jeti Butterworth','Butterworth Jetty',100.365,5.396],['gtown','Jeti George Town','George Town Jetty',100.345,5.412],
+const JJT=[['kperlis','Jeti Kuala Perlis','Kuala Perlis Jetty',100.13,6.4],['kuah','Jeti Kuah, Langkawi','Kuah Jetty, Langkawi',99.85,6.31],
   ['lumut','Jeti Lumut','Lumut Jetty',100.63,4.233],['pangkor','Jeti Pulau Pangkor','Pangkor Island Jetty',100.565,4.215],['besut','Jeti Kuala Besut','Kuala Besut Jetty',102.56,5.83],['perhentian','Jeti Pulau Perhentian','Perhentian Island Jetty',102.73,5.9],
   ['merang','Jeti Merang','Merang Jetty',103.03,5.53],['redangj','Jeti Pulau Redang','Redang Island Jetty',103.0,5.76],['mersing','Jeti Mersing','Mersing Jetty',103.84,2.43],['tiomanj','Jeti Tekek, Tioman','Tekek Jetty, Tioman',104.16,2.82],
   ['stulang','Jeti Stulang Laut','Stulang Laut Jetty',103.78,1.47],['menumbok','Jeti Menumbok','Menumbok Jetty',115.37,5.31],['labuanj','Jeti Labuan','Labuan Jetty',115.24,5.28],['semporna','Jeti Semporna','Semporna Jetty',118.61,4.48],['sipadanj','Jeti Pulau Sipadan','Sipadan Island Jetty',118.63,4.12],['kkj','Jeti Jesselton, Kota Kinabalu','Jesselton Point, Kota Kinabalu',116.075,5.99],
   ['melakaj','Terminal Feri Melaka','Melaka Ferry Terminal',102.245,2.19],['pklang','Terminal Feri Pelabuhan Klang','Port Klang Ferry Terminal',101.39,3.0],['tawau','Jeti Tawau','Tawau Jetty',117.885,4.24]];
-const JFR=[['kperlis','kuah','ferry'],['bworth','gtown','ferry'],['lumut','pangkor','ferry'],['besut','perhentian','boat'],['merang','redangj','boat'],['mersing','tiomanj','ferry'],['menumbok','labuanj','ferry'],['kkj','labuanj','ferry'],['semporna','sipadanj','boat'],
+const JFR=[['kperlis','kuah','ferry'],['lumut','pangkor','ferry'],['besut','perhentian','boat'],['merang','redangj','boat'],['mersing','tiomanj','ferry'],['menumbok','labuanj','ferry'],['kkj','labuanj','ferry'],['semporna','sipadanj','boat'],
   ['kuah','thailand','ferry',[99.98,6.62],['Satun, Thailand','Satun, Thailand']],['stulang','indonesia','ferry',[103.95,1.2],['Batam, Indonesia','Batam, Indonesia']],
   ['melakaj','indonesia','ferry',[101.95,1.95],['Dumai, Indonesia','Dumai, Indonesia']],['pklang','indonesia','ferry',[100.95,2.9],['Tanjung Balai, Indonesia','Tanjung Balai, Indonesia']],['tawau','indonesia','ferry',[117.7,4.12],['Nunukan, Indonesia','Nunukan, Indonesia']]];
 /* pusat kastam darat: [id, BM, EN, lon, lat, negara] */
@@ -3337,10 +3339,10 @@ function jmBuild(A,IW,opt){const GD=geoDec(),M=jmMask(GD),J=A.jm;J.M=M;const rr=
   JST.forEach(s=>{const [x,z]=JP(s[6],s[7]);big((EN?s[2]:s[1]),x,z,s[0]==='kl'||s[0]==='putrajaya'||s[0]==='labuan'?3:6.5,'rgba(23,33,58,.55)')});
   for(const n of JNB){if(n[0]==='singapura')continue;const [x,z]=JP(n[4],n[5]);big(n[1]+' '+(EN?n[3]:n[2]),x,z,6,'rgba(127,29,29,.55)')}
   /* jambatan Pulau Pinang (boleh dilalui) */
-  const BR=[JP(100.307,5.352),JP(100.399,5.36)];{const a=jmSnap(M,...BR[0],3,20)||BR[0],c=jmSnap(M,...BR[1],3,20)||BR[1];BR[0]=a;BR[1]=c;M.paint(a,c,2,3);
+  const BR=[JP(100.307,5.352),JP(100.399,5.36)];{let a=jmSnap(M,...BR[0],3,20)||BR[0],c=jmSnap(M,...BR[1],3,20)||BR[1];/* hujung jambatan di gigi pantai kedua-dua belah (tidak masuk jauh ke darat) */{const L0=Math.hypot(c[0]-a[0],c[1]-a[1]),ux=(c[0]-a[0])/L0,uz=(c[1]-a[1])/L0;let t0=0,t1=L0;for(let t=0;t<L0;t+=.5)if(!M.at(a[0]+ux*t,a[1]+uz*t)){t0=t;break}for(let t=L0;t>0;t-=.5)if(!M.at(a[0]+ux*t,a[1]+uz*t)){t1=t;break}if(t1>t0+4){c=[a[0]+ux*(t1+4),a[1]+uz*(t1+4)];a=[a[0]+ux*(t0-4),a[1]+uz*(t0-4)]}}BR[0]=a;BR[1]=c;M.paint(a,c,2,3);
     const L=Math.hypot(c[0]-a[0],c[1]-a[1]),ang=Math.atan2(c[0]-a[0],c[1]-a[1]),G2=new THREE.Group();G2.position.set((a[0]+c[0])/2,0,(a[1]+c[1])/2);G2.rotation.y=ang;IW.add(G2);
     box(4.6,.3,L,'#9ca3af',0,.18,0,G2);box(.15,.6,L,'#f8fafc',2.2,.6,0,G2);box(.15,.6,L,'#f8fafc',-2.2,.6,0,G2);for(let t=-L/2+3;t<L/2;t+=5)box(.8,.2,.8,'#64748b',0,.05,t,G2);
-    for(const s2 of [-1,1]){box(.7,9,.7,'#e5e7eb',2.6,4.5,s2*3,G2);box(.7,9,.7,'#e5e7eb',-2.6,4.5,s2*3,G2);box(6,.6,.6,'#e5e7eb',0,8.7,s2*3,G2)}A.trails.push([a[0],a[1],c[0],c[1]])}
+    for(const s2 of [-1,1]){box(.7,9,.7,'#e5e7eb',2.6,4.5,s2*3,G2);box(.7,9,.7,'#e5e7eb',-2.6,4.5,s2*3,G2);box(6,.6,.6,'#e5e7eb',0,8.7,s2*3,G2)}A.trails.push([a[0],a[1],c[0],c[1]]);/* mercu tanda dijauhkan dari kepala jambatan */for(const e of [a,c])A.cols.push({x:e[0],z:e[1],r:10})}
   /* landasan kereta api */
   J.rail=JRAIL.map(R=>{const pts=R.p.map(p=>{const q=JP(p[0],p[1]);return jmSnap(M,q[0],q[1],0,30)||q});const stK=new Set(pts.filter((q,i)=>R.p[i][2]||i===0||i===pts.length-1)),sp=roundPoly(pts,9,v=>stK.has(v)),segs=[];for(let i=1;i<sp.length;i++)segs.push([sp[i-1][0],sp[i-1][1],sp[i][0],sp[i][1]]);
     /* lukis selepas jambatan dibina supaya landasan di bawah jambatan dibuang */{const U=IW.userData.ways=IW.userData.ways||[];segs.forEach(q=>U.push([q[0],q[1],q[2],q[3],1.4]))}(J.rtq=J.rtq||[]).push(segs);segs.forEach(s=>{A.trails.push(s);(A.railSeg=A.railSeg||[]).push(s)});return {R,pts,sp}});
@@ -3379,6 +3381,13 @@ function jmBuild(A,IW,opt){const GD=geoDec(),M=jmMask(GD),J=A.jm;J.M=M;const rr=
       if(best){x=best.x-best.ux;z=best.z-best.uz}
       cw=causeway(IW,[x,z],best?[x+best.ux*400,z+best.uz*400]:WD,ok,A,null,J.sg.sgIn);const dx=cw.c[0]-cw.a[0],dz=cw.c[1]-cw.a[1],L=Math.hypot(dx,dz)||1,ux=dx/L,uz=dz/L,bk=(9*.75+6)/2+.5;rdF={x:cw.a[0]-ux*bk,z:cw.a[1]-uz*bk,ux,uz,hw:1.35,L:20,d:0};cw.u=[ux,uz];cw.bk=bk;for(let k=0;k<=bk*2+6;k+=4)A.cols.push({x:cw.a[0]-ux*k,z:cw.a[1]-uz*k,r:7});for(let k=4;k<L;k+=4)A.cols.push({x:cw.a[0]+ux*k,z:cw.a[1]+uz*k,r:6})}
     const KB=ksBuild(IW,A,x,z,ok,{s:.75,lanes:3,gov:{w:10,d:6,h:5,flag:[MYFLAG(),null,null]},R:ks[0]==='ciq'?25:45,rd:rdF}),G2=KB.G2;x=KB.x;z=KB.z;
+    /* jalan diteruskan dari plaza ke seberang sempadan jika jalan asal mati di plaza (kereta & lori boleh lalu) */if(ks[0]!=='ciq'&&KB.rd){const r=KB.rd,RDS=IW.userData.roads=IW.userData.roads||[],dS=(px,pz,q)=>{const ex=q[2]-q[0],ez=q[3]-q[1],L2=ex*ex+ez*ez||1;let t=((px-q[0])*ex+(pz-q[1])*ez)/L2;t=t<0?0:t>1?1:t;return Math.hypot(px-q[0]-ex*t,pz-q[1]-ez*t)},own=RDS.filter(q=>dS(r.x,r.z,q)<2.5),near=(px,pz)=>RDS.some(q=>!own.includes(q)&&dS(px,pz,q)<(q[4]||1.35)+.6),h0=7;
+      /* hujung plaza yang menghala ke negara jiran (titik jiran terdekat) */let best=null;for(const sg of [1,-1]){const p0=[r.x+r.ux*sg*h0,r.z+r.uz*sg*h0];for(let rr2=4;rr2<150&&!(best&&best.sg===sg);rr2+=3)for(let a=0;a<48;a++){const nx=p0[0]+Math.cos(a*.1309)*rr2,nz=p0[1]+Math.sin(a*.1309)*rr2;if(M.at(nx,nz)>=30&&((nx-p0[0])*r.ux*sg+(nz-p0[1])*r.uz*sg)>-2){if(!best||rr2<best.d)best={d:rr2,sg,p0,n:[nx,nz]};break}}}
+      if(best&&!near(best.p0[0]+r.ux*best.sg*3,best.p0[1]+r.uz*best.sg*3)){const {p0,n,sg}=best,ux=r.ux*sg,uz=r.uz*sg,pts=[[p0[0]-ux*2,p0[1]-uz*2],[p0[0]+ux*6,p0[1]+uz*6]];const P1=pts[1];let dd=Math.hypot(n[0]-P1[0],n[1]-P1[1])||1,vx=(n[0]-P1[0])/dd,vz=(n[1]-P1[1])/dd;if(dd<8||vx*ux+vz*uz<.2){vx=ux;vz=uz;dd=Math.max(2,(n[0]-P1[0])*ux+(n[1]-P1[1])*uz)}const N2=[P1[0]+vx*dd,P1[1]+vz*dd];
+        /* lurus jika jiran hampir sebaris, jika tidak belok ke titik sempadan terdekat lalu masuk 14 unit */let wet=0;for(let t=0;t<=dd;t+=1)if(!M.at(P1[0]+vx*t,P1[1]+vz*t))wet++;const land=wet<4;
+        if(land){let k=0;while(k<16&&M.at(N2[0]+vx*(k+1),N2[1]+vz*(k+1))>=30)k++;if(Math.hypot(N2[0]-P1[0],N2[1]-P1[1])>1)pts.push(N2);pts.push([N2[0]+vx*Math.max(k,4),N2[1]+vz*Math.max(k,4)]);let cut=null;for(let i=1;i<pts.length&&!cut;i++){const a=pts[i-1],c=pts[i],L=Math.hypot(c[0]-a[0],c[1]-a[1]);for(let t=4;t<L;t+=1){const px=a[0]+(c[0]-a[0])*t/L,pz=a[1]+(c[1]-a[1])*t/L;if(i>1&&near(px,pz)){cut=[i,[px,pz]];break}}}if(cut){pts.length=cut[0];pts.push(cut[1])}
+          const SG=[];for(let i=1;i<pts.length;i++)SG.push([pts[i-1][0],pts[i-1][1],pts[i][0],pts[i][1]]);jmStrip(IW,SG,2.7,'#4b5563',.08);{const DL=[];for(const q of SG){const L=Math.hypot(q[2]-q[0],q[3]-q[1]),ex=(q[2]-q[0])/L,ez=(q[3]-q[1])/L;for(let t=2;t<L-1;t+=4)DL.push([q[0]+ex*t,q[1]+ez*t,q[0]+ex*(t+1.6),q[1]+ez*(t+1.6)])}jmStrip(IW,DL,.25,'#facc15',.085)}
+          for(let i=0;i<pts.length;i++)if(i)jmStrip(IW,[[pts[i][0]-.01,pts[i][1],pts[i][0]+.01,pts[i][1]]],2.7,'#4b5563',.08);SG.forEach(q=>{RDS.push(q.concat([1.35]));A.trails.push(q)})}}}
     const nb=JNB.find(n=>n[0]===ks[5]);const el=label('🛃 '+(EN?ks[2]:ks[1])+' → '+nb[1],{h:1.1,bg:'#7f1d1d'});el.position.set(0,9,0);G2.add(el);
     const tx=KB.tx,tz=KB.tz;const o={P:['jks_'+ks[0],ks[1],ks[2],'🛃',x,z],id:'jks_'+ks[0],g:G2,mk:el,x,z,h:1,r:4,tx,tz,rch:3.5,act:()=>true,fn:()=>paneJMKastam(ks)};A.pois.push(o);J.ks[ks[0]]=o;if(ks[0]==='ciq'){if(!cw)cw=causeway(IW,[tx,tz],JP(103.769,1.43),ok,A,null,J.sg&&J.sg.sgIn);o.cw=cw;
       if(J.sg&&cw.u){const [ux,uz]=cw.u,c=cw.c,sgOk=(px,pz)=>J.sg.sgIn(px,pz),wb=(9*.6+6)/2+.5,wx=c[0]+ux*wb,wz=c[1]+uz*wb;
@@ -3405,7 +3414,7 @@ function jmBuild(A,IW,opt){const GD=geoDec(),M=jmMask(GD),J=A.jm;J.M=M;const rr=
     const [tx,tz,ddx,ddz]=landDoor(A,x,z,rc+2.4,ok);box(Math.abs(ddx)>.5?2.6:3.6,.1,Math.abs(ddx)>.5?3.6:2.6,'#facc15',tx-ddx*.4,.14,tz-ddz*.4,IW);
     A.pois.push({P:['jm_'+L[0],L[2],L[3],L[1],x,z,'c','#fff',['jm:'+o.i]],id:'jm_'+L[0],g:G2,mk,x,z,h,r:rc,tx,tz,rch:4.5,onAns:k=>{if(k)jmStamp(L[0])}})}
   /* bandar ibu negeri (deretan bangunan) */
-  const CC=['#fde68a','#fecaca','#bfdbfe','#bbf7d0','#e9d5ff','#fed7aa'];for(const s of JST){if(!s[9])continue;let [x,z]=JP(s[9],s[10]);const p=jmSnap(M,x,z,0,30);if(!p)continue;[x,z]=p;
+  const CC=['#fde68a','#fecaca','#bfdbfe','#bbf7d0','#e9d5ff','#fed7aa'];for(const s of JST){if(!s[9]||s[0]==='pinang')continue;/* Pulau Pinang: mercu tanda sahaja */let [x,z]=JP(s[9],s[10]);const p=jmSnap(M,x,z,0,30);if(!p)continue;[x,z]=p;
     for(let i=0;i<7;i++){const a=rr()*6.283,d=7+rr()*9,bx=x+Math.cos(a)*d,bz=z+Math.sin(a)*d;if(!ok(bx,bz)||A.cols.some(c=>Math.hypot(c.x-bx,c.z-bz)<c.r+3)||trailNear(A,bx,bz,5.5))continue;const hh=3+rr()*7;cityBld(hh,CC[i%6],bx,bz,IW,rr);A.cols.push({x:bx,z:bz,r:2.8})}
     const el=label('🏙️ '+s[3],{h:1.6,bg:'rgba(30,58,138,.8)'});el.position.set(x,12,z);IW.add(el)}
   /* bukit (Banjaran Titiwangsa & pedalaman Borneo) */
@@ -3414,7 +3423,7 @@ function jmBuild(A,IW,opt){const GD=geoDec(),M=jmMask(GD),J=A.jm;J.M=M;const rr=
     const m=new THREE.Mesh(new THREE.SphereGeometry(1,12,7,0,Math.PI*2,0,Math.PI/2),mat(i%2?'#4d9a3d':'#3f8a35'));m.scale.set(s,s*(.5+rr()*.5),s);m.position.set(x,0,z);IW.add(m);A.cols.push({x,z,r:s*.92})}}
   /* pokok (berketul supaya hanya yang dekat dilukis) */
   const free=(x,z,m)=>ok(x,z)&&!A.cols.some(c=>Math.hypot(x-c.x,z-c.z)<c.r+m)&&!A.pois.some(o=>Math.hypot((o.tx??o.x)-x,(o.tz??o.z)-z)<m+4)&&!trailNear(A,x,z,m);
-  {const CAP=JST.filter(s=>s[9]).map(s=>JP(s[9],s[10]));lifeSites(A,IW,free,()=>[M.X0+rr()*M.W,M.Z0+rr()*M.H],90,'melayu',{sp:85,city:(x,z)=>CAP.some(c=>Math.hypot(c[0]-x,c[1]-z)<120)})}
+  {const CAP=JST.filter(s=>s[9]).map(s=>JP(s[9],s[10]));lifeSites(A,IW,(x,z,m)=>!pnBox(x,z)&&free(x,z,m),()=>[M.X0+rr()*M.W,M.Z0+rr()*M.H],90,'melayu',{sp:85,city:(x,z)=>CAP.some(c=>Math.hypot(c[0]-x,c[1]-z)<120)})}
   const CH=new Map();for(let i=0;i<60000&&i<60000;i++){const x=M.X0+rr()*M.W,z=M.Z0+rr()*M.H;if(!ok(x,z))continue;if(!free(x,z,2.5))continue;const key=Math.floor(x/120)+','+Math.floor(z/120);let c=CH.get(key);if(!c)CH.set(key,c=[]);c.push([x,z,.8+rr()*.8]);if(c.length>90)c.pop()}
   {const keep=world;for(const [key,TP] of CH){const G2=new THREE.Group();const [cx,cz]=key.split(',').map(Number);G2.userData.x=cx*120+60;G2.userData.z=cz*120+60;IW.add(G2);world=G2;instTrees(TP,rr);J.chunks.push(G2)}world=keep}
   /* syiling soalan */
