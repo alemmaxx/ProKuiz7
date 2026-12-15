@@ -1803,7 +1803,7 @@ function ffBuild(A,IW,S,th){th=th||{};const R=15,k0=S.sc||1,{x,z,ry}=S,G=new THR
   /* gerai permainan */const BK=Object.keys(FFG),PS=[[-6.5,10],[-6.5,6],[-6.5,2],[-6.5,-2],[6.5,10],[6.5,6],[6.5,2],[6.5,-2]];
   BK.forEach((k,i)=>{const F=FFG[k],[lx,lz]=PS[i],bg=new THREE.Group();bg.position.set(lx,0,lz);bg.rotation.y=lx<0?Math.PI/2:-Math.PI/2;G.add(bg);ffBooth(bg,k,F);
     const [bx,bz]=W(lx,lz),[tx,tz]=W(lx<0?-4.3:4.3,lz);A.cols.push({x:bx,z:bz,r:1.5});const mk=label(F.e+' '+(EN?F.n[1]:F.n[0]),{h:.62,bg:F.c});mk.position.set(0,4.6,0);bg.add(mk);
-    A.pois.push({P:['ff_'+k,F.n[0],F.n[1],F.e,bx,bz],id:'ff_'+k,g:bg,mk,x:bx,z:bz,h:-.2,r:1.5,tx,tz,rch:1.25,act:()=>true,fn:()=>ffAsk('ff_'+k,()=>paneFFGame(k,'ff_'+k))})});
+    A.pois.push({P:['ff_'+k,F.n[0],F.n[1],F.e,bx,bz],id:'ff_'+k,g:bg,mk,x:bx,z:bz,h:-.2,r:1.5,tx,tz,rch:Math.min(1.25,1.8*k0),act:()=>true,fn:()=>ffAsk('ff_'+k,()=>paneFFGame(k,'ff_'+k))})});
   /* khemah sarkas */{const tg=new THREE.Group();tg.position.set(0,0,-10);G.add(tg);const sm=ffStripe(c1,c2,16);
     const cy=new THREE.Mesh(new THREE.CylinderGeometry(4.2,4.2,3.2,16,1,true),sm);cy.position.y=1.6;tg.add(cy);const cn=new THREE.Mesh(new THREE.ConeGeometry(4.7,3.6,16),sm);cn.position.y=4.9;tg.add(cn);
     box(.12,1.6,.12,'#475569',0,7.4,0,tg);box(.9,.5,.04,'#facc15',.45,7.9,0,tg);box(1.8,2.4,.3,'#3b0764',0,1.2,4.15,tg);const tl=label('🎪 '+b('Sarkas','Circus'),{h:.8,bg:'#7c3aed'});tl.position.set(0,3.6,4.4);tg.add(tl);
