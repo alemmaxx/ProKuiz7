@@ -488,6 +488,11 @@ body.homeTown #mascot{display:none!important}
 <dialog id="cfm"><h2 id="cfT"></h2><p id="cfB" style="color:var(--mut);margin:0 0 16px"></p>
   <div style="display:flex;gap:8px;justify-content:flex-end"><button class="ghost" id="cfNo"></button><button id="cfOk" style="background:var(--bad);color:#fff"></button></div></dialog>
 
+<dialog id="apDlg"><h2 id="apT"></h2><p id="apE" style="color:var(--mut);margin:0 0 12px;word-break:break-all"></p>
+  <label id="apPlL" style="display:block;margin:0 0 10px">…<select id="apPl" style="display:block;width:100%;margin-top:4px"></select></label><label id="apRmL" style="display:block;margin:0">…<input id="apRm" type="number" min="0" max="10000" step="0.01" inputmode="decimal" style="display:block;width:100%;margin-top:4px;box-sizing:border-box"></label>
+  <p id="apN" style="color:var(--mut);font-size:13px;margin:4px 0 14px"></p>
+  <div style="display:flex;gap:8px;justify-content:flex-end"><button class="ghost" id="apNo"></button><button id="apOk"></button></div></dialog>
+
 <dialog id="slipDlg"><h2 id="slT"></h2><p id="slB" style="color:var(--mut);margin:0 0 12px"></p>
   <input type="file" id="slipF" accept="image/*">
   <img id="slipPrev" alt="" style="display:none;width:100%;max-height:240px;object-fit:contain;border-radius:8px;margin:0 0 10px">
@@ -1004,10 +1009,10 @@ function drawSales(){const [A,Z]=salesRange(),q=SF.q.toLowerCase();
       <input id="sfQ" class="srch" type="search" placeholder="🔍 ${b('Cari emel…','Search email…')}" value="${esc(SF.q)}" style="max-width:260px;margin:0">
       <button class="ghost sm" data-csv="1">⬇️ CSV</button></div>
     ${rows.length?`<div class="tblw"><table class="stbl"><thead><tr><th>${b('Tarikh','Date')}</th><th>${b('Emel','Email')}</th><th>${b('Jenis','Type')}</th><th>${b('Butiran','Details')}</th><th>RM</th><th>${b('Invois / saluran','Invoice / channel')}</th></tr></thead><tbody>
-      ${rows.slice(0,300).map(x=>`<tr><td>${new Date(x.t).toLocaleString(lang==='ms'?'ms-MY':'en-GB',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})}</td><td>${esc(x.email||x.uid)}</td><td><span class="tdot" style="background:${x.type==='sub'?SC.sub:SC.coin}"></span>${x.type==='sub'?b('Langganan','Subscription'):b('Syiling','Coins')}</td><td>${x.type==='sub'?x.days+' '+b('hari','days'):x.coins+' 🪙'}</td><td><b>${rmF(x.rm)}</b></td><td class="mut">${esc(x.inv||x.id)}${x.ch?' · '+esc(x.ch):''}</td></tr>`).join('')}</tbody>
+      ${rows.slice(0,300).map(x=>`<tr><td>${new Date(x.t).toLocaleString(lang==='ms'?'ms-MY':'en-GB',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})}</td><td>${esc(x.email||x.uid)}</td><td><span class="tdot" style="background:${x.type==='sub'?SC.sub:SC.coin}"></span>${x.type==='sub'?b('Langganan','Subscription'):b('Syiling','Coins')}</td><td>${x.type==='sub'?x.days+' '+b('hari','days'):x.coins+' 🪙'}</td><td><b>${rmF(x.rm)}</b></td><td class="mut">${x.ch==='slip'?'🧾 '+b('Slip manual','Manual slip'):esc(x.inv||x.id)+(x.ch?' · '+esc(x.ch):'')}</td></tr>`).join('')}</tbody>
       <tfoot><tr><td colspan="4">${rows.length} ${b('transaksi','transactions')}${rows.length>300?' ('+b('300 terkini dipaparkan; CSV ada semua','latest 300 shown; CSV has all')+')':''}</td><td><b>${rmF(sum(rows,x=>x.rm))}</b></td><td></td></tr></tfoot></table></div>`
       :`<div class="empty">${b('Tiada transaksi.','No transactions.')}</div>`}
-    <p class="mut" style="margin:8px 0 0;font-size:12px">ℹ️ ${b('Hanya bayaran ToyyibPay yang berjaya dikira. Langganan yang diluluskan secara manual (slip) dan kod promo tiada amaun RM.','Only successful ToyyibPay payments are counted. Manually approved subscriptions (slips) and promo codes have no RM amount.')}</p></section>`;
+    <p class="mut" style="margin:8px 0 0;font-size:12px">ℹ️ ${b('Dikira: bayaran ToyyibPay yang berjaya dan slip yang diluluskan admin (ikut amaun yang dimasukkan semasa lulus). Kod promo tiada amaun RM.','Counted: successful ToyyibPay payments and admin-approved slips (using the amount entered on approval). Promo codes have no RM amount.')}</p></section>`;
   salesChart(paid,A,Z);
   userStats(A,Z);
   const M=$('main');M.querySelectorAll('[data-srng]').forEach(x=>x.onclick=()=>{SF.p=x.dataset.srng;drawSales()});
@@ -1270,9 +1275,7 @@ async function act(a,id){
   else if(a==='pcDel')ask(b('Padam kod promo?','Delete promo code?'),b('Kod '+id+' tidak boleh digunakan lagi. Akses percuma yang sudah diberi kekal.','Code '+id+' can no longer be used. Free access already given stays.'),async()=>{await db.collection('promoCodes').doc(id).delete();delete PCUSE[id];toast('✓ '+b('Kod dipadam','Code deleted'))});
   else if(a==='pcUses'){if(PCUSE[id]){delete PCUSE[id];return listPromos()}const q=await db.collection('promoCodes').doc(id).collection('uses').get();PCUSE[id]=q.docs.map(d=>{const x=d.data();return (x.email||d.id)+(x.at?' · '+fmtD(ms(x.at)):'')});listPromos()}
   else if(a==='subOn'){await db.doc('settings/portal').set({subOn:true},{merge:true});toast('✓ '+b('Langganan dihidupkan','Subscriptions turned on'))}
-  else if(a==='subApp'){await addSub(id,{m1:1,m6:6,y1:12}[(SLIPS[id]||{}).plan]||1);
-    await db.collection('users').doc(id).set({paidAt:FV.serverTimestamp(),note:'Slip diluluskan admin'},{merge:true});
-    await db.collection('slips').doc(id).delete().catch(()=>{});toast('✓ '+b('Langganan diluluskan','Subscription approved'))}
+  else if(a==='subApp'){const sp=(SLIPS[id]||{}).plan;openApprove(id,PLAN_DEF.some(x=>x[0]===sp)?sp:'m1')}
   else if(a==='slipView'){const sd=SLIPS[id];if(!sd||!/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(sd.img||''))return;$('slipBig').src=sd.img;$('slipX').textContent=b('Tutup','Close');$('slipView').showModal()}
   else if(a==='subDel'){const pe=(PROFS[id]||{}).email||id;
     ask(b('Padam pelanggan?','Delete subscriber?'),b('Rekod '+pe+' (profil & tarikh langganan) akan dibuang dari senarai ini. Akaun log masuknya tidak dipadam; jika dia log masuk semula, dia muncul sebagai akaun baharu tanpa langganan.','The record of '+pe+' (profile & subscription date) will be removed from this list. Their login account is not deleted; if they sign in again they reappear as a new account with no subscription.'),
@@ -1464,6 +1467,20 @@ $('slipSend').onclick=async()=>{if(!SLIPDATA||!user)return;$('slipSend').disable
     await db.collection('profiles').doc(user.uid).set({email:user.email||'',name:user.displayName||'',reqAt:FV.serverTimestamp()},{merge:true});
     $('slipDlg').close();toast('✓ '+b('Slip dihantar. Admin akan menyemak langganan anda.','Slip sent. The admin will review your subscription.'));if($('subDlg').open)subDialog()}
   catch(e){$('slipSend').disabled=false;$('slipMsg').style.color='var(--bad)';$('slipMsg').textContent=b('Gagal menghantar: ','Failed to send: ')+(e.message||e)}};
+/* 🧾 Luluskan slip: admin pilih pelan & masukkan amaun RM diterima → direkod dalam payments (dikira dalam laporan Jualan) */
+function openApprove(id,pl){const P=SET.plans||{m1:Number(String(SET.subPrice||'RM5').replace(/[^0-9.]/g,''))||0},d=$('apDlg'),sl=SLIPS[id]&&/^data:image\//.test(SLIPS[id].img||'');
+  $('apT').textContent='✓ '+b('Luluskan langganan','Approve subscription');$('apE').textContent=(PROFS[id]||{}).email||(SLIPS[id]||{}).email||id;
+  $('apPlL').firstChild.textContent=b('Pelan','Plan');$('apRmL').firstChild.textContent=b('Amaun diterima (RM)','Amount received (RM)');
+  $('apPl').innerHTML=PLAN_DEF.map(x=>`<option value="${x[0]}"${x[0]===pl?' selected':''}>${esc(b(x[1],x[2]))}${+P[x[0]]>0?' · RM'+(+P[x[0]]):''}</option>`).join('');
+  const setRm=()=>{$('apRm').value=(+P[$('apPl').value]||0)};setRm();$('apPl').onchange=setRm;
+  $('apN').textContent=(sl?'':'⚠️ '+b('Tiada slip dihantar. ','No slip was sent. '))+b('Amaun ini akan dikira dalam laporan Jualan. Letak 0 jika percuma.','This amount will be counted in the Sales report. Enter 0 if free.');
+  $('apOk').textContent='✓ '+b('Luluskan','Approve');$('apNo').textContent=b('Batal','Cancel');$('apNo').onclick=()=>d.close();
+  $('apOk').onclick=async()=>{const k=$('apPl').value,v=$('apRm').value.trim(),rm=Math.round((+v)*100)/100;if(v===''||!isFinite(rm)||rm<0||rm>10000)return alert(b('Masukkan amaun antara 0 dan 10000.','Enter an amount between 0 and 10000.'));
+    $('apOk').disabled=true;try{await approveSlip(id,k,rm);d.close()}catch(e){alert(b('Gagal: ','Failed: ')+(e.message||e))}finally{$('apOk').disabled=false}};d.showModal()}
+async function approveSlip(id,k,rm){const M={m1:1,m6:6,y1:12}[k]||1,D={m1:30,m6:180,y1:365}[k]||30,email=(PROFS[id]||{}).email||(SLIPS[id]||{}).email||'';
+  await addSub(id,M);await db.collection('users').doc(id).set({paidAt:FV.serverTimestamp(),note:'Slip diluluskan admin'},{merge:true});
+  if(rm>0){await db.collection('payments').doc('slip_'+id+'_'+Date.now()).set({uid:id,email,rm,days:D,plan:k,type:'sub',status:'paid',channel:'slip',invoice:'Slip',created:FV.serverTimestamp(),paidAt:FV.serverTimestamp()});SALES=null}
+  await db.collection('slips').doc(id).delete().catch(()=>{});toast('✓ '+b('Langganan diluluskan','Subscription approved')+(rm>0?' · '+rmF(rm):''))}
 async function addSub(id,months){const cur=ms((SUBS[id]||{}).subUntil),base=Math.max(Date.now(),cur),d=new Date(base);d.setMonth(d.getMonth()+months);
   await db.collection('users').doc(id).set({subUntil:TS.fromDate(d),email:(PROFS[id]||{}).email||''},{merge:true});
   await db.collection('profiles').doc(id).set({reqAt:FV.delete()},{merge:true}).catch(()=>{});}

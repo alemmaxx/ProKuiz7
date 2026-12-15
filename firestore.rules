@@ -227,7 +227,13 @@ service cloud.firestore {
     // Rekod bayaran ToyyibPay: ditulis oleh Cloud Functions sahaja; admin boleh baca
     match /payments/{id} {
       allow read: if isAdmin();
-      allow write: if false;
+      // Slip yang diluluskan admin direkod di sini supaya dikira dalam laporan jualan (ToyyibPay ditulis oleh Cloud Functions)
+      allow create: if isAdmin() && id.matches('slip_.*')
+                    && request.resource.data.keys().hasOnly(['uid','email','rm','days','plan','type','status','channel','invoice','created','paidAt'])
+                    && request.resource.data.channel == 'slip' && request.resource.data.status == 'paid' && request.resource.data.type == 'sub'
+                    && request.resource.data.rm is number && request.resource.data.rm > 0 && request.resource.data.rm <= 10000;
+      allow update: if false;
+      allow delete: if isAdmin() && id.matches('slip_.*');
     }
     // Koleksi lama (support) — tidak digunakan lagi, admin sahaja.
     // Langganan pengguna: subUntil ditulis oleh ADMIN sahaja; pemilik boleh baca status sendiri
