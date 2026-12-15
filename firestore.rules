@@ -439,5 +439,28 @@ service cloud.firestore {
       allow read, write: if isAdmin();
       match /messages/{id} { allow read, write: if isAdmin(); }
     }
+    // Sokongan dalam app (gaya ProMultiCam): satu perbualan setiap pengguna; hanya pengguna itu & superadmin
+    match /supportChats/{uid} {
+      allow read: if isAdmin() || (request.auth != null && request.auth.uid == uid);
+      allow create, update: if isAdmin() || (request.auth != null && request.auth.uid == uid
+        && request.resource.data.uid == uid
+        && request.resource.data.keys().hasOnly(['uid', 'email', 'name', 'lastMsg', 'lastAt', 'lastFrom', 'unreadAdmin', 'unreadUser', 'topic'])
+        && request.resource.data.lastMsg is string && request.resource.data.lastMsg.size() <= 300
+        && (!('topic' in request.resource.data) || (request.resource.data.topic is string && request.resource.data.topic.size() <= 20)));
+      allow delete: if isAdmin();
+      match /messages/{mid} {
+        allow read: if isAdmin() || (request.auth != null && request.auth.uid == uid);
+        // teks, dan pilihan satu gambar (bukti) JPEG kecil dalam base64
+        allow create: if request.resource.data.text is string && request.resource.data.text.size() <= 2000
+          && (request.resource.data.text.size() > 0 || request.resource.data.get('img', '') != '')
+          && (!('img' in request.resource.data) || (request.resource.data.img is string && request.resource.data.img.size() <= 700000))
+          && request.resource.data.keys().hasOnly(['from', 'text', 'at', 'img'])
+          && request.resource.data.at == request.time
+          && ((isAdmin() && request.resource.data.from == 'admin')
+              || (request.auth != null && request.auth.uid == uid && request.resource.data.from == 'user'));
+        allow update: if false;
+        allow delete: if isAdmin();
+      }
+    }
   }
 }

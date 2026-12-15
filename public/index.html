@@ -85,6 +85,10 @@ input[type=date]{color-scheme:dark;cursor:pointer}
 .m img{max-width:100%;max-height:220px;border-radius:8px;display:block;margin-top:6px}
 .cin{display:flex;gap:8px;margin-top:10px}.cin #cTxt{flex:1}.clip{cursor:pointer;padding:9px 12px;border:1px solid var(--line);border-radius:8px}
 .mut{color:var(--mut);font-size:12px;margin-top:4px}
+.mDot{position:absolute;top:3px;right:3px;width:9px;height:9px;border-radius:50%;background:var(--bad);box-shadow:0 0 0 2px var(--bg)}#supDlg{max-width:520px}#supDlg .msgs{height:min(380px,48vh)}.spHd{display:flex;justify-content:space-between;align-items:center;gap:8px}.spHd h2{margin:0}
+.m img[data-zoom]{cursor:zoom-in}.supW{display:grid;grid-template-columns:300px 1fr;gap:14px}.supL{display:flex;flex-direction:column;gap:6px;max-height:70vh;overflow-y:auto}
+.th{display:flex;flex-direction:column;align-items:stretch;gap:2px;text-align:left;width:100%;padding:9px 11px;border-radius:10px;font-size:13px}.th.on{border-color:var(--ac)}.th b{display:flex;justify-content:space-between;gap:6px}.th span{color:var(--mut);font-size:12px;font-weight:400;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.th .tp{color:var(--ac)}
+.supC{display:flex;flex-direction:column;gap:10px;min-width:0}@media(max-width:760px){.supW{grid-template-columns:1fr}.supW.open .supL,.supW:not(.open) .supC{display:none}}
 :root{color-scheme:dark}
 .box h2,.box h3{color:var(--tx)}
 .box label{color:#c4d2df}
@@ -489,6 +493,9 @@ body.homeTown #mascot{display:none!important}
   <img id="slipPrev" alt="" style="display:none;width:100%;max-height:240px;object-fit:contain;border-radius:8px;margin:0 0 10px">
   <p id="slipMsg" style="margin:0 0 10px;font-size:13px;min-height:1em"></p>
   <div style="display:flex;gap:8px;justify-content:flex-end"><button class="ghost" id="slipNo"></button><button id="slipSend" disabled></button></div></dialog>
+<dialog id="supDlg"><div class="spHd"><h2 id="spT"></h2><button class="ghost sm" id="spX" aria-label="Tutup">✕</button></div><p id="spH" class="mut" style="margin:4px 0 10px"></p>
+  <div class="msgs" id="spList"></div><select id="spTopic" style="width:100%;margin:10px 0 0"></select>
+  <div class="cin" style="align-items:flex-end"><label class="clip" id="spPicL">📷<input type="file" id="spPic" accept="image/*" hidden></label><textarea id="spIn" rows="2" maxlength="2000" style="flex:1;margin:0;resize:none"></textarea><button id="spGo">➤</button></div></dialog>
 <dialog id="slipView" style="max-width:560px"><img id="slipBig" alt="" style="width:100%;border-radius:8px;margin:0 0 10px"><div style="text-align:right"><button class="ghost" id="slipX"></button></div></dialog>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -542,6 +549,7 @@ document.documentElement.dataset.theme=theme;
 function toggleTheme(){theme=theme==='light'?'dark':'light';document.documentElement.dataset.theme=theme;try{localStorage.setItem('pk_theme',theme)}catch(e){}renderHead()}
 const favs=()=>{try{return JSON.parse(localStorage.getItem('pk_fav')||'[]')}catch(e){return[]}};
 function toggleFav(id){let f=favs();f=f.includes(id)?f.filter(x=>x!==id):[...f,id];try{localStorage.setItem('pk_fav',JSON.stringify(f))}catch(e){}renderPortal();checkBadges()}
+let supUnread=false,THREADS=[],thCur=null,thUnsub=null,thTopic='',supUnsub=null;const supN=()=>THREADS.filter(x=>x.unreadAdmin).length;
 let user=null,isAdmin=false,cat='home',view='portal';   /* hanya Sekolah Pintar */
 let SET={...DEF_SET},ITEMSDB=[],unsubs=[];
 let ANN=null,qv='',anim=true,curImg='',curIcon='🎮',cfmFn=null;
@@ -646,10 +654,11 @@ function applyColors(){
   [['--ct','title'],['--cd','desc'],['--cc','cat']].forEach(([v,k])=>c[k]?r.setProperty(v,c[k]):r.removeProperty(v));
 }
 function renderHead(){
-  $('hdr').innerHTML=`<div class="logo" data-v="portal" style="cursor:pointer">${SET.logo?`<img src="${esc(SET.logo)}" alt="">`:''}Pro<b>Kuiz</b><span class="lgP" aria-hidden="true"><svg viewBox="0 0 48 44"><ellipse cx="24" cy="41.5" rx="17" ry="2" fill="#000" opacity=".25"/><g class="bd"><rect x="9" y="33" width="4.5" height="7" fill="#1e293b"/><rect x="15" y="33" width="4.5" height="7" fill="#1e293b"/><path d="M19.5 33l2-1.6v7L19.5 40z" fill="#0f172a"/><path d="M8 24l2.6-2.4h12L20 24z" fill="#93c5fd"/><rect x="8" y="24" width="12" height="10" fill="#3b82f6"/><path d="M20 24l2.6-2.4v10L20 34z" fill="#1d4ed8"/><path d="M6 9l3-3h14l-3 3z" fill="#7c4a2a"/><rect x="6" y="9" width="14" height="14" fill="#fcd9a8"/><path d="M20 9l3-3v14l-3 3z" fill="#d9a46a"/><rect x="6" y="9" width="14" height="4" fill="#5b3a22"/><path d="M20 9l3-3v4l-3 3z" fill="#3f2716"/><rect x="9.4" y="14.6" width="2.6" height="2.6" fill="#17213a"/><rect x="10" y="15" width=".9" height=".9" fill="#fff"/><path d="M14.4 16.2q1.6-1.8 3.2 0" stroke="#17213a" stroke-width="1.3" fill="none" stroke-linecap="round"/><rect x="7.2" y="18" width="2" height="1.4" fill="#fb7185" opacity=".6"/><rect x="17" y="18" width="2" height="1.4" fill="#fb7185" opacity=".6"/><path d="M10.6 19.4q2.6 2.4 5.2 0" stroke="#17213a" stroke-width="1.2" fill="none" stroke-linecap="round"/></g><g class="pl"><path d="M31.5 11.5h7v7h7v7h-7v7h-7v-7h-7v-7h7z" transform="translate(3,3)" fill="#166534"/><path d="M31.5 11.5h7v7h7v7h-7v7h-7v-7h-7v-7h7z" transform="translate(2.4,2.4)" fill="#166534"/><path d="M31.5 11.5h7v7h7v7h-7v7h-7v-7h-7v-7h7z" transform="translate(1.8,1.8)" fill="#166534"/><path d="M31.5 11.5h7v7h7v7h-7v7h-7v-7h-7v-7h7z" transform="translate(1.2,1.2)" fill="#166534"/><path d="M31.5 11.5h7v7h7v7h-7v7h-7v-7h-7v-7h7z" transform="translate(0.6,0.6)" fill="#166534"/><path d="M31.5 11.5h7v7h7v7h-7v7h-7v-7h-7v-7h7z" fill="#22c55e" stroke="#14532d" stroke-width="1.1" stroke-linejoin="round"/><path d="M32.6 12.6h4.8v1.6h-4.8zM25.6 19.6h5v1.4h-5z" fill="#bbf7d0"/></g><g class="bd"><path d="M21 25.2h6.5v3.4H21z" fill="#3b82f6"/><path d="M21 25.2l1.4-1.4h6.5l-1.4 1.4z" fill="#93c5fd"/><rect x="26.5" y="23.6" width="4.4" height="4.6" fill="#fcd9a8"/><path d="M30.9 23.6l1.2-1.2v4.6l-1.2 1.2z" fill="#d9a46a"/></g></svg></span></div><button class="menuBtn" data-menu="1" aria-label="Menu" title="Menu">☰</button><div class="acct" id="acctMenu">
+  $('hdr').innerHTML=`<div class="logo" data-v="portal" style="cursor:pointer">${SET.logo?`<img src="${esc(SET.logo)}" alt="">`:''}Pro<b>Kuiz</b><span class="lgP" aria-hidden="true"><svg viewBox="0 0 48 44"><ellipse cx="24" cy="41.5" rx="17" ry="2" fill="#000" opacity=".25"/><g class="bd"><rect x="9" y="33" width="4.5" height="7" fill="#1e293b"/><rect x="15" y="33" width="4.5" height="7" fill="#1e293b"/><path d="M19.5 33l2-1.6v7L19.5 40z" fill="#0f172a"/><path d="M8 24l2.6-2.4h12L20 24z" fill="#93c5fd"/><rect x="8" y="24" width="12" height="10" fill="#3b82f6"/><path d="M20 24l2.6-2.4v10L20 34z" fill="#1d4ed8"/><path d="M6 9l3-3h14l-3 3z" fill="#7c4a2a"/><rect x="6" y="9" width="14" height="14" fill="#fcd9a8"/><path d="M20 9l3-3v14l-3 3z" fill="#d9a46a"/><rect x="6" y="9" width="14" height="4" fill="#5b3a22"/><path d="M20 9l3-3v4l-3 3z" fill="#3f2716"/><rect x="9.4" y="14.6" width="2.6" height="2.6" fill="#17213a"/><rect x="10" y="15" width=".9" height=".9" fill="#fff"/><path d="M14.4 16.2q1.6-1.8 3.2 0" stroke="#17213a" stroke-width="1.3" fill="none" stroke-linecap="round"/><rect x="7.2" y="18" width="2" height="1.4" fill="#fb7185" opacity=".6"/><rect x="17" y="18" width="2" height="1.4" fill="#fb7185" opacity=".6"/><path d="M10.6 19.4q2.6 2.4 5.2 0" stroke="#17213a" stroke-width="1.2" fill="none" stroke-linecap="round"/></g><g class="pl"><path d="M31.5 11.5h7v7h7v7h-7v7h-7v-7h-7v-7h7z" transform="translate(3,3)" fill="#166534"/><path d="M31.5 11.5h7v7h7v7h-7v7h-7v-7h-7v-7h7z" transform="translate(2.4,2.4)" fill="#166534"/><path d="M31.5 11.5h7v7h7v7h-7v7h-7v-7h-7v-7h7z" transform="translate(1.8,1.8)" fill="#166534"/><path d="M31.5 11.5h7v7h7v7h-7v7h-7v-7h-7v-7h7z" transform="translate(1.2,1.2)" fill="#166534"/><path d="M31.5 11.5h7v7h7v7h-7v7h-7v-7h-7v-7h7z" transform="translate(0.6,0.6)" fill="#166534"/><path d="M31.5 11.5h7v7h7v7h-7v7h-7v-7h-7v-7h7z" fill="#22c55e" stroke="#14532d" stroke-width="1.1" stroke-linejoin="round"/><path d="M32.6 12.6h4.8v1.6h-4.8zM25.6 19.6h5v1.4h-5z" fill="#bbf7d0"/></g><g class="bd"><path d="M21 25.2h6.5v3.4H21z" fill="#3b82f6"/><path d="M21 25.2l1.4-1.4h6.5l-1.4 1.4z" fill="#93c5fd"/><rect x="26.5" y="23.6" width="4.4" height="4.6" fill="#fcd9a8"/><path d="M30.9 23.6l1.2-1.2v4.6l-1.2 1.2z" fill="#d9a46a"/></g></svg></span></div><button class="menuBtn" data-menu="1" aria-label="Menu" title="Menu" style="position:relative">☰${(isAdmin?supN():supUnread)?'<i class="mDot"></i>':''}</button><div class="acct" id="acctMenu">
     <button class="ghost sm ${view==='portal'?'on':''}" data-v="portal">Portal</button>
     ${isAdmin?`<button class="ghost sm ${view==='settings'?'on':''}" data-v="settings">⚙️ ${b('Tetapan superadmin','Superadmin settings')}</button>`:''}
     ${isAdmin?`<button class="ghost sm ${view==='sales'?'on':''}" data-v="sales">📊 ${b('Jualan','Sales')}</button>`:''}
+    ${isAdmin?`<button class="ghost sm ${view==='support'?'on':''}" data-v="support">💬 ${b('Sokongan','Support')}${supN()?`<span class="dot">${supN()}</span>`:''}</button>`:`<button class="ghost sm" data-sup="1">💬 ${b('Sokongan','Support')}${supUnread?'<span class="dot">1</span>':''}</button>`}
     ${user?`<button class="ghost sm" data-par="1">👨‍👩‍👧 ${b('Tetapan ibu bapa / guru','Parent / teacher settings')}</button>`:''}
     ${isStandalone()?'':'<button class="sm" data-inst="1">📲 Open in App</button>'}
     <button class="ghost sm" data-mu="1" title="Bunyi / Sound">${muted?'🔇':'🔊'}</button>
@@ -1050,6 +1059,7 @@ function salesCSV(rows){const h=['tarikh','emel','jenis','hari','syiling','rm','
   const L=[h.join(',')].concat(rows.map(x=>[new Date(x.t).toISOString(),x.email,x.type==='sub'?'langganan':'syiling',x.type==='sub'?x.days:'',x.type==='coin'?x.coins:'',x.rm.toFixed(2),x.inv,x.ch,x.id].map(q).join(',')));
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+L.join('\n')],{type:'text/csv'}));a.download='prokuiz-jualan-'+new Date().toISOString().slice(0,10)+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
 function goView(v){
+  if(v!=='support'&&thUnsub){thUnsub();thUnsub=null;thCur=null}
   view=v;renderAll();
 }
 function renderAll(){
@@ -1057,6 +1067,7 @@ function renderAll(){
   if(!authReady){$('main').innerHTML=`<div class="ldr"><i></i><span>${b('Memuatkan…','Loading…')}</span></div>`;return}
   if(view==='settings'&&isAdmin)renderSettings();
   else if(view==='sales'&&isAdmin)renderSales();
+  else if(view==='support'&&isAdmin)renderSupport();
   else{view='portal';renderPortal()}
   applyDlg();
   const mm=$('mascot');if(mm)mm.style.display=view==='portal'?'':'none';
@@ -1275,7 +1286,7 @@ async function act(a,id){
   }catch(e){alert((e.code||'error')+': '+(e.message||''))}
 }
 $('hdr').onclick=e=>{const t=e.target.closest('button,[data-v]');if(!t)return;
-  if(t.dataset.v)goView(t.dataset.v);else if(t.dataset.th)toggleTheme();else if(t.dataset.mu)toggleMute();else if(t.dataset.inst)installApp();else if(t.dataset.l)setLang(t.dataset.l);else if(t.dataset.acct)subDialog();else if(t.dataset.par)openParent();
+  if(t.dataset.v)goView(t.dataset.v);else if(t.dataset.th)toggleTheme();else if(t.dataset.mu)toggleMute();else if(t.dataset.inst)installApp();else if(t.dataset.l)setLang(t.dataset.l);else if(t.dataset.acct)subDialog();else if(t.dataset.par)openParent();else if(t.dataset.sup)openSupport();
   };
 $('main').onclick=e=>{if(e.target.type==='date'&&e.target.showPicker){try{e.target.showPicker()}catch(_){}}
   const t=e.target.closest('button');if(!t)return;
@@ -1328,15 +1339,75 @@ async function giveTrial(){const u=user;if(!u||trialTried===u.uid||isAdmin||!sub
   try{await bt.commit();toast('🎁 '+b('Selamat datang! Anda dapat '+days+' hari percubaan percuma.','Welcome! You get a '+days+'-day free trial.'));confetti&&confetti()}catch(e){console.warn('trial',e&&e.code)}}
 auth.onAuthStateChanged(u=>{authReady=true;
   unsubs.forEach(f=>f());unsubs=[];
-  user=(u&&!u.isAnonymous)?u:null;isAdmin=false;ud={};SUBS={};PROFS={};SLIPS={};slipPending=false;view='portal';
+  user=(u&&!u.isAnonymous)?u:null;isAdmin=false;supUnread=false;THREADS=[];if(thUnsub){thUnsub();thUnsub=null;thCur=null}if($('supDlg').open)$('supDlg').close();ud={};SUBS={};PROFS={};SLIPS={};slipPending=false;view='portal';
   renderAll();
   if(!user)return;
   db.collection('profiles').doc(user.uid).set({email:user.email||'',name:user.displayName||'',lastLogin:FV.serverTimestamp()},{merge:true}).catch(()=>{});
   unsubs.push(db.collection('users').doc(user.uid).onSnapshot(sn=>{ud=sn.exists?sn.data():{};if(!sn.exists&&!sn.metadata.fromCache)giveTrial();refresh();if($('subDlg').open)subDialog()},()=>{}));
   unsubs.push(db.collection('slips').doc(user.uid).onSnapshot(sn=>{slipPending=sn.exists;if($('subDlg').open)subDialog()},()=>{}));
   unsubs.push(db.collection('profiles').doc(user.uid).onSnapshot(sn=>{if(sn.exists&&sn.data().reqAt)ud.reqAt=1},()=>{}));
+  unsubs.push(db.collection('supportChats').doc(user.uid).onSnapshot(sn=>{const u=!!(sn.exists&&sn.data().unreadUser);if(u!==supUnread){supUnread=u;renderHead()}},()=>{}));
   checkAdmin();
 });
+/* ---------- 💬 Sokongan (gaya ProMultiCam): satu perbualan setiap pengguna, superadmin membalas ---------- */
+const SUP_T=[['pay','Bayaran & langganan','Payment & subscription'],['account','Akaun & log masuk','Account & login'],['app','Permainan & app','Games & app'],['quiz','Soalan salah','Wrong question'],['idea','Cadangan','Suggestion'],['other','Lain-lain','Other']];
+const supTN=k=>{const x=SUP_T.find(t=>t[0]===k);return x?(lang==='en'?x[2]:x[1]):k};
+const supWhen=v=>{const t=v&&v.toMillis?v.toMillis():Date.now();return new Date(t).toLocaleString(lang==='en'?'en-GB':'ms-MY',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})};
+const supMsgs=(docs,mine)=>docs.map(d=>{const m=d.data(),me=m.from===mine;return `<div class="m${me?' me':''}">${m.img&&/^[A-Za-z0-9+/=]+$/.test(m.img)?`<img src="data:image/jpeg;base64,${m.img}" alt="" data-zoom="1">`:''}${esc(m.text||'')}<small>${m.from==='admin'&&mine==='user'?'ProKuiz · ':''}${supWhen(m.at)}</small></div>`}).join('');
+/* gambar (bukti) dikecilkan supaya muat dalam mesej */
+function supPhoto(file){return new Promise((ok,no)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{URL.revokeObjectURL(u);let side=1100,q=.75,out='';
+  do{const k=Math.min(1,side/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);out=c.toDataURL('image/jpeg',q).split(',')[1];side-=200;q-=.08}while(out.length>600000&&side>300);ok(out)};
+  im.onerror=()=>{URL.revokeObjectURL(u);no(new Error('img'))};im.src=u})}
+document.addEventListener('click',e=>{const i=e.target.closest('img[data-zoom]');if(!i)return;$('slipBig').src=i.src;$('slipX').textContent=b('Tutup','Close');$('slipView').showModal()});
+function openSupport(){
+  if(!user){toast(b('Log masuk dahulu untuk hubungi sokongan','Log in first to contact support'));return login('user')}
+  $('spT').textContent='💬 '+b('Sokongan','Support');$('spH').textContent=b('Pilih jenis masalah & tulis mesej. Superadmin akan membalas di sini.','Choose the issue & write a message. The superadmin will reply here.');
+  const s=$('spTopic');let keep=s.value;if(!keep)try{keep=localStorage.getItem('pk_supT')||''}catch(e){}
+  s.innerHTML=`<option value="">${b('Pilih jenis masalah…','Choose the issue…')}</option>`+SUP_T.map(x=>`<option value="${x[0]}">${lang==='en'?x[2]:x[1]}</option>`).join('');s.value=keep||'';
+  $('spIn').placeholder=b('Tulis mesej…','Write a message…');$('spPicL').title=b('Hantar gambar','Send a picture');
+  if(supUnsub)supUnsub();
+  supUnsub=db.collection('supportChats').doc(user.uid).collection('messages').orderBy('at','asc').limitToLast(200).onSnapshot(sn=>{const box=$('spList');
+    box.innerHTML=sn.empty?`<div class="m">${esc(b('Hai! 👋 Ada masalah atau cadangan? Pilih jenis masalah, tulis di bawah, dan kami akan membalas secepat mungkin.','Hi! 👋 Got a problem or an idea? Choose the issue, write below and we will reply as soon as we can.'))}</div>`:supMsgs(sn.docs,'user');
+    box.scrollTop=box.scrollHeight;if(supUnread)db.collection('supportChats').doc(user.uid).update({unreadUser:false}).catch(()=>{})},()=>{});
+  $('supDlg').showModal();
+}
+$('supDlg').addEventListener('close',()=>{if(supUnsub){supUnsub();supUnsub=null}});
+$('spX').onclick=()=>$('supDlg').close();
+async function supSend(text,img){
+  const tp=$('spTopic').value;if(!tp){toast(b('Pilih jenis masalah dahulu','Choose the issue first'));$('spTopic').focus();return false}
+  text=String(text||'').trim().slice(0,2000);if(!text&&!img)return false;
+  const ref=db.collection('supportChats').doc(user.uid),m={from:'user',text,at:FV.serverTimestamp()};if(img)m.img=img;
+  await ref.collection('messages').add(m);
+  await ref.set({uid:user.uid,email:user.email||'',name:(user.displayName||'').slice(0,60),lastMsg:(text||'📷 Gambar').slice(0,300),lastAt:FV.serverTimestamp(),lastFrom:'user',unreadAdmin:true,unreadUser:false,topic:tp},{merge:true});
+  try{localStorage.setItem('pk_supT',tp)}catch(e){}return true}
+$('spGo').onclick=async()=>{const i=$('spIn'),v=i.value.trim();if(!v)return;$('spGo').disabled=true;try{if(await supSend(v))i.value=''}catch(e){toast(b('Gagal hantar. Cuba lagi.','Could not send. Try again.'))}$('spGo').disabled=false};
+$('spIn').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();$('spGo').click()}};
+$('spPic').onchange=async e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;if(!$('spTopic').value){toast(b('Pilih jenis masalah dahulu','Choose the issue first'));return}
+  try{const b64=await supPhoto(f);toast(b('Menghantar gambar…','Sending picture…'));if(await supSend($('spIn').value,b64))$('spIn').value=''}catch(err){toast(b('Gagal hantar gambar','Could not send the picture'))}};
+/* superadmin: peti masuk sokongan */
+function renderSupport(){
+  $('main').innerHTML=`<div class="box"><h2 style="margin:0 0 12px">💬 ${b('Sokongan pengguna','User support')}</h2><div class="supW" id="supW"><div><select id="thF" style="width:100%;margin:0 0 8px"><option value="">${b('Semua jenis','All types')}</option>${SUP_T.map(x=>`<option value="${x[0]}">${lang==='en'?x[2]:x[1]}</option>`).join('')}<option value="unread">${b('Belum dibaca','Unread')}</option></select><div class="supL" id="thList"></div></div><div class="supC" id="thPane"><span class="mut">${b('Pilih perbualan pengguna.','Choose a conversation.')}</span></div></div></div>`;
+  $('thF').value=thTopic;$('thF').onchange=()=>{thTopic=$('thF').value;renderThreads()};
+  $('thList').onclick=e=>{const t=e.target.closest('.th');if(t)openThread(t.dataset.id)};
+  renderThreads();if(thCur)openThread(thCur);
+}
+function renderThreads(){const L=$('thList');if(!L)return;
+  const who=x=>{const p=PROFS[x.id]||{};return x.email||p.email||x.id},nm=x=>x.name||(PROFS[x.id]||{}).name||'';
+  L.innerHTML=THREADS.filter(x=>!thTopic||(thTopic==='unread'?x.unreadAdmin:x.topic===thTopic)).map(x=>`<button class="ghost th${thCur===x.id?' on':''}" data-id="${esc(x.id)}"><b><span style="color:var(--tx);font-weight:700">${esc(who(x))}</span>${x.unreadAdmin?'<i class="dot">●</i>':''}</b>${nm(x)?`<span>${esc(nm(x))}</span>`:''}${x.topic?`<span class="tp">${esc(supTN(x.topic))}</span>`:''}<span>${x.lastFrom==='admin'?b('Anda: ','You: '):''}${esc(x.lastMsg||'')}</span><span>${x.lastAt?supWhen(x.lastAt):''}</span></button>`).join('')||`<span class="mut">${b('Belum ada mesej sokongan.','No support messages yet.')}</span>`}
+function openThread(id){
+  thCur=id;renderThreads();const W=$('supW');if(!W)return;W.classList.add('open');
+  const th=THREADS.find(x=>x.id===id)||{},P=PROFS[id]||{};
+  $('thPane').innerHTML=`<div style="display:flex;align-items:center;gap:8px"><button class="ghost sm" id="thBack">←</button><div style="flex:1;min-width:0"><b>${esc(th.email||P.email||id)}</b>${th.topic?` · <span style="color:var(--ac)">${esc(supTN(th.topic))}</span>`:''}</div></div><div class="msgs" id="thMsgs"></div><div class="cin" style="align-items:flex-end;margin:0"><label class="clip" title="${b('Hantar gambar','Send a picture')}">📷<input type="file" id="repFile" accept="image/*" hidden></label><textarea id="rep" rows="2" maxlength="2000" placeholder="${b('Balas…','Reply…')}" style="flex:1;margin:0;resize:none"></textarea><button id="repBtn">${b('Hantar','Send')}</button></div>`;
+  $('thBack').onclick=()=>{W.classList.remove('open')};
+  if(thUnsub)thUnsub();
+  thUnsub=db.collection('supportChats').doc(id).collection('messages').orderBy('at','asc').limitToLast(300).onSnapshot(sn=>{const box=$('thMsgs');if(!box)return;box.innerHTML=supMsgs(sn.docs,'admin');box.scrollTop=box.scrollHeight},()=>{});
+  if(th.unreadAdmin)db.collection('supportChats').doc(id).update({unreadAdmin:false}).catch(()=>{});
+  const send=async(v,img)=>{const m={from:'admin',text:v,at:FV.serverTimestamp()};if(img)m.img=img;const ref=db.collection('supportChats').doc(id);
+    await ref.collection('messages').add(m);await ref.update({lastMsg:(v||'📷 Gambar').slice(0,300),lastAt:FV.serverTimestamp(),lastFrom:'admin',unreadUser:true,unreadAdmin:false})};
+  $('repBtn').onclick=async()=>{const v=$('rep').value.trim();if(!v)return;$('repBtn').disabled=true;try{await send(v);$('rep').value=''}catch(err){toast(b('Gagal: ','Failed: ')+(err.code||err.message||''))}$('repBtn').disabled=false};
+  $('rep').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();$('repBtn').click()}};
+  $('repFile').onchange=async e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;try{const b64=await supPhoto(f);await send($('rep').value.trim(),b64);$('rep').value=''}catch(err){toast(b('Gagal hantar gambar','Could not send the picture'))}};
+}
 let adminErr='';
 /* superadmin sahaja (emel disemak melalui cincangan SHA-256; peraturan Firestore menguatkuasakan yang sama) */
 const SUPER_H='713c46cb358ff114fc8beb6f50450159461e901a42afd79ad727fc05700095d3';
@@ -1349,6 +1420,7 @@ async function checkAdmin(){
   if(!isAdmin){isAdmin=true;adminErr='';startAdmin();renderAll()}return true;
 }
 function startAdmin(){
+  unsubs.push(db.collection('supportChats').orderBy('lastAt','desc').limit(300).onSnapshot(s=>{THREADS=s.docs.map(d=>({id:d.id,...d.data()}));renderHead();if(view==='support')renderThreads()},()=>{}));
   unsubs.push(db.collection('profiles').onSnapshot(s=>{PROFS={};s.docs.forEach(d=>PROFS[d.id]=d.data());listSubs()},()=>{}));
   unsubs.push(db.collection('users').onSnapshot(s=>{SUBS={};s.docs.forEach(d=>SUBS[d.id]=d.data());listSubs()},()=>{}));
   unsubs.push(db.collection('slips').onSnapshot(s=>{SLIPS={};s.docs.forEach(d=>SLIPS[d.id]=d.data());listSubs()},()=>{}));
@@ -1432,7 +1504,7 @@ if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('
 (function(){
   let base=null,pending=false,timer=null;
   /* "sibuk" = admin di Tetapan/Support, atau pengguna sedang menaip: jangan muat semula sendiri */
-  const busy=()=>{const a=document.activeElement;return view!=='portal'||!!(a&&(a.tagName==='INPUT'||a.tagName==='TEXTAREA')&&a.value)};
+  const busy=()=>{const a=document.activeElement;return view!=='portal'||$('supDlg').open||!!(a&&(a.tagName==='INPUT'||a.tagName==='TEXTAREA')&&a.value)};
   const recent=()=>{try{return Date.now()-(+sessionStorage.getItem('pk_rl')||0)<60000}catch(e){return false}};
   function reload(){try{sessionStorage.setItem('pk_rl',String(Date.now()))}catch(e){}location.reload()}
   async function chk(){
