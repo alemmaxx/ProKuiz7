@@ -1778,33 +1778,33 @@ function ffStripe(a,c2,n){const c=document.createElement('canvas');c.width=128;c
 function ffSpot(A,ok,pref,R,maxD,roads,bad){const RS=roads||[],cand=[];const segN=(x,z)=>{let b=null;for(const q of RS){const ex=q[2]-q[0],ez=q[3]-q[1],L2=ex*ex+ez*ez||1;let t=((x-q[0])*ex+(z-q[1])*ez)/L2;t=t<0?0:t>1?1:t;const px=q[0]+ex*t,pz=q[1]+ez*t,d=Math.hypot(px-x,pz-z);if(!b||d<b.d)b={d,x:px,z:pz}}return b};
   const hard=[].concat(A.railSeg||[],A.riverSeg||[]);
   const fit=(x,z)=>{if(!ok(x,z))return false;for(let k=0;k<16;k++){const a=k/16*6.283;if(!ok(x+Math.cos(a)*R,z+Math.sin(a)*R)||(k%2===0&&!ok(x+Math.cos(a)*R*.55,z+Math.sin(a)*R*.55)))return false}
-    if(bad&&bad(x,z))return false;if(A.cols.some(c=>Math.hypot(x-c.x,z-c.z)<c.r+R+1))return false;if(A.pois.some(o=>Math.hypot((o.tx??o.x)-x,(o.tz??o.z)-z)<R+5||Math.hypot(o.x-x,o.z-z)<R+4))return false;
-    if((A.rwRects||[]).some(Q=>rwIn(Q,x,z,R+3)))return false;if(trailNear(A,x,z,R+4.5))return false;return true};
+    if(bad&&bad(x,z))return false;if(A.cols.some(c=>Math.hypot(x-c.x,z-c.z)<c.r+R+1))return false;if(A.pois.some(o=>Math.hypot((o.tx??o.x)-x,(o.tz??o.z)-z)<R+3||Math.hypot(o.x-x,o.z-z)<R+(o.r||2)+1))return false;
+    if((A.rwRects||[]).some(Q=>rwIn(Q,x,z,R+3)))return false;if(trailNear(A,x,z,R+3.5))return false;return true};
   for(let d=0;d<=maxD;d+=5){const n=d?Math.max(8,Math.round(d*6.283/6)):1;for(let i=0;i<n;i++){const a=i/n*6.283,x=pref[0]+Math.cos(a)*d,z=pref[1]+Math.sin(a)*d;if(!fit(x,z))continue;
-      const r=segN(x,z);let rd=null,sc=d+60;if(r&&r.d<R+34){const ux=(r.x-x)/r.d,uz=(r.z-z)/r.d,gx=x+ux*R,gz=z+uz*R,L=Math.hypot(r.x-gx,r.z-gz);let clr=true;
+      const r=segN(x,z);let rd=null,sc=d+60;if(r&&r.d<R+70){const ux=(r.x-x)/r.d,uz=(r.z-z)/r.d,gx=x+ux*(R+.4),gz=z+uz*(R+.4),L=Math.hypot(r.x-gx,r.z-gz);let clr=true;
         for(let s=1;s<L&&clr;s+=1.5){const px=gx+ux*s,pz=gz+uz*s;if(!ok(px,pz)||A.cols.some(c=>Math.hypot(px-c.x,pz-c.z)<c.r+1.6)||hard.some(q=>segDist(px,pz,q)<(q[4]||1.4)+1.4))clr=false}
-        if(clr){rd={gx,gz,x:r.x,z:r.z};sc=d+Math.max(0,L-3)*2}}
-      cand.push({x,z,sc,rd,ry:rd?Math.atan2(rd.x-x,rd.z-z):0})}if(cand.some(c=>c.rd)&&d>40)break}
-  cand.sort((p,q)=>p.sc-q.sc);return cand[0]||null}
+        if(clr){rd={gx,gz,x:r.x,z:r.z};sc=d+Math.max(0,L-3)*(L>30?4:2)}}
+      cand.push({x,z,sco:sc,rd,ry:rd?Math.atan2(rd.x-x,rd.z-z):0})}if(cand.some(c=>c.rd)&&d>40)break}
+  cand.sort((p,q)=>p.sco-q.sco);return cand[0]||null}
 /* bina Pesta Ria: gerbang menghadap +z (ke jalan), gerai kiri/kanan laluan, khemah sarkas & roda Ferris di belakang */
-function ffBuild(A,IW,S,th){th=th||{};const R=15,{x,z,ry}=S,G=new THREE.Group();G.position.set(x,0,z);G.rotation.y=ry;IW.add(G);const cs=Math.cos(ry),sn=Math.sin(ry);
-  const W=(lx,lz)=>[x+lx*cs+lz*sn,z-lx*sn+lz*cs];const nm=th.n||['Pesta Ria','Fun Fair'];
+function ffBuild(A,IW,S,th){th=th||{};const R=15,k0=S.sc||1,{x,z,ry}=S,G=new THREE.Group();G.position.set(x,0,z);G.rotation.y=ry;G.scale.setScalar(k0);IW.add(G);const cs=Math.cos(ry)*k0,sn=Math.sin(ry)*k0;
+  const W=(lx,lz)=>[x+lx*cs+lz*sn,z-lx*sn+lz*cs];const c0=A.cols.length;const nm=th.n||['Pesta Ria','Fun Fair'],c1=(th.c||[])[0]||'#dc2626',c2=(th.c||[])[1]||'#f8fafc';A.ffTh=th;
   /* cakera nipis (bukan Circle) supaya tulis kedalaman & menutup garis sempadan negeri */const gr=new THREE.Mesh(new THREE.CylinderGeometry(R+.6,R+.6,.06,40),mat('#ecd9a8'));gr.position.y=.17;G.add(gr);
   box(4,.04,R+R*.4,'#d4a373',0,.22,R*.3,G);
-  /* pagar berbelang */for(let k=0;k<52;k++){const a=k/52*6.283;if(Math.abs(Math.atan2(Math.sin(a),Math.cos(a))-Math.PI/2)<.17)continue;box(.22,1.1,.22,k%2?'#f8fafc':'#dc2626',Math.cos(a)*R,.55,Math.sin(a)*R,G)}
+  /* pagar berbelang */for(let k=0;k<52;k++){const a=k/52*6.283;if(Math.abs(Math.atan2(Math.sin(a),Math.cos(a))-Math.PI/2)<.17)continue;box(.22,1.1,.22,k%2?c2:c1,Math.cos(a)*R,.55,Math.sin(a)*R,G)}
   const rope=new THREE.Mesh(new THREE.TorusGeometry(R,.05,4,64,6.283-.4),mat('#fbbf24'));rope.rotation.x=Math.PI/2;rope.rotation.z=Math.PI/2+.2;rope.position.y=1.05;G.add(rope);
   /* gerbang */const gg=new THREE.Group();gg.position.set(0,0,R);G.add(gg);
-  for(const s2 of [-1,1]){for(let i=0;i<8;i++)box(.8,.8,.8,i%2?'#f8fafc':'#dc2626',s2*2.8,.4+i*.8,0,gg);const top=new THREE.Mesh(new THREE.ConeGeometry(.65,1.2,8),mat('#facc15'));top.position.set(s2*2.8,7,0);gg.add(top);const [wx,wz]=W(s2*2.8,R);A.cols.push({x:wx,z:wz,r:.7})}
-  const arch=new THREE.Mesh(new THREE.TorusGeometry(2.8,.32,8,20,Math.PI),mat('#dc2626'));arch.position.set(0,6.4,0);gg.add(arch);
+  for(const s2 of [-1,1]){for(let i=0;i<8;i++)box(.8,.8,.8,i%2?c2:c1,s2*2.8,.4+i*.8,0,gg);const top=new THREE.Mesh(new THREE.ConeGeometry(.65,1.2,8),mat('#facc15'));top.position.set(s2*2.8,7,0);gg.add(top);const [wx,wz]=W(s2*2.8,R);A.cols.push({x:wx,z:wz,r:.7})}
+  const arch=new THREE.Mesh(new THREE.TorusGeometry(2.8,.32,8,20,Math.PI),mat(c1));arch.position.set(0,6.4,0);gg.add(arch);
   box(5.2,1.1,.3,'#facc15',0,5.3,.1,gg);const lb=new THREE.SphereGeometry(.16,6,5),lm=new THREE.MeshBasicMaterial({color:'#fef08a'});for(let i=0;i<=10;i++){const a=i/10*Math.PI,m=new THREE.Mesh(lb,lm);m.position.set(Math.cos(a)*2.8,6.4+Math.sin(a)*2.8,.35);gg.add(m)}
-  const sg=label('🎡 '+(EN?nm[1]:nm[0]),{h:.85,bg:'#b91c1c'});sg.position.set(0,5.3,.4);gg.add(sg);
+  const sg=label('🎡 '+(EN?nm[1]:nm[0]),{h:.85,bg:c1});sg.position.set(0,5.3,.4);gg.add(sg);
   const gmk=label('🎟️',{h:1.3,bg:'#facc15',fg:'#17213a'});gmk.position.set(0,9,0);gg.add(gmk);
   const [gx,gz]=W(0,R+1.6);A.pois.push({P:['ff_gate',nm[0],nm[1],'🎡',gx,gz],id:'ff_gate',g:gg,mk:gmk,x:gx,z:gz,h:4,r:0,tx:gx,tz:gz,rch:2,act:()=>true,fn:()=>ffAsk('ff_gate',()=>paneFF('ff_gate'))});
   /* gerai permainan */const BK=Object.keys(FFG),PS=[[-6.5,10],[-6.5,6],[-6.5,2],[-6.5,-2],[6.5,10],[6.5,6],[6.5,2],[6.5,-2]];
   BK.forEach((k,i)=>{const F=FFG[k],[lx,lz]=PS[i],bg=new THREE.Group();bg.position.set(lx,0,lz);bg.rotation.y=lx<0?Math.PI/2:-Math.PI/2;G.add(bg);ffBooth(bg,k,F);
     const [bx,bz]=W(lx,lz),[tx,tz]=W(lx<0?-4.3:4.3,lz);A.cols.push({x:bx,z:bz,r:1.5});const mk=label(F.e+' '+(EN?F.n[1]:F.n[0]),{h:.62,bg:F.c});mk.position.set(0,4.6,0);bg.add(mk);
     A.pois.push({P:['ff_'+k,F.n[0],F.n[1],F.e,bx,bz],id:'ff_'+k,g:bg,mk,x:bx,z:bz,h:-.2,r:1.5,tx,tz,rch:1.25,act:()=>true,fn:()=>ffAsk('ff_'+k,()=>paneFFGame(k,'ff_'+k))})});
-  /* khemah sarkas */{const tg=new THREE.Group();tg.position.set(0,0,-10);G.add(tg);const sm=ffStripe('#dc2626','#f8fafc',16);
+  /* khemah sarkas */{const tg=new THREE.Group();tg.position.set(0,0,-10);G.add(tg);const sm=ffStripe(c1,c2,16);
     const cy=new THREE.Mesh(new THREE.CylinderGeometry(4.2,4.2,3.2,16,1,true),sm);cy.position.y=1.6;tg.add(cy);const cn=new THREE.Mesh(new THREE.ConeGeometry(4.7,3.6,16),sm);cn.position.y=4.9;tg.add(cn);
     box(.12,1.6,.12,'#475569',0,7.4,0,tg);box(.9,.5,.04,'#facc15',.45,7.9,0,tg);box(1.8,2.4,.3,'#3b0764',0,1.2,4.15,tg);const tl=label('🎪 '+b('Sarkas','Circus'),{h:.8,bg:'#7c3aed'});tl.position.set(0,3.6,4.4);tg.add(tl);
     const [cx,cz]=W(0,-10);A.cols.push({x:cx,z:cz,r:4.4})}
@@ -1819,7 +1819,28 @@ function ffBuild(A,IW,S,th){th=th||{};const R=15,{x,z,ry}=S,G=new THREE.Group();
     A.pois.push({P:['ff_hadiah','Kaunter Hadiah','Prize Counter','🎁',kx,kz],id:'ff_hadiah',g:kg,mk,x:kx,z:kz,h:-.2,r:1.6,tx,tz,rch:1.3,act:()=>true,fn:()=>ffAsk('ff_hadiah',()=>paneFFPrize('ff_hadiah'))})}
   /* gerai makanan & tiang lampu */{const fd=[[-3.6,13,'#f9a8d4','🍬'],[3.6,13,'#fde68a','🍿']];for(const [lx,lz,c,e] of fd){const g2=new THREE.Group();g2.position.set(lx,0,lz);G.add(g2);box(1.2,.9,.8,c,0,.45,0,g2);const u=new THREE.Mesh(new THREE.ConeGeometry(.9,.5,8),mat('#f8fafc'));u.position.y=1.9;g2.add(u);box(.08,1.5,.08,'#64748b',0,1.2,0,g2);const [wx,wz]=W(lx,lz);A.cols.push({x:wx,z:wz,r:.8})}
     for(const [lx,lz] of [[-3,6],[3,-1],[-3,-5],[3,13.5]]){box(.12,3.4,.12,'#334155',lx,1.7,lz,G);const m=new THREE.Mesh(new THREE.SphereGeometry(.28,8,6),lm);m.position.set(lx,3.5,lz);G.add(m)}}
-  A.ffZ=(A.ffZ||[]).concat([{x,z,r:R+1}]);return G}
+  for(let i=c0;i<A.cols.length;i++)A.cols[i].r*=k0;A.ffZ=(A.ffZ||[]).concat([{x,z,r:(R+1)*k0}]);return G}
+/* tema Pesta Ria ikut negara: nama tempatan & warna bendera */
+const FFT={singapura:{n:['Pesta Ria Singapura','Singapore Fun Fair'],c:['#ef4444','#f8fafc']},indonesia:{n:['Pasar Malam Indonesia','Pasar Malam Fair'],c:['#dc2626','#f8fafc']},thailand:{n:['งานวัด Ngan Wat','Ngan Wat Fair'],c:['#1d4ed8','#dc2626']},
+  brunei:{n:['Pesta Ria Brunei','Brunei Fun Fair'],c:['#eab308','#111827']},japan:{n:['縁日 Ennichi','Ennichi Fair'],c:['#dc2626','#f8fafc']},korea:{n:['축제 Chukje','Chukje Festival'],c:['#1d4ed8','#dc2626']},china:{n:['庙会 Miaohui','Miaohui Temple Fair'],c:['#dc2626','#facc15']},
+  filipina:{n:['Perya','Perya Fair'],c:['#1d4ed8','#dc2626']},vietnam:{n:['Hội chợ','Hoi Cho Fair'],c:['#dc2626','#facc15']},kemboja:{n:['បុណ្យភូមិ Bon Phum','Bon Phum Fair'],c:['#1e3a8a','#dc2626']},laos:{n:['ບຸນ Boun','Boun Festival'],c:['#dc2626','#1e3a8a']},
+  myanmar:{n:['ပွဲ Pwe','Pwe Festival'],c:['#facc15','#16a34a']},timor:{n:['Festa','Festa Fair'],c:['#dc2626','#facc15']},india:{n:['मेला Mela','Mela Fair'],c:['#f97316','#16a34a']},srilanka:{n:['පොළ Pola','Pola Fair'],c:['#b45309','#facc15']},
+  nepal:{n:['मेला Mela','Mela Fair'],c:['#dc2626','#1e3a8a']},bangladesh:{n:['মেলা Mela','Mela Fair'],c:['#15803d','#dc2626']},pakistan:{n:['میلہ Mela','Mela Fair'],c:['#15803d','#f8fafc']},
+  saudi:{n:['مهرجان Mahrajan','Mahrajan Festival'],c:['#15803d','#f8fafc']},uae:{n:['مهرجان Mahrajan','Mahrajan Festival'],c:['#15803d','#dc2626']},qatar:{n:['مهرجان Mahrajan','Mahrajan Festival'],c:['#881337','#f8fafc']},oman:{n:['مهرجان Mahrajan','Mahrajan Festival'],c:['#dc2626','#15803d']},
+  kuwait:{n:['مهرجان Mahrajan','Mahrajan Festival'],c:['#15803d','#dc2626']},bahrain:{n:['مهرجان Mahrajan','Mahrajan Festival'],c:['#dc2626','#f8fafc']},jordan:{n:['مهرجان Mahrajan','Mahrajan Festival'],c:['#15803d','#dc2626']},mesir:{n:['مولد Moulid','Moulid Fair'],c:['#dc2626','#111827']},
+  turki:{n:['Lunapark','Lunapark'],c:['#dc2626','#f8fafc']},maldives:{n:['Pesta Ria Maldives','Maldives Fun Fair'],c:['#dc2626','#15803d']}};
+function ffRoad(A,IW,S){if(S.rd&&Math.hypot(S.rd.x-S.rd.gx,S.rd.z-S.rd.gz)>.8){const q=[S.rd.x,S.rd.z,S.rd.gx,S.rd.gz];jmStrip(IW,[q],2.7,'#4b5563',.08);(IW.userData.roads=IW.userData.roads||[]).push(q.concat([1.35]));(A.trails=A.trails||[]).push(q.concat([1.35]))}}
+/* satu Pesta Ria setiap negara: dekat ibu negara (atau bandar terbesar), di tanah lapang, pintu ke jalan */
+function ffCountry(A,IW,ok,C,k){k=k||C.k;try{const R=window.GEOR&&GEOR[k];if(!C||!C.P)return null;let pref=null;
+  if(R&&R.t&&R.t.length){const t=R.t.slice().sort((a,b)=>((b[4]===2)-(a[4]===2))||(b[3]-a[3]))[0];pref=C.P(t[1]/R.q,t[2]/R.q)}else{const g=window.GEOC&&GEOC[k];pref=g?C.P(g.c[0],g.c[1]):[0,0]}
+  let S=null;const md=Math.max(120,Math.min(300,(C.R||200)*.9));let fb=null;for(const [k0,m] of [[1,md],[.8,md],[.65,md],[.65,(C.R||200)*1.5],[.5,(C.R||200)*1.5]]){S=ffSpot(A,ok,pref,15*k0,m,IW.userData.roads||[]);if(S){S.sc=k0;if(S.rd)break;fb=fb||S;S=null}}S=S||fb;if(!S){/* negara kecil/padat: khemah Pesta Ria mini (semua permainan dalam menu) */let M=ffSpot(A,ok,pref,4.5,(C.R||200)*1.6,IW.userData.roads||[]);
+    if(!M){/* pulau kecil (cth. Maldives): titik darat terdekat dengan tempat mula yang lapang */const sp=C.spawn||pref;for(let d=6;d<=(C.R||200)*1.6&&!M;d+=3){const n=Math.max(8,Math.round(d*6.283/4));for(let i=0;i<n&&!M;i++){const a=i/n*6.283,x=sp[0]+Math.cos(a)*d,z=sp[1]+Math.sin(a)*d;if(!ok(x,z)||!ok(x+2.5,z)||!ok(x-2.5,z)||!ok(x,z+2.5)||!ok(x,z-2.5))continue;if(A.cols.some(c=>Math.hypot(x-c.x,z-c.z)<c.r+4)||A.pois.some(o=>Math.hypot((o.tx??o.x)-x,(o.tz??o.z)-z)<6)||trailNear(A,x,z,4.5))continue;M={x,z,ry:Math.atan2(sp[0]-x,sp[1]-z),rd:null}}}}
+    if(!M)return null;M.mini=1;ffMini(A,IW,M,FFT[k]||{});ffRoad(A,IW,M);return M}ffBuild(A,IW,S,FFT[k]||{});ffRoad(A,IW,S);return S}catch(e){console.warn('ffCountry',k,e);return null}}
+function ffMini(A,IW,S,th){const {x,z,ry}=S,R=4.5,G=new THREE.Group();G.position.set(x,0,z);G.rotation.y=ry;IW.add(G);A.ffTh=th;const nm=th.n||['Pesta Ria','Fun Fair'],c1=(th.c||[])[0]||'#dc2626',c2=(th.c||[])[1]||'#f8fafc',sm=ffStripe(c1,c2,12);
+  const gr=new THREE.Mesh(new THREE.CylinderGeometry(R,R,.06,24),mat('#ecd9a8'));gr.position.y=.17;G.add(gr);const cy=new THREE.Mesh(new THREE.CylinderGeometry(3,3,2.6,12,1,true),sm);cy.position.y=1.3;G.add(cy);const cn=new THREE.Mesh(new THREE.ConeGeometry(3.4,2.8,12),sm);cn.position.y=4;G.add(cn);
+  box(1.6,2.2,.3,'#3b0764',0,1.1,3,G);box(.1,1.2,.1,'#475569',0,5.9,0,G);box(.8,.45,.04,'#facc15',.4,6.3,0,G);const sg=label('🎡 '+(EN?nm[1]:nm[0]),{h:.75,bg:c1});sg.position.set(0,3,3.3);G.add(sg);
+  const mk=label('🎟️',{h:1.2,bg:'#facc15',fg:'#17213a'});mk.position.set(0,7.5,0);G.add(mk);A.cols.push({x,z,r:3.2});const cs=Math.cos(ry),sn=Math.sin(ry),gx=x+sn*(R+.8),gz=z+cs*(R+.8);
+  A.pois.push({P:['ff_gate',nm[0],nm[1],'🎡',gx,gz],id:'ff_gate',g:G,mk,x:gx,z:gz,h:3,r:0,tx:gx,tz:gz,rch:2,act:()=>true,fn:()=>ffAsk('ff_gate',()=>paneFF('ff_gate'))});A.ffZ=(A.ffZ||[]).concat([{x,z,r:R+.5,mini:1}]);return G}
 function ffBooth(g,k,F){const c=F.c;box(3.4,1.05,1.2,'#f8fafc',0,.52,.4,g);box(3.4,.12,1.3,'#a16207',0,1.1,.4,g);box(3.4,2.9,.18,c,0,1.45,-.75,g);for(const s2 of [-1,1]){box(.16,3.1,.16,'#f8fafc',s2*1.6,1.55,.9,g);box(.16,2.9,1.6,c,s2*1.62,1.45,.05,g)}
   for(let i=0;i<6;i++){const st=box(.6,.12,1.9,i%2?'#f8fafc':c,-1.45+i*.58,3.15,.2,g);st.rotation.x=-.28}
   const P=new THREE.Group();P.position.set(0,1.2,-.45);g.add(P);const sp=(r,col,px,py,pz)=>{const m=new THREE.Mesh(new THREE.SphereGeometry(r,8,6),mat(col));m.position.set(px,py,pz);P.add(m);return m};
@@ -1836,7 +1857,8 @@ function ffTick(dt){const IW=ADV&&ADV.IW,S=IW&&IW.userData.spin;if(!S)return;for
 function ffAsk(id,fn){const A=ADV;if(!A)return;A.asking=true;target=null;fn()}
 function ffDone(id){closePane();if(ADV){ADV.asking=false;ADV.snooze=id}}
 function paneFF(id){if(!canPlay()){ffDone(id);return lockPane()}const B=SV.ffB||{};
-  pane(`<h2>🎡 ${b('Pesta Ria','Fun Fair')}</h2><p class="muted" style="margin-top:0">${b('Selamat datang! Main di gerai, kumpul tiket 🎟️, tukar dengan hadiah.','Welcome! Play at the booths, collect tickets 🎟️, swap them for prizes.')}</p>
+  const TN=(ADV&&ADV.ffTh&&ADV.ffTh.n)||['Pesta Ria','Fun Fair'];
+  pane(`<h2>🎡 ${esc(b(TN[0],TN[1]))}</h2><p class="muted" style="margin-top:0">${b('Selamat datang! Main di gerai, kumpul tiket 🎟️, tukar dengan hadiah.','Welcome! Play at the booths, collect tickets 🎟️, swap them for prizes.')}</p>
   <p style="font-size:20px;font-weight:800;margin:6px 0">🎟️ ${SV.tix||0} ${b('tiket','tickets')}</p>
   <div class="opts o2">${Object.keys(FFG).map(k=>{const F=FFG[k];return `<button data-ff="${k}" style="background:${F.c};color:#fff">${F.e} ${b(F.n[0],F.n[1])}${B[k]?`<br><small>🏆 ${B[k]}</small>`:''}</button>`}).join('')}</div>
   <button class="big" id="ffPz">🎁 ${b('Kaunter Hadiah','Prize Counter')}</button><button class="big b" id="ffX">${b('Jalan-jalan dulu','Look around first')}</button>`);
@@ -3631,7 +3653,7 @@ function jmBuild(A,IW,opt){const GD=geoDec(),M=jmMask(GD),J=A.jm;J.M=M;const rr=
   const HL=[[101.4,5.2,'kelantan'],[101.6,4.6,'pahang'],[101.3,4.9,'perak'],[101.75,3.9,'pahang'],[102.2,4.7,'pahang'],[101.15,5.3,'perak'],[102.7,5.0,'terengganu'],[115.2,3.3,'sarawak'],[114.4,2.7,'sarawak'],[113.0,1.9,'sarawak'],[116.6,5.4,'sabah'],[116.9,4.9,'sabah'],[117.5,5.1,'sabah']];
   for(const [lon,lat] of HL){const [hx,hz]=JP(lon,lat);for(let i=0;i<7;i++){const x=hx+(rr()-.5)*70,z=hz+(rr()-.5)*70,s=8+rr()*14;if(!ok(x,z)||!ok(x+s,z)||!ok(x-s,z)||!ok(x,z+s)||!ok(x,z-s)||A.cols.some(c=>Math.hypot(c.x-x,c.z-z)<c.r+s+4)||trailNear(A,x,z,s+3))continue;
     const m=new THREE.Mesh(new THREE.SphereGeometry(1,12,7,0,Math.PI*2,0,Math.PI/2),mat(i%2?'#4d9a3d':'#3f8a35'));m.scale.set(s,s*(.5+rr()*.5),s);m.position.set(x,0,z);IW.add(m);A.cols.push({x,z,r:s*.92})}}
-  /* Pesta Ria & Sarkas (berhampiran Petaling Jaya, pintu menghadap jalan) */{const S=ffSpot(A,ok,JP(101.6,3.08),15,170,IW.userData.roads||[],(x,z)=>pnBox(x,z));if(S){ffBuild(A,IW,S,{n:['Pesta Ria','Fun Fair']});if(S.rd&&Math.hypot(S.rd.x-S.rd.gx,S.rd.z-S.rd.gz)>.8){const q=[S.rd.x,S.rd.z,S.rd.gx,S.rd.gz];jmStrip(IW,[q],2.7,'#4b5563',.08);(IW.userData.roads=IW.userData.roads||[]).push(q.concat([1.35]));A.trails.push(q.concat([1.35]))}}}
+  /* Pesta Ria & Sarkas (berhampiran Petaling Jaya, pintu menghadap jalan) */{const S=ffSpot(A,ok,JP(101.6,3.08),15,170,IW.userData.roads||[],(x,z)=>pnBox(x,z));if(S){ffBuild(A,IW,S,{n:['Pesta Ria','Fun Fair']});ffRoad(A,IW,S)}}
   /* pokok (berketul supaya hanya yang dekat dilukis) */
   const free=(x,z,m)=>!(A.ffZ||[]).some(f=>Math.hypot(x-f.x,z-f.z)<f.r+m)&&ok(x,z)&&!A.cols.some(c=>Math.hypot(x-c.x,z-c.z)<c.r+m)&&!A.pois.some(o=>Math.hypot((o.tx??o.x)-x,(o.tz??o.z)-z)<m+4)&&!trailNear(A,x,z,m);
   {const CAP=JST.filter(s=>s[9]).map(s=>JP(s[9],s[10]));lifeSites(A,IW,(x,z,m)=>!pnBox(x,z)&&free(x,z,m),()=>[M.X0+rr()*M.W,M.Z0+rr()*M.H],90,'melayu',{sp:85,city:(x,z)=>CAP.some(c=>Math.hypot(c[0]-x,c[1]-z)<120)})}
@@ -4275,7 +4297,8 @@ function enterSG(d){const GC=sgGeo();if(GC)GC.on=1;const A=ADV;A.saved=A.saved&&
   const el=label('✈️ '+b('Lapangan Terbang','Airport'),{h:1.1,bg:'#2563eb'});el.position.set(plx,6,plz);IW.add(el);const ex0=rx0+(RX?-4:0),ez0=rz0+(RX?0:-4);
   A.pois.push({P:['isle_exit',b('Lapangan Terbang Changi','Changi Airport'),'Changi Airport','✈️',ex0,ez0],id:'isle_exit',g:pl,mk:el,x:ex0,z:ez0,h:1,r:0,tx:ex0,tz:ez0,rch:5,act:()=>true,fn:askLeaveIsle});A.cols.push({x:plx,z:plz,r:6});
   /* pokok & syiling */
-  const free=(x,z,m)=>sgLandOK(x,z)&&!A.cols.some(c=>Math.hypot(x-c.x,z-c.z)<c.r+m)&&!A.pois.some(o=>Math.hypot((o.tx??o.x)-x,(o.tz??o.z)-z)<m+3)&&(GC?!(RX?Math.abs(z-rz0)<12&&Math.abs(x-rx0)<30:Math.abs(x-rx0)<12&&Math.abs(z-rz0)<30):!(Math.abs(z+12)<6&&Math.abs(x)<152)&&!(Math.abs(x+8)<6&&Math.abs(z)<90)&&!(Math.abs(z-40)<6&&x>-122&&x<-18));
+  if(GC)ffCountry(A,IW,sgLandOK,GC,'singapura');
+  const free=(x,z,m)=>!(A.ffZ||[]).some(f=>Math.hypot(x-f.x,z-f.z)<f.r+m)&&sgLandOK(x,z)&&!A.cols.some(c=>Math.hypot(x-c.x,z-c.z)<c.r+m)&&!A.pois.some(o=>Math.hypot((o.tx??o.x)-x,(o.tz??o.z)-z)<m+3)&&(GC?!(RX?Math.abs(z-rz0)<12&&Math.abs(x-rx0)<30:Math.abs(x-rx0)<12&&Math.abs(z-rz0)<30):!(Math.abs(z+12)<6&&Math.abs(x)<152)&&!(Math.abs(x+8)<6&&Math.abs(z)<90)&&!(Math.abs(z-40)<6&&x>-122&&x<-18));
   /* Singapura: mercu tanda sahaja (tiada bangunan pengisi) */
   const WX=GC?GC.R*2:340,WZ=GC?GC.R*2:280,TP=[];for(let i=0;i<(GC?14000:2600)&&TP.length<(GC?2200:900);i++){const x=(rr()-.5)*WX,z=(rr()-.5)*WZ;if(!free(x,z,4)||(!GC&&x>140&&z>-46&&z<10))continue;TP.push([x,z,.8+rr()*.7])}
   const keep=world;world=IW;instTrees(TP,rr);world=keep;
@@ -4458,9 +4481,9 @@ function enterID(d){const GC=idGeo();if(GC)GC.on=1;const A=ADV;A.saved=A.saved&&
     A.pois.push({P:['ferry_'+id,b('Feri','Ferry')+' '+bm,'Ferry '+en,'⛴️',x,z],id:'ferry_'+id,g:null,mk,x,z,h:1.6,r:2.6,tx,tz,rch:2.6,act:()=>true,fn:()=>paneFerry(id),mrt:1})}
   A.pois.push({P:['isle_exit',b('Lapangan Terbang Soekarno-Hatta','Soekarno-Hatta Airport'),'Soekarno-Hatta Airport','✈️',ex0,ez0],id:'isle_exit',g:pl,mk:el,x:ex0,z:ez0,h:1,r:0,tx:ex0,tz:ez0,rch:4,act:()=>true,fn:askLeaveIsle});
   /* jalan, rel, sungai & bandar sebenar */
-  const RG=GC?segGrid(8):null;if(GC){ctReal(GC,A,IW,ok);GC._realSeg.forEach(RG.add);ctNear(IW,A,GC.P,'indonesia',...GEOC.indonesia.c,GC.R*2.6,ok)}
+  const RG=GC?segGrid(8):null;if(GC){ctReal(GC,A,IW,ok);GC._realSeg.forEach(RG.add);ctNear(IW,A,GC.P,'indonesia',...GEOC.indonesia.c,GC.R*2.6,ok);ffCountry(A,IW,ok,GC,'indonesia')}
   /* pokok & syiling */
-  const free=(x,z,m)=>ok(x,z)&&!A.cols.some(c=>Math.hypot(x-c.x,z-c.z)<c.r+m)&&!A.pois.some(o=>Math.hypot((o.tx??o.x)-x,(o.tz??o.z)-z)<m+3)&&!(RX?Math.abs(x-RWX)<23&&Math.abs(z-RWZ)<7:Math.abs(z-RWZ)<23&&Math.abs(x-RWX)<7)&&!(RG&&RG.near(x,z,Math.min(m,3)+1));
+  const free=(x,z,m)=>!(A.ffZ||[]).some(f=>Math.hypot(x-f.x,z-f.z)<f.r+m)&&ok(x,z)&&!A.cols.some(c=>Math.hypot(x-c.x,z-c.z)<c.r+m)&&!A.pois.some(o=>Math.hypot((o.tx??o.x)-x,(o.tz??o.z)-z)<m+3)&&!(RX?Math.abs(x-RWX)<23&&Math.abs(z-RWZ)<7:Math.abs(z-RWZ)<23&&Math.abs(x-RWX)<7)&&!(RG&&RG.near(x,z,Math.min(m,3)+1));
   {const X2=GC?GC.R*2:460*ID_K,Z2=GC?GC.R*2:240*ID_K;lifeSites(A,IW,free,()=>[(rr()-.5)*X2,(rr()-.5)*Z2],GC?24:6,'melayu',{area:X2*Z2,RS:17,m:9})}
   const WX=GC?GC.R*2:460*ID_K,WZ=GC?GC.R*2:240*ID_K,TP=[];for(let i=0;i<(GC?20000:7000)&&TP.length<(GC?2400:1900);i++){const x=(rr()-.5)*WX,z=(rr()-.5)*WZ;if(!free(x,z,4))continue;TP.push([x,z,.8+rr()*.8])}
   const keep=world;world=IW;instTrees(TP,rr);world=keep;
@@ -4785,8 +4808,8 @@ function enterCountry(C,d){cScale(C);const A=ADV;A.saved=A.saved&&A.isle?A.saved
     const [tx,tz]=landDoor(A,x,z,ed?6:4,ok),mk=label(e||C.hub.e,{h:1.4,bg:'#16a34a'});mk.position.set(tx,0,tz);IW.add(mk);A.pois.push({P:['hub_'+id,C.hub.n[0]+' '+bm,C.hub.n[1]+' '+en,e||C.hub.e,x,z],id:'hub_'+id,g:null,mk,x,z,h:1.6,r:2.6,tx,tz,rch:2.6,act:()=>true,fn:()=>paneCHub(C,id),mrt:1})}
   {const ex=RW[0]+(RW[2]==='x'?2:0),ez=RW[1]+(RW[2]==='x'?0:2);A.pois.push({P:['isle_exit',C.airport[0],C.airport[1],'✈️',ex,ez],id:'isle_exit',g:pl,mk:el,x:ex,z:ez,h:1,r:0,tx:ex,tz:ez,rch:4,act:()=>true,fn:askLeaveIsle})}
   const inRW=(x,z)=>RW[2]==='x'?Math.abs(x-RW[0])<23&&Math.abs(z-RW[1])<7:Math.abs(z-RW[1])<23&&Math.abs(x-RW[0])<7;
-  const free=(x,z,m)=>ok(x,z)&&!A.cols.some(c=>Math.hypot(x-c.x,z-c.z)<c.r+m)&&!A.pois.some(o=>Math.hypot((o.tx??o.x)-x,(o.tz??o.z)-z)<m+3)&&!inRW(x,z)&&!trailNear(A,x,z,Math.min(m,8)+1.5);
-  ctReal(C,A,IW,ok);if(C._railDraw){A.railDrawn=railUnderCut(IW,C._railDraw);railTrack(IW,A.railDrawn,.1,2.6);C._railDraw=null}ctNear(IW,A,C.P,C.k,...GEOC[C.k].c,C.R*2.6,ok);natCountry(C,A,IW,ok,free,rr);
+  const free=(x,z,m)=>!(A.ffZ||[]).some(f=>Math.hypot(x-f.x,z-f.z)<f.r+m)&&ok(x,z)&&!A.cols.some(c=>Math.hypot(x-c.x,z-c.z)<c.r+m)&&!A.pois.some(o=>Math.hypot((o.tx??o.x)-x,(o.tz??o.z)-z)<m+3)&&!inRW(x,z)&&!trailNear(A,x,z,Math.min(m,8)+1.5);
+  ctReal(C,A,IW,ok);if(C._railDraw){A.railDrawn=railUnderCut(IW,C._railDraw);railTrack(IW,A.railDrawn,.1,2.6);C._railDraw=null}ctNear(IW,A,C.P,C.k,...GEOC[C.k].c,C.R*2.6,ok);ffCountry(A,IW,ok,C);natCountry(C,A,IW,ok,free,rr);
   lifeSites(A,IW,free,()=>[(rr()-.5)*2*C.R,(rr()-.5)*2*C.R],Math.max(4,Math.min(40,Math.round(C.R*C.R/9000))),LIFE_ST[C.k]||'moden',{area:4*C.R*C.R,RS:17,m:9,sp:62});
   const TP=[],nT=Math.round(Math.min(3600,Math.max((C.trees||700)*.8,C.R*C.R*.022))*(C.sand?.3:1));for(let i=0;i<nT*3&&TP.length<nT*.45;i++){const x=(rr()-.5)*2*C.R,z=(rr()-.5)*2*C.R;if(!free(x,z,4))continue;TP.push([x,z,.8+rr()*.8])}
   const FC=[];for(let f=0;f<400&&TP.length<nT;f++){const cx=(rr()-.5)*2*C.R,cz=(rr()-.5)*2*C.R;if(!free(cx,cz,6))continue;FC.push([cx,cz]);const fr=8+rr()*16;for(let j=0;j<40&&TP.length<nT;j++){const a=rr()*6.283,d=Math.sqrt(rr())*fr,x=cx+Math.cos(a)*d,z=cz+Math.sin(a)*d;if(free(x,z,3))TP.push([x,z,.9+rr()*.9])}}
@@ -5681,7 +5704,7 @@ function declutter(A,root){const W=(root.userData.ways||[]).concat(/* jambatan k
   const list=(A.pois||[]).filter(o=>o.g&&o.g.parent===root);for(const o of list){FP.set(o,foot(o));addOcc(o,o.g.position.x,o.g.position.z)}
   /* platform stesen keretapi: tetap, yang lain beralih darinya */for(const g of root.children)if(g.userData&&g.userData.stn){const d={g};FP.set(d,foot(d));addOcc(d,g.position.x,g.position.z)}
   const cost=(o,x,z)=>{const P=FP.get(o);let R=0;for(const [a,c] of P)R=Math.max(R,Math.hypot(a,c));const N=near(x,z,R+4);let bad=0;
-    for(const [a,c] of P){const px=x+a,pz=z+c;let hit=0;for(const q of N)if(dseg(px,pz,q)<q[4]+.5){hit=1;break}
+    const FZ=A.ffZ||[];for(const [a,c] of P){const px=x+a,pz=z+c;let hit=FZ.some(f=>Math.hypot(px-f.x,pz-f.z)<f.r+.5)?1:0;if(!hit)for(const q of N)if(dseg(px,pz,q)<q[4]+.5){hit=1;break}
       if(!hit){const ci=Math.floor(px/og),cj=Math.floor(pz/og);for(let i=ci-1;i<=ci+1&&!hit;i++)for(let j=cj-1;j<=cj+1&&!hit;j++)for(const q of OG.get(ok2(i,j))||[])if(q[2]!==o&&Math.abs(q[0]-px)<1.3&&Math.abs(q[1]-pz)<1.3){hit=1;break}}bad+=hit}return bad};
   /* yang besar dahulu supaya yang kecil beralih mengelilinginya */
   const ord=list.filter(o=>!KEEP.test(o.id)&&!(o.g.userData&&o.g.userData.lmFix)).sort((a,c)=>FP.get(c).length-FP.get(a).length);
@@ -5867,7 +5890,7 @@ function lifeKid(st,girl){const L=(LIFE_LOOK[st]||LIFE_LOOK.def)(),k=makeKid({g:
 function lifeGate(A,x,z){let bd=1e9,gd=null;const RL=A.railSeg||[],rs=new Set(RL.concat(A.riverSeg||[])),xg=(a,b,c,d)=>{const o=(p,q,r)=>(q[0]-p[0])*(r[1]-p[1])-(q[1]-p[1])*(r[0]-p[0]);return o(c,d,a)*o(c,d,b)<0&&o(a,b,c)*o(a,b,d)<0};
   /* jalan masuk kampung: hanya ke jalan raya (bukan landasan), tidak merentas landasan */
   for(const t of A.trails||[]){if(rs.has(t))continue;const dx=t[2]-t[0],dz=t[3]-t[1],l=dx*dx+dz*dz||1,u=Math.max(0,Math.min(1,((x-t[0])*dx+(z-t[1])*dz)/l)),px=t[0]+u*dx,pz=t[1]+u*dz,d=Math.hypot(px-x,pz-z);if(d<bd&&!RL.some(r=>xg([x,z],[px,pz],[r[0],r[1]],[r[2],r[3]]))&&!(A.ffZ||[]).some(f=>segDist(f.x,f.z,[x,z,px,pz])<f.r+1.5)){bd=d;gd=[px-x,pz-z,d]}}return gd&&gd[2]<=70?gd:null}
-function lifeFits(A,ok,x,z,rad){for(let a=0;a<8;a++)if(!ok(x+Math.cos(a*.785)*rad,z+Math.sin(a*.785)*rad))return 0;return !trailNear(A,x,z,rad+.8)&&!A.cols.some(c=>!c.life&&Math.hypot(c.x-x,c.z-z)<(c.hr||c.r)+rad)}
+function lifeFits(A,ok,x,z,rad){if((A.ffZ||[]).some(f=>Math.hypot(x-f.x,z-f.z)<f.r+rad))return 0;for(let a=0;a<8;a++)if(!ok(x+Math.cos(a*.785)*rad,z+Math.sin(a*.785)*rad))return 0;return !trailNear(A,x,z,rad+.8)&&!A.cols.some(c=>!c.life&&Math.hypot(c.x-x,c.z-z)<(c.hr||c.r)+rad)}
 function lifeSlots(A,ok,x,z,RS,ga,n){const PL=[];for(let i=0;i<24&&PL.length<n;i++){const a=ga+.5+i*.2618;if(Math.abs(Math.atan2(Math.sin(a-ga),Math.cos(a-ga)))<.85)continue;const d=RS*.67,hx=Math.sin(a)*d,hz=Math.cos(a)*d;
   if(PL.some(q=>Math.hypot(q[0]-hx,q[1]-hz)<9.4)||!lifeFits(A,ok,x+hx,z+hz,4.6))continue;PL.push([hx,hz])}return PL}
 function lifeSites(A,IW,free,rnd,n,st,opt){opt=opt||{};if(!opt._2){const S1=lifeSites(A,IW,free,rnd,n,st,Object.assign({},opt,{_2:1}));if(S1.length>=Math.ceil(n/2)||(opt.RS||22)<=14)return S1;const S2=lifeSites(A,IW,free,rnd,n-S1.length,st,Object.assign({},opt,{_2:1,RS:14,tn:13,sp:opt.sp?opt.sp*.7:undefined,pre:S1}));return A.lifeS.sites=S1.concat(S2)}const S=[],RS=opt.RS||22,dbg=[0,0,0,0],ok=A.landOK||(()=>true),sp=opt.sp||Math.max(70,Math.sqrt(opt.area||1e6)/Math.sqrt(n+1)*.7);
@@ -7007,7 +7030,7 @@ buildLobby();cam.position.set(0,12,20);
 $('load').remove();$('lobbyTop').classList.remove('hide');openSheet({k:'home'});
 setTimeout(()=>profilesReady(false),300);fbStart();
 loop();tell({k:'ready'});
-window.__sk={save:()=>save(),ffSpot,ffBuild,ffRun,paneFF,paneFFGame,paneFFPrize,FFG,FFE,ffQuiz,ffSpins,get FFZ(){return ADV&&ADV.ffZ},pkStart:(...a)=>pkStart(...a),solScan,solPush,routeGrid,paneBag:()=>paneBag(),get SV(){return SV},setTgt:(x,z)=>{target={x,z}},railH,stnFit,sgModel,tradClose,klQs,q3,bankLoad,get R3(){return R3},get LIFE(){return ADV&&ADV.life},get LIFES(){return ADV&&ADV.lifeS},lifeBuild,lifeOpen,hsMelayu,hsTeres,hsTiang,hsTimur,hsBata,hsPasir,hsModen,restStart,declutter,parkSpots,get PARK(){return ADV&&ADV.park},freeFood,freeFoodOK,paneGo,roadLines,roadFix,get GL(){return GL},get world(){return world},scrGround,zoomAt,glOpen,glZoom,glEnter,glHome,glClose,glCard,pkBack,glCountryAt,BORD,JMV,wmMe,setZoom,get ZOOM(){return ZOOM},kpStart,paneBkr,bkrStart,takePhoto,albGet,paneAlbum,paneMuzium,muCols,paneStory,stState,stCur,paneHome,home,wxRain,panePM,pmStalls,fruitNow,paneBudget,paneMail,paneMailNew,mailUnread,paneTeacher,get PETQ(){return PETQ},panePet,petSt,paneBag,paneJob,jobState,dir8,paneCook,paneKopi,RCP,seasonNow,EVS,paneFam,wkOk,wkEnsure,paneHK,hkSpot,hkState,weekMY,paneMys,mysMake,paneSilang,skMake,SKW,paneCert,certState,REG,ctryPass,paneTeka,tekaPool,tekaRound,tekaHide,paneFish,FISH,fishPick,paneTrad,ckStart,ckSow,ckAI,bsStart,bsBtn,tradClose,get TG(){return TG},paneDuel,duelStart,duelAdult,get DU(){return DU},save,rebuildMe,paneKebun,paneDaily,kbn,kbnSt,drState,KBN,SEED,todayMY,paneMis,paneGift,payCoins,CTG,paneMap,enterMY,abroadEnter,JP,JU,jmAll,geoDec,paneJMMap,JST,JAP,JJT,JFR,JKS,JRAIL,jmRoute,goPlace,mapPlaces,DEST,leaveIsle,flyStart,get JMV(){return JMV},get RM(){return ROOM},rmCmd,paneRoomNew,paneRoomJoin,kidSid,get GF(){return GF},get UID(){return UID},klStart,paneClass,get KL(){return KL},klQs,get IN(){return IN},get RN(){return RN},runMove,paneRunPick,paneGames,runJump,ORDS,PATHS,MYL,MYI,CT,saveKid:()=>save(),enterIn,get cam(){return cam},get me(){return me},get ADV(){return ADV},startAdv,get SV(){return SV},get ST(){return ST},get RD(){return RD},startRound,toLobby,G,mgStart,get MG(){return MG},paneRace,rcAns,rcCfg,shopQ,qNew,panePrep,diagRun,mgFire,paneMgSubj};
+window.__sk={save:()=>save(),ffCountry,FFT,ffSpot,ffBuild,ffRun,paneFF,paneFFGame,paneFFPrize,FFG,FFE,ffQuiz,ffSpins,get FFZ(){return ADV&&ADV.ffZ},pkStart:(...a)=>pkStart(...a),solScan,solPush,routeGrid,paneBag:()=>paneBag(),get SV(){return SV},setTgt:(x,z)=>{target={x,z}},railH,stnFit,sgModel,tradClose,klQs,q3,bankLoad,get R3(){return R3},get LIFE(){return ADV&&ADV.life},get LIFES(){return ADV&&ADV.lifeS},lifeBuild,lifeOpen,hsMelayu,hsTeres,hsTiang,hsTimur,hsBata,hsPasir,hsModen,restStart,declutter,parkSpots,get PARK(){return ADV&&ADV.park},freeFood,freeFoodOK,paneGo,roadLines,roadFix,get GL(){return GL},get world(){return world},scrGround,zoomAt,glOpen,glZoom,glEnter,glHome,glClose,glCard,pkBack,glCountryAt,BORD,JMV,wmMe,setZoom,get ZOOM(){return ZOOM},kpStart,paneBkr,bkrStart,takePhoto,albGet,paneAlbum,paneMuzium,muCols,paneStory,stState,stCur,paneHome,home,wxRain,panePM,pmStalls,fruitNow,paneBudget,paneMail,paneMailNew,mailUnread,paneTeacher,get PETQ(){return PETQ},panePet,petSt,paneBag,paneJob,jobState,dir8,paneCook,paneKopi,RCP,seasonNow,EVS,paneFam,wkOk,wkEnsure,paneHK,hkSpot,hkState,weekMY,paneMys,mysMake,paneSilang,skMake,SKW,paneCert,certState,REG,ctryPass,paneTeka,tekaPool,tekaRound,tekaHide,paneFish,FISH,fishPick,paneTrad,ckStart,ckSow,ckAI,bsStart,bsBtn,tradClose,get TG(){return TG},paneDuel,duelStart,duelAdult,get DU(){return DU},save,rebuildMe,paneKebun,paneDaily,kbn,kbnSt,drState,KBN,SEED,todayMY,paneMis,paneGift,payCoins,CTG,paneMap,enterMY,abroadEnter,JP,JU,jmAll,geoDec,paneJMMap,JST,JAP,JJT,JFR,JKS,JRAIL,jmRoute,goPlace,mapPlaces,DEST,leaveIsle,flyStart,get JMV(){return JMV},get RM(){return ROOM},rmCmd,paneRoomNew,paneRoomJoin,kidSid,get GF(){return GF},get UID(){return UID},klStart,paneClass,get KL(){return KL},klQs,get IN(){return IN},get RN(){return RN},runMove,paneRunPick,paneGames,runJump,ORDS,PATHS,MYL,MYI,CT,saveKid:()=>save(),enterIn,get cam(){return cam},get me(){return me},get ADV(){return ADV},startAdv,get SV(){return SV},get ST(){return ST},get RD(){return RD},startRound,toLobby,G,mgStart,get MG(){return MG},paneRace,rcAns,rcCfg,shopQ,qNew,panePrep,diagRun,mgFire,paneMgSubj};
 })();
 </script>
 </body>
