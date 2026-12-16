@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>ProKuiz | Belajar sambil bermain</title>
-<meta name="description" content="Sekolah Pintar 3D, 29 negara untuk dijelajah, 13,500+ soalan latihan dan 120+ game dalam satu langganan. Untuk telefon & laptop.">
+<meta name="description" content="Sekolah Pintar 3D, 29 negara untuk dijelajah, 13,500+ soalan latihan dan 22 game Pro dalam satu langganan. Untuk telefon & laptop.">
 <meta name="theme-color" content="#ff8a1f">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="ProKuiz">
 <meta property="og:title" content="ProKuiz | Belajar sambil bermain">
-<meta property="og:description" content="Sekolah Pintar 3D, 29 negara, 13,500+ soalan dan 120+ game. Satu langganan, telefon & laptop.">
+<meta property="og:description" content="Sekolah Pintar 3D, 29 negara, 13,500+ soalan dan 22 game Pro. Satu langganan, telefon & laptop.">
 <meta property="og:url" content="https://prokuiz.web.app/iklan">
 <meta property="og:image" content="https://prokuiz.web.app/iklan/img/og.jpg">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
@@ -132,7 +132,7 @@ footer{padding:26px 0 40px;text-align:center;color:var(--mut);font-size:14px}
  <div>
   <span class="tag">🇲🇾 Untuk murid Prasekolah hingga Tingkatan 5</span>
   <h1>Belajar sambil <span>bermain</span>, di dunia 3D sendiri</h1>
-  <p class="lead">Sekolah Pintar 3D, 29 negara untuk dijelajah, <b>13,500+ soalan</b> ikut tahun, dan <b id="nGame">120+</b> game lain. Satu langganan untuk telefon dan laptop.</p>
+  <p class="lead">Sekolah Pintar 3D, 29 negara untuk dijelajah, <b>13,500+ soalan</b> ikut tahun, dan <b>22 game Pro</b> untuk rehat minda. Satu langganan untuk telefon dan laptop.</p>
   <div class="cta">
    <a class="btn" href="/">▶️ <span id="ctaTxt">Cuba sekarang</span></a>
    <a class="btn gh" href="#harga">💰 Lihat harga</a>
@@ -147,7 +147,7 @@ footer{padding:26px 0 40px;text-align:center;color:var(--mut);font-size:14px}
 <div class="wrap"><div class="stats">
  <div class="st"><b>29</b><span>negara untuk dijelajah</span></div>
  <div class="st"><b>13,500+</b><span>soalan latihan</span></div>
- <div class="st"><b id="nGame2">120+</b><span>game & aktiviti</span></div>
+ <div class="st"><b>22</b><span>game Pro</span></div>
  <div class="st"><b>📱💻</b><span>telefon & laptop</span></div>
 </div></div>
 </div>
@@ -174,12 +174,9 @@ footer{padding:26px 0 40px;text-align:center;color:var(--mut);font-size:14px}
 </div></section>
 
 <section class="alt" id="game"><div class="wrap">
- <div class="sh"><h2>🎮 Semua game dalam ProKuiz</h2><p>Semuanya termasuk dalam satu langganan.</p></div>
- <div class="cat"><div class="ch"><h3>📚 Game Belajar</h3><small id="cEdu"></small></div><div class="grid" id="gEdu"></div></div>
- <div class="cat"><div class="ch"><h3>⭐ Game 3D & Online</h3><small id="cSp"></small></div><div class="grid" id="gSp"></div></div>
- <div class="cat"><div class="ch"><h3>🎱 Pinball</h3><small id="cPin"></small></div><div class="grid" id="gPin"></div></div>
- <div class="cat"><div class="ch"><h3>🕹️ Arcade Retro</h3><small id="cNes"></small></div><div class="grid" id="gNes"></div>
-  <p class="cred">Game Arcade ialah game NES & Game Boy homebrew asli oleh pembuatnya, dikongsi di bawah lesen terbuka. <a href="/nes/lesen.html">Lesen & kredit</a></p></div>
+ <div class="sh"><h2>🧠 Rehat Minda: 22 game Pro</h2><p>Selepas belajar, anak boleh berehat sekejap dengan game Pro. Semuanya termasuk dalam satu langganan.</p></div>
+ <div class="cat"><div class="ch"><h3>🎮 Game 3D & Online</h3><small id="c3"></small></div><div class="grid" id="g3"></div></div>
+ <div class="cat"><div class="ch"><h3>🕹️ Game Mini</h3><small id="cM"></small></div><div class="grid" id="gM"></div></div>
 </div></section>
 
 <section id="harga"><div class="wrap">
@@ -187,7 +184,7 @@ footer{padding:26px 0 40px;text-align:center;color:var(--mut);font-size:14px}
  <div class="plans" id="plans"></div>
  <div class="inc">
   <div>Sekolah Pintar 3D & 29 negara</div><div>13,500+ soalan ikut tahun</div>
-  <div>Semua game belajar, 3D, pinball & arcade</div><div>Main di telefon & laptop</div>
+  <div>22 game Pro (Rehat Minda)</div><div>Main di telefon & laptop</div>
   <div>Bayar dengan FPX (ToyyibPay)</div><div>Tiada caj automatik bulan depan</div>
  </div>
 </div></section>
@@ -207,30 +204,21 @@ footer{padding:26px 0 40px;text-align:center;color:var(--mut);font-size:14px}
 <footer>© <span id="yr"></span> ProKuiz · <a href="/">prokuiz.web.app</a></footer>
 <div class="toast" id="toast"></div>
 
-<script src="/edu/list.js"></script>
-<script src="/proarcade/list.js"></script>
-<script src="/pinball/list.js"></script>
-<script src="/nes/list.js"></script>
 <script>
 (function(){
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const card=(img,emo,t,s)=>`<div class="g"><div class="im" style="${img?`background-image:url('${esc(img)}');font-size:0`:''}">${esc(emo||'')}</div><b>${esc(t)}</b>${s?`<small>${esc(s)}</small>`:''}</div>`;
-/* papar 'lim' dahulu, butang tunjuk semua */
-function fill(id,cid,arr,lim,unit){const el=$(id);$(cid).textContent=arr.length+' '+unit;
- const draw=all=>{el.innerHTML=arr.slice(0,all?arr.length:lim).join('')+(!all&&arr.length>lim?`<button class="btn gh sm more" type="button">Tunjuk semua ${arr.length} ⌄</button>`:'');
-  const m=el.querySelector('.more');if(m)m.onclick=()=>draw(true)};draw(false)}
-const EDU=window.PK_EDU||[],PA=window.PK_PA||[],PIN=window.PK_PIN||[],NES=window.PK_NES||[];
-/* tangkapan skrin yang kurang jelas: guna ikon sahaja */
-const NOIMG=['grub-glide'];
-const SP=['golf','flight','darts','fish','roll','tank','snake','brick','mem','math','shoot','pen','flag','pit','drive'];
-const ONL=[['prostrike','🎯','ProStrike','Tembak pasukan 3D, online 1v1 hingga 3v3'],['profighter','🥊','ProFighter','Lawan 1v1 dengan ranking & online'],['prochess','♟️','ProChess','Catur online lawan kawan atau bot'],['prosudoku','🔢','ProSudoku','Sudoku harian & ranking'],['prof1','🏎️','ProF1','Lumba F1 dengan papan masa']];
-fill('gEdu','cEdu',EDU.map(a=>card('/edu/img/'+a.k+'.jpg',a.e,a.t[0],a.sub)),12,'game');
-fill('gSp','cSp',ONL.map(a=>card('/img/3d/c_'+a[0]+'.jpg',a[1],a[2],a[3])).concat(PA.map(a=>card(SP.includes(a.k)?'/img/sp/'+a.k+'.jpg':'/img/3d/s_'+a.k+'.jpg',a.e,a.t[0],a.d))),12,'game');
-fill('gPin','cPin',PIN.map(a=>card('/pinball/img/'+a.i+'.jpg','🎱',a.t[0],'')),12,'meja');
-fill('gNes','cNes',NES.map(a=>card(NOIMG.includes(a.k)?'':'/nes/img/'+a.k+'.jpg',a.e,a.t[0],(a.g&&a.g[0])||'')),12,'game');
-const n=EDU.length+PA.length+ONL.length+PIN.length+NES.length;
-if(n>20){const t=Math.floor(n/10)*10+'+';$('nGame').textContent=t;$('nGame2').textContent=t}
+/* Senarai sama seperti butang 🧠 Rehat Minda dalam Sekolah Pintar (GPRO3 & GPROM) */
+const G3=[['ProChess','♟️','Catur online & bot 3 tahap','c_prochess'],['ProSudoku','🔢','Sudoku 1 lawan 1 & ranking','c_prosudoku'],['ProFighter','🥊','Game lawan, bot & 1 lawan 1','c_profighter'],['ProStrike','🔫','Tembak berpasukan, 10 kawasan','c_prostrike'],
+ ['ProF1','🏎️','Lumba F1, 20 litar','sp/prof1'],['ProDrive','🚙','Pandu 6 dunia, 30 misi','sp/drive'],['ProGolf 3D','⛳','30 padang golf','sp/golf'],['ProFlight 3D','✈️','Tembak pesawat, 20 kawasan','sp/flight'],
+ ['ProDarts 3D','🎯','Baling dart, 6 tahap','sp/darts'],['ProRoll 3D','🔵','Golek bola, 100 tahap','sp/roll'],['ProFish 3D','🎣','Memancing, 20 lokasi','sp/fish'],['ProTank 3D','🪖','Tangki bergilir, 100 level','sp/tank']];
+const GM=[['ProFlappy 3D','🐤','Ketuk untuk terbang','s_flap'],['ProSnake 3D','🐍','Leret untuk belok','sp/snake'],['ProBreakout 3D','🧱','Pecahkan bata','sp/brick'],['ProMemory','🃏','Padankan kad','sp/mem'],
+ ['ProMath Sprint','🧮','Kira pantas 30 saat','sp/math'],['ProRunner 3D','🏃','Lompat halangan','s_runner'],['ProShooter 3D','🚀','Tembak di angkasa','sp/shoot'],['ProPenalty 3D','⚽','5 sepakan penalti','sp/pen'],
+ ['ProFlag','🚩','Teka negara dari bendera','sp/flag'],['ProPit Stop 3D','🛞','Ketuk bila lampu padam','sp/pit']];
+const src=k=>/^sp\//.test(k)?'/img/'+k+'.jpg':'/img/3d/'+k+'.jpg';
+$('g3').innerHTML=G3.map(a=>card(src(a[3]),a[1],a[0],a[2])).join('');$('c3').textContent=G3.length+' game';
+$('gM').innerHTML=GM.map(a=>card(src(a[3]),a[1],a[0],a[2])).join('');$('cM').textContent=GM.length+' game';
 $('yr').textContent=new Date().getFullYear();
 
 /* harga & percubaan ikut tetapan semasa portal (sama seperti di app) */
@@ -251,7 +239,7 @@ fetch('https://firestore.googleapis.com/v1/projects/prokuiz-aplikasi-b518a/datab
 
 /* kongsi */
 const URL_='https://prokuiz.web.app/iklan';
-const MSG='ProKuiz: belajar sambil bermain! Sekolah Pintar 3D, 29 negara, 13,500+ soalan & 120+ game untuk anak. Cuba di sini: '+URL_;
+const MSG='ProKuiz: belajar sambil bermain! Sekolah Pintar 3D, 29 negara, 13,500+ soalan & 22 game Pro untuk anak. Cuba di sini: '+URL_;
 $('waBtn').href='https://wa.me/?text='+encodeURIComponent(MSG);
 const toast=t=>{const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),1800)};
 $('cpBtn').onclick=async()=>{try{if(navigator.share){await navigator.share({title:'ProKuiz',text:MSG.replace(' '+URL_,''),url:URL_});return}
